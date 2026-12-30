@@ -23,7 +23,7 @@ import { useLeadSteps } from "#/features/leads/steps/useLeadSteps";
 type Props = {
 	id: string;
 	/** What other areas know about this lead. */
-	children: ReactNode;
+	children: (lead: CrmLeadsRow) => ReactNode;
 };
 
 export function LeadPage({ id, children }: Props) {
@@ -57,7 +57,7 @@ export function LeadPage({ id, children }: Props) {
 						<Details lead={loaded} />
 						<div className="grid min-w-0 gap-4">
 							<LeadStages lead={loaded} busy={steps.moving !== undefined} onStep={take} />
-							{children}
+							{children(loaded)}
 						</div>
 					</div>
 				)}

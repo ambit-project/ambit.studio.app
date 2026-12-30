@@ -1,9 +1,9 @@
 import { Link } from "@tanstack/react-router";
 import type { BillingClientStatementRow } from "#/api/generated/billing/models";
 import { None } from "#/components/data/None";
+import { cents } from "#/components/data/numbers";
 import { Table } from "#/components/data/Table";
 import { dayText } from "#/components/moments/days";
-import { cents } from "#/features/billing/numbers";
 
 type Props = { rows: BillingClientStatementRow[] };
 

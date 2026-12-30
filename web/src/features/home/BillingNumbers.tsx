@@ -1,8 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import type { BillingDashboardRow } from "#/api/generated/billing/models";
 import { DataState } from "#/components/data/DataState";
+import { cents } from "#/components/data/numbers";
 import { Section } from "#/components/layout/Section";
-import { cents } from "#/features/billing/numbers";
 import { billingDashboardQuery } from "#/features/home/homeQueries";
 import { Tile } from "#/features/home/Tile";
 

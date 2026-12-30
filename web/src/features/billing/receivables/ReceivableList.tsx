@@ -1,8 +1,8 @@
 import type { BillingReceivablesRow } from "#/api/generated/billing/models";
 import { None } from "#/components/data/None";
+import { cents } from "#/components/data/numbers";
 import { Table } from "#/components/data/Table";
 import { AccountLink } from "#/features/billing/account/AccountLink";
-import { cents } from "#/features/billing/numbers";
 import { AGES, sumOf } from "#/features/billing/receivables/ages";
 
 type Props = { rows: BillingReceivablesRow[]; currency: string };

@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ActivitiesAbout } from "#/features/activities/lists/ActivitiesAbout";
 import { LeadPage } from "#/features/leads/LeadPage";
+import { LeadOffers } from "#/features/offers/LeadOffers";
 
 export const Route = createFileRoute("/_app/leads/$leadId")({
 	staticData: {
@@ -13,7 +14,12 @@ export const Route = createFileRoute("/_app/leads/$leadId")({
 		const { leadId } = Route.useParams();
 		return (
 			<LeadPage key={leadId} id={leadId}>
-				<ActivitiesAbout about={{ leadId }} />
+				{(lead) => (
+					<>
+						<LeadOffers lead={lead} />
+						<ActivitiesAbout about={{ leadId }} />
+					</>
+				)}
 			</LeadPage>
 		);
 	},

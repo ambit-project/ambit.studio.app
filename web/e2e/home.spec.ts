@@ -54,8 +54,11 @@ test("the history says who changed what", async ({ browser }) => {
 	await page.getByRole("dialog").getByLabel("Net value").fill("750,50");
 	await page.getByRole("button", { name: "Save" }).click();
 	await expect(page.getByRole("dialog")).toHaveCount(0);
-	await page.getByRole("button", { name: "Offer" }).click();
-	await expect(page.getByRole("button", { name: "Offer" })).toHaveAttribute("aria-pressed", "true");
+	await page.getByRole("button", { name: "Offer", exact: true }).click();
+	await expect(page.getByRole("button", { name: "Offer", exact: true })).toHaveAttribute(
+		"aria-pressed",
+		"true",
+	);
 
 	await page.getByRole("button", { name: "History" }).click();
 	const changes = page.getByRole("dialog", { name: "History of Cloud" }).getByRole("listitem");

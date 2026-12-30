@@ -4,6 +4,7 @@ import { ApiError } from "#/api/ApiError";
 import type { BillingClientsRow } from "#/api/generated/billing/models";
 import { DataState } from "#/components/data/DataState";
 import { DetailRow } from "#/components/data/DetailRow";
+import { cents } from "#/components/data/numbers";
 import { Page } from "#/components/layout/Page";
 import { Section } from "#/components/layout/Section";
 import { ViewSwitch } from "#/components/lists/ViewSwitch";
@@ -13,7 +14,6 @@ import { clientQuery, statementQuery } from "#/features/billing/account/accountQ
 import { PaymentDaysDialog } from "#/features/billing/account/PaymentDaysDialog";
 import { StatementCards, StatementTable } from "#/features/billing/account/Statement";
 import { CURRENCY_OPTIONS, type Currency } from "#/features/billing/currencies";
-import { cents } from "#/features/billing/numbers";
 import { NewPaymentDialog } from "#/features/billing/payments/NewPaymentDialog";
 
 type Props = { id: string; currency: Currency; onCurrency: (currency: Currency) => void };

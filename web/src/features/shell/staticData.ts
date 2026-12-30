@@ -8,7 +8,14 @@ declare module "@tanstack/react-router" {
 		group?: string;
 		/** The list to which a page of one thing belongs. */
 		parent?: {
-			to: "/accounts" | "/companies" | "/invoices" | "/leads" | "/projects" | "/receivables";
+			to:
+				| "/accounts"
+				| "/companies"
+				| "/invoices"
+				| "/leads"
+				| "/offers"
+				| "/projects"
+				| "/receivables";
 			title: string;
 		};
 		/** Without it every signed-in person may open the page. */

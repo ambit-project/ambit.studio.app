@@ -3,6 +3,7 @@ import { Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
 import type { BillingInvoiceLinesRow, BillingInvoicesRow } from "#/api/generated/billing/models";
 import { DataState } from "#/components/data/DataState";
+import { cents } from "#/components/data/numbers";
 import { ConfirmDialog } from "#/components/forms/ConfirmDialog";
 import { ActionsMenu } from "#/components/layout/ActionsMenu";
 import { Section } from "#/components/layout/Section";
@@ -15,7 +16,6 @@ import { InvoiceSums } from "#/features/billing/invoice/InvoiceSums";
 import { ChangeLineDialog, NewLineDialog } from "#/features/billing/invoice/LineDialogs";
 import { documentQuery, useRemoveLine } from "#/features/billing/invoice/oneInvoiceQueries";
 import { isCorrection } from "#/features/billing/invoices/statuses";
-import { cents } from "#/features/billing/numbers";
 
 /** The invoice as it is printed. In a draft the lines can be changed. */
 export function InvoiceDocument({ invoice }: { invoice: BillingInvoicesRow }) {

@@ -165,6 +165,7 @@ public sealed class RolesTests(TestDatabase database)
                 "billing.waiting_charges",
                 "billing_internal.charge_apply",
                 "billing_internal.client_apply",
+                "crm.today",
                 "crm_feed.billing_client_changes_take",
                 "crm_feed.billing_client_changes_waiting",
                 "crm_feed.client_changes_take",

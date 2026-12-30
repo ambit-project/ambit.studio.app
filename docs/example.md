@@ -3,7 +3,7 @@
 A small CRM with projects and invoices, for a company that makes software and looks after domains and servers. It exists to show that
 [an API made from PostgreSQL](../README.md) is enough for a whole system and not only for a list of products.
 
-- **CRM:** companies, contacts, notes, leads on a board, a calendar, a sales desk, reports and the history of changes.
+- **CRM:** companies, contacts, notes, leads on a board, offers, a calendar, a sales desk, reports and the history of changes.
 - **Delivery:** projects of clients, their services and renewals.
 - **Billing:** drafts, invoices, corrections and payments.
 - **Accounts:** roles, sessions and profiles with pictures.
@@ -15,7 +15,7 @@ It is at an early stage. How one operation goes from SQL to the screen is in [Ho
 | Part | Role in the database | What it does |
 |---|---|---|
 | `src/App.Gateway` | `app` | the only way in from outside: pages, signing in, accounts, YARP |
-| `src/App.Crm` | `app` | companies, leads, activities |
+| `src/App.Crm` | `app` | companies, leads, offers, activities |
 | `src/App.Delivery` | `app` | projects and their services |
 | `src/App.Billing` | `app` | invoices, corrections and payments. Also who is late, on any day |
 | `src/App.Jobs` | `app` | the worker: does in the background what takes time or may fail |

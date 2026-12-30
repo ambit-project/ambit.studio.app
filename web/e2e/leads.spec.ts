@@ -48,10 +48,13 @@ test("a sales person takes a lead from the first call to a client", async ({ bro
 	// Only a manager can give it to somebody else.
 	await expect(page.getByRole("button", { name: "Give" })).toHaveCount(0);
 
-	await page.getByRole("button", { name: "Offer" }).click();
+	await page.getByRole("button", { name: "Offer", exact: true }).click();
 	const history = page.getByRole("list", { name: "History of stages" });
 	await expect(history.getByRole("listitem")).toHaveCount(2);
-	await expect(page.getByRole("button", { name: "Offer" })).toHaveAttribute("aria-pressed", "true");
+	await expect(page.getByRole("button", { name: "Offer", exact: true })).toHaveAttribute(
+		"aria-pressed",
+		"true",
+	);
 
 	await page.getByRole("button", { name: "Won" }).click();
 	await page.getByRole("alertdialog").getByRole("button", { name: "Won" }).click();
@@ -62,7 +65,10 @@ test("a sales person takes a lead from the first call to a client", async ({ bro
 
 	await page.getByRole("link", { name: "New website" }).click();
 	await page.getByRole("button", { name: "Open again" }).click();
-	await expect(page.getByRole("button", { name: "Offer" })).toHaveAttribute("aria-pressed", "true");
+	await expect(page.getByRole("button", { name: "Offer", exact: true })).toHaveAttribute(
+		"aria-pressed",
+		"true",
+	);
 });
 
 test("on the board a lead moves by its menu and by dragging", async ({ browser }) => {
