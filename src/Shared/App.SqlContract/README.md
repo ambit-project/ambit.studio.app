@@ -2,6 +2,7 @@
 
 Makes an HTTP API from a schema of PostgreSQL. It reads the catalog of the database at the start, so there are no endpoints, models or
 queries to write in C#. It knows nothing about this system: another one can take the folder as it is.
+[How it works](../../../docs/how-it-works.md) shows it on one real operation.
 
 ```csharp
 builder.Services.AddSqlContract(options => options.Modules.Add(new("crm"))); // the schema crm_app

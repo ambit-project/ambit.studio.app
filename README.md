@@ -32,7 +32,7 @@ change it, or the ports, copy `infrastructure/.env.example` to `infrastructure/.
 | `src/App.Crm` | `app` | companies, leads, activities |
 | `src/App.Delivery` | `app` | projects and their services |
 | `src/App.Billing` | `app` | invoices, corrections and payments. Also who is late, on any day |
-| `src/Shared/App.SqlContract` | | makes the API from the catalog of the database. [How it works](src/Shared/App.SqlContract/README.md) |
+| `src/Shared/App.SqlContract` | | makes the API from the catalog of the database. [Its rules](src/Shared/App.SqlContract/README.md) |
 | `src/Shared/App.Files` | | keeps files in any storage that speaks S3, here [RustFS](https://github.com/rustfs/rustfs) |
 | `src/Shared/Studio.Shared` | | the database, sessions, health checks, telemetry, and copying from one service to another |
 | `src/Seed` | `app_migrator` | sample data, added with the same procedures as in the application |
@@ -73,10 +73,10 @@ Look at the files on <http://localhost:7516/rustfs/console/>, as `studio` with t
 ## An API without endpoints
 
 There is no C# for companies or leads. A view, a function or a procedure in the schema `crm_app` is an address of the API, and the client
-of the front end is generated from the same catalog. A change of a procedure needs only a migration.
+of the front end is generated from the same catalog. [How it works](docs/how-it-works.md) follows one button from the SQL to the screen, and
+shows how to add your own.
 
-[Logic in PostgreSQL](docs/logic-in-postgresql.md) explains the SQL line by line: locks and versions, row-level security, the history of
-changes, the sales report. It also compares this way of building with EF Core and JPA, and says what it costs.
+[Logic in PostgreSQL](docs/logic-in-postgresql.md) explains the SQL itself, and compares this way of building with EF Core and JPA.
 
 ### You do not need the services
 

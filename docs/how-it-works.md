@@ -129,7 +129,8 @@ or invoices.
 The check in step 2 matters, because a mistake there would be a hole or a strange error later. The service refuses to start, among others,
 when:
 
-- a view or a procedure belongs to a role that skips row-level security, because then everybody would see everything,
+- a view or a procedure belongs to a role that skips row-level security. These are the rules of a table that say who sees which row, and
+  without them everybody would see everything,
 - two procedures have the same name and different parameters,
 - a function may change data, because reading must not,
 - a parameter has a type that the library does not know.
@@ -218,6 +219,9 @@ The transaction ends and nothing is saved. This is what the browser gets, with s
 }
 ```
 
+**Two people at the same moment** get the same result. `open_lead_lock` also locks the row until the end of the transaction, so the second
+call waits. When the first one commits, the version is new, and the second person gets this `409`. The lead is won once.
+
 The text in SQL is the text on the screen. The code decides about the status:
 
 | Code | Status | Meaning |
@@ -235,13 +239,14 @@ Source: [`crm_app.action_log.sql`](../db/changelog/crm/procedures/actions/crm_ap
 raise exception 'Enter a time from the last 7 days.' using errcode = 'U1036', column = 'happened_at';
 ```
 
-In the answer the column has the name that the form knows:
+In the answer the column has the name that the form knows. It is the parameter without `p_`, changed in the same way as `rowVersion` above:
 
 ```json
 "errors": { "happenedAt": ["Enter a time from the last 7 days."] }
 ```
 
-The form puts the text under the field "When". The rule and its text are in one place, and the form has no copy of them.
+[`placeErrors.ts`](../web/src/api/placeErrors.ts) gives the text to the field "When", and what fits no
+field goes above the form. The rule and its text are in one place, and the form has no copy of them.
 
 **What nobody planned.** When a rule of a table stops something that the procedure let through, the person gets a general text. The name
 of the table and of the rule goes only to the log of the service.
@@ -286,7 +291,8 @@ create or replace function crm_app.sales_by_month(p_year integer, p_currency tex
 
 This is `GET /api/crm/sales-by-month?year=2026`. A parameter with a default can be left out.
 
-**Who sees what.** Neither the view nor the function says that a sales person sees only their own leads. The table says it, in a policy:
+**Who sees what.** Neither the view nor the function says that a sales person sees only their own leads. The table says it, in a policy. This is
+row-level security:
 
 Source: [`20261230-02-create-leads.sql`](../db/changelog/crm/tables/20261230-02-create-leads.sql)
 
@@ -297,6 +303,9 @@ create policy leads_visible on crm.leads
 PostgreSQL adds it to every query of this table. Anna asks for the list and for the report and gets her leads. Her manager asks the same
 addresses and gets the leads of everybody. The person is the one set at the start of the transaction, and without a person there are no
 leads at all.
+
+It works in procedures too. PostgreSQL normally lets the owner of a table skip its policies, and the procedures run as the owner, so the
+tables with policies have `force row level security`. For Anna, the lead of somebody else does not exist, so she cannot win it either.
 
 ## Add an operation yourself
 
@@ -320,17 +329,20 @@ create or replace procedure crm_app.lead_call_tomorrow(p_id uuid, out p_activity
     set search_path = pg_catalog, pg_temp
 as $$
 declare
-    v_title text;
+    v_lead crm.leads;
     v_tomorrow date := (now() at time zone 'Europe/Warsaw')::date + 1;
 begin
     perform auth_internal.require_permission('leads.manage');
-    select l.title into v_title from crm.leads as l where l.id = p_id and l.closed_at is null;
+    select l.* into v_lead from crm.leads as l where l.id = p_id;
     if not found then
-        raise exception 'There is no such open lead.' using errcode = 'U1402';
+        raise exception 'This lead does not exist.' using errcode = 'U1402';
+    end if;
+    if v_lead.closed_at is not null then
+        raise exception 'This lead is closed. Open it again to plan a call.' using errcode = 'U1911';
     end if;
     call crm_app.activity_create(
         p_kind => 'call',
-        p_title => left('Call about: ' || v_title, 200),
+        p_title => left('Call about: ' || v_lead.title, 200),
         p_starts_at => (v_tomorrow + time '09:00') at time zone 'Europe/Warsaw',
         p_id => p_activity_id,
         p_lead_id => p_id);
@@ -340,8 +352,16 @@ $$;
 reset role;
 ```
 
-The lines at the top and `reset role` at the end are the same in each file. `runOnChange` tells Liquibase to run the file again whenever it
-changes. The procedure uses another one, `activity_create`, so the rules of a planned call are not repeated.
+What is around the procedure:
+
+- Liquibase runs every `.sql` file of this folder, so there is no list to add it to.
+- The first line is the same in each file. `studio:procedure-…` is the name of this change, and it must be different from all the others.
+- `runOnChange` means: run the file again whenever it changes.
+- `set local role app_owner` makes the procedure belong to the owner of the tables, and `security definer` lets it work with the rights of
+  that owner. The service itself has no rights to the tables.
+
+The two refusals use codes from the table [above](#when-the-database-says-no). The procedure calls another one, `activity_create`, so the
+rules of a planned call are not repeated.
 
 **2. Start the system.** This runs the migration and adds sample data:
 
@@ -359,7 +379,8 @@ id=$(send "$api/crm/leads?stage=new&pageSize=1" | grep -o '"id":"[^"]*"' | cut -
 send $api/crm/lead-call-tomorrow -d "{\"id\":\"$id\"}"
 ```
 
-The answer is `{"activityId":"…"}`. With the id of a lead that is already won, it is `404` and "There is no such open lead."
+The answer is `{"activityId":"…"}`. With the id of a lead that is already won, it is `409` and
+"This lead is closed. Open it again to plan a call."
 
 **4. Run the tests of the CRM.**
 
@@ -367,14 +388,14 @@ The answer is `{"activityId":"…"}`. With the id of a lead that is already won,
 dotnet run --project src/App.Crm/Studio.Crm.Tests
 ```
 
-Two of them fail, and both are meant to:
+They start their own database, so the running system is not touched. Two of them fail, and both are meant to:
 
-- `TheDescriptionOfTheCrmIsUpToDate`: the API is different from its copy in the repository. The next step writes the copy again.
+- `TheDescriptionOfTheCrmIsUpToDate`: the API is different from its copy in the repository. Step 5 writes it again.
 - `WithoutThePermissionNothingIsWritten`: it calls every procedure as somebody who has no permission, and expects 21 of them. Now there are
   22. Nothing is wrong with yours, but somebody has to confirm that it belongs here. Change the number in
   [`PermissionsTests.cs`](../src/App.Crm/Studio.Crm.Tests/PermissionsTests.cs).
 
-**5. Generate the client.**
+**5. Generate the client.** With `UPDATE_API=1` the same tests write the description to `web/openapi/crm.json`. This time all of them pass:
 
 ```bash
 UPDATE_API=1 dotnet run --project src/App.Crm/Studio.Crm.Tests
@@ -417,7 +438,7 @@ cd ..
 Open <http://localhost:7510/quicklogin>, choose Anna, then one of her leads. After a click the call is on the list of tasks.
 
 You wrote one SQL file, one number in a test and a few lines of TypeScript. Nothing in the services. An operation that stays would also need
-its own test and would show a refusal on the page.
+its own test and would show a refusal on the page, as the other buttons there do.
 
 **8. Remove it.** The second line deletes the database with **all** data:
 
@@ -436,11 +457,12 @@ The names in SQL are the API, so some changes are safe and some break the front 
 |---|---|
 | the body of a procedure | works from the next request |
 | a new column at the end of a view | safe; the list also gets a new filter |
-| a new parameter with a default, at the end | safe for those who call it, but the old version has to be dropped |
+| a new parameter with a default, at the end | the front end keeps working, but the old version has to be dropped, see below |
+| a parameter without a default, renamed or removed | the old version has to be dropped, and the front end has to change too |
 | a new column in the middle of a view | PostgreSQL refuses: `create or replace` can only add at the end |
-| another name or type, or a removed column | PostgreSQL refuses, and the view has to be dropped first; the front end has to change too |
+| a column of a view with another name or type, or a removed one | PostgreSQL refuses, and the view has to be dropped first; the front end has to change too |
 
-The third one surprises people. For PostgreSQL a procedure with other parameters is another procedure, so after `create or replace` there
+New parameters surprise people. For PostgreSQL a procedure with other parameters is another procedure, so after `create or replace` there
 are two. The service does not guess which one you mean. When it reads the catalog again, it answers:
 
 ```
@@ -455,6 +477,9 @@ Source: [`crm_app.leads_count.sql`](../db/changelog/crm/functions/leads/crm_app.
 ```sql
 drop function if exists crm_app.leads_count(text, uuid, text);
 ```
+
+So after a change of parameters or columns the order is: the SQL file, with a `drop` where the table asks for one, `./start.sh`, the tests
+with `UPDATE_API=1`, `yarn api:gen`, `yarn check`. After a change of the body, `./start.sh` is enough.
 
 A table is different. Its file has already run, on other computers too, so nobody changes it. A new column goes to a new file with
 `alter table`.

@@ -2,6 +2,7 @@
 
 In Ambit Studio the rules live in the database. A write goes through a procedure, a read through a view or a function, and the API is
 made from the catalog. This guide walks through the real code, line by line, and compares it with an ORM such as EF Core or JPA.
+To see the whole way from an SQL file to a button first, read [How it works](how-it-works.md).
 
 The code below comes from [`db/changelog`](../db/changelog). The comments in it were added for this guide, so they explain more than those
 in the source.
