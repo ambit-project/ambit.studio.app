@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Http.HttpResults;
+using Studio.Gateway.Features.SigningIn;
 using Studio.Shared.Sessions;
 
 namespace Studio.Gateway.Features.Accounts;

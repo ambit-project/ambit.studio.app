@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.Net.Http.Headers;
-using Studio.Gateway.Http;
+using Studio.Gateway.Sessions;
 using Studio.Shared.Sessions;
 using Yarp.ReverseProxy.Configuration;
 using Yarp.ReverseProxy.Transforms;

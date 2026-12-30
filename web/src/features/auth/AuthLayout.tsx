@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { BrandMark } from "#/components/BrandMark";
+import { BrandMark } from "#/components/layout/BrandMark";
 
 /** Pages before the application itself: the pattern of a punched card and one form. */
 export function AuthLayout({ children }: { children: ReactNode }) {

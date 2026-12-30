@@ -1,6 +1,9 @@
 using Studio.Gateway.Features.Accounts;
+using Studio.Gateway.Features.SigningIn;
 using Studio.Gateway.Http;
+using Studio.Gateway.Limits;
 using Studio.Gateway.Proxy;
+using Studio.Gateway.Sessions;
 using Studio.Shared.Database;
 using Studio.Shared.Health;
 using Studio.Shared.Http;
@@ -36,6 +39,7 @@ internal static class GatewayApp
         builder.AddRequestLimit();
         builder.AddSameOrigin();
         builder.AddBrowserSessions();
+        builder.AddSigningIn();
         builder.AddAccounts();
         builder.AddServiceProxy();
     }
@@ -58,6 +62,7 @@ internal static class GatewayApp
     {
         app.MapHealth();
         app.MapApiDescription();
+        app.MapSigningIn();
         app.MapAccounts();
         app.MapServiceProxy();
         app.MapUnknownApi();

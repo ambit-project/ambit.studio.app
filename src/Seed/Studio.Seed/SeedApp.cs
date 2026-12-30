@@ -1,4 +1,6 @@
 using Npgsql;
+using Studio.Seed.Database;
+using Studio.Seed.Steps;
 
 namespace Studio.Seed;
 

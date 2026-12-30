@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Page } from "#/components/Page";
+import { Page } from "#/components/layout/Page";
 import { buttonVariants } from "#/components/ui/button";
 
 export function NoAccessPage() {

@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
-import { Page } from "#/components/Page";
-import { Panel } from "#/components/Panel";
+import { Page } from "#/components/layout/Page";
+import { Panel } from "#/components/layout/Panel";
 import { useMe } from "#/features/auth/authQueries";
 import { useMenu } from "#/features/shell/useMenu";
 

@@ -1,6 +1,6 @@
 import { UserPlus } from "lucide-react";
 import type { AccountResponse } from "#/api/generated/gateway/models";
-import { FormDialog } from "#/components/FormDialog";
+import { FormDialog } from "#/components/forms/FormDialog";
 import { Button } from "#/components/ui/button";
 import { AccountForm } from "#/features/accounts/AccountForm";
 import { useChangeAccount, useCreateAccount } from "#/features/accounts/accountQueries";

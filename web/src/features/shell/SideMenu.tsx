@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { cn } from "cn";
-import { BrandMark } from "#/components/BrandMark";
+import { BrandMark } from "#/components/layout/BrandMark";
 import { UserMenu } from "#/features/shell/UserMenu";
 import { useMenu } from "#/features/shell/useMenu";
 

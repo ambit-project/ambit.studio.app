@@ -1,5 +1,5 @@
 import { Dialog } from "@base-ui/react/dialog";
-import { DialogBody, DialogHeader } from "#/components/FormDialog";
+import { DialogBody, DialogHeader } from "#/components/forms/FormDialog";
 import { Button } from "#/components/ui/button";
 
 export type NewPassword = { name: string; password: string };

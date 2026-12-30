@@ -2,7 +2,7 @@ import { Dialog } from "@base-ui/react/dialog";
 import { useMatches } from "@tanstack/react-router";
 import { ChevronRight, Menu, X } from "lucide-react";
 import { type ReactNode, useState } from "react";
-import { BrandMark } from "#/components/BrandMark";
+import { BrandMark } from "#/components/layout/BrandMark";
 import { useCan } from "#/features/auth/authQueries";
 import { NoAccessPage } from "#/features/shell/NoAccessPage";
 import { SideMenu } from "#/features/shell/SideMenu";

@@ -2,9 +2,9 @@ import { useForm } from "@tanstack/react-form";
 import { useRef } from "react";
 import type { AccountRole } from "#/api/generated/gateway/models";
 import { placeErrors } from "#/api/placeErrors";
-import { ErrorAlert } from "#/components/ErrorAlert";
-import { DialogBody, DialogButtons } from "#/components/FormDialog";
-import { TextField } from "#/components/TextField";
+import { DialogBody, DialogButtons } from "#/components/forms/FormDialog";
+import { TextField } from "#/components/forms/TextField";
+import { ErrorAlert } from "#/components/messages/ErrorAlert";
 import { ROLE_CODES, ROLES } from "#/features/accounts/roles";
 
 const FIELDS = ["login", "name", "roles"] as const;
