@@ -6,7 +6,7 @@ internal static class WebPages
     {
         /// <summary>Otherwise an unknown address of the API would answer with the page, and to strangers too.</summary>
         public void MapUnknownApi() =>
-            app.Map("/api/{**unknown}", () => TypedResults.NotFound()).RequireAuthorization().ExcludeFromDescription();
+            app.Map("/api/{**unknown}", TypedResults.NotFound).RequireAuthorization().ExcludeFromDescription();
 
         /// <summary>
         /// The front end, built into wwwroot. Names of its files contain their hash, so a browser may keep them for good. The

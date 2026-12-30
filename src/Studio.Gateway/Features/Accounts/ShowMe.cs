@@ -6,7 +6,7 @@ namespace Studio.Gateway.Features.Accounts;
 
 internal static class ShowMe
 {
-    internal sealed record MeResponse(
+    private sealed record MeResponse(
         Guid Id,
         string Login,
         string Name,

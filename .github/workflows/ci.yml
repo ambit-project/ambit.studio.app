@@ -22,3 +22,24 @@ jobs:
       - run: dotnet build Studio.slnx
       # They start PostgreSQL in Docker by themselves.
       - run: dotnet test --solution Studio.slnx --no-build
+
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: corepack enable
+      - run: yarn install --immutable
+      # The route tree is made by the build.
+      - run: yarn build
+      - run: yarn check
+      - run: yarn test
+      - run: ../start.sh
+      - run: yarn playwright install --with-deps chromium
+      - run: yarn e2e

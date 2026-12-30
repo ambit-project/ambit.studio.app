@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.tanstack/
+*.tsbuildinfo
+src/api/generated-check/
+playwright-report/
+test-results/
+
+# Yarn 4 comes from Corepack, so it is not kept here
+.yarn/*

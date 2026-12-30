@@ -11,7 +11,7 @@ internal sealed class TrustedProxiesOptions
 {
     /// <summary>Separated by commas. Nobody when empty.</summary>
     [ConfigurationKeyName("TRUSTED_PROXIES")]
-    // ReSharper disable once AutoPropertyCanBeMadeGetOnly.Global - filled from the configuration.
+    // ReSharper disable once MemberCanBePrivate.Global, AutoPropertyCanBeMadeGetOnly.Global - filled from the configuration.
     public string Networks { get; init; } = "";
 
     private string[] Parts =>

@@ -1,6 +1,6 @@
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 
 namespace Studio.Shared.Sessions;
 
@@ -18,6 +18,9 @@ public static class SessionSetup
                     configure
                 );
             builder.Services.AddAuthorization();
+            // It comes with authentication and warns that its keys are lost with the container. Sessions are in the
+            // database and nothing is protected with these keys.
+            builder.Logging.AddFilter("Microsoft.AspNetCore.DataProtection", LogLevel.Error);
         }
 
         /// <summary>A service trusts only the header from the gateway, and nobody else can reach it.</summary>

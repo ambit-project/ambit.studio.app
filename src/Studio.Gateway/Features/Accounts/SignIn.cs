@@ -8,7 +8,7 @@ namespace Studio.Gateway.Features.Accounts;
 /// <summary>Opens a session. All the reasons of a refusal look the same.</summary>
 internal static class SignIn
 {
-    internal sealed record SignInRequest(string Login, string Password)
+    private sealed record SignInRequest(string Login, string Password)
     {
         // A record prints its fields, and a password must not get to a log.
         public override string ToString() => nameof(SignInRequest);

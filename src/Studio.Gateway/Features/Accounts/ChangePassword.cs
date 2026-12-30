@@ -7,7 +7,7 @@ namespace Studio.Gateway.Features.Accounts;
 /// <summary>The person changes their own password, also a temporary one.</summary>
 internal static class ChangePassword
 {
-    internal sealed record ChangePasswordRequest(string CurrentPassword, string NewPassword)
+    private sealed record ChangePasswordRequest(string CurrentPassword, string NewPassword)
     {
         // A record prints its fields, and a password must not get to a log.
         public override string ToString() => nameof(ChangePasswordRequest);

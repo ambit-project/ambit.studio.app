@@ -1,6 +1,5 @@
 using System.Collections.Concurrent;
 using System.Net;
-using System.Net.Http.Json;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Yarp.ReverseProxy.Forwarder;
@@ -125,7 +124,7 @@ internal static class Hashes
 /// <summary>Remembers the session cookie and says, like a browser on our page, where a change comes from.</summary>
 internal sealed class Browser(HttpClient client)
 {
-    public const string Cookie = "__Host-studio.session";
+    private const string Cookie = "__Host-studio.session";
 
     public string? Token { get; private set; }
 

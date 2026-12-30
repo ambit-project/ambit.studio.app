@@ -5,7 +5,7 @@ namespace Studio.Gateway.Features.Accounts;
 
 internal static class CreateAccount
 {
-    internal sealed record CreateAccountRequest(string Login, string Name, IReadOnlyList<AccountRole> Roles);
+    private sealed record CreateAccountRequest(string Login, string Name, IReadOnlyList<AccountRole> Roles);
 
     public static void Map(IEndpointRouteBuilder accounts) =>
         accounts

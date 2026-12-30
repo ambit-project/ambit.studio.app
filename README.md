@@ -3,7 +3,7 @@
 A small CRM and project delivery system that shows one way of building: **the rules live in PostgreSQL**, in views and procedures, and
 the API is made from the catalog of the database.
 
-> **Status:** early. The skeleton works: the database with its roles, three services and tests. Features come next.
+> **Status:** early. Signing in, sessions and accounts work. Companies, leads and projects come next.
 
 ## Run it
 
@@ -15,17 +15,38 @@ Only Docker is needed.
 ./start.sh --help     # everything else
 ```
 
-Then ask <http://localhost:7510/health/ready>. The first start creates `infrastructure/.env` with passwords for local use only.
+Then open <http://localhost:7510> and sign in as `admin`. The password is `ADMIN_PASSWORD` in `infrastructure/.env`, which the first start
+creates with values for local use only.
 
 ## Parts
 
 | Part | Role in the database | What it does |
 |---|---|---|
-| `src/Studio.Gateway` | `studio_gateway` | the only way in from outside |
+| `src/Studio.Gateway` | `studio_gateway` | the only way in from outside: pages, signing in, accounts, YARP |
 | `src/Studio.Crm.Api` | `studio_crm` | companies, leads, activities |
 | `src/Studio.Delivery.Api` | `studio_delivery` | projects and their services |
 | `src/Studio.Shared` | | the database, health checks and telemetry for all three |
+| `web` | | the front end in React, which the gateway serves |
 | `db` | `studio_migrator` | the changelog for Liquibase |
+
+## Sessions
+
+```mermaid
+sequenceDiagram
+    participant B as Browser
+    participant G as Gateway
+    participant S as Service
+    participant D as PostgreSQL
+    B->>G: request with the session cookie
+    G->>D: is there a session with this hash?
+    G->>S: the same request, with the hash instead of the cookie
+    S->>D: who is it, and what may they do?
+    S-->>B: answer
+```
+
+- The browser has a random token in a cookie that scripts cannot read. The database has only its SHA-256.
+- Each service asks the database by itself, so signing out or blocking a person works from the next request, everywhere.
+- The gateway throws away a hash that comes from outside, and accepts changes only from its own pages.
 
 ## Who may do what in the database
 
@@ -46,6 +67,21 @@ dotnet build Studio.slnx
 dotnet test --solution Studio.slnx
 dotnet csharpier format .
 ```
+
+The front end needs Node 24. It talks to the system started with `./start.sh`.
+
+```bash
+cd web
+corepack enable
+yarn install
+yarn dev      # http://localhost:5173
+yarn check
+yarn test
+yarn e2e      # adds accounts to the running system
+```
+
+After a change of the API of the gateway, write its description again with `UPDATE_API=1 dotnet test --solution Studio.slnx`, then run
+`yarn api:gen`.
 
 ## License
 

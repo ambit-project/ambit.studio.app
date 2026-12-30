@@ -5,7 +5,7 @@ namespace Studio.Gateway.Http;
 internal static class SessionCookie
 {
     /// <summary>With this prefix a browser refuses a cookie set by a subdomain or without HTTPS.</summary>
-    public const string Name = "__Host-studio.session";
+    private const string Name = "__Host-studio.session";
 
     /// <summary>Null without a cookie, and for anything that could not have been issued.</summary>
     public static byte[]? ReadTokenHash(HttpRequest request) =>

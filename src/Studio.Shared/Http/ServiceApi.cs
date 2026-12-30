@@ -13,11 +13,10 @@ public static class ServiceApi
         /// The whole API of a service. The permission is asked for here once, so no endpoint can forget it. An unknown
         /// address asks for it too, so a stranger does not learn which addresses exist.
         /// </summary>
-        public RouteGroupBuilder MapServiceApi(string prefix, string permission)
+        public void MapServiceApi(string prefix, string permission)
         {
             var api = routes.MapGroup(prefix).RequirePermission(permission);
-            api.Map("{**unknown}", () => TypedResults.NotFound());
-            return api;
+            api.Map("{**unknown}", TypedResults.NotFound);
         }
     }
 }

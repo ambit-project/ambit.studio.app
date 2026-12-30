@@ -1,0 +1,101 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@fontsource-variable/urbanist/wght.css";
+@import "@fontsource-variable/jetbrains-mono/wght.css";
+@import "./theme.css";
+
+/* There is only a light theme. Without this line dark: classes would follow the system setting. */
+@custom-variant dark (&:is(.dark *));
+
+/* Names that the theme already has. */
+@theme reference inline {
+	--color-primary: var(--color-primary);
+	--color-border: var(--color-border);
+	--color-success: var(--color-success);
+	--color-warning: var(--color-warning);
+	--color-danger: var(--color-danger);
+	--color-info: var(--color-info);
+	--color-neutral: var(--color-neutral);
+}
+
+/* Names of shadcn/ui on the left, the theme on the right. */
+@theme inline {
+	--font-sans: var(--font-family);
+	--font-heading: var(--font-family-display);
+	--font-mono: var(--font-family-mono);
+
+	--text-xs: 0.8125rem;
+	--text-sm: 0.9375rem;
+
+	--color-background: var(--color-bg);
+	--color-foreground: var(--color-text);
+	--color-card: var(--color-surface);
+	--color-card-foreground: var(--color-text);
+	--color-popover: var(--color-surface);
+	--color-popover-foreground: var(--color-text);
+	--color-primary-foreground: var(--color-on-primary);
+	--color-secondary: var(--color-surface-subtle);
+	--color-secondary-foreground: var(--color-text);
+	--color-muted: var(--color-surface-subtle);
+	--color-muted-foreground: var(--color-text-secondary);
+	--color-accent: var(--color-surface-hover);
+	--color-accent-foreground: var(--color-text);
+	--color-selected: var(--color-surface-selected);
+	--color-destructive: var(--color-danger);
+	--color-destructive-soft: var(--color-danger-soft);
+	--color-line: var(--color-border-strong);
+	--color-input: var(--field-border);
+	--color-ring: var(--color-focus);
+	--color-ink: var(--sidebar-bg);
+	--color-ink-foreground: var(--sidebar-text-strong);
+	--color-ink-muted: var(--sidebar-text);
+	--color-ink-active: var(--sidebar-active);
+	--color-signal: var(--sidebar-line);
+	--color-table-head: var(--table-head-bg);
+	--color-table-head-foreground: var(--table-head-text);
+
+	--radius-xl: calc(var(--radius-lg) * 1.5);
+	--shadow-dialog: 0 0.75rem 2.5rem oklch(0.235 0.055 258 / 0.3);
+}
+
+@layer base {
+	* {
+		border-color: var(--color-border);
+	}
+	body {
+		@apply bg-background font-sans text-sm text-foreground antialiased;
+	}
+	h1,
+	h2,
+	h3 {
+		@apply font-bold text-balance;
+	}
+	h1 {
+		font-size: var(--font-size-page-title);
+		letter-spacing: -0.02em;
+		line-height: 1.2;
+	}
+	p {
+		text-wrap: pretty;
+	}
+}
+
+:focus-visible {
+	outline: 2px solid var(--color-focus);
+	outline-offset: 2px;
+}
+
+/* The usual colour of focus cannot be seen on navy. */
+:is(.bg-ink, .bg-table-head) :focus-visible {
+	outline-color: var(--sidebar-line);
+	outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		transition-duration: 0.01ms !important;
+	}
+}

@@ -1,0 +1,42 @@
+{
+	"$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+	"vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+	"files": {
+		"includes": ["**", "!**/src/routeTree.gen.ts", "!**/src/api/generated", "!**/openapi"]
+	},
+	"formatter": { "enabled": true, "indentStyle": "tab", "lineWidth": 100 },
+	"assist": { "enabled": true, "actions": { "source": { "organizeImports": "on" } } },
+	"linter": { "enabled": true, "rules": { "preset": "recommended" } },
+	"javascript": { "formatter": { "quoteStyle": "double" } },
+	"css": { "parser": { "tailwindDirectives": true } },
+	"overrides": [
+		{
+			"includes": ["src/**", "!src/**/*Queries.ts", "!src/api/**"],
+			"linter": {
+				"rules": {
+					"style": {
+						"noRestrictedImports": {
+							"level": "error",
+							"options": {
+								"patterns": [
+									{
+										"group": ["**/api/generated/**/endpoints", "**/api/client"],
+										"message": "Only the queries of the area (*Queries.ts) call the API."
+									}
+								]
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"includes": ["src/components/ui/**"],
+			"linter": { "rules": { "a11y": { "noLabelWithoutControl": "off" } } }
+		},
+		{
+			"includes": ["src/styles/app.css"],
+			"linter": { "rules": { "complexity": { "noImportantStyles": "off" } } }
+		}
+	]
+}

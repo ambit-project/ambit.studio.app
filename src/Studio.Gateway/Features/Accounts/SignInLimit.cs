@@ -10,7 +10,7 @@ namespace Studio.Gateway.Features.Accounts;
 /// </summary>
 internal sealed class SignInLimit : IDisposable
 {
-    public const int Failures = 20;
+    private const int Failures = 20;
 
     /// <summary>The window moves in such steps, so sooner nothing changes.</summary>
     public static readonly TimeSpan Step = TimeSpan.FromMinutes(1);
@@ -41,7 +41,7 @@ internal sealed class SignInLimit : IDisposable
     public void Dispose() => _failures.Dispose();
 
     /// <summary>One computer usually has a whole /64 network of IPv6 addresses, so they count together.</summary>
-    internal static IPAddress Counted(IPAddress? client)
+    private static IPAddress Counted(IPAddress? client)
     {
         if (client is null)
         {

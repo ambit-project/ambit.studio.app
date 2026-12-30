@@ -13,6 +13,13 @@ RUN for project in Gateway Crm.Api Delivery.Api; do \
         dotnet publish src/Studio.$project -c Release --no-restore -o /out/$project /p:UseAppHost=false || exit 1; \
     done
 
+FROM node:24-alpine AS web
+WORKDIR /web
+COPY web/package.json web/yarn.lock web/.yarnrc.yml ./
+RUN corepack enable && yarn install --immutable
+COPY web/ ./
+RUN yarn build
+
 FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS runtime
 WORKDIR /app
 USER $APP_UID
@@ -23,6 +30,7 @@ HEALTHCHECK --interval=5s --timeout=3s --start-period=60s --start-interval=1s --
 
 FROM runtime AS gateway
 COPY --from=build /out/Gateway .
+COPY --from=web /web/dist wwwroot/
 ENTRYPOINT ["dotnet", "Studio.Gateway.dll"]
 
 FROM runtime AS crm

@@ -1,0 +1,15 @@
+import { CircleAlert } from "lucide-react";
+import type { ReactNode } from "react";
+import { errorText } from "#/api/ApiError";
+import { Alert, AlertTitle } from "#/components/ui/alert";
+
+/** Why something failed, in words. The action, e.g. a retry, is below the text. */
+export function ErrorAlert({ error, children }: { error: unknown; children?: ReactNode }) {
+	return (
+		<Alert variant="destructive" className="px-4 py-3">
+			<CircleAlert aria-hidden />
+			<AlertTitle>{errorText(error)}</AlertTitle>
+			{children && <div className="col-start-2 mt-2">{children}</div>}
+		</Alert>
+	);
+}

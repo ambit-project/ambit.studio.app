@@ -17,8 +17,8 @@ internal sealed class PasswordOptions
 /// <summary>Slow on purpose, so never used while holding a connection to the database.</summary>
 internal sealed class Passwords
 {
-    public const int MinLength = 12;
-    public const int MaxLength = 128;
+    private const int MinLength = 12;
+    private const int MaxLength = 128;
 
     /// <summary>Without characters that look alike, because somebody will read it aloud.</summary>
     private const string Alphabet = "abcdefghjkmnpqrstuvwxyz23456789";

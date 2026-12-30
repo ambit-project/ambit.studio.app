@@ -5,7 +5,7 @@ namespace Studio.Gateway.Features.Accounts;
 
 internal static class ChangeAccount
 {
-    internal sealed record ChangeAccountRequest(
+    private sealed record ChangeAccountRequest(
         long RowVersion,
         string Login,
         string Name,

@@ -53,8 +53,12 @@ internal sealed class DatabaseRefusals(IProblemDetailsService problems) : IExcep
 
     private static ProblemDetails Refusal(PostgresException refusal, int status)
     {
-        var problem = new ProblemDetails { Status = status, Detail = refusal.MessageText };
-        problem.Extensions["dbError"] = refusal.SqlState;
+        var problem = new ProblemDetails
+        {
+            Status = status,
+            Detail = refusal.MessageText,
+            Extensions = { ["dbError"] = refusal.SqlState },
+        };
         if (refusal.ColumnName is { } column)
         {
             problem.Extensions["errors"] = new Dictionary<string, string[]>

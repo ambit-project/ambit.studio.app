@@ -3,7 +3,6 @@ extern alias Delivery;
 extern alias Gateway;
 
 using System.Globalization;
-using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 
