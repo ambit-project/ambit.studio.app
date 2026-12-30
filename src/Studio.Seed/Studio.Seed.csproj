@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <!-- Adds sample data with the procedures of the database. It knows no service. -->
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+    </PropertyGroup>
+    <ItemGroup>
+        <!-- Only for the hash of a password, the same as in the gateway. -->
+        <FrameworkReference Include="Microsoft.AspNetCore.App" />
+        <PackageReference Include="Dapper" />
+        <PackageReference Include="Npgsql" />
+    </ItemGroup>
+    <ItemGroup>
+        <InternalsVisibleTo Include="Studio.Seed.Tests" />
+    </ItemGroup>
+</Project>

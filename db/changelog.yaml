@@ -35,3 +35,33 @@ databaseChangeLog:
       relativeToChangelogFile: true
       endsWithFilter: .sql
       errorIfMissingOrEmpty: true
+  - includeAll:
+      path: changelog/auth/views/
+      relativeToChangelogFile: true
+      endsWithFilter: .sql
+      errorIfMissingOrEmpty: true
+  - includeAll:
+      path: changelog/crm/tables/
+      relativeToChangelogFile: true
+      endsWithFilter: .sql
+      errorIfMissingOrEmpty: true
+  - includeAll:
+      path: changelog/crm/functions/
+      relativeToChangelogFile: true
+      endsWithFilter: .sql
+      errorIfMissingOrEmpty: true
+  - includeAll:
+      path: changelog/crm/views/
+      relativeToChangelogFile: true
+      endsWithFilter: .sql
+      errorIfMissingOrEmpty: true
+  - includeAll:
+      path: changelog/crm/procedures/
+      relativeToChangelogFile: true
+      endsWithFilter: .sql
+      errorIfMissingOrEmpty: true
+  - includeAll:
+      path: changelog/crm/triggers/
+      relativeToChangelogFile: true
+      endsWithFilter: .sql
+      errorIfMissingOrEmpty: true

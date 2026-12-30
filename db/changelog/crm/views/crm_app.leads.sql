@@ -1,0 +1,20 @@
+--liquibase formatted sql
+
+--changeset studio:view-crm-app-leads runOnChange:true splitStatements:false stripComments:false
+--comment: Leads that the person may see. ?q= looks into the name of the company, because a table with row-level security
+--comment: cannot use a trigram index.
+set local role crm_owner;
+
+create or replace view crm_app.leads as
+select l.id, l.title, l.company_id, c.name as company_name, l.owner_id, p.name as owner_name, l.stage,
+       l.estimated_value, l.currency_code, l.lost_reason, l.closed_at, l.created_at,
+       (
+           select min(a.starts_at) from crm.activities as a where a.lead_id = l.id and a.done_at is null
+       ) as next_step_at,
+       l.xmin::text::bigint as row_version
+from crm.leads as l
+join crm.companies as c on c.id = l.company_id
+left join auth_internal.people as p on p.id = l.owner_id;
+comment on column crm_app.leads.company_name is '@search';
+
+reset role;

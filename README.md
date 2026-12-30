@@ -3,7 +3,8 @@
 A small CRM and project delivery system that shows one way of building: **the rules live in PostgreSQL**, in views and procedures, and
 the API is made from the catalog of the database.
 
-> **Status:** early. Signing in, sessions and accounts work. Companies, leads and projects come next.
+> **Status:** early. Signing in, sessions and accounts work. The CRM is ready in the database: companies, leads, activities and
+> the sales report. Its API and pages come next, then projects.
 
 ## Run it
 
@@ -11,6 +12,7 @@ Only Docker is needed.
 
 ```bash
 ./start.sh            # the database, the migrations and the services
+./start.sh --seed     # the same, with sample people, companies and leads
 ./start.sh --stop     # stop, the data stays
 ./start.sh --help     # everything else
 ```
@@ -26,6 +28,7 @@ creates with values for local use only.
 | `src/Studio.Crm.Api` | `studio_crm` | companies, leads, activities |
 | `src/Studio.Delivery.Api` | `studio_delivery` | projects and their services |
 | `src/Studio.Shared` | | the database, health checks and telemetry for all three |
+| `src/Studio.Seed` | `studio_migrator` | sample data, added with the same procedures as in the application |
 | `web` | | the front end in React, which the gateway serves |
 | `db` | `studio_migrator` | the changelog for Liquibase |
 

@@ -1,0 +1,27 @@
+--liquibase formatted sql
+
+--changeset studio:function-crm-contact-lock runOnChange:true splitStatements:false stripComments:false
+--comment: The contact as somebody has seen it. Others wait until the end of the transaction.
+set local role crm_owner;
+
+create or replace function crm.contact_lock(p_id uuid, p_row_version bigint) returns crm.contacts
+    language plpgsql
+    set search_path = pg_catalog, pg_temp
+as $$
+declare
+    v_row crm.contacts;
+    v_row_version bigint;
+begin
+    select t.xmin::text::bigint into v_row_version from crm.contacts as t where t.id = p_id for update;
+    if not found then
+        raise exception 'This contact does not exist.' using errcode = 'U1404';
+    end if;
+    if v_row_version is distinct from p_row_version then
+        raise exception 'Someone changed this contact in the meantime. Reload it and try again.' using errcode = 'U1901';
+    end if;
+    select t.* into v_row from crm.contacts as t where t.id = p_id;
+    return v_row;
+end
+$$;
+
+reset role;
