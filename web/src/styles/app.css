@@ -51,6 +51,9 @@
 	--color-ink-muted: var(--sidebar-text);
 	--color-ink-active: var(--sidebar-active);
 	--color-signal: var(--sidebar-line);
+	--color-call: var(--color-chart-call);
+	--color-email: var(--color-chart-email);
+	--color-meeting: var(--color-chart-meeting);
 	--color-table-head: var(--table-head-bg);
 	--color-table-head-foreground: var(--table-head-text);
 

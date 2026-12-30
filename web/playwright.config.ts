@@ -1,8 +1,12 @@
 import { defineConfig, devices } from "@playwright/test";
 
+// In the logins of this run, so that only its accounts are blocked after it. Workers get it from here.
+process.env.E2E_RUN ??= crypto.randomUUID().slice(0, 6);
+
 /** Against the whole system in containers: ./start.sh first. */
 export default defineConfig({
 	testDir: "e2e",
+	globalTeardown: "./e2e/blockAccounts.ts",
 	fullyParallel: true,
 	forbidOnly: !!process.env.CI,
 	reporter: "list",

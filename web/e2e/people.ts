@@ -14,7 +14,7 @@ export async function signIn(page: Page, { login, password } = ADMINISTRATOR) {
 
 /** Returns the login and the temporary password. The administrator is on the page with accounts. */
 export async function addPerson(page: Page, role: string | RegExp) {
-	const login = `e2e-${crypto.randomUUID().slice(0, 13)}`;
+	const login = `e2e-${process.env.E2E_RUN}-${crypto.randomUUID().slice(0, 8)}`;
 	await page.getByRole("button", { name: "New account" }).click();
 	const form = page.getByRole("dialog", { name: "New account" });
 	await form.getByLabel("Name").fill(`Person ${login}`);

@@ -166,7 +166,7 @@ yarn install
 yarn dev      # http://localhost:5173
 yarn check
 yarn test
-yarn e2e      # adds accounts to the running system
+yarn e2e      # adds accounts to the running system, and blocks them at the end
 ```
 
 After a change of the API, in C# or in the database, write its description again with `UPDATE_API=1 dotnet test --solution Studio.slnx`, then run

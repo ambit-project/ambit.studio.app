@@ -74,7 +74,7 @@ export const todayQuery = (person: string) =>
 		},
 	});
 
-function useRefresh() {
+export function useRefresh() {
 	const queryClient = useQueryClient();
 	return () => queryClient.invalidateQueries({ queryKey: ACTIONS });
 }

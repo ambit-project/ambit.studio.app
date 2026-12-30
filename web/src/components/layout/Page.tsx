@@ -19,7 +19,11 @@ type Props = {
 export function Page({ title, before, beside, actions, narrow, card, children }: Props) {
 	return (
 		<main
-			className={cn("grid gap-4 px-4 py-4.5 md:px-6", narrow && "max-w-7xl", card && "max-w-280")}
+			className={cn(
+				"grid grid-cols-1 gap-4 px-4 py-4.5 md:px-6",
+				narrow && "max-w-7xl",
+				card && "max-w-280",
+			)}
 		>
 			<div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
 				<div className="flex min-w-0 flex-wrap items-center gap-x-3.5 gap-y-1">

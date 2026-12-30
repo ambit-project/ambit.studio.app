@@ -33,6 +33,10 @@
 	/* Type, corners and parts */
 	--color-focus: oklch(0.62 0.15 65);
 	--color-chart: var(--color-primary);
+	/* Parts of one bar, next to each other in this order. Also told apart by people who do not see all colours. */
+	--color-chart-call: oklch(0.48 0.13 255);
+	--color-chart-email: oklch(0.7 0.15 65);
+	--color-chart-meeting: oklch(0.62 0.12 165);
 	--font-family:
 		"Urbanist Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 	--font-family-display: var(--font-family);

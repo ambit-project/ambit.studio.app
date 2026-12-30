@@ -1,5 +1,6 @@
 import { useRouter } from "@tanstack/react-router";
 import {
+	Activity,
 	Banknote,
 	Building2,
 	CalendarClock,
@@ -26,6 +27,7 @@ const PAGES = [
 	{ to: "/leads", route: "/_app/leads/", icon: Handshake },
 	{ to: "/calendar", route: "/_app/calendar", icon: CalendarDays },
 	{ to: "/sales-report", route: "/_app/sales-report", icon: ChartColumn },
+	{ to: "/sales-activity", route: "/_app/sales-activity", icon: Activity },
 	{ to: "/projects", route: "/_app/projects/", icon: FolderKanban },
 	{ to: "/renewals", route: "/_app/renewals", icon: CalendarClock },
 	{ to: "/clients", route: "/_app/clients", icon: Contact },
