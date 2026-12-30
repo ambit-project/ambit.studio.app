@@ -1,6 +1,7 @@
-# Local plans, rules and agent files, never published
+# Local plans, rules and agent files, never published. Only the skills are for everybody
 /plans/
-/.claude/
+/.claude/*
+!/.claude/skills/
 /CLAUDE.md
 /CLAUDE.local.md
 
