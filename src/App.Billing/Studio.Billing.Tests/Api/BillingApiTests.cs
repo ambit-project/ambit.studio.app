@@ -17,8 +17,9 @@ public sealed class BillingApiTests(TestDatabase database) : IAsyncLifetime
     {
         using var accountant = await ServiceClient.StartAsync(_service, "billing", database, "accountant");
         await accountant.AssertEverythingAnswersAsync(
-            13,
-            ("client-statement", $"?clientId={Guid.CreateVersion7()}&currencyCode=PLN")
+            16,
+            ("client-statement", $"?clientId={Guid.CreateVersion7()}&currencyCode=PLN"),
+            ("payment-preview", $"?clientId={Guid.CreateVersion7()}&currencyCode=PLN&amount=10.5")
         );
     }
 

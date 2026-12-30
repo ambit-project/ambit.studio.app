@@ -3332,6 +3332,95 @@
         }
       }
     },
+    "/api/billing/payment-preview": {
+      "get": {
+        "operationId": "billing_payment_preview",
+        "tags": [
+          "billing"
+        ],
+        "summary": "Function billing_app.payment_preview",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingPaymentPreviewResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not correct",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Try again in a moment",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "clientId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "currencyCode",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "amount",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "number",
+              "format": "decimal"
+            }
+          }
+        ]
+      }
+    },
     "/api/billing/payment-withdraw": {
       "post": {
         "operationId": "billing_payment_withdraw",
@@ -3526,7 +3615,8 @@
                 "withdrawnAt",
                 "withdrawnReason",
                 "createdByName",
-                "createdAt"
+                "createdAt",
+                "status"
               ]
             }
           },
@@ -3664,6 +3754,31 @@
               "type": "string",
               "format": "date-time"
             }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 10
+            }
+          },
+          {
+            "name": "statusIn",
+            "in": "query",
+            "description": "Any of the values, at most 100, with commas between.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "description": "A part of: clientName, title.",
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            }
           }
         ]
       }
@@ -3745,6 +3860,83 @@
             "schema": {
               "type": "string",
               "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/api/billing/payments-count": {
+      "get": {
+        "operationId": "billing_payments_count",
+        "tags": [
+          "billing"
+        ],
+        "summary": "Function billing_app.payments_count",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingPaymentsCountResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not correct",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Try again in a moment",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string"
             }
           }
         ]
@@ -5895,6 +6087,72 @@
           "id"
         ]
       },
+      "BillingPaymentPreviewRow": {
+        "type": "object",
+        "properties": {
+          "invoiceId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "number": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "dueOn": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "unpaid": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "decimal"
+          },
+          "covers": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "decimal"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "invoiceId",
+          "number",
+          "dueOn",
+          "unpaid",
+          "covers"
+        ]
+      },
+      "BillingPaymentPreviewResult": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BillingPaymentPreviewRow"
+            }
+          },
+          "hasMore": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "items",
+          "hasMore"
+        ]
+      },
       "BillingPaymentWithdrawRequest": {
         "type": "object",
         "properties": {
@@ -6007,6 +6265,13 @@
               "null"
             ],
             "format": "int64"
+          },
+          "status": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 10
           }
         },
         "additionalProperties": false,
@@ -6022,7 +6287,8 @@
           "withdrawnReason",
           "createdByName",
           "createdAt",
-          "rowVersion"
+          "rowVersion",
+          "status"
         ]
       },
       "BillingPaymentsPage": {
@@ -6049,6 +6315,41 @@
           "items",
           "hasMore",
           "next"
+        ]
+      },
+      "BillingPaymentsCountRow": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "total"
+        ]
+      },
+      "BillingPaymentsCountResult": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BillingPaymentsCountRow"
+            }
+          },
+          "hasMore": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "items",
+          "hasMore"
         ]
       },
       "BillingReceivablesRow": {

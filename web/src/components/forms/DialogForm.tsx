@@ -37,6 +37,8 @@ type Props<Name extends string> = {
 	error: unknown;
 	/** Something more important than the error, in its place. */
 	notice?: ReactNode;
+	/** What follows from the values, below the fields. */
+	below?: (values: Record<Name, string>) => ReactNode;
 	/** Rejects when the API refuses. */
 	onSave: (values: Record<Name, string>) => Promise<unknown>;
 };
@@ -48,6 +50,7 @@ export function DialogForm<Name extends string>({
 	submit,
 	error,
 	notice,
+	below,
 	onSave,
 }: Props<Name>) {
 	const element = useRef<HTMLFormElement>(null);
@@ -126,6 +129,11 @@ export function DialogForm<Name extends string>({
 						}
 					</form.Subscribe>
 				))}
+				{below && (
+					<form.Subscribe selector={({ values }) => values}>
+						{(values) => below(values as Record<Name, string>)}
+					</form.Subscribe>
+				)}
 			</DialogBody>
 			<form.Subscribe selector={(state) => state.isSubmitting}>
 				{(saving) => <DialogButtons saving={saving} submit={submit} />}

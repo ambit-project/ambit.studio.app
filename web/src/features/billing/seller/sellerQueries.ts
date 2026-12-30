@@ -2,7 +2,7 @@ import { queryOptions, useMutation, useQueryClient } from "@tanstack/react-query
 import { billingSellerChange, billingSellersList } from "#/api/generated/billing/endpoints";
 import type { BillingSellerChangeRequest } from "#/api/generated/billing/models";
 import { BILLING } from "#/api/queryKeys";
-import { useRefreshBilling } from "#/features/billing/charges/chargeQueries";
+import { useRefreshBilling } from "#/features/billing/useRefreshBilling";
 
 /** Our own company, or null before somebody enters it. */
 export const sellerQuery = queryOptions({

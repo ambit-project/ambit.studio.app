@@ -4,6 +4,7 @@ import type { BillingInvoicesRow } from "#/api/generated/billing/models";
 import { DetailRow } from "#/components/data/DetailRow";
 import { Section } from "#/components/layout/Section";
 import { dayText } from "#/components/moments/days";
+import { AccountLink } from "#/features/billing/account/AccountLink";
 import { correctionsQuery } from "#/features/billing/invoice/oneInvoiceQueries";
 import { InvoiceLink } from "#/features/billing/invoices/InvoiceList";
 import { isCorrection } from "#/features/billing/invoices/statuses";
@@ -19,7 +20,9 @@ export function InvoiceDetails({ invoice }: { invoice: BillingInvoicesRow }) {
 	return (
 		<Section title="Details">
 			<dl className="grid gap-2">
-				<DetailRow name="Client">{invoice.clientName}</DetailRow>
+				<DetailRow name="Client">
+					<AccountLink {...invoice} />
+				</DetailRow>
 				{isCorrection(invoice) ? (
 					<>
 						<DetailRow name="Corrects">

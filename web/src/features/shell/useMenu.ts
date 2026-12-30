@@ -1,5 +1,6 @@
 import { useRouter } from "@tanstack/react-router";
 import {
+	Banknote,
 	Building2,
 	CalendarClock,
 	CalendarDays,
@@ -11,6 +12,7 @@ import {
 	House,
 	type LucideIcon,
 	ReceiptText,
+	Scale,
 	UserCog,
 } from "lucide-react";
 import { useMe } from "#/features/auth/authQueries";
@@ -27,6 +29,8 @@ const PAGES = [
 	{ to: "/clients", route: "/_app/clients", icon: Contact },
 	{ to: "/to-invoice", route: "/_app/to-invoice", icon: FileClock },
 	{ to: "/invoices", route: "/_app/invoices/", icon: ReceiptText },
+	{ to: "/payments", route: "/_app/payments", icon: Banknote },
+	{ to: "/receivables", route: "/_app/receivables/", icon: Scale },
 	{ to: "/accounts", route: "/_app/accounts", icon: UserCog },
 ] as const;
 

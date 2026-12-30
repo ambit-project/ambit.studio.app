@@ -20,4 +20,5 @@ export const BillingPaymentsListSort = {
   withdrawnReason: 'withdrawnReason',
   createdByName: 'createdByName',
   createdAt: 'createdAt',
+  status: 'status',
 } as const;

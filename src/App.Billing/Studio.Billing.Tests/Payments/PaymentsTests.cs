@@ -127,6 +127,69 @@ public sealed class PaymentsTests(TestDatabase database) : IAsyncLifetime
     }
 
     [Theory]
+    [InlineData("10")]
+    [InlineData("100")]
+    [InlineData("100.01")]
+    [InlineData("149.5")]
+    [InlineData("400")]
+    public async Task ThePreviewSaysWhatThePaymentThenDoes(string amount)
+    {
+        // Issued later, due earlier.
+        await _ola.AddInvoiceAsync(_client, 70m);
+        await _ola.Billing.CallAsync(
+            "billing_app.client_payment_days_set",
+            ("client_id", _client),
+            ("payment_days", 3)
+        );
+        await _ola.AddInvoiceAsync(_client, 100m);
+        await _ola.AddInvoiceAsync(_client, 50m);
+        await _ola.AddInvoiceAsync(_client, 30m, "EUR");
+        await _ola.PayAsync(_client, 20m);
+        var before = await _ola.Billing.OneAsync(Paid);
+        var preview = await _ola.Billing.OneAsync(
+            $"""
+            select string_agg(number || ' ' || trim_scale(covers), ', ' order by number)
+            from billing_app.payment_preview('{_client}', 'PLN', {amount})
+            """
+        );
+
+        await _ola.Admin.ExecuteAsync(
+            $"create temporary table earlier as select id, paid from billing_app.invoices where client_id = '{_client}'"
+        );
+        await _ola.PayAsync(_client, decimal.Parse(amount, System.Globalization.CultureInfo.InvariantCulture));
+
+        Assert.NotEqual(before, await _ola.Billing.OneAsync(Paid));
+        Assert.Equal(
+            preview,
+            await _ola.Admin.OneAsync(
+                """
+                select string_agg(i.number || ' ' || trim_scale(i.paid - e.paid), ', ' order by i.number)
+                from billing_app.invoices i join earlier e using (id) where i.paid > e.paid
+                """
+            )
+        );
+    }
+
+    private string Paid => $"select sum(paid)::text from billing_app.invoices where client_id = '{_client}'";
+
+    [Fact]
+    public async Task TheListAndItsCountFindTheSame()
+    {
+        var name = $"50% {_client}";
+        await _ola.ChangeClientAsync(_client, 2, name, "DE");
+        await WithdrawAsync(await _ola.PayAsync(_client, 10m));
+        await _ola.PayAsync(_client, 20m);
+
+        Assert.Equal("2", await CountAsync($"p_q => '{name}'"));
+        Assert.Equal("1", await CountAsync($"p_q => '{_client}', p_status => 'received'"));
+        Assert.Equal("1", await CountAsync($"p_q => '{_client}', p_status => 'withdrawn'"));
+        Assert.Equal("0", await CountAsync($"p_q => '5%{_client}'"));
+
+        Task<string> CountAsync(string filter) =>
+            _ola.Billing.OneAsync($"select total::text from billing_app.payments_count({filter})");
+    }
+
+    [Theory]
     [InlineData("U1075", "received_on", 1, 1, "PLN")]
     [InlineData("U1076", "amount", 0, 0, "PLN")]
     [InlineData("U1076", "amount", 0, 0.001, "PLN")]

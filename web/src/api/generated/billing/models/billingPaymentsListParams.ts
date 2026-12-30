@@ -45,4 +45,13 @@ export type BillingPaymentsListParams = {
   createdAtFrom?: string;
   /** Before this. */
   createdAtTo?: string;
+  /** @maxLength 10 */
+  status?: string;
+  /** Any of the values, at most 100, with commas between. */
+  statusIn?: string;
+  /**
+   * A part of: clientName, title.
+   * @maxLength 100
+   */
+  q?: string;
 };

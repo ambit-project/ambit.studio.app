@@ -1,4 +1,4 @@
-import { queryOptions, useMutation, useQueryClient } from "@tanstack/react-query";
+import { queryOptions, useMutation } from "@tanstack/react-query";
 import { allPages } from "#/api/allPages";
 import {
 	billingChargeRestore,
@@ -8,6 +8,7 @@ import {
 } from "#/api/generated/billing/endpoints";
 import type { BillingDraftsPrepareRequest } from "#/api/generated/billing/models";
 import { BILLING } from "#/api/queryKeys";
+import { useRefreshBilling } from "#/features/billing/useRefreshBilling";
 
 export type ChargeView = "waiting" | "skipped";
 
@@ -20,12 +21,6 @@ export const chargesQuery = (status: ChargeView) =>
 				billingChargesList({ status, sort: "clientName", pageSize: 200, after }, { signal }),
 			),
 	});
-
-/** What is on an invoice does not wait, and the other way round, so all of it is read again. */
-export function useRefreshBilling() {
-	const queryClient = useQueryClient();
-	return () => queryClient.invalidateQueries({ queryKey: BILLING });
-}
 
 export function usePrepareDrafts() {
 	return useMutation({

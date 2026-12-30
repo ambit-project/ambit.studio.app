@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { Page } from "#/components/layout/Page";
 import { Panel } from "#/components/layout/Panel";
 import { useCan, useMe } from "#/features/auth/authQueries";
+import { BillingNumbers } from "#/features/home/BillingNumbers";
 import { DeliveryNumbers } from "#/features/home/DeliveryNumbers";
 import { Numbers } from "#/features/home/Numbers";
 
@@ -14,12 +15,15 @@ type Props = {
 	sales: ReactNode;
 	/** What waits for somebody who works on projects. */
 	delivery: ReactNode;
+	/** What waits for somebody who makes invoices. */
+	billing: ReactNode;
 };
 
-export function HomePage({ pages, sales, delivery }: Props) {
+export function HomePage({ pages, sales, delivery, billing }: Props) {
 	const { name } = useMe();
 	const sells = useCan("leads.manage");
 	const delivers = useCan("projects.manage");
+	const invoices = useCan("billing.manage");
 	return (
 		<Page title={`Hello, ${name}`} card>
 			{sells && (
@@ -34,7 +38,13 @@ export function HomePage({ pages, sales, delivery }: Props) {
 					{delivery}
 				</>
 			)}
-			{sells || delivers ? null : pages.length === 0 ? (
+			{invoices && (
+				<>
+					<BillingNumbers />
+					{billing}
+				</>
+			)}
+			{sells || delivers || invoices ? null : pages.length === 0 ? (
 				<Panel>
 					<p>There is no page for your role yet.</p>
 				</Panel>

@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 
-/** The text after a short pause in typing. */
-export function usePaused(text: string) {
-	const [paused, setPaused] = useState(text);
+/** The value after a short pause in typing. */
+export function usePaused<T extends string | number | null>(value: T) {
+	const [paused, setPaused] = useState(value);
 	useEffect(() => {
-		const pause = setTimeout(() => setPaused(text), 250);
+		const pause = setTimeout(() => setPaused(value), 250);
 		return () => clearTimeout(pause);
-	}, [text]);
+	}, [value]);
 	return paused;
 }

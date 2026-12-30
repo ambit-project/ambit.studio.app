@@ -34,4 +34,9 @@ export interface BillingPaymentsRow {
   createdAt: string;
   /** @nullable */
   rowVersion: number | null;
+  /**
+     * @maxLength 10
+     * @nullable
+     */
+  status: string | null;
 }

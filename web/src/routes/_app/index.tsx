@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { DueActivities } from "#/features/activities/lists/DueActivities";
+import { LateClients } from "#/features/billing/receivables/LateClients";
 import { HomePage } from "#/features/home/HomePage";
 import { WaitingLeads } from "#/features/leads/list/WaitingLeads";
 import { MyProjects } from "#/features/projects/list/MyProjects";
@@ -27,6 +28,7 @@ export const Route = createFileRoute("/_app/")({
 						<MyProjects />
 					</>
 				}
+				billing={<LateClients />}
 			/>
 		);
 	},

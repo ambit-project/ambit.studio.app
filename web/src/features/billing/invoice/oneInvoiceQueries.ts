@@ -21,7 +21,7 @@ import type {
 } from "#/api/generated/billing/models";
 import { newId } from "#/api/newId";
 import { BILLING } from "#/api/queryKeys";
-import { useRefreshBilling } from "#/features/billing/charges/chargeQueries";
+import { useRefreshBilling } from "#/features/billing/useRefreshBilling";
 
 export const invoiceQuery = (id: string) =>
 	queryOptions({

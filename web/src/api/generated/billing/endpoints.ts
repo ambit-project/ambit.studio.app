@@ -45,8 +45,12 @@ import type {
   BillingInvoicesRow,
   BillingPaymentAddRequest,
   BillingPaymentAddResult,
+  BillingPaymentPreviewParams,
+  BillingPaymentPreviewResult,
   BillingPaymentWithdrawRequest,
   BillingPaymentWithdrawResult,
+  BillingPaymentsCountParams,
+  BillingPaymentsCountResult,
   BillingPaymentsListParams,
   BillingPaymentsPage,
   BillingPaymentsRow,
@@ -725,6 +729,37 @@ export const billingPaymentAdd = async (billingPaymentAddRequest: BillingPayment
 
 
 
+export const getBillingPaymentPreviewUrl = (params: BillingPaymentPreviewParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/billing/payment-preview?${stringifiedParams}` : `/api/billing/payment-preview`
+}
+
+/**
+ * @summary Function billing_app.payment_preview
+ */
+export const billingPaymentPreview = async (params: BillingPaymentPreviewParams, options?: Parameters<typeof request>[1]): Promise<BillingPaymentPreviewResult> => {
+
+  return request<BillingPaymentPreviewResult>(getBillingPaymentPreviewUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
 export const getBillingPaymentWithdrawUrl = () => {
 
 
@@ -792,6 +827,37 @@ export const getBillingPaymentsGetUrl = (id: string,) => {
 export const billingPaymentsGet = async (id: string, options?: Parameters<typeof request>[1]): Promise<BillingPaymentsRow> => {
 
   return request<BillingPaymentsRow>(getBillingPaymentsGetUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getBillingPaymentsCountUrl = (params?: BillingPaymentsCountParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/billing/payments-count?${stringifiedParams}` : `/api/billing/payments-count`
+}
+
+/**
+ * @summary Function billing_app.payments_count
+ */
+export const billingPaymentsCount = async (params?: BillingPaymentsCountParams, options?: Parameters<typeof request>[1]): Promise<BillingPaymentsCountResult> => {
+
+  return request<BillingPaymentsCountResult>(getBillingPaymentsCountUrl(params),
   {
     ...options,
     method: 'GET'
