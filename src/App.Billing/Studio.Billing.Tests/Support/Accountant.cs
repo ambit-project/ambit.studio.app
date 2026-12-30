@@ -31,7 +31,7 @@ public sealed class Accountant : IAsyncDisposable
         await admin.ExecuteAsync(
             """
             insert into billing.sellers (name, tax_id, address, bank_account)
-            values ('Studio', '5260250274', 'Long Street 1', '61109010140000071219812874') on conflict do nothing
+            values ('Studio', '0009001001', 'Long Street 1', '61109010140000071219812874') on conflict do nothing
             """
         );
         return new Accountant(database, billing, admin);

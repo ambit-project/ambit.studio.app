@@ -94,7 +94,7 @@ for (const [device, size] of DEVICES) {
 		await expect(page.getByRole("button", { name: "Next" })).toBeVisible();
 		await check(page, `${device}-invoices`);
 		await page.getByRole("button", { name: "Our company" }).click();
-		await expect(page.getByLabel("Tax number (NIP)")).toHaveValue("5260250274");
+		await expect(page.getByLabel("Tax number (NIP)")).toHaveValue("0009001001");
 		await check(page, `${device}-seller`);
 		await page.keyboard.press("Escape");
 

@@ -49,7 +49,7 @@ internal sealed class InvoicesSeed(DateTime now) : ISeedStep
             await database.ExecuteAsync(
                 """
                 call billing_app.seller_change(
-                    p_name => 'Studio Example', p_tax_id => '5260250274', p_address => 'Long Street 1, 00-001 Warsaw',
+                    p_name => 'Studio Example', p_tax_id => '0009001001', p_address => 'Long Street 1, 00-001 Warsaw',
                     p_bank_account => 'PL61 1090 1014 0000 0712 1981 2874', p_row_version => null)
                 """,
                 new { }
