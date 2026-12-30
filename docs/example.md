@@ -35,8 +35,8 @@ sequenceDiagram
     participant D as PostgreSQL
     B->>G: request with the session cookie
     G->>D: is there a session with this hash?
-    G->>S: the same request, with the hash instead of the cookie
-    S->>D: who is it, and what may they do?
+    G->>S: the same request with the hash instead of the cookie
+    S->>D: who is it and what may they do?
     S-->>B: answer
 ```
 
