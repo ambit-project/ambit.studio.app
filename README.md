@@ -172,6 +172,25 @@ yarn e2e      # adds accounts to the running system, and blocks them at the end
 After a change of the API, in C# or in the database, write its description again with `UPDATE_API=1 dotnet test --solution Studio.slnx`, then run
 `yarn api:gen`.
 
+## For Claude Code
+
+The repository has a [skill](.claude/skills/postgres-procedures-views/SKILL.md) that teaches Claude Code to write tables, procedures and views
+the way this project does. Open Claude Code in the repository, and it finds the skill by itself. Then ask for something from the table to
+the client, for example:
+
+> Let a sales person pin one note of a company, so it is always first. Do it from the database to the generated client, with tests.
+
+To use it in your own project, copy the folder:
+
+```bash
+git clone --depth 1 https://github.com/ambit-project/ambit.studio.app /tmp/ambit-studio
+mkdir -p .claude/skills
+cp -r /tmp/ambit-studio/.claude/skills/postgres-procedures-views .claude/skills/
+```
+
+It comes with [a small area to copy](.claude/skills/postgres-procedures-views/templates/README.md): a table with a policy, procedures, a view and the
+history of changes. Its database works alone, and a test in this repository installs and uses it.
+
 ## License
 
 [MIT](LICENSE)
