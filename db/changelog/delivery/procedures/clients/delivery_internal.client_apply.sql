@@ -12,6 +12,7 @@ as $$
     insert into delivery.clients as c (id, name, is_active, version)
     values (p_client_id, p_name, p_is_active, p_version)
     on conflict (id) do update set name = excluded.name, is_active = excluded.is_active, version = excluded.version
+    -- This is what makes repeating safe. Without a newer version the conflict changes nothing.
     where c.version < excluded.version
 $$;
 

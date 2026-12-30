@@ -12,6 +12,8 @@ declare
     v_activity crm.activities;
     v_row_version bigint;
 begin
+    -- xmin is the transaction that wrote this version of the row, so it changes with every update by itself. It has no direct cast
+    -- to a number. The lock holds until the end of the transaction, so nobody can change the row after this check.
     select a.xmin::text::bigint into v_row_version from crm.activities as a where a.id = p_id for update;
     if not found then
         raise exception 'This activity does not exist.' using errcode = 'U1405';

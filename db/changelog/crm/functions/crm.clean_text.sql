@@ -13,6 +13,7 @@ as $$
 declare
     v_value text := nullif(btrim(p_value), '');
 begin
+    -- The column means nothing to PostgreSQL here. It tells the form which field to mark.
     if v_value is null and p_missing is not null then
         raise exception '%', p_missing using errcode = 'U1001', column = p_column;
     end if;

@@ -24,6 +24,7 @@ as $$
                sum(l.estimated_value) as won_value
         from asked as q
         join crm.leads as l
+          -- The column stays as it is and the limits are converted, so the index on closed_at can be used.
           on l.closed_at >= make_date(q.year - 1, 11, 1)::timestamp at time zone 'Europe/Warsaw'
          and l.closed_at < make_date(q.year + 1, 1, 1)::timestamp at time zone 'Europe/Warsaw'
         where l.stage = 'won' and l.currency_code = p_currency
@@ -43,6 +44,7 @@ as $$
     ), compared as (
         select m.*,
                lag(m.won_value) over by_month as previous_value,
+               -- Each year is a partition, so the sum starts again in January.
                sum(m.won_value) over (partition by extract(year from m.month) order by m.month) as year_to_date,
                avg(m.won_value) over (by_month rows between 2 preceding and current row) as average_3_months
         from months as m

@@ -18,6 +18,7 @@ begin
     if v_lead.closed_at is null then
         raise exception 'This lead is open.' using errcode = 'U1914';
     end if;
+    -- The last change of a closed lead is always the closing, so where it came from is where it returns.
     select h.from_stage into v_stage
     from crm.lead_stage_history as h
     where h.lead_id = p_id

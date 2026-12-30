@@ -17,11 +17,13 @@ declare
     v_actor_id uuid := auth_internal.actor_id();
 begin
     if tg_op = 'UPDATE' then
+        -- Takes the row apart into columns, keeps those with a different value, and puts them together again: once old, once new.
         select coalesce(jsonb_object_agg(key, value), '{}'), coalesce(jsonb_object_agg(key, v_after -> key), '{}')
         into v_before, v_after
         from jsonb_each(v_before)
         where value is distinct from v_after -> key;
 
+        -- Only columns without history have changed.
         if v_after = '{}' then
             return null;
         end if;

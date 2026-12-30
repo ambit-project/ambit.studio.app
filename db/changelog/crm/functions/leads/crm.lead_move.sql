@@ -13,7 +13,9 @@ declare
 begin
     update crm.leads
     set stage = p_stage,
+        -- Without a reason it clears the old one, when a lost lead is opened again.
         lost_reason = p_lost_reason,
+        -- Null for an open stage, because the case has no else.
         closed_at = case when p_stage in ('won', 'lost') then now() end
     where id = p_lead.id;
     insert into crm.lead_stage_history (lead_id, from_stage, to_stage, actor_id)

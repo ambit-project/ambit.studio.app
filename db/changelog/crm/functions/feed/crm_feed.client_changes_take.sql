@@ -15,6 +15,7 @@ as $$
     update crm.client_changes as c
     set taken_at = now()
     where c.id in (
+        -- SKIP LOCKED passes over the rows that another copy is just taking, instead of waiting for them.
         select w.id from crm.client_changes as w where w.taken_at is null order by w.id limit p_limit for update skip locked
     )
     returning c.client_id, c.version, c.name::text, c.is_active

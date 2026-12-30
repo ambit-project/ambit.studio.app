@@ -19,6 +19,7 @@ declare
 begin
     perform crm.check_sales_person(v_assignee_id, 'assignee_id');
 
+    -- Not from RETURNING, for the same reason as in lead_create.
     p_id := uuidv7();
     insert into crm.activities (id, kind, title, assignee_id, company_id, lead_id, starts_at, ends_at)
     values (p_id, p_kind, v_title, v_assignee_id, v_company_id, p_lead_id, p_starts_at, p_ends_at);

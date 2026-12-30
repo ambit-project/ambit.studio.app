@@ -9,10 +9,12 @@ create or replace function delivery_app.clients_search(p_text text, p_limit inte
     language plpgsql
     stable
     security definer
+    -- A new plan for each phrase: the choice of the trigram index depends on what is in it.
     set plan_cache_mode = force_custom_plan
     set search_path = pg_catalog, pg_temp
 as $$
 declare
+    -- Puts a backslash before % and _, so they are not wildcards.
     v_pattern text := '%' || regexp_replace(btrim(p_text), '([\\%_])', '\\\1', 'g') || '%';
 begin
     return query

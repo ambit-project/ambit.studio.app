@@ -12,6 +12,8 @@ declare
     v_user auth.users;
     v_row_version bigint;
 begin
+    -- xmin is the transaction that wrote this version of the row, so it changes with every update by itself. It has no direct cast
+    -- to a number. The lock holds until the end of the transaction, so nobody can change the row after this check.
     select u.xmin::text::bigint into v_row_version from auth.users as u where u.id = p_id for update;
     if not found then
         raise exception 'This account does not exist.' using errcode = 'U1401';

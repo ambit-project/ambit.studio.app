@@ -12,6 +12,8 @@ declare
     v_row crm.companies;
     v_row_version bigint;
 begin
+    -- xmin is the transaction that wrote this version of the row, so it changes with every update by itself. It has no direct cast
+    -- to a number. The lock holds until the end of the transaction, so nobody can change the row after this check.
     select t.xmin::text::bigint into v_row_version from crm.companies as t where t.id = p_id for update;
     if not found then
         raise exception 'This company does not exist.' using errcode = 'U1403';

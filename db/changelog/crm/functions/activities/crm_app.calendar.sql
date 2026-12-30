@@ -19,6 +19,7 @@ as $$
     from crm.activities as a
     left join crm.companies as c on c.id = a.company_id
     left join auth_internal.people as p on p.id = a.assignee_id
+    -- Starts before the end of the last day and ends after the start of the first one, so what lasts longer is here too.
     where a.starts_at < (least(p_to, p_from + 366) + 1)::timestamp at time zone 'Europe/Warsaw'
       and coalesce(a.ends_at, a.starts_at) >= p_from::timestamp at time zone 'Europe/Warsaw'
       and (p_user_id is null or a.assignee_id = p_user_id)

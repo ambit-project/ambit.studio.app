@@ -9,6 +9,7 @@ create or replace function auth_internal.actor_id() returns uuid
     stable
     set search_path = pg_catalog, pg_temp
 as $$
+    -- Set by the service at the start of each transaction. Without the setting it is null and not an error, because of "true".
     select nullif(current_setting('app.actor_id', true), '')::uuid
 $$;
 

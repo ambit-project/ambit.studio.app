@@ -36,6 +36,7 @@ begin
         country_code = p_country_code, industry_code = p_industry_code, size_code = p_size_code,
         client_version = client_version + case when client_since is not null and name <> v_name then 1 else 0 end
     where id = p_id;
+    -- Only when the version has just grown, so a company that is not a client, or a client with the same name, sends nothing.
     insert into crm.client_changes (client_id, version, name, is_active)
     select c.id, c.client_version, c.name, true
     from crm.companies as c

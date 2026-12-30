@@ -73,6 +73,9 @@ Look at the files on <http://localhost:7516/rustfs/console/>, as `studio` with t
 There is no C# for companies or leads. A view, a function or a procedure in the schema `crm_app` is an address of the API, and the client
 of the front end is generated from the same catalog. A change of a procedure needs only a migration.
 
+[Logic in PostgreSQL](docs/logic-in-postgresql.md) explains the SQL line by line: locks and versions, row-level security, the history of
+changes, the sales report. It also compares this way of building with EF Core and JPA, and says what it costs.
+
 ## From one service to the other
 
 Winning the first lead of a company makes it a client. The same transaction writes the change to `crm.client_changes`. Delivery looks
