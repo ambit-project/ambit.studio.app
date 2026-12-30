@@ -53,6 +53,16 @@ public sealed class SalesReportTests(TestDatabase database) : IAsyncLifetime
             months[..5]
         );
         Assert.Equal("02 7777", (await ReportAsync(2025, "trim_scale(won_value)", "EUR"))[1]);
+        // The report leads to a list with these filters.
+        Assert.Equal(
+            "2",
+            await _anna.Crm.OneAsync(
+                """
+                select total::text from crm_app.leads_count(p_stage => 'won', p_currency_code => 'PLN',
+                    p_closed_at_from => '2025-04-01 00:00+02', p_closed_at_to => '2025-05-01 00:00+02')
+                """
+            )
+        );
     }
 
     [Fact]

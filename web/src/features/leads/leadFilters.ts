@@ -13,6 +13,13 @@ export const leadFilters = z.object({
 		.enum(Object.keys(STAGES) as [Stage, ...Stage[]])
 		.optional()
 		.catch(undefined),
+	/** Only on the list, where the sales report leads. A month in Poland, e.g. 2026-12. */
+	closed: z
+		.string()
+		.regex(/^20\d\d-(0[1-9]|1[0-2])$/)
+		.optional()
+		.catch(undefined),
+	currency: z.enum(["PLN", "EUR", "USD"]).optional().catch(undefined),
 	sort: z
 		.enum(["title", "companyName", "ownerName", "nextStepAt", "createdAt"])
 		.optional()

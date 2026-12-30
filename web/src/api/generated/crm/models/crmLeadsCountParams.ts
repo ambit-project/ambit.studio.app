@@ -9,4 +9,7 @@ export type CrmLeadsCountParams = {
   q?: string;
   ownerId?: string;
   stage?: string;
+  currencyCode?: string;
+  closedAtFrom?: string;
+  closedAtTo?: string;
 };

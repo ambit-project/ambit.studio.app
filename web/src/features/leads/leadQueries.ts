@@ -21,12 +21,23 @@ import type {
 } from "#/api/generated/crm/models";
 import { newId } from "#/api/newId";
 import { ACTIVITIES, COMPANIES, LEADS } from "#/api/queryKeys";
+import { monthRange } from "#/components/data/months";
 import { PAGE_SIZE } from "#/components/lists/Paging";
 import type { TotalQuery } from "#/components/lists/useTotal";
 import { type LeadFilters, orderOf } from "#/features/leads/leadFilters";
 import type { Stage } from "#/features/leads/stages";
 
-const toParams = ({ search, owner, stage }: LeadFilters) => ({ q: search, ownerId: owner, stage });
+function toParams({ search, owner, stage, closed, currency }: LeadFilters) {
+	const range = closed ? monthRange(closed) : undefined;
+	return {
+		q: search,
+		ownerId: owner,
+		stage,
+		currencyCode: currency,
+		closedAtFrom: range?.from,
+		closedAtTo: range?.to,
+	};
+}
 
 export function leadsQuery(filters: LeadFilters) {
 	const params = { ...toParams(filters), ...orderOf(filters), page: filters.page };

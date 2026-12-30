@@ -12,10 +12,16 @@ type Column = {
 	sort?: { sorted: Sorted; onSort: () => void };
 };
 
-type Props = { label: string; head: (string | Column)[]; children: ReactNode };
+type Props = {
+	label: string;
+	head: (string | Column)[];
+	/** A row with sums. */
+	foot?: ReactNode;
+	children: ReactNode;
+};
 
 /** A dense table with a head in the colour of the theme. On a phone the screen shows cards instead. */
-export function Table({ label, head, children }: Props) {
+export function Table({ label, head, foot, children }: Props) {
 	return (
 		<table
 			aria-label={label}
@@ -41,6 +47,7 @@ export function Table({ label, head, children }: Props) {
 				</tr>
 			</thead>
 			<tbody>{children}</tbody>
+			{foot && <tfoot className="border-t border-line font-semibold">{foot}</tfoot>}
 		</table>
 	);
 }

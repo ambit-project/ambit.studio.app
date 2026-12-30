@@ -1,7 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
-import { Columns3, List } from "lucide-react";
+import { Columns3, List, X } from "lucide-react";
 import { salesPeopleQuery } from "#/api/peopleQueries";
 import { DataState } from "#/components/data/DataState";
+import { monthAndYear } from "#/components/data/months";
 import { Page } from "#/components/layout/Page";
 import { Panel } from "#/components/layout/Panel";
 import { EmptyList } from "#/components/lists/EmptyList";
@@ -9,6 +10,7 @@ import { FilterSelect } from "#/components/lists/FilterSelect";
 import { Paging } from "#/components/lists/Paging";
 import { SearchField } from "#/components/lists/SearchField";
 import { ViewSwitch } from "#/components/lists/ViewSwitch";
+import { Button } from "#/components/ui/button";
 import { useCan } from "#/features/auth/authQueries";
 import { LeadBoard } from "#/features/leads/board/LeadBoard";
 import { NewLeadDialog } from "#/features/leads/forms/LeadDialogs";
@@ -58,6 +60,18 @@ export function LeadsPage({ filters, onFilter }: Props) {
 							onChange={(stage) => onFilter({ stage: stage as LeadFilters["stage"] })}
 						/>
 					)}
+					{isList && (filters.closed || filters.currency) && (
+						<Button
+							variant="outline"
+							onClick={() => onFilter({ closed: undefined, currency: undefined })}
+						>
+							<span className="sr-only">Remove the filter: </span>
+							{[filters.closed && `Closed in ${monthAndYear(filters.closed)}`, filters.currency]
+								.filter(Boolean)
+								.join(", ")}
+							<X aria-hidden />
+						</Button>
+					)}
 				</search>
 				<ViewSwitch
 					views={[
@@ -92,11 +106,21 @@ function LeadsList({ filters, onFilter }: Props) {
 			empty={
 				<EmptyList
 					page={filters.page}
-					filtered={Boolean(filters.search || filters.owner || filters.stage)}
+					filtered={Boolean(
+						filters.search || filters.owner || filters.stage || filters.closed || filters.currency,
+					)}
 					noMatch="No leads match these filters."
 					nothing="There are no leads yet."
 					onFirstPage={() => onFilter({ page: undefined })}
-					onClear={() => onFilter({ search: undefined, owner: undefined, stage: undefined })}
+					onClear={() =>
+						onFilter({
+							search: undefined,
+							owner: undefined,
+							stage: undefined,
+							closed: undefined,
+							currency: undefined,
+						})
+					}
 				/>
 			}
 		>

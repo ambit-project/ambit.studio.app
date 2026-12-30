@@ -3,7 +3,14 @@ import { leadFilters, orderOf, sortChange, sortedBy } from "#/features/leads/lea
 
 test("a damaged address opens the board without what is wrong", () => {
 	expect(
-		leadFilters.parse({ view: "map", owner: "me", stage: "sold", sort: "secret", search: "wood" }),
+		leadFilters.parse({
+			view: "map",
+			owner: "me",
+			stage: "sold",
+			closed: "2026-13",
+			sort: "secret",
+			search: "wood",
+		}),
 	).toEqual({ search: "wood" });
 });
 
