@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.Net.Http.Headers;
+using Studio.Gateway.Http;
 using Studio.Gateway.Sessions;
 using Studio.Shared.Sessions;
 using Yarp.ReverseProxy.Configuration;
@@ -37,10 +38,12 @@ internal static class ProxySetup
                 .ValidateDataAnnotations()
                 .ValidateOnStart();
             var services = builder.Configuration.Get<ServicesOptions>() ?? new ServicesOptions();
+            string[] names = ["crm", "delivery", "billing"];
+            var isDescriptionShown = ApiDescription.IsShown(builder.Configuration, builder.Environment);
             builder
                 .Services.AddReverseProxy()
                 .LoadFromMemory(
-                    [RouteTo("crm"), RouteTo("delivery"), RouteTo("billing")],
+                    [.. names.Select(RouteTo), .. isDescriptionShown ? names.Select(RouteToDescription) : []],
                     [
                         Cluster("crm", services.Crm),
                         Cluster("delivery", services.Delivery),
@@ -79,6 +82,14 @@ internal static class ProxySetup
             ClusterId = service,
             Match = new RouteMatch { Path = $"/api/{service}/{{**rest}}" },
             AuthorizationPolicy = "default",
+        };
+
+    private static RouteConfig RouteToDescription(string service) =>
+        new()
+        {
+            RouteId = $"{service}-description",
+            ClusterId = service,
+            Match = new RouteMatch { Path = $"/openapi/{service}.json" },
         };
 
     private static ClusterConfig Cluster(string service, string address) =>

@@ -2,6 +2,7 @@
     <!-- The only way in from outside: sessions, accounts and the way to the services. -->
     <ItemGroup>
         <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+        <PackageReference Include="Scalar.AspNetCore" />
         <PackageReference Include="Yarp.ReverseProxy" />
         <ProjectReference Include="../../Shared/App.Files/App.Files.csproj" />
         <ProjectReference Include="../../Shared/Studio.Shared/Studio.Shared.csproj" />

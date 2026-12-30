@@ -112,6 +112,9 @@ Only Docker is needed.
 Then open <http://localhost:7510> and sign in as `admin` with the password `app512`. After `--seed` the page
 <http://localhost:7510/quicklogin> signs in as any of the sample people with one click.
 
+<http://localhost:7510/scalar> shows the API of all the services, made with [Scalar](https://github.com/scalar/scalar). Requests sent from there
+use your session, so sign in first, for example as one of the sample people. The administrator has only accounts, and gets 403 from the CRM.
+
 Everybody has the same password, because this is a demonstration. To change it, or the ports, copy `infrastructure/.env.example` to
 `infrastructure/.env`.
 

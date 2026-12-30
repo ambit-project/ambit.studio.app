@@ -1,3 +1,5 @@
+using Scalar.AspNetCore;
+
 namespace Studio.Gateway.Http;
 
 internal static class SecurityHeaders
@@ -19,7 +21,13 @@ internal static class SecurityHeaders
                         {
                             var context = (HttpContext)state;
                             var headers = context.Response.Headers;
-                            headers.ContentSecurityPolicy = OnlyOurOwn;
+                            headers.ContentSecurityPolicy = context.Items.TryGetValue(
+                                ScalarOptions.NonceHttpContextItemKey,
+                                out var nonce
+                            )
+                                // The page with the description of the API has a script inside. Only that one may run.
+                                ? $"{OnlyOurOwn}; script-src 'self' 'nonce-{nonce}'"
+                                : OnlyOurOwn;
                             headers.XContentTypeOptions = "nosniff";
                             headers["Referrer-Policy"] = "same-origin";
                             // An endpoint says it by itself only for a file that never changes.

@@ -1,6 +1,5 @@
 using App.SqlContract;
 using Microsoft.AspNetCore.Builder;
-using Microsoft.Extensions.Hosting;
 using Studio.Shared.Sessions;
 
 namespace Studio.Shared.Http;
@@ -28,12 +27,9 @@ public static class ServiceApi
         public void MapServiceApi(string service, string permission)
         {
             app.MapSqlContract().RequirePermission(permission);
-            // The gateway passes on only /api, so nobody from outside gets here.
+            // Nobody from outside gets to these two. The gateway passes on /api, and the description only when it is told to.
             app.MapSqlContractReload("/internal/sql-contract/reload");
-            if (app.Environment.IsDevelopment())
-            {
-                app.MapSqlContractDescription($"/openapi/{service}.json");
-            }
+            app.MapSqlContractDescription($"/openapi/{service}.json");
         }
     }
 }
