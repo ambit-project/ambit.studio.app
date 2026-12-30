@@ -106,7 +106,7 @@ public sealed class ListTests(Shop shop) : IAsyncLifetime
             for (var i = 0; i < 9; i++)
             {
                 object more = i % 3 == 0 ? new { } : new { availableFrom = $"2026-01-0{(i % 2) + 1}" };
-                await service.AddProductAsync($"c{i}", "Cursor", Math.Floor(i / 4m), more);
+                await service.AddProductAsync($"c{i}", "Cursor", 1 + Math.Floor(i / 4m), more);
             }
         }
         var whole = await service.CodesAsync($"q=cursor&{sort}");
