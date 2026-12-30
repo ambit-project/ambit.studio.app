@@ -1423,7 +1423,8 @@
                 "industryCode",
                 "industryName",
                 "sizeCode",
-                "sizeName"
+                "sizeName",
+                "logoKey"
               ]
             }
           },
@@ -1608,6 +1609,22 @@
           },
           {
             "name": "sizeNameIn",
+            "in": "query",
+            "description": "Any of the values, at most 100, with commas between.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "logoKey",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "logoKeyIn",
             "in": "query",
             "description": "Any of the values, at most 100, with commas between.",
             "schema": {
@@ -2305,6 +2322,90 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/CrmCompanyCreateRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/crm/company-logo-remove": {
+      "post": {
+        "operationId": "crm_company_logo_remove",
+        "tags": [
+          "crm"
+        ],
+        "summary": "Procedure crm_app.company_logo_remove",
+        "responses": {
+          "204": {
+            "description": "Done"
+          },
+          "400": {
+            "description": "The request is not correct",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "In conflict with the current state",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Try again in a moment",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CrmCompanyLogoRemoveRequest"
               }
             }
           }
@@ -7345,7 +7446,8 @@
                 "status",
                 "lostReason",
                 "sentAt",
-                "createdAt"
+                "createdAt",
+                "pdfStatus"
               ]
             }
           },
@@ -7562,6 +7664,22 @@
             "schema": {
               "type": "string",
               "format": "date-time"
+            }
+          },
+          {
+            "name": "pdfStatus",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 20
+            }
+          },
+          {
+            "name": "pdfStatusIn",
+            "in": "query",
+            "description": "Any of the values, at most 100, with commas between.",
+            "schema": {
+              "type": "string"
             }
           },
           {
@@ -9225,6 +9343,13 @@
               "null"
             ],
             "format": "int64"
+          },
+          "logoKey": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
           }
         },
         "additionalProperties": false,
@@ -9243,7 +9368,8 @@
           "industryName",
           "sizeCode",
           "sizeName",
-          "rowVersion"
+          "rowVersion",
+          "logoKey"
         ]
       },
       "CrmCompaniesPage": {
@@ -9551,6 +9677,22 @@
         "additionalProperties": false,
         "required": [
           "id"
+        ]
+      },
+      "CrmCompanyLogoRemoveRequest": {
+        "type": "object",
+        "properties": {
+          "companyId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "companyId"
         ]
       },
       "CrmCompanySizesRow": {
@@ -11618,6 +11760,19 @@
               "null"
             ],
             "format": "int64"
+          },
+          "pdfStatus": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 20
+          },
+          "pdfError": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "additionalProperties": false,
@@ -11638,7 +11793,9 @@
           "lostReason",
           "sentAt",
           "createdAt",
-          "rowVersion"
+          "rowVersion",
+          "pdfStatus",
+          "pdfError"
         ]
       },
       "CrmOffersPage": {

@@ -35,7 +35,7 @@ public sealed class PermissionsTests(TestDatabase database) : IAsyncLifetime
             """
         );
 
-        Assert.Equal(32, procedures.Count);
+        Assert.Equal(33, procedures.Count);
         foreach (var procedure in procedures)
         {
             await delivery.Crm.AssertRefusedAsync("U1300", procedure);

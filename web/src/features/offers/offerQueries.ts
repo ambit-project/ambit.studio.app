@@ -63,6 +63,9 @@ export const offerQuery = (id: string) =>
 	queryOptions({
 		queryKey: [...OFFERS, "one", id],
 		queryFn: ({ signal }) => crmOffersGet(id, { signal }),
+		// Until the PDF is ready. It takes a few seconds, or much longer when the worker has to try again.
+		refetchInterval: ({ state }) =>
+			state.data?.pdfStatus === "preparing" && (state.dataUpdateCount < 30 ? 1000 : 10_000),
 	});
 
 export const linesQuery = (offerId: string) =>

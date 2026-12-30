@@ -42,4 +42,11 @@ export interface CrmOffersRow {
   createdAt: string;
   /** @nullable */
   rowVersion: number | null;
+  /**
+     * @maxLength 20
+     * @nullable
+     */
+  pdfStatus: string | null;
+  /** @nullable */
+  pdfError: string | null;
 }

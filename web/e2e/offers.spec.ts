@@ -4,6 +4,7 @@ import { act } from "./clients";
 import { addLead } from "./newLead";
 import { addOffer, addOfferLine } from "./newOffer";
 import { openAs } from "./people";
+import { pictureFile } from "./pictureFile";
 
 const SALES = /^Sales Companies/;
 
@@ -100,6 +101,46 @@ test("a change of somebody else is not lost, and what was typed stays", async ({
 
 	await page.getByRole("button", { name: "History" }).click();
 	await expect(page.getByRole("list", { name: "Changes" })).toContainText("Too expensive");
+});
+
+test("an approved offer is a PDF with the logo of the company", async ({ browser }) => {
+	test.setTimeout(60_000);
+	const page = await openAs(browser, SALES, "/companies");
+	await addLead(page);
+	const lead = page.url();
+	const details = page.getByRole("region", { name: "Details" });
+	await details.getByRole("link", { name: /^E2E/ }).click();
+	await page.getByRole("button", { name: "Add logo" }).click();
+	const form = page.getByRole("dialog", { name: "Add logo" });
+	await form.getByRole("button", { name: "Save logo" }).click();
+	await expect(form.getByLabel("Logo")).toHaveAccessibleDescription(/Choose a file\./);
+	await form.getByLabel("Logo").setInputFiles(await pictureFile(page));
+	await expect(form.getByText("This is how it will look.")).toBeVisible();
+	await check(page, "company-logo");
+	await form.getByRole("button", { name: "Save logo" }).click();
+	await expect(form).toHaveCount(0);
+	const logo = page.locator('img[src^="/api/crm/company-logos/"]');
+	await expect.poll(() => logo.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(600);
+
+	await page.goto(lead);
+	const number = await addOffer(page);
+	await addOfferLine(page, "Pages", "1000");
+	await expect(details.getByText("PDF")).toHaveCount(0);
+	await page.getByRole("button", { name: "Approve" }).click();
+	const link = details.getByRole("link", { name: "Download PDF" });
+	await expect(link).toBeVisible({ timeout: 20_000 });
+	await check(page, "offer-pdf");
+	const download = page.waitForEvent("download");
+	await link.click();
+	expect((await download).suggestedFilename()).toBe(`${number}.pdf`);
+	await (await download).saveAs(`test-results/${test.info().project.name}-offer.pdf`);
+
+	await page.getByRole("button", { name: "Back to draft" }).click();
+	await expect(link).toHaveCount(0);
+	await details.getByRole("link", { name: /^E2E/ }).click();
+	await page.getByRole("button", { name: "Remove logo" }).click();
+	await expect(logo).toHaveCount(0);
+	await expect(page.getByRole("button", { name: "Add logo" })).toBeVisible();
 });
 
 test("a draft can be deleted", async ({ browser }) => {

@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
     <!-- Companies, leads, activities and clients. -->
     <ItemGroup>
+        <ProjectReference Include="../../Shared/App.Files/App.Files.csproj" />
         <ProjectReference Include="../../Shared/Studio.Shared/Studio.Shared.csproj" />
     </ItemGroup>
 </Project>

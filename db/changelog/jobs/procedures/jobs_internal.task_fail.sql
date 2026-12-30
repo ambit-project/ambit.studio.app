@@ -2,10 +2,13 @@
 
 --changeset studio:procedure-jobs-internal-task-fail runOnChange:true splitStatements:false stripComments:false
 --comment: The attempt did not work. The next one starts after 30 seconds, then 2, 8 and 32 minutes. After the last one the task stays
---comment: as failed. Does nothing when the attempt is already over.
+--comment: as failed, and also at once when another attempt would end in the same way. Does nothing when the attempt is over.
 set local role app_owner;
 
-create or replace procedure jobs_internal.task_fail(p_run_id uuid, p_error_code text, p_error text)
+-- The earlier one, without the last parameter, would stay next to this one.
+drop procedure if exists jobs_internal.task_fail(uuid, text, text);
+
+create or replace procedure jobs_internal.task_fail(p_run_id uuid, p_error_code text, p_error text, p_is_final boolean default false)
     language plpgsql
     security definer
     set search_path = pg_catalog, pg_temp
@@ -23,7 +26,7 @@ begin
         return;
     end if;
     update jobs.tasks as t
-    set status = case when t.attempts < t.max_attempts then 'waiting' else 'failed' end, due_at = v_next, send_at = v_next
+    set status = case when t.attempts < t.max_attempts and not p_is_final then 'waiting' else 'failed' end, due_at = v_next, send_at = v_next
     where t.id = v_task_id;
 end
 $$;

@@ -71,7 +71,7 @@ services:
     command: ["update"]
     restart: "no"
 
-  # Keeps files, for now the pictures of people. Speaks S3.
+  # Keeps files: pictures of people, logos of companies and offers as PDF. Speaks S3.
   rustfs:
     image: rustfs/rustfs:1.1.0
     environment:
@@ -161,11 +161,16 @@ services:
 
   crm:
     <<: *service
+    depends_on:
+      liquibase:
+        condition: service_completed_successfully
+      files-bucket:
+        condition: service_completed_successfully
     build:
       context: ..
       target: crm
     environment:
-      <<: *service-environment
+      <<: [*service-environment, *files-environment]
       DB_PASSWORD: *password
 
   delivery:
@@ -194,17 +199,37 @@ services:
         condition: service_completed_successfully
       rabbitmq:
         condition: service_healthy
+      files-bucket:
+        condition: service_completed_successfully
     build:
       context: ..
       target: jobs
+    networks: [default, pdf]
     # Longer than it needs to put the present tasks away.
     stop_grace_period: 20s
     environment:
-      <<: *service-environment
+      <<: [*service-environment, *files-environment]
       DB_PASSWORD: *password
+      PDF_URL: http://pdf:8080
       RABBITMQ_HOST: rabbitmq
       RABBITMQ_USER: studio
       RABBITMQ_PASSWORD: *password
+
+  # Draws PDF for the worker. It has no passwords, no way out to the internet, and keeps nothing.
+  pdf:
+    build:
+      context: ..
+      target: pdf
+    environment:
+      # It wants to write next to the program, which is read only here.
+      DOTNET_EnableDiagnostics: "0"
+    networks: [pdf]
+    read_only: true
+    tmpfs: ["/tmp:size=64m"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 768m
+    restart: unless-stopped
 
   # Adds sample data, then exits. Runs only when asked: ./start.sh --seed
   seed:
@@ -233,6 +258,10 @@ services:
     ports:
       - "127.0.0.1:${TELEMETRY_PORT:-7512}:18888"
     restart: unless-stopped
+
+networks:
+  pdf:
+    internal: true
 
 volumes:
   files_data:

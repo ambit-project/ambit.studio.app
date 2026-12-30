@@ -22,6 +22,7 @@ import { useCan } from "#/features/auth/authQueries";
 import { OfferContent } from "#/features/offers/OfferContent";
 import { OfferHistory } from "#/features/offers/OfferHistory";
 import { OfferMark } from "#/features/offers/OfferMark";
+import { OfferPdf } from "#/features/offers/OfferPdf";
 import { offerQuery } from "#/features/offers/offerQueries";
 import { type Step, stepsOf } from "#/features/offers/statuses";
 import { useOfferSteps } from "#/features/offers/useOfferSteps";
@@ -110,6 +111,11 @@ function Details({ offer }: { offer: CrmOffersRow }) {
 				<DetailRow name="Valid until">
 					<time dateTime={offer.validUntil}>{dayText(offer.validUntil)}</time>
 				</DetailRow>
+				{offer.pdfStatus && (
+					<DetailRow name="PDF">
+						<OfferPdf offer={offer} />
+					</DetailRow>
+				)}
 				{offer.sentAt && (
 					<DetailRow name="Sent">
 						<time dateTime={offer.sentAt} className="font-mono text-xs">

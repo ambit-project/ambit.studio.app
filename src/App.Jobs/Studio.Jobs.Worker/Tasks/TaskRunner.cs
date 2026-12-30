@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using App.Files;
 using Npgsql;
 using Studio.Jobs.Worker.Messaging;
 
@@ -38,7 +39,8 @@ public sealed partial class TaskRunner(TaskStore store, IEnumerable<ITaskHandler
             // Not the message of the error, which may quote somebody's data.
             LogFailed(message.TaskId, task.Kind, code, exception.GetType().Name, exception.StackTrace);
             Activity.Current?.SetStatus(ActivityStatusCode.Error, code);
-            await store.FailAsync(task.RunId, code, description, stoppingToken);
+            var isFinal = exception is TaskFailedException { IsFinal: true };
+            await store.FailAsync(task.RunId, code, description, isFinal, stoppingToken);
         }
     }
 
@@ -50,6 +52,7 @@ public sealed partial class TaskRunner(TaskStore store, IEnumerable<ITaskHandler
         exception switch
         {
             TaskFailedException known => (known.Code, known.Message),
+            FilesUnavailableException => ("files_unavailable", "The storage of files did not answer."),
             _ when isTooSlow => ("too_slow", $"It was not done in {Limit.TotalMinutes} minutes."),
             PostgresException refusal => ($"database_{refusal.SqlState}", "The database refused the result."),
             NpgsqlException => ("database_unavailable", "The database did not answer."),

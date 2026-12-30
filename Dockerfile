@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# One file for all services: docker build --target gateway | crm | delivery | billing | jobs | seed
+# One file for all services: docker build --target gateway | crm | delivery | billing | jobs | pdf | seed
 FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 WORKDIR /src
 COPY global.json Directory.Build.props Directory.Packages.props ./
@@ -11,10 +11,11 @@ COPY src/App.Crm/Studio.Crm.Api/Studio.Crm.Api.csproj src/App.Crm/Studio.Crm.Api
 COPY src/App.Delivery/Studio.Delivery.Api/Studio.Delivery.Api.csproj src/App.Delivery/Studio.Delivery.Api/
 COPY src/App.Billing/Studio.Billing.Api/Studio.Billing.Api.csproj src/App.Billing/Studio.Billing.Api/
 COPY src/App.Jobs/Studio.Jobs.Worker/Studio.Jobs.Worker.csproj src/App.Jobs/Studio.Jobs.Worker/
+COPY src/App.Pdf/Studio.Pdf/Studio.Pdf.csproj src/App.Pdf/Studio.Pdf/
 COPY src/Seed/Studio.Seed/Studio.Seed.csproj src/Seed/Studio.Seed/
-RUN for project in App.Gateway/Studio.Gateway App.Crm/Studio.Crm.Api App.Delivery/Studio.Delivery.Api App.Billing/Studio.Billing.Api App.Jobs/Studio.Jobs.Worker Seed/Studio.Seed; do dotnet restore src/$project || exit 1; done
+RUN for project in App.Gateway/Studio.Gateway App.Crm/Studio.Crm.Api App.Delivery/Studio.Delivery.Api App.Billing/Studio.Billing.Api App.Jobs/Studio.Jobs.Worker App.Pdf/Studio.Pdf Seed/Studio.Seed; do dotnet restore src/$project || exit 1; done
 COPY src/ src/
-RUN for project in App.Gateway/Studio.Gateway App.Crm/Studio.Crm.Api App.Delivery/Studio.Delivery.Api App.Billing/Studio.Billing.Api App.Jobs/Studio.Jobs.Worker Seed/Studio.Seed; do \
+RUN for project in App.Gateway/Studio.Gateway App.Crm/Studio.Crm.Api App.Delivery/Studio.Delivery.Api App.Billing/Studio.Billing.Api App.Jobs/Studio.Jobs.Worker App.Pdf/Studio.Pdf Seed/Studio.Seed; do \
         dotnet publish src/$project -c Release --no-restore -o /out/$(basename $project) /p:UseAppHost=false || exit 1; \
     done
 
@@ -55,6 +56,25 @@ ENTRYPOINT ["dotnet", "Studio.Billing.Api.dll"]
 FROM runtime AS jobs
 COPY --from=build /out/Studio.Jobs.Worker .
 ENTRYPOINT ["dotnet", "Studio.Jobs.Worker.dll"]
+
+# Draws PDF from HTML: https://github.com/nforst/fagus, under MIT or Apache 2.0.
+FROM scratch AS fagus-amd64
+ADD --chmod=755 --checksum=sha256:cc6d340086f45ad13d7b1f2d6a1dbce5aa8d73ea8b2537a50cef400373a87f01 \
+    https://github.com/nforst/fagus/releases/download/v1.5.1/fagus-x86_64-unknown-linux-musl /fagus
+
+FROM scratch AS fagus-arm64
+ADD --chmod=755 --checksum=sha256:053142c370ada09d04254e5ea436d14ca552130ac1919d1f2358a6c2480a6a9b \
+    https://github.com/nforst/fagus/releases/download/v1.5.1/fagus-aarch64-unknown-linux-musl /fagus
+
+# Alone, because the tests take it from here too.
+FROM fagus-${TARGETARCH} AS fagus
+ADD --chmod=644 --checksum=sha256:cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30 \
+    https://raw.githubusercontent.com/nforst/fagus/v1.5.1/LICENSE-APACHE /fagus-LICENSE
+
+FROM runtime AS pdf
+COPY --from=fagus /fagus /fagus-LICENSE /usr/local/bin/
+COPY --from=build /out/Studio.Pdf .
+ENTRYPOINT ["dotnet", "Studio.Pdf.dll"]
 
 # Adds sample data and exits.
 FROM runtime AS seed

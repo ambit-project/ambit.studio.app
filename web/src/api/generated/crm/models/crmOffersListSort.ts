@@ -25,4 +25,5 @@ export const CrmOffersListSort = {
   lostReason: 'lostReason',
   sentAt: 'sentAt',
   createdAt: 'createdAt',
+  pdfStatus: 'pdfStatus',
 } as const;

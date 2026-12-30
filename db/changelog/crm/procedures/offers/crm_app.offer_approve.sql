@@ -1,7 +1,7 @@
 --liquibase formatted sql
 
 --changeset studio:procedure-crm-app-offer-approve runOnChange:true splitStatements:false stripComments:false
---comment: The offer is ready for the client. This sends nothing.
+--comment: The offer is ready for the client, and its PDF is being drawn. This sends nothing.
 set local role app_owner;
 
 create or replace procedure crm_app.offer_approve(
@@ -22,6 +22,7 @@ begin
     end if;
     perform crm.offer_valid_check(v_offer);
     p_row_version := crm.offer_move(p_id, 'approved');
+    perform crm.offer_document_order(v_offer);
 end
 $$;
 

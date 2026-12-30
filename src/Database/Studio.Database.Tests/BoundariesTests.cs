@@ -42,10 +42,11 @@ public sealed partial class BoundariesTests
     [Theory]
     [InlineData("App.Gateway", "auth_internal")]
     [InlineData("Shared/Studio.Shared", "auth_internal")]
-    [InlineData("App.Crm", "crm_app")]
+    [InlineData("App.Crm", "crm_app", "crm_internal")]
     [InlineData("App.Delivery", "delivery_app", "delivery_internal", "crm_feed")]
     [InlineData("App.Billing", "billing_app", "billing_internal", "crm_feed", "delivery_feed")]
-    [InlineData("App.Jobs", "jobs_internal")]
+    // The worker reads what to draw, and says that it is done.
+    [InlineData("App.Jobs", "jobs_internal", "crm_internal")]
     public void AServiceNamesOnlyItsSchemas(string folder, params string[] schemas)
     {
         var files = Directory
@@ -74,8 +75,8 @@ public sealed partial class BoundariesTests
                 match.Groups["area"].Value != area
                 && match.Groups["schema"].Value != "auth_internal"
                 && match.Value != "audit.log_change"
-                // How another area orders work in the background, in its own transaction.
-                && match.Value != "jobs.task_enqueue"
+                // How another area orders work in the background, in its own transaction, and learns that it was given up.
+                && match.Value is not ("jobs.task_enqueue" or "jobs.task_error")
                 // The history of its own rows. Its view joins the table, so row-level security hides the rest.
                 && !(
                     match.Value == "audit.change_log"

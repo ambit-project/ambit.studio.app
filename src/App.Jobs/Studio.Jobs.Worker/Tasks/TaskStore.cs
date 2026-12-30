@@ -63,14 +63,21 @@ public sealed class TaskStore(NpgsqlDataSource db)
             cancellationToken
         );
 
-    public Task FailAsync(Guid runId, string code, string description, CancellationToken cancellationToken) =>
+    public Task FailAsync(
+        Guid runId,
+        string code,
+        string description,
+        bool isFinal,
+        CancellationToken cancellationToken
+    ) =>
         ExecuteAsync(
-            "call jobs_internal.task_fail(@runId, @code, @description)",
+            "call jobs_internal.task_fail(@runId, @code, @description, @isFinal)",
             new
             {
                 runId,
                 code,
                 description,
+                isFinal,
             },
             cancellationToken
         );

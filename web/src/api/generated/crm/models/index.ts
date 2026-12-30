@@ -49,6 +49,7 @@ export * from './crmCompanyChangesRow.ts';
 export * from './crmCompanyChooseRequest.ts';
 export * from './crmCompanyCreateRequest.ts';
 export * from './crmCompanyCreateResult.ts';
+export * from './crmCompanyLogoRemoveRequest.ts';
 export * from './crmCompanySizesListParams.ts';
 export * from './crmCompanySizesListSort.ts';
 export * from './crmCompanySizesPage.ts';
