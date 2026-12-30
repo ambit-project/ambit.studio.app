@@ -10,6 +10,7 @@
   "crm.companies": ["address", "client_since", "country_code", "email", "industry_code", "name", "phone", "size_code", "tax_id"],
   "crm.contacts": ["company_id", "email", "name", "phone", "position"],
   "crm.leads": ["closed_at", "company_id", "currency_code", "estimated_value", "lost_reason", "owner_id", "stage", "title"],
+  "crm.sales_actions": ["activity_id", "comment", "company_id", "happened_at", "kind", "lead_id", "user_id"],
   "delivery.project_services": ["billing", "currency_code", "domain_name", "kind", "name", "net_price", "project_id", "renews_on", "status"],
   "delivery.projects": ["client_id", "code", "ends_on", "manager_id", "name", "starts_on", "status"]
 }

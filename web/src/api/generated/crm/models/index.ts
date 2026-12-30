@@ -5,6 +5,12 @@
  * OpenAPI spec version: 1
  */
 
+export * from './crmActionDeleteRequest.ts';
+export * from './crmActionLogRequest.ts';
+export * from './crmActionLogResult.ts';
+export * from './crmActionsByPersonParams.ts';
+export * from './crmActionsByPersonResult.ts';
+export * from './crmActionsByPersonRow.ts';
 export * from './crmActivitiesListParams.ts';
 export * from './crmActivitiesListSort.ts';
 export * from './crmActivitiesPage.ts';
@@ -29,6 +35,9 @@ export * from './crmCompaniesCountRow.ts';
 export * from './crmCompaniesListParams.ts';
 export * from './crmCompaniesListSort.ts';
 export * from './crmCompaniesPage.ts';
+export * from './crmCompaniesRecentParams.ts';
+export * from './crmCompaniesRecentResult.ts';
+export * from './crmCompaniesRecentRow.ts';
 export * from './crmCompaniesRow.ts';
 export * from './crmCompaniesSearchParams.ts';
 export * from './crmCompaniesSearchResult.ts';
@@ -37,6 +46,7 @@ export * from './crmCompanyChangesListParams.ts';
 export * from './crmCompanyChangesListSort.ts';
 export * from './crmCompanyChangesPage.ts';
 export * from './crmCompanyChangesRow.ts';
+export * from './crmCompanyChooseRequest.ts';
 export * from './crmCompanyCreateRequest.ts';
 export * from './crmCompanyCreateResult.ts';
 export * from './crmCompanySizesListParams.ts';
@@ -108,6 +118,10 @@ export * from './crmPeopleListParams.ts';
 export * from './crmPeopleListSort.ts';
 export * from './crmPeoplePage.ts';
 export * from './crmPeopleRow.ts';
+export * from './crmSalesActionsListParams.ts';
+export * from './crmSalesActionsListSort.ts';
+export * from './crmSalesActionsPage.ts';
+export * from './crmSalesActionsRow.ts';
 export * from './crmSalesByMonthParams.ts';
 export * from './crmSalesByMonthResult.ts';
 export * from './crmSalesByMonthRow.ts';

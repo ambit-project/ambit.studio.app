@@ -5,6 +5,11 @@
  * OpenAPI spec version: 1
  */
 import type {
+  CrmActionDeleteRequest,
+  CrmActionLogRequest,
+  CrmActionLogResult,
+  CrmActionsByPersonParams,
+  CrmActionsByPersonResult,
   CrmActivitiesListParams,
   CrmActivitiesPage,
   CrmActivitiesRow,
@@ -24,11 +29,14 @@ import type {
   CrmCompaniesCountResult,
   CrmCompaniesListParams,
   CrmCompaniesPage,
+  CrmCompaniesRecentParams,
+  CrmCompaniesRecentResult,
   CrmCompaniesRow,
   CrmCompaniesSearchParams,
   CrmCompaniesSearchResult,
   CrmCompanyChangesListParams,
   CrmCompanyChangesPage,
+  CrmCompanyChooseRequest,
   CrmCompanyCreateRequest,
   CrmCompanyCreateResult,
   CrmCompanySizesListParams,
@@ -83,6 +91,9 @@ import type {
   CrmPeopleListParams,
   CrmPeoplePage,
   CrmPeopleRow,
+  CrmSalesActionsListParams,
+  CrmSalesActionsPage,
+  CrmSalesActionsRow,
   CrmSalesByMonthParams,
   CrmSalesByMonthResult
 } from './models';
@@ -114,6 +125,81 @@ const jsonRequestOptions = <Method extends string>(method: Method, body: unknown
   headers: getHeaders({ 'Content-Type': 'application/json' }, headers),
   body: JSON.stringify(body),
 });
+
+export const getCrmActionDeleteUrl = () => {
+
+
+
+
+  return `/api/crm/action-delete`
+}
+
+/**
+ * @summary Procedure crm_app.action_delete
+ */
+export const crmActionDelete = async (crmActionDeleteRequest: CrmActionDeleteRequest, options?: Parameters<typeof request>[1]): Promise<void> => {
+
+  return request<void>(getCrmActionDeleteUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', crmActionDeleteRequest, options?.headers)
+  }
+);}
+
+
+
+export const getCrmActionLogUrl = () => {
+
+
+
+
+  return `/api/crm/action-log`
+}
+
+/**
+ * @summary Procedure crm_app.action_log
+ */
+export const crmActionLog = async (crmActionLogRequest: CrmActionLogRequest, options?: Parameters<typeof request>[1]): Promise<CrmActionLogResult> => {
+
+  return request<CrmActionLogResult>(getCrmActionLogUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', crmActionLogRequest, options?.headers)
+  }
+);}
+
+
+
+export const getCrmActionsByPersonUrl = (params: CrmActionsByPersonParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/crm/actions-by-person?${stringifiedParams}` : `/api/crm/actions-by-person`
+}
+
+/**
+ * @summary Function crm_app.actions_by_person
+ */
+export const crmActionsByPerson = async (params: CrmActionsByPersonParams, options?: Parameters<typeof request>[1]): Promise<CrmActionsByPersonResult> => {
+
+  return request<CrmActionsByPersonResult>(getCrmActionsByPersonUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
 
 export const getCrmActivitiesListUrl = (params?: CrmActivitiesListParams,) => {
   const normalizedParams = new URLSearchParams();
@@ -430,6 +516,37 @@ export const crmCompaniesCount = async (params?: CrmCompaniesCountParams, option
 
 
 
+export const getCrmCompaniesRecentUrl = (params?: CrmCompaniesRecentParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/crm/companies-recent?${stringifiedParams}` : `/api/crm/companies-recent`
+}
+
+/**
+ * @summary Function crm_app.companies_recent
+ */
+export const crmCompaniesRecent = async (params?: CrmCompaniesRecentParams, options?: Parameters<typeof request>[1]): Promise<CrmCompaniesRecentResult> => {
+
+  return request<CrmCompaniesRecentResult>(getCrmCompaniesRecentUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
 export const getCrmCompaniesSearchUrl = (params: CrmCompaniesSearchParams,) => {
   const normalizedParams = new URLSearchParams();
 
@@ -487,6 +604,28 @@ export const crmCompanyChangesList = async (params?: CrmCompanyChangesListParams
     method: 'GET'
 
 
+  }
+);}
+
+
+
+export const getCrmCompanyChooseUrl = () => {
+
+
+
+
+  return `/api/crm/company-choose`
+}
+
+/**
+ * @summary Procedure crm_app.company_choose
+ */
+export const crmCompanyChoose = async (crmCompanyChooseRequest: CrmCompanyChooseRequest, options?: Parameters<typeof request>[1]): Promise<void> => {
+
+  return request<void>(getCrmCompanyChooseUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', crmCompanyChooseRequest, options?.headers)
   }
 );}
 
@@ -1275,6 +1414,61 @@ export const getCrmPeopleGetUrl = (id: string,) => {
 export const crmPeopleGet = async (id: string, options?: Parameters<typeof request>[1]): Promise<CrmPeopleRow> => {
 
   return request<CrmPeopleRow>(getCrmPeopleGetUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getCrmSalesActionsListUrl = (params?: CrmSalesActionsListParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/crm/sales-actions?${stringifiedParams}` : `/api/crm/sales-actions`
+}
+
+/**
+ * @summary View crm_app.sales_actions
+ */
+export const crmSalesActionsList = async (params?: CrmSalesActionsListParams, options?: Parameters<typeof request>[1]): Promise<CrmSalesActionsPage> => {
+
+  return request<CrmSalesActionsPage>(getCrmSalesActionsListUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getCrmSalesActionsGetUrl = (id: string,) => {
+
+
+
+
+  return `/api/crm/sales-actions/${id}`
+}
+
+/**
+ * @summary View crm_app.sales_actions
+ */
+export const crmSalesActionsGet = async (id: string, options?: Parameters<typeof request>[1]): Promise<CrmSalesActionsRow> => {
+
+  return request<CrmSalesActionsRow>(getCrmSalesActionsGetUrl(id),
   {
     ...options,
     method: 'GET'

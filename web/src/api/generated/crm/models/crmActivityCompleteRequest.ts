@@ -10,4 +10,8 @@ export interface CrmActivityCompleteRequest {
   id: string | null;
   /** @nullable */
   rowVersion: number | null;
+  /** @nullable */
+  action?: string | null;
+  /** @nullable */
+  comment?: string | null;
 }

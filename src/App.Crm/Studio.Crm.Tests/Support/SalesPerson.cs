@@ -68,12 +68,27 @@ internal sealed class SalesPerson(Person person, NpgsqlConnection connection) : 
 
     public Task<string> StageAsync(Guid lead) => Crm.OneAsync($"select stage from crm_app.leads where id = '{lead}'");
 
+    public async Task CompleteAsync(Guid activity, params (string Name, object? Value)[] more) =>
+        await Crm.CallAsync(
+            "crm_app.activity_complete",
+            [("id", activity), ("row_version", await VersionAsync("activities", activity)), .. more]
+        );
+
+    public async Task<Guid> LogAsync(string kind, params (string Name, object? Value)[] more) =>
+        (Guid)(await Crm.CallAsync("crm_app.action_log", [("kind", kind), ("id", null), .. more]))["p_id"]!;
+
     public async Task<Guid> PlanAsync(DateTime start, params (string Name, object? Value)[] more) =>
         (Guid)
             (
                 await Crm.CallAsync(
                     "crm_app.activity_create",
-                    [("kind", "meeting"), ("title", "Meeting"), ("starts_at", start), ("id", null), .. more]
+                    [
+                        .. more.Any(argument => argument.Name == "kind") ? [] : new[] { ("kind", (object?)"meeting") },
+                        ("title", "Meeting"),
+                        ("starts_at", start),
+                        ("id", null),
+                        .. more,
+                    ]
                 )
             )["p_id"]!;
 }

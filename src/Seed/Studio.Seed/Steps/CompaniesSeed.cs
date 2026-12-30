@@ -231,6 +231,12 @@ internal sealed class CompaniesSeed(DateTime now) : ISeedStep
             );
             await database.ExecuteAsync("call crm_app.activity_complete(@id, @version)", new { id, version });
             await database.MoveToPastAsync("crm.activities", id, [created, start.AddMinutes(30)], "done_at");
+            // It happened then and not today.
+            var action = await database.OneAsync<Guid>(
+                "select id from crm_app.sales_actions where activity_id = @id",
+                new { id }
+            );
+            await database.MoveToPastAsync("crm.sales_actions", action, [start.AddMinutes(30)]);
         }
     }
 }
