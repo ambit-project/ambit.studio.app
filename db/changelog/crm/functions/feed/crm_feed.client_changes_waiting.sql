@@ -12,7 +12,7 @@ create or replace function crm_feed.client_changes_waiting() returns double prec
 as $$
     select coalesce(extract(epoch from now() - min(c.created_at)), 0)::double precision
     from crm.client_changes as c
-    where c.taken_at is null
+    where c.consumer = 'delivery' and c.taken_at is null
 $$;
 
 grant execute on function crm_feed.client_changes_waiting to studio_delivery;

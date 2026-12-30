@@ -26,6 +26,6 @@ as $$
       and u.is_active
 $$;
 
-grant execute on function auth_internal.session_find to studio_gateway, studio_crm, studio_delivery;
+grant execute on function auth_internal.session_find to studio_gateway, studio_crm, studio_delivery, studio_billing;
 
 reset role;

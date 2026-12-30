@@ -13,6 +13,7 @@ as $$
     select nullif(current_setting('app.actor_id', true), '')::uuid
 $$;
 
-grant execute on function auth_internal.actor_id to audit_owner, crm_owner, delivery_owner, studio_gateway, studio_crm, studio_delivery;
+grant execute on function auth_internal.actor_id to audit_owner, crm_owner, delivery_owner, billing_owner,
+    studio_gateway, studio_crm, studio_delivery, studio_billing;
 
 reset role;

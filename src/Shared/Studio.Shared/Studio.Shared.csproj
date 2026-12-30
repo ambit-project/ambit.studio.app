@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-    <!-- What the gateway and both services need: the database, sessions, errors, health checks, telemetry. It knows none of them. -->
+    <!-- What the gateway and the services need: the database, sessions, errors, health checks, telemetry, copying from one to another. It knows none of them. -->
     <ItemGroup>
         <ProjectReference Include="../App.SqlContract/App.SqlContract.csproj" />
         <FrameworkReference Include="Microsoft.AspNetCore.App" />

@@ -61,8 +61,8 @@ public sealed class ClientCopyTests(TestDatabase database) : IAsyncLifetime
         Task ChangeAsync(int version, string name) => admin.ExecuteAsync(Change(version, name));
 
         string Change(int version, string name) =>
-            $"insert into crm.client_changes (client_id, version, name, is_active, created_at) "
-            + $"values ('{id}', {version}, '{name}', true, now() - interval '2 minutes')";
+            $"insert into crm.client_changes (consumer, client_id, version, name, is_active, created_at) "
+            + $"values ('delivery', '{id}', {version}, '{name}', true, now() - interval '2 minutes')";
     }
 
     private async Task<string> ClientAsync(Guid id) =>

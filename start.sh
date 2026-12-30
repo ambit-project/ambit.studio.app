@@ -33,9 +33,10 @@ reload_api() {
 }
 
 start() {
-    compose up -d --build --wait postgres gateway crm delivery
+    compose up -d --build --wait postgres gateway crm delivery billing
     reload_api crm
     reload_api delivery
+    reload_api billing
     echo "Ready: http://localhost:$(compose port gateway 8080 | sed 's/.*://')/health/ready"
 }
 

@@ -13,4 +13,5 @@ export const AccountRole = {
   sales: 'sales',
   sales_manager: 'sales_manager',
   delivery: 'delivery',
+  accountant: 'accountant',
 } as const;

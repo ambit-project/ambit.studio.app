@@ -6,14 +6,14 @@ test("each sample person signs in with one click", async ({ page }) => {
 	await page.goto("/sign-in");
 	await page.getByRole("link", { name: "Choose a sample person instead" }).click();
 	const people = page.getByRole("main").getByRole("listitem");
-	await expect(people).toHaveCount(7);
-	for (let i = 0; i < 7; i++) {
+	await expect(people).toHaveCount(8);
+	for (let i = 0; i < 8; i++) {
 		const [name = ""] = (await people.nth(i).innerText()).split("\n");
 		await people.nth(i).getByRole("button").click();
 		await expect(page.getByRole("heading", { name: `Hello, ${name}` })).toBeVisible();
 		await page.getByRole("button", { name: "your account" }).click();
 		await page.getByRole("menuitem", { name: "Switch person" }).click();
-		await expect(people).toHaveCount(7);
+		await expect(people).toHaveCount(8);
 	}
 });
 

@@ -1,4 +1,8 @@
 <Solution>
+    <Folder Name="/App.Billing/">
+        <Project Path="src/App.Billing/Studio.Billing.Api/Studio.Billing.Api.csproj" />
+        <Project Path="src/App.Billing/Studio.Billing.Tests/Studio.Billing.Tests.csproj" />
+    </Folder>
     <Folder Name="/App.Crm/">
         <Project Path="src/App.Crm/Studio.Crm.Api/Studio.Crm.Api.csproj" />
         <Project Path="src/App.Crm/Studio.Crm.Tests/Studio.Crm.Tests.csproj" />

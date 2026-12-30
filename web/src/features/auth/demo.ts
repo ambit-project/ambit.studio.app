@@ -12,5 +12,6 @@ export const DEMO_PEOPLE = [
 	{ login: "piotr.zak", name: "Piotr Żak", role: "Sales, sees own leads" },
 	{ login: "kasia.wrona", name: "Kasia Wrona", role: "Sales, sees own leads" },
 	{ login: "tomek.sowa", name: "Tomek Sowa", role: "Delivery of projects" },
+	{ login: "ola.maj", name: "Ola Maj", role: "Invoices and payments" },
 	{ login: "marta.krol", name: "Marta Król", role: "Accounts of people" },
 ];

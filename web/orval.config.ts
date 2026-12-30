@@ -22,4 +22,5 @@ export default defineConfig({
 	gateway: clientOf("gateway"),
 	crm: clientOf("crm"),
 	delivery: clientOf("delivery"),
+	billing: clientOf("billing"),
 });

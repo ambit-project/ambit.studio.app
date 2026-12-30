@@ -1,7 +1,8 @@
 --liquibase formatted sql
 
 --changeset studio:procedure-crm-app-company-update runOnChange:true splitStatements:false stripComments:false
---comment: All fields together, as on the form. A client with a new name also gets it in delivery.
+--comment: All fields together, as on the form. What an invoice shows about a client also goes to the other
+--comment: services.
 set local role crm_owner;
 
 create or replace procedure crm_app.company_update(
@@ -20,6 +21,9 @@ declare
     v_email text := crm.clean_email(p_email);
     v_address text := crm.clean_text(p_address, 'address', 300);
     v_company crm.companies := crm.company_lock(p_id, p_row_version);
+    -- The phone, the industry and the size stay in the CRM.
+    v_is_other_client boolean := (v_company.name, v_company.tax_id, v_company.email, v_company.address, v_company.country_code)
+        is distinct from (v_name, v_tax_id, v_email, v_address, p_country_code);
 begin
     perform crm.check_company_codes(p_country_code, p_industry_code, p_size_code, v_company);
     if exists (select 1 from crm.companies as c where c.tax_id = v_tax_id and c.country_code = p_country_code and c.id <> p_id) then
@@ -34,13 +38,11 @@ begin
     update crm.companies
     set name = v_name, tax_id = v_tax_id, phone = v_phone, email = v_email, address = v_address,
         country_code = p_country_code, industry_code = p_industry_code, size_code = p_size_code,
-        client_version = client_version + case when client_since is not null and name <> v_name then 1 else 0 end
+        client_version = client_version + case when client_since is not null and v_is_other_client then 1 else 0 end
     where id = p_id;
-    -- Only when the version has just grown, so a company that is not a client, or a client with the same name, sends nothing.
-    insert into crm.client_changes (client_id, version, name, is_active)
-    select c.id, c.client_version, c.name, true
-    from crm.companies as c
-    where c.id = p_id and c.client_version > v_company.client_version;
+    if v_company.client_since is not null and v_is_other_client then
+        perform crm.client_changed(p_id);
+    end if;
 
     select c.xmin::text::bigint into p_row_version from crm.companies as c where c.id = p_id;
 end

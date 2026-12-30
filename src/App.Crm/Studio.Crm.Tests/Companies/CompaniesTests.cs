@@ -129,7 +129,7 @@ public sealed class CompaniesTests(TestDatabase database) : IAsyncLifetime
     }
 
     [Fact]
-    public async Task OnlyANewNameOfAClientGoesToDelivery()
+    public async Task OnlyWhatAnInvoiceShowsGoesToTheOtherServices()
     {
         var company = await _anna.AddCompanyAsync("Before");
         await RenameAsync("Still not a client", null);
@@ -139,9 +139,12 @@ public sealed class CompaniesTests(TestDatabase database) : IAsyncLifetime
 
         await using var admin = await database.OpenAsync("postgres");
         Assert.Equal(
-            ["1 Still not a client", "2 Client"],
+            ["1 Still not a client billing,delivery", "2 Client billing,delivery"],
             await admin.RowsAsync(
-                $"select version || ' ' || name from crm.client_changes where client_id = '{company}' order by version"
+                $"""
+                select version || ' ' || name || ' ' || string_agg(consumer, ',' order by consumer)
+                from crm.client_changes where client_id = '{company}' group by version, name order by version
+                """
             )
         );
 

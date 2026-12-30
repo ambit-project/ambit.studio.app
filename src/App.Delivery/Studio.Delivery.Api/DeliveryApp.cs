@@ -30,7 +30,7 @@ internal static class DeliveryApp
         builder.AddHttp();
         builder.AddServiceSessions();
         builder.AddServiceApi("delivery");
-        builder.AddClientCopy();
+        builder.AddClientFeed();
     }
 
     /// <summary>The order matters.</summary>

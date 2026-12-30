@@ -3,7 +3,7 @@ indent_style = space
 indent_size = 4
 max_line_length = 120
 
-[src/**/{App.SqlContract,Studio.Gateway,Studio.Crm.Api,Studio.Delivery.Api,Studio.Shared,Studio.Seed}/**.cs]
+[src/**/{App.SqlContract,Studio.Gateway,Studio.Crm.Api,Studio.Delivery.Api,Studio.Billing.Api,Studio.Shared,Studio.Seed}/**.cs]
 # Requests, answers and options are filled in and read by the framework.
 resharper_not_accessed_positional_property_global_highlighting = none
 resharper_not_accessed_positional_property_local_highlighting = none

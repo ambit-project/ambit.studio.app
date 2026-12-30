@@ -5,7 +5,7 @@ namespace Studio.SystemTests;
 
 public sealed class HealthTests(TestDatabase database)
 {
-    public static TheoryData<string> Services => [Programs.Gateway, Programs.Crm, Programs.Delivery];
+    public static TheoryData<string> Services => [Programs.Gateway, Programs.Crm, Programs.Delivery, Programs.Billing];
 
     [Theory]
     [MemberData(nameof(Services))]

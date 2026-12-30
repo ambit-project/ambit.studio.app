@@ -18,6 +18,11 @@ internal sealed class ServicesOptions
     [Required, Url]
     // ReSharper disable once AutoPropertyCanBeMadeGetOnly.Global - filled from the configuration.
     public string Delivery { get; init; } = "http://127.0.0.1:7514";
+
+    [ConfigurationKeyName("BILLING_URL")]
+    [Required, Url]
+    // ReSharper disable once AutoPropertyCanBeMadeGetOnly.Global - filled from the configuration.
+    public string Billing { get; init; } = "http://127.0.0.1:7517";
 }
 
 internal static class ProxySetup
@@ -35,8 +40,12 @@ internal static class ProxySetup
             builder
                 .Services.AddReverseProxy()
                 .LoadFromMemory(
-                    [RouteTo("crm"), RouteTo("delivery")],
-                    [Cluster("crm", services.Crm), Cluster("delivery", services.Delivery)]
+                    [RouteTo("crm"), RouteTo("delivery"), RouteTo("billing")],
+                    [
+                        Cluster("crm", services.Crm),
+                        Cluster("delivery", services.Delivery),
+                        Cluster("billing", services.Billing),
+                    ]
                 )
                 .AddTransforms(context => context.AddRequestTransform(SayWhoAsksAsync));
         }

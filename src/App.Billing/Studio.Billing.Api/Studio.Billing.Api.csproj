@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+    <!-- What clients have to pay for: clients taken from the CRM, and charges taken from delivery. -->
+    <ItemGroup>
+        <ProjectReference Include="../../Shared/Studio.Shared/Studio.Shared.csproj" />
+    </ItemGroup>
+</Project>

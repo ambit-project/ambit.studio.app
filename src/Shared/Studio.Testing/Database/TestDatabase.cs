@@ -102,6 +102,7 @@ public sealed class TestDatabase : IAsyncLifetime
             $"DB_GATEWAY_PASSWORD={Password}",
             $"DB_CRM_PASSWORD={Password}",
             $"DB_DELIVERY_PASSWORD={Password}",
+            $"DB_BILLING_PASSWORD={Password}",
             "bash",
             "/roles.sh",
         ]);

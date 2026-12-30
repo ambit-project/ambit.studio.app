@@ -50,9 +50,9 @@ The schemas say what is public:
 
 | Schema | What is there | Who can use it |
 |---|---|---|
-| `auth`, `crm`, `delivery` | tables and helper functions | only the owners of the schemas, never a service |
-| `crm_app`, `delivery_app` | views, functions and procedures that become endpoints | the service of that area |
-| `auth_internal`, `crm_feed`, `delivery_internal` | what one part gives another, without an endpoint | the roles named in a `grant` |
+| `auth`, `crm`, `delivery`, `billing` | tables and helper functions | only the owners of the schemas, never a service |
+| `crm_app`, `delivery_app`, `billing_app` | views, functions and procedures that become endpoints | the service of that area |
+| `auth_internal`, `crm_feed`, `delivery_feed`, `delivery_internal`, `billing_internal` | what one part gives another, without an endpoint | the roles named in a `grant` |
 | `audit` | the history of changes, written by a trigger | the owners read it in their views |
 
 A service signs in with a role that has no rights to tables. Even SQL that somebody managed to inject cannot run `delete from crm.leads`.
@@ -90,7 +90,7 @@ No procedure here uses `commit`. The service commits, so the whole operation suc
 
 ## Anatomy of a procedure
 
-Winning a lead closes it, makes its company a client, and tells delivery about the new client. This is the whole operation:
+Winning a lead closes it, makes its company a client, and tells the other services about the new client. This is the whole operation:
 
 Source: [`crm_app.lead_win.sql`](../db/changelog/crm/procedures/leads/crm_app.lead_win.sql)
 
@@ -117,23 +117,20 @@ begin
     p_row_version := crm.lead_move(v_lead, 'won');
 
     -- 4. The company becomes a client, but only the first time.
-    with became as (
-        update crm.companies
-        set client_since = now(), client_version = 1
-        -- Two leads of one company won at the same moment meet here. The second update waits for the first transaction,
-        -- checks the condition again, finds client_since already filled, and changes nothing.
-        where id = v_lead.company_id and client_since is null
-        -- Gives the changed rows to the statement below: one row, or none.
-        returning id, client_version, name
-    )
-    -- 5. A message for delivery, in the same transaction. When "became" is empty, nothing is inserted.
-    insert into crm.client_changes (client_id, version, name, is_active)
-    select id, client_version, name, true from became;
+    update crm.companies
+    set client_since = now(), client_version = 1
+    -- Two leads of one company won at the same moment meet here. The second update waits for the first transaction,
+    -- checks the condition again, finds client_since already filled, and changes nothing.
+    where id = v_lead.company_id and client_since is null;
+    -- 5. A message for each of the other services, in the same transaction. "found" says whether the update changed a row.
+    if found then
+        perform crm.client_changed(v_lead.company_id);
+    end if;
 end
 $$;
 ```
 
-There is no `if` for "is it already a client?" and no retry. The condition in the `update` decides, and the lock of the row puts two people in
+Nothing asks first "is it already a client?", and nothing is tried again. The condition in the `update` decides, and the lock of the row puts two people in
 order.
 
 The shared step that changes a stage:
@@ -444,7 +441,8 @@ those of the company.
 
 ## A queue without a broker
 
-Delivery has its own copy of clients. The CRM writes changes to `crm.client_changes`, and delivery takes them in portions.
+Delivery has its own copy of clients. The CRM writes changes to `crm.client_changes`, and delivery takes them in portions. Billing has another
+copy, with the tax number and the address, and its own rows in the same table, so a service that does not work never stops the other.
 
 Source: [`crm_feed.client_changes_take.sql`](../db/changelog/crm/functions/feed/crm_feed.client_changes_take.sql)
 
@@ -452,7 +450,10 @@ Source: [`crm_feed.client_changes_take.sql`](../db/changelog/crm/functions/feed/
     update crm.client_changes as c
     set taken_at = now()
     where c.id in (
-        select w.id from crm.client_changes as w where w.taken_at is null order by w.id limit p_limit
+        select w.id from crm.client_changes as w
+        where w.consumer = 'delivery' and w.taken_at is null
+        order by w.id
+        limit p_limit
         -- "for update" keeps the chosen rows for this transaction. "skip locked" passes over rows that another copy
         -- of the service is just taking, instead of waiting for them.
         for update skip locked
@@ -473,7 +474,7 @@ Source: [`delivery_internal.client_apply.sql`](../db/changelog/delivery/procedur
 ```
 
 Taking and applying are one transaction. When delivery fails halfway, the mark `taken_at` disappears together with the rest, and the change
-is taken again. This is possible because both services share one database. With two databases a broker or an outbox would be needed.
+is taken again. This is possible because the services share one database. With two databases a broker or an outbox would be needed.
 
 ## Numbers without gaps
 

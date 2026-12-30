@@ -4,6 +4,7 @@ export const ROLES: Record<AccountRole, { name: string; about: string }> = {
 	sales: { name: "Sales", about: "Companies, own leads and own calendar." },
 	sales_manager: { name: "Sales manager", about: "The same for the whole team, and the reports." },
 	delivery: { name: "Delivery", about: "Projects, services and renewals." },
+	accountant: { name: "Accountant", about: "Invoices and payments." },
 	admin: { name: "Administrator", about: "Accounts of people." },
 };
 

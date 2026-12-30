@@ -4,12 +4,13 @@ using Yarp.ReverseProxy.Forwarder;
 
 namespace Studio.SystemTests.Support;
 
-/// <summary>The gateway in front of both services, as in production, with everything that they log.</summary>
+/// <summary>The gateway in front of all services, as in production, with everything that they log.</summary>
 internal sealed class StudioSystem : Site
 {
     private readonly ServiceLog _log = new();
     private readonly Service _crm;
     private readonly Service _delivery;
+    private readonly Service _billing;
     private readonly Service _gateway;
 
     public StudioSystem(TestDatabase database)
@@ -17,6 +18,7 @@ internal sealed class StudioSystem : Site
     {
         _crm = Programs.Start(Programs.Crm, database, replace: _log.Keep);
         _delivery = Programs.Start(Programs.Delivery, database, replace: _log.Keep);
+        _billing = Programs.Start(Programs.Billing, database, replace: _log.Keep);
         _gateway = Programs.Start(Programs.Gateway, database, replace: services =>
         {
             _log.Keep(services);
@@ -36,6 +38,7 @@ internal sealed class StudioSystem : Site
         await _gateway.DisposeAsync();
         await _crm.DisposeAsync();
         await _delivery.DisposeAsync();
+        await _billing.DisposeAsync();
     }
 
     /// <summary>The services run inside the test, so there is no network between.</summary>
@@ -45,7 +48,14 @@ internal sealed class StudioSystem : Site
             new(
                 new Recorder(system.Forwarded)
                 {
-                    InnerHandler = (context.ClusterId == "crm" ? system._crm : system._delivery).CreateHandler(),
+                    InnerHandler = (
+                        context.ClusterId switch
+                        {
+                            "crm" => system._crm,
+                            "delivery" => system._delivery,
+                            _ => system._billing,
+                        }
+                    ).CreateHandler(),
                 }
             );
     }

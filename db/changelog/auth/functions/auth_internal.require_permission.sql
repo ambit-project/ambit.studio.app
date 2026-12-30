@@ -23,6 +23,6 @@ begin
 end
 $$;
 
-grant execute on function auth_internal.require_permission to crm_owner, delivery_owner;
+grant execute on function auth_internal.require_permission to crm_owner, delivery_owner, billing_owner;
 
 reset role;

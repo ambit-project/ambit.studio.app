@@ -30,9 +30,10 @@ change it, or the ports, copy `infrastructure/.env.example` to `infrastructure/.
 | `src/App.Gateway` | `studio_gateway` | the only way in from outside: pages, signing in, accounts, YARP |
 | `src/App.Crm` | `studio_crm` | companies, leads, activities |
 | `src/App.Delivery` | `studio_delivery` | projects and their services |
+| `src/App.Billing` | `studio_billing` | what clients have to pay for. Invoices come next, so it has no pages yet |
 | `src/Shared/App.SqlContract` | | makes the API from the catalog of the database. [How it works](src/Shared/App.SqlContract/README.md) |
 | `src/Shared/App.Files` | | keeps files in any storage that speaks S3, here [RustFS](https://github.com/rustfs/rustfs) |
-| `src/Shared/Studio.Shared` | | the database, sessions, health checks and telemetry for all three |
+| `src/Shared/Studio.Shared` | | the database, sessions, health checks, telemetry, and copying from one service to another |
 | `src/Seed` | `studio_migrator` | sample data, added with the same procedures as in the application |
 | `web` | | the front end in React, which the gateway serves |
 | `db` | `studio_migrator` | the changelog for Liquibase |
@@ -78,9 +79,18 @@ changes, the sales report. It also compares this way of building with EF Core an
 
 ## From one service to the other
 
-Winning the first lead of a company makes it a client. The same transaction writes the change to `crm.client_changes`. Delivery looks
-there every 2 seconds, and takes the change and saves its own copy in one transaction, so nothing is lost or done twice, and no queue is
-needed. The way in is one function in `crm_feed`. When a change waits for longer than a minute, `/health/ready` of delivery says `Degraded`.
+```mermaid
+flowchart LR
+  CRM -->|clients| Delivery
+  CRM -->|clients with the tax number and address| Billing
+  Delivery -->|charges| Billing
+```
+
+Winning the first lead of a company makes it a client. The same transaction writes the change to `crm.client_changes`, once for each service
+that has a copy. A service looks there every 2 seconds, and takes the change and saves its own copy in one transaction, so nothing is lost or
+done twice, and no queue is needed. The way in is one function in `crm_feed` or `delivery_feed`. In C# such a copy is
+[three statements](src/App.Billing/Studio.Billing.Api/Copies/ChargeFeed.cs). When something waits for longer than a minute, `/health/ready` of
+that service says `Degraded`.
 
 ## What a client has to pay for
 
@@ -91,9 +101,9 @@ All monthly services of a month are renewed and charged by
 
 ## Who may do what in the database
 
-- Tables belong to roles that cannot sign in: `auth_owner`, `crm_owner`, `delivery_owner`, `audit_owner`.
+- Tables belong to roles that cannot sign in: `auth_owner`, `crm_owner`, `delivery_owner`, `billing_owner`, `audit_owner`.
 - A service cannot read or change any table. It gets only views and procedures.
-- Whatever is created in `crm_app` or `delivery_app` is open to its service. Everything else stays closed until its own file opens it.
+- Whatever is created in `crm_app`, `delivery_app` or `billing_app` is open to its service. Everything else stays closed until its own file opens it.
 - None of the roles skips row-level security.
 
 The roles are made by [`roles.sh`](infrastructure/postgres/roles.sh), and [`RolesTests`](src/Database/Studio.Database.Tests/RolesTests.cs) checks them.

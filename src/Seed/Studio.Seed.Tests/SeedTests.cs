@@ -17,13 +17,13 @@ public sealed class SeedTests(SeededDatabase database)
         var second = await database.SeedAsync();
 
         Assert.Equal(
-            "Accounts: 6 added, 0 already there\nCompanies with leads: 64 added, 0 already there\n"
+            "Accounts: 7 added, 0 already there\nCompanies with leads: 64 added, 0 already there\n"
                 + "Meetings of the team: 4 added, 0 already there\nClients in delivery: 60 added, 0 already there\n"
                 + "Projects with services: 29 added, 0 already there\n",
             database.FirstOutput
         );
         Assert.Equal(
-            "Accounts: 0 added, 6 already there\nCompanies with leads: 0 added, 64 already there\n"
+            "Accounts: 0 added, 7 already there\nCompanies with leads: 0 added, 64 already there\n"
                 + "Meetings of the team: 0 added, 4 already there\nClients in delivery: 0 added, 60 already there\n"
                 + "Projects with services: 0 added, 29 already there\n",
             second
@@ -141,7 +141,7 @@ public sealed class SeedTests(SeededDatabase database)
     {
         await using var admin = await database.OpenAsync("postgres");
         Assert.Equal(
-            ["admin 1", "delivery 1", "sales 3", "sales_manager 1"],
+            ["accountant 1", "admin 1", "delivery 1", "sales 3", "sales_manager 1"],
             await admin.RowsAsync(
                 """
                 select r.role || ' ' || count(*) from auth.users u join auth.user_roles r on r.user_id = u.id

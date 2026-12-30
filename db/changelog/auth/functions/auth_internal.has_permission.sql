@@ -22,6 +22,7 @@ as $$
     )
 $$;
 
-grant execute on function auth_internal.has_permission to crm_owner, delivery_owner, studio_crm, studio_delivery;
+grant execute on function auth_internal.has_permission to crm_owner, delivery_owner, billing_owner,
+    studio_crm, studio_delivery, studio_billing;
 
 reset role;

@@ -20,8 +20,10 @@ public sealed class RolesTests(TestDatabase database)
             [
                 "audit_owner",
                 "auth_owner",
+                "billing_owner",
                 "crm_owner",
                 "delivery_owner",
+                "studio_billing login",
                 "studio_crm login",
                 "studio_delivery login",
                 "studio_gateway login",
@@ -54,6 +56,7 @@ public sealed class RolesTests(TestDatabase database)
             [
                 "studio_migrator is audit_owner",
                 "studio_migrator is auth_owner",
+                "studio_migrator is billing_owner",
                 "studio_migrator is crm_owner",
                 "studio_migrator is delivery_owner",
             ],
@@ -72,12 +75,12 @@ public sealed class RolesTests(TestDatabase database)
         await using var admin = await database.OpenAsync("postgres");
 
         Assert.Equal(
-            ["studio studio_crm", "studio studio_delivery", "studio studio_gateway"],
+            ["studio studio_billing", "studio studio_crm", "studio studio_delivery", "studio studio_gateway"],
             await admin.RowsAsync(
                 """
                 select concat_ws(' ', d.datname, r.name,
                                  case when has_database_privilege(r.name, d.oid, 'temporary') then 'temporary' end)
-                from pg_database d, unnest(array['studio_gateway', 'studio_crm', 'studio_delivery']) r (name)
+                from pg_database d, unnest(array['studio_gateway', 'studio_crm', 'studio_delivery', 'studio_billing']) r (name)
                 where d.datallowconn and has_database_privilege(r.name, d.oid, 'connect') order by 1
                 """
             )
@@ -91,6 +94,7 @@ public sealed class RolesTests(TestDatabase database)
 
         Assert.Equal(
             [
+                "studio_billing: auth_internal, billing_app, billing_internal, crm_feed, delivery_feed",
                 "studio_crm: auth_internal, crm_app",
                 "studio_delivery: auth_internal, crm_feed, delivery_app, delivery_internal",
                 "studio_gateway: auth_internal",
@@ -98,7 +102,7 @@ public sealed class RolesTests(TestDatabase database)
             await admin.RowsAsync(
                 $"""
                 select service || ': ' || string_agg(name, ', ' order by name)
-                from unnest(array['studio_gateway', 'studio_crm', 'studio_delivery']) service, ({OurSchemas}) schemas
+                from unnest(array['studio_gateway', 'studio_crm', 'studio_delivery', 'studio_billing']) service, ({OurSchemas}) schemas
                 where has_schema_privilege(service, schemas.oid, 'usage')
                 group by service order by service
                 """
@@ -108,7 +112,7 @@ public sealed class RolesTests(TestDatabase database)
             await admin.RowsAsync(
                 $"""
                 select service || ' can create in ' || name
-                from unnest(array['studio_gateway', 'studio_crm', 'studio_delivery']) service,
+                from unnest(array['studio_gateway', 'studio_crm', 'studio_delivery', 'studio_billing']) service,
                      ({OurSchemas} union all select oid, nspname from pg_namespace where nspname in ('public', 'extensions')) schemas
                 where has_schema_privilege(service, schemas.oid, 'create')
                 """
@@ -129,7 +133,7 @@ public sealed class RolesTests(TestDatabase database)
                 where not coalesce(p.proconfig, '{"{}"}') @> array['search_path=pg_catalog, pg_temp']
                    -- It reads only a setting.
                    or (not p.prosecdef and p.proname <> 'actor_id' and exists (
-                       select from unnest(array['studio_gateway', 'studio_crm', 'studio_delivery']) service
+                       select from unnest(array['studio_gateway', 'studio_crm', 'studio_delivery', 'studio_billing']) service
                        where has_function_privilege(service, p.oid, 'execute')))
                 """
             )
@@ -141,7 +145,7 @@ public sealed class RolesTests(TestDatabase database)
     {
         await using var admin = await database.OpenAsync("postgres");
 
-        foreach (var service in (string[])["studio_crm", "studio_delivery"])
+        foreach (var service in (string[])["studio_crm", "studio_delivery", "studio_billing"])
         {
             Assert.Equal(
                 ["actor_id", "has_permission", "session_find"],
@@ -166,7 +170,11 @@ public sealed class RolesTests(TestDatabase database)
     [InlineData("crm_feed", "crm_owner", "")]
     [InlineData("delivery", "delivery_owner", "")]
     [InlineData("delivery_app", "delivery_owner", "studio_delivery")]
+    [InlineData("delivery_feed", "delivery_owner", "")]
     [InlineData("delivery_internal", "delivery_owner", "")]
+    [InlineData("billing", "billing_owner", "")]
+    [InlineData("billing_app", "billing_owner", "studio_billing")]
+    [InlineData("billing_internal", "billing_owner", "")]
     [InlineData("auth", "auth_owner", "")]
     [InlineData("auth_internal", "auth_owner", "")]
     [InlineData("audit", "audit_owner", "")]
@@ -183,7 +191,8 @@ public sealed class RolesTests(TestDatabase database)
             """
         );
 
-        const string services = "unnest(array['public', 'studio_gateway', 'studio_crm', 'studio_delivery']) service";
+        const string services =
+            "unnest(array['public', 'studio_gateway', 'studio_crm', 'studio_delivery', 'studio_billing']) service";
         Assert.Equal(
             openTo,
             string.Join(
@@ -209,6 +218,7 @@ public sealed class RolesTests(TestDatabase database)
     [InlineData("studio_gateway")]
     [InlineData("studio_crm")]
     [InlineData("studio_delivery")]
+    [InlineData("studio_billing")]
     public async Task AServiceHasItsLimitsAndCreatesNothing(string service)
     {
         await using var connection = await database.OpenAsync(service);

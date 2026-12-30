@@ -1,6 +1,6 @@
 namespace Studio.Crm.Tests.Leads;
 
-/// <summary>What delivery gets to know. No service of delivery runs here, so nobody else takes the changes.</summary>
+/// <summary>What the other services get to know. None of them runs here, so nobody else takes the changes.</summary>
 public sealed class ClientFeedTests(TestDatabase database) : IAsyncLifetime
 {
     private const string Take =
@@ -43,6 +43,37 @@ public sealed class ClientFeedTests(TestDatabase database) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task BillingHasItsOwnRowsWithWhatAnInvoiceShows()
+    {
+        var company = await _anna.AddCompanyAsync("Elm");
+        await _anna.WinAsync(await _anna.AddLeadAsync(company));
+        await UpdateAsync(company, ("name", "Elm"), ("email", "office@elm.example"), ("address", "Elm Street 2"));
+        // The CRM keeps this one for itself.
+        await UpdateAsync(
+            company,
+            ("name", "Elm"),
+            ("email", "office@elm.example"),
+            ("address", "Elm Street 2"),
+            ("phone", "123")
+        );
+        await using var billing = await database.OpenAsync("studio_billing");
+        await using var delivery = await database.OpenAsync("studio_delivery");
+
+        Assert.Contains($"{company} 2 Elm", await delivery.RowsAsync(Take));
+        Assert.Equal(
+            ["1 Elm PL", "2 Elm PL Elm Street 2 office@elm.example"],
+            await billing.RowsAsync(
+                $"""
+                select concat_ws(' ', version, name, country_code, address, email)
+                from crm_feed.billing_client_changes_take(1000) where client_id = '{company}' order by version
+                """
+            )
+        );
+        await delivery.AssertRefusedAsync("42501", "select from crm_feed.billing_client_changes_take(1)");
+        await billing.AssertRefusedAsync("42501", "select from crm_feed.client_changes_take(1)");
+    }
+
+    [Fact]
     public async Task ACompanyThatIsNotAClientStaysInTheCrm()
     {
         var company = await _anna.AddCompanyAsync("Birch");
@@ -52,12 +83,16 @@ public sealed class ClientFeedTests(TestDatabase database) : IAsyncLifetime
         Assert.Empty(await admin.RowsAsync($"select name from crm.client_changes where client_id = '{company}'"));
     }
 
-    private async Task RenameAsync(Guid company, string name) =>
+    private Task RenameAsync(Guid company, string name) => UpdateAsync(company, ("name", name));
+
+    private async Task UpdateAsync(Guid company, params (string Name, object? Value)[] fields) =>
         await _anna.Crm.CallAsync(
             "crm_app.company_update",
-            ("id", company),
-            ("name", name),
-            ("country_code", "PL"),
-            ("row_version", await _anna.VersionAsync("companies", company))
+            [
+                ("id", company),
+                ("country_code", "PL"),
+                ("row_version", await _anna.VersionAsync("companies", company)),
+                .. fields,
+            ]
         );
 }

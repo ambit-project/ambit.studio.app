@@ -54,6 +54,7 @@ services:
       DB_GATEWAY_PASSWORD: *password
       DB_CRM_PASSWORD: *password
       DB_DELIVERY_PASSWORD: *password
+      DB_BILLING_PASSWORD: *password
     volumes:
       - ./postgres/roles.sh:/roles.sh:ro
     entrypoint: ["bash", "/roles.sh"]
@@ -129,6 +130,7 @@ services:
       DB_PASSWORD: *password
       CRM_URL: http://crm:8080
       DELIVERY_URL: http://delivery:8080
+      BILLING_URL: http://billing:8080
       PUBLIC_ORIGIN: http://localhost:${GATEWAY_PORT:-7510}
       # Created at the start when nobody has an account yet.
       ADMIN_LOGIN: admin
@@ -150,6 +152,15 @@ services:
     build:
       context: ..
       target: delivery
+    environment:
+      <<: *service-environment
+      DB_PASSWORD: *password
+
+  billing:
+    <<: *service
+    build:
+      context: ..
+      target: billing
     environment:
       <<: *service-environment
       DB_PASSWORD: *password
