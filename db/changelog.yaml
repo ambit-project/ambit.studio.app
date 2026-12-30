@@ -41,6 +41,21 @@ databaseChangeLog:
       endsWithFilter: .sql
       errorIfMissingOrEmpty: true
   - includeAll:
+      path: changelog/jobs/tables/
+      relativeToChangelogFile: true
+      endsWithFilter: .sql
+      errorIfMissingOrEmpty: true
+  - includeAll:
+      path: changelog/jobs/functions/
+      relativeToChangelogFile: true
+      endsWithFilter: .sql
+      errorIfMissingOrEmpty: true
+  - includeAll:
+      path: changelog/jobs/procedures/
+      relativeToChangelogFile: true
+      endsWithFilter: .sql
+      errorIfMissingOrEmpty: true
+  - includeAll:
       path: changelog/crm/tables/
       relativeToChangelogFile: true
       endsWithFilter: .sql

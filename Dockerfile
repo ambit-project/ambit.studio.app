@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# One file for all services: docker build --target gateway | crm | delivery | billing | seed
+# One file for all services: docker build --target gateway | crm | delivery | billing | jobs | seed
 FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 WORKDIR /src
 COPY global.json Directory.Build.props Directory.Packages.props ./
@@ -10,10 +10,11 @@ COPY src/App.Gateway/Studio.Gateway/Studio.Gateway.csproj src/App.Gateway/Studio
 COPY src/App.Crm/Studio.Crm.Api/Studio.Crm.Api.csproj src/App.Crm/Studio.Crm.Api/
 COPY src/App.Delivery/Studio.Delivery.Api/Studio.Delivery.Api.csproj src/App.Delivery/Studio.Delivery.Api/
 COPY src/App.Billing/Studio.Billing.Api/Studio.Billing.Api.csproj src/App.Billing/Studio.Billing.Api/
+COPY src/App.Jobs/Studio.Jobs.Worker/Studio.Jobs.Worker.csproj src/App.Jobs/Studio.Jobs.Worker/
 COPY src/Seed/Studio.Seed/Studio.Seed.csproj src/Seed/Studio.Seed/
-RUN for project in App.Gateway/Studio.Gateway App.Crm/Studio.Crm.Api App.Delivery/Studio.Delivery.Api App.Billing/Studio.Billing.Api Seed/Studio.Seed; do dotnet restore src/$project || exit 1; done
+RUN for project in App.Gateway/Studio.Gateway App.Crm/Studio.Crm.Api App.Delivery/Studio.Delivery.Api App.Billing/Studio.Billing.Api App.Jobs/Studio.Jobs.Worker Seed/Studio.Seed; do dotnet restore src/$project || exit 1; done
 COPY src/ src/
-RUN for project in App.Gateway/Studio.Gateway App.Crm/Studio.Crm.Api App.Delivery/Studio.Delivery.Api App.Billing/Studio.Billing.Api Seed/Studio.Seed; do \
+RUN for project in App.Gateway/Studio.Gateway App.Crm/Studio.Crm.Api App.Delivery/Studio.Delivery.Api App.Billing/Studio.Billing.Api App.Jobs/Studio.Jobs.Worker Seed/Studio.Seed; do \
         dotnet publish src/$project -c Release --no-restore -o /out/$(basename $project) /p:UseAppHost=false || exit 1; \
     done
 
@@ -50,6 +51,10 @@ ENTRYPOINT ["dotnet", "Studio.Delivery.Api.dll"]
 FROM runtime AS billing
 COPY --from=build /out/Studio.Billing.Api .
 ENTRYPOINT ["dotnet", "Studio.Billing.Api.dll"]
+
+FROM runtime AS jobs
+COPY --from=build /out/Studio.Jobs.Worker .
+ENTRYPOINT ["dotnet", "Studio.Jobs.Worker.dll"]
 
 # Adds sample data and exits.
 FROM runtime AS seed

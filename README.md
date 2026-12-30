@@ -178,7 +178,7 @@ compares it with an ORM.
 
 ## Develop
 
-Needs the .NET SDK from [`global.json`](global.json), and Docker for the tests, which start their own PostgreSQL and RustFS.
+Needs the .NET SDK from [`global.json`](global.json), and Docker for the tests, which start their own PostgreSQL, RustFS and RabbitMQ.
 
 ```bash
 dotnet tool restore

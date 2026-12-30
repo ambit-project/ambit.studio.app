@@ -18,6 +18,7 @@ It is at an early stage. How one operation goes from SQL to the screen is in [Ho
 | `src/App.Crm` | `app` | companies, leads, activities |
 | `src/App.Delivery` | `app` | projects and their services |
 | `src/App.Billing` | `app` | invoices, corrections and payments. Also who is late, on any day |
+| `src/App.Jobs` | `app` | the worker: does in the background what takes time or may fail |
 | `src/Shared/App.SqlContract` | | makes the API from the catalog of the database. [Its rules](../src/Shared/App.SqlContract/README.md) |
 | `src/Shared/App.Files` | | keeps files in any storage that speaks S3, here [RustFS](https://github.com/rustfs/rustfs) |
 | `src/Shared/Studio.Shared` | | the database, sessions, health checks, telemetry, and copying from one service to another |
@@ -70,6 +71,29 @@ that has a copy. A service looks there every 2 seconds, and takes the change and
 done twice, and no queue is needed. The way in is one function in `crm_feed` or `delivery_feed`. In C# such a copy is
 [three statements](../src/App.Billing/Studio.Billing.Api/Copies/ChargeFeed.cs). When something waits for longer than a minute, `/health/ready` of
 that service says `Degraded`.
+
+## Work in the background
+
+Work that takes time and talks to something outside of the database, such as mail, is a task. A procedure orders it with
+[`jobs.task_enqueue`](../db/changelog/jobs/functions/jobs.task_enqueue.sql) in its own transaction, so a task exists exactly when the change was
+saved. For now there are no tasks of this kind in the application, only the way for them.
+
+```mermaid
+flowchart LR
+  P[procedure] -->|same transaction| T[(jobs.tasks)]
+  T -->|relay| Q[[RabbitMQ]]
+  Q --> W[worker]
+  W -->|result, time, error| T
+```
+
+- **The state is only in the database.** RabbitMQ carries the number of the task and of the attempt. A message that comes twice, or late,
+  starts nothing.
+- **The relay marks a task as sent only after RabbitMQ has confirmed it.** Without RabbitMQ tasks wait, and no attempt is counted.
+- **The database plans the next attempt:** after 30 seconds, then 2, 8 and 32 minutes. After five attempts the task stays as failed.
+- **A worker that disappears loses its task after 3 minutes,** and the task starts again. Its late result is refused.
+- A task may start twice, so what it does outside of the database has to allow that.
+
+Look at the queues on <http://localhost:7518>, as `studio` with the password `app512`.
 
 ## What a client has to pay for
 

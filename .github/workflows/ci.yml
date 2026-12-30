@@ -18,7 +18,7 @@ jobs:
       - run: dotnet tool restore
       - run: dotnet csharpier check .
       - run: dotnet build Studio.slnx
-      # They start PostgreSQL and RustFS in Docker by themselves.
+      # They start PostgreSQL, RustFS and RabbitMQ in Docker by themselves.
       - run: dotnet test --solution Studio.slnx --no-build
 
   web:

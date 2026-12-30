@@ -33,7 +33,7 @@ reload_api() {
 }
 
 start() {
-    compose up -d --build --wait postgres gateway crm delivery billing
+    compose up -d --build --wait postgres gateway crm delivery billing jobs
     reload_api crm
     reload_api delivery
     reload_api billing

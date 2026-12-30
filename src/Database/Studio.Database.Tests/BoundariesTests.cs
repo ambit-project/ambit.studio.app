@@ -8,7 +8,7 @@ namespace Studio.Database.Tests;
 /// </summary>
 public sealed partial class BoundariesTests
 {
-    private static readonly string[] Areas = ["audit", "auth", "billing", "crm", "delivery"];
+    private static readonly string[] Areas = ["audit", "auth", "billing", "crm", "delivery", "jobs"];
 
     [Fact]
     public void AnAreaUsesOnlyItsOwnTables()
@@ -28,6 +28,8 @@ public sealed partial class BoundariesTests
     [InlineData("crm", "views", "select 1 from audit.change_log -- not delivery.projects", null)]
     [InlineData("crm", "views", "select 1 from crm.leads /* billing.invoices */ join auth_internal.people", null)]
     [InlineData("crm", "procedures", "perform auth_internal.require_permission('billing.view')", null)]
+    [InlineData("crm", "procedures", "perform jobs.task_enqueue('offer_pdf', p_id)", null)]
+    [InlineData("crm", "procedures", "update jobs.tasks set attempts = 0", "jobs.tasks")]
     [InlineData("crm", "triggers", "create trigger t execute function audit.log_change('id')", null)]
     public void WhatIsForeignIsFound(string area, string folder, string sql, string? found) =>
         Assert.Equal(found is null ? [] : [$"x: {found}"], ForeignNames(area, "x", WithoutTexts(sql), folder));
@@ -43,6 +45,7 @@ public sealed partial class BoundariesTests
     [InlineData("App.Crm", "crm_app")]
     [InlineData("App.Delivery", "delivery_app", "delivery_internal", "crm_feed")]
     [InlineData("App.Billing", "billing_app", "billing_internal", "crm_feed", "delivery_feed")]
+    [InlineData("App.Jobs", "jobs_internal")]
     public void AServiceNamesOnlyItsSchemas(string folder, params string[] schemas)
     {
         var files = Directory
@@ -71,6 +74,8 @@ public sealed partial class BoundariesTests
                 match.Groups["area"].Value != area
                 && match.Groups["schema"].Value != "auth_internal"
                 && match.Value != "audit.log_change"
+                // How another area orders work in the background, in its own transaction.
+                && match.Value != "jobs.task_enqueue"
                 // The history of its own rows. Its view joins the table, so row-level security hides the rest.
                 && !(
                     match.Value == "audit.change_log"
@@ -96,11 +101,11 @@ public sealed partial class BoundariesTests
     [GeneratedRegex(@"--[^\n]*|/\*.*?\*/|'(?:[^']|'')*'", RegexOptions.Singleline)]
     private static partial Regex CommentsAndTexts();
 
-    [GeneratedRegex(@"\b(?<schema>(?<area>audit|auth|billing|crm|delivery)(?:_app|_feed|_internal)?)\.[a-z_]+")]
+    [GeneratedRegex(@"\b(?<schema>(?<area>audit|auth|billing|crm|delivery|jobs)(?:_app|_feed|_internal)?)\.[a-z_]+")]
     private static partial Regex ObjectName();
 
     /// <summary>Tables are not looked for, because the role of the services has no right to them anyway.</summary>
-    [GeneratedRegex(@"\b(?:audit|auth|billing|crm|delivery)_(?:app|feed|internal)\b")]
+    [GeneratedRegex(@"\b(?:audit|auth|billing|crm|delivery|jobs)_(?:app|feed|internal)\b")]
     private static partial Regex Schema();
 
     [GeneratedRegex(@"//[^\n]*")]

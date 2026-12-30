@@ -477,6 +477,9 @@ Source: [`delivery_internal.client_apply.sql`](../db/changelog/delivery/procedur
 Taking and applying are one transaction. When delivery fails halfway, the mark `taken_at` disappears together with the rest, and the change
 is taken again. This is possible because the services share one database. With two databases a broker or an outbox would be needed.
 
+For work that takes long or talks to something outside of the database there is a broker too:
+[Work in the background](example.md#work-in-the-background).
+
 ## Numbers without gaps
 
 Projects have codes such as `P-2027-001`.

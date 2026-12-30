@@ -18,6 +18,10 @@
         <Project Path="src/App.Gateway/Studio.Gateway/Studio.Gateway.csproj" />
         <Project Path="src/App.Gateway/Studio.Gateway.Tests/Studio.Gateway.Tests.csproj" />
     </Folder>
+    <Folder Name="/App.Jobs/">
+        <Project Path="src/App.Jobs/Studio.Jobs.Worker/Studio.Jobs.Worker.csproj" />
+        <Project Path="src/App.Jobs/Studio.Jobs.Tests/Studio.Jobs.Tests.csproj" />
+    </Folder>
     <Folder Name="/Seed/">
         <Project Path="src/Seed/Studio.Seed/Studio.Seed.csproj" />
         <Project Path="src/Seed/Studio.Seed.Tests/Studio.Seed.Tests.csproj" />

@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <!-- That no task is lost and none is done twice, whatever stops in the middle. -->
+    <ItemGroup>
+        <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+        <PackageReference Include="Testcontainers.RabbitMq" />
+        <ProjectReference Include="../Studio.Jobs.Worker/Studio.Jobs.Worker.csproj" />
+    </ItemGroup>
+    <ItemGroup>
+        <Using Include="Studio.Jobs.Tests.Support" />
+        <Using Include="Studio.Testing.Http" />
+    </ItemGroup>
+</Project>
