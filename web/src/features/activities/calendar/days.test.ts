@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
-import { addDays, byDay, move, periodName, weeksOf } from "#/features/activities/calendar/days";
+import { addDays } from "#/components/moments/days";
+import { byDay, move, periodName, weeksOf } from "#/features/activities/calendar/days";
 
 const at = (day: number, hour: number, minute = 0) =>
 	new Date(2026, 11, day, hour, minute).toISOString();

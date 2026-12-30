@@ -15,7 +15,7 @@ import type {
 	CrmActivityUpdateRequest,
 } from "#/api/generated/crm/models";
 import { ACTIVITIES, LEADS } from "#/api/queryKeys";
-import { addDays } from "#/features/activities/calendar/days";
+import { addDays } from "#/components/moments/days";
 import { OPEN_STAGES } from "#/features/activities/openStages";
 
 /** What each list of activities shows. */

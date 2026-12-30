@@ -3,6 +3,7 @@ import { salesPeopleQuery } from "#/api/peopleQueries";
 import { fromMomentField } from "#/components/data/dates";
 import { SearchChoice } from "#/components/fields/SearchChoice";
 import type { FieldControl, FormField } from "#/components/forms/DialogForm";
+import { checkMoment, MomentField } from "#/components/moments/MomentField";
 import { leadChoiceQuery } from "#/features/activities/activityQueries";
 import { KINDS } from "#/features/activities/kinds";
 import { useCan } from "#/features/auth/authQueries";
@@ -16,8 +17,27 @@ const ABOUT: FormField<Name>[] = [
 		label: "Kind",
 		options: Object.entries(KINDS).map(([value, { name }]) => ({ value, name })),
 	},
-	{ name: "startsAt", label: "Starts", type: "datetime-local" },
-	{ name: "endsAt", label: "Ends", type: "datetime-local" },
+	{
+		name: "startsAt",
+		label: "Starts",
+		check: checkMoment,
+		render: (control) => <MomentField {...control} />,
+	},
+	{
+		name: "endsAt",
+		label: "Ends",
+		check: checkMoment,
+		render: (control, otherValue) => (
+			<MomentField
+				{...control}
+				optional
+				usualDay={() => {
+					const start = otherValue("startsAt");
+					return checkMoment(start) ? undefined : start.split("T")[0];
+				}}
+			/>
+		),
+	},
 ];
 
 export const LEAD: FormField<Name> = {

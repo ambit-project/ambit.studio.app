@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 import { check, DEVICES } from "./check";
 import { openAs } from "./people";
 
@@ -12,11 +12,24 @@ function moment(day: number, time: string) {
 	return `${now.getFullYear()}-${month}-${String(day).padStart(2, "0")}T${time}`;
 }
 
+/** Types a day and a time next to each other. */
+async function fillMoment(form: Locator, label: string, value: string) {
+	const [day = "", time = ""] = value.split("T");
+	await form.getByLabel(label, { exact: true }).fill(day);
+	await form.getByLabel(`${label}, time`).fill(time);
+}
+
+/** What a day looks like in its field. */
+const dayText = (value: string) =>
+	new Date(value).toLocaleDateString("en-US", { day: "numeric" }) +
+	new Date(value).toLocaleDateString("en-US", { month: "short" }).padStart(4) +
+	` ${value.slice(0, 4)}`;
+
 async function addTask(page: Page, title: string, starts: string) {
 	await page.getByRole("button", { name: "New task" }).click();
 	const form = page.getByRole("dialog", { name: "New task" });
 	await form.getByLabel("Title").fill(title);
-	await form.getByLabel("Starts").fill(starts);
+	await fillMoment(form, "Starts", starts);
 	await form.getByRole("button", { name: "Add task" }).click();
 	await expect(form).toHaveCount(0);
 }
@@ -27,17 +40,22 @@ test("a task is planned from a day, changed, and done", async ({ browser }) => {
 	const day = grid.locator(`[data-day="${moment(15, "").slice(0, 10)}"]`);
 	await day.click();
 	const form = page.getByRole("dialog", { name: "New task" });
-	await expect(form.getByLabel("Starts")).toHaveValue(moment(15, "09:00"));
+	await expect(form.getByLabel("Starts", { exact: true })).toHaveValue(
+		dayText(moment(15, "09:00")),
+	);
+	await expect(form.getByLabel("Starts, time")).toHaveValue("09:00");
 	// A sales person plans only their own work.
 	await expect(form.getByLabel("Person")).toHaveCount(0);
 	await form.getByRole("button", { name: "Add task" }).click();
 	await expect(form.getByLabel("Title")).toHaveAccessibleDescription("Enter a title.");
 	await form.getByLabel("Title").fill("Call the bank");
 	await form.getByLabel("Kind").selectOption("Call");
-	await form.getByLabel("Ends").fill(moment(15, "08:00"));
+	await fillMoment(form, "Ends", moment(15, "08:00"));
 	await form.getByRole("button", { name: "Add task" }).click();
-	await expect(form.getByLabel("Ends")).toHaveAccessibleDescription(/cannot be before/);
-	await form.getByLabel("Ends").fill(moment(15, "09:30"));
+	await expect(form.getByLabel("Ends", { exact: true })).toHaveAccessibleDescription(
+		/cannot be before/,
+	);
+	await fillMoment(form, "Ends", moment(15, "09:30"));
 	await form.getByRole("button", { name: "Add task" }).click();
 	await expect(form).toHaveCount(0);
 	await expect(day).toBeFocused();
@@ -48,7 +66,7 @@ test("a task is planned from a day, changed, and done", async ({ browser }) => {
 	await expect(shown).toContainText("09:00 – 09:30");
 	await shown.getByRole("button", { name: "Change" }).click();
 	const change = page.getByRole("dialog", { name: "Change task" });
-	await expect(change.getByLabel("Ends")).toHaveValue(moment(15, "09:30"));
+	await expect(change.getByLabel("Ends, time")).toHaveValue("09:30");
 	await change.getByLabel("Title").fill("Visit the bank");
 	await change.getByRole("button", { name: "Save" }).click();
 
@@ -59,6 +77,53 @@ test("a task is planned from a day, changed, and done", async ({ browser }) => {
 	const done = page.getByRole("dialog", { name: "Visit the bank" });
 	await expect(done.getByRole("term").filter({ hasText: "Done" })).toBeVisible();
 	await expect(done.getByRole("button", { name: "Change" })).toHaveCount(0);
+});
+
+test("a day and a time are chosen or typed", async ({ browser }) => {
+	const page = await openAs(browser, SALES, "/calendar?view=week&day=2027-02-10");
+	await page.locator('[data-day="2027-02-10"]').click();
+	const form = page.getByRole("dialog", { name: "New task" });
+	const day = form.getByLabel("Starts", { exact: true });
+	const time = form.getByLabel("Starts, time");
+	await form.getByLabel("Title").fill("Workshop");
+
+	await form.getByRole("button", { name: "Open calendar: Starts" }).click();
+	await expect(page.getByRole("button", { name: "10 February 2027" })).toBeFocused();
+	await page.keyboard.press("ArrowRight");
+	await page.keyboard.press("Enter");
+	await expect(day).toHaveValue("11 Feb 2027");
+
+	await form.getByRole("button", { name: "Choose a time: Starts" }).click();
+	const clock = page.getByRole("dialog", { name: "Time" });
+	await expect(clock.getByRole("group", { name: "Minutes" }).getByRole("button")).toHaveText([
+		":00",
+		":10",
+		":20",
+		":30",
+		":40",
+		":50",
+	]);
+	await clock.getByRole("button", { name: "14", exact: true }).click();
+	await clock.getByRole("button", { name: ":20" }).click();
+	await expect(clock).toHaveCount(0);
+	await expect(time).toHaveValue("14:20");
+
+	// Only a time: it ends on the day on which it starts.
+	await form.getByLabel("Ends, time").fill("1505");
+	await form.getByLabel("Title").focus();
+	await expect(form.getByLabel("Ends", { exact: true })).toHaveValue("11 Feb 2027");
+	await expect(form.getByLabel("Ends, time")).toHaveValue("15:05");
+
+	await day.fill("31.02.2027");
+	await form.getByRole("button", { name: "Add task" }).click();
+	await expect(day).toBeFocused();
+	await expect(day).toHaveAccessibleDescription("Enter a day like 30 Dec 2026.");
+	await day.fill("12.2.27");
+	await expect(day).toHaveAccessibleDescription("");
+	await form.getByRole("button", { name: "Clear: Ends" }).click();
+	await form.getByRole("button", { name: "Add task" }).click();
+	await page.getByRole("button", { name: /Workshop/ }).click();
+	await expect(page.getByRole("dialog", { name: "Workshop" })).toContainText("12/02/2027, 14:20");
 });
 
 test("arrows walk between days, and the period is in the address", async ({ browser }) => {
@@ -126,7 +191,7 @@ test("a follow-up is the next step of its lead", async ({ browser }) => {
 	const plan = page.getByRole("dialog", { name: "Plan next step" });
 	await expect(plan.getByLabel("Kind")).toHaveValue("follow_up");
 	await plan.getByLabel("Title").fill(ask);
-	await plan.getByLabel("Starts").fill("2040-03-01T10:00");
+	await fillMoment(plan, "Starts", "2040-03-01T10:00");
 	await plan.getByRole("button", { name: "Add task" }).click();
 	await expect(details).toContainText("01/03/2040");
 
@@ -136,7 +201,7 @@ test("a follow-up is the next step of its lead", async ({ browser }) => {
 	await page.getByRole("button", { name: "New task" }).click();
 	const form = page.getByRole("dialog", { name: "New task" });
 	await form.getByLabel("Title").fill(send);
-	await form.getByLabel("Starts").fill("2040-02-28T10:00");
+	await fillMoment(form, "Starts", "2040-02-28T10:00");
 	await form.getByRole("combobox", { name: "Lead" }).fill(company);
 	await page.getByRole("option", { name: /Cloud/ }).click();
 	await form.getByRole("button", { name: "Add task" }).click();
@@ -189,5 +254,12 @@ test("the calendar is accessible", async ({ browser }) => {
 		await page.getByRole("button", { name: "Plan next step" }).click();
 		await expect(page.getByRole("dialog").getByLabel("Person")).toBeVisible();
 		await check(page, `${device}-task-new`);
+		await page.getByRole("button", { name: "Open calendar: Starts" }).click();
+		await expect(page.getByRole("dialog", { name: "Calendar" })).toBeVisible();
+		await check(page, `${device}-pick-day`);
+		await page.keyboard.press("Escape");
+		await page.getByRole("button", { name: "Choose a time: Starts" }).click();
+		await expect(page.getByRole("dialog", { name: "Time" })).toBeVisible();
+		await check(page, `${device}-pick-time`);
 	}
 });

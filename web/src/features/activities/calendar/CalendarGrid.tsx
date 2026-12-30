@@ -1,9 +1,10 @@
 import { cn } from "cn";
 import { type KeyboardEvent, useState } from "react";
 import { dayKey } from "#/components/data/dates";
+import { addDays } from "#/components/moments/days";
 import type { Activity } from "#/features/activities/activityQueries";
 import { CalendarEntry } from "#/features/activities/calendar/CalendarEntry";
-import { addDays, weekday, wholeDay } from "#/features/activities/calendar/days";
+import { weekday, wholeDay } from "#/features/activities/calendar/days";
 
 /** More of them would make one week of a month much higher than the others. */
 const MOST = 3;

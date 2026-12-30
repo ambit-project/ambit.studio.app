@@ -1,8 +1,8 @@
 import { dayKey, toMomentField } from "#/components/data/dates";
 import { DialogForm } from "#/components/forms/DialogForm";
 import { FormDialog } from "#/components/forms/FormDialog";
+import { addDays } from "#/components/moments/days";
 import { type About, useCreateActivity } from "#/features/activities/activityQueries";
-import { addDays } from "#/features/activities/calendar/days";
 import { LEAD, toRequest, useActivityFields } from "#/features/activities/windows/activityFields";
 import type { WindowProps } from "#/features/activities/windows/useActivityWindows";
 import { useMe } from "#/features/auth/authQueries";
