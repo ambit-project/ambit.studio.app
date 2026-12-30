@@ -21,4 +21,5 @@ export const CrmActivitiesListSort = {
   startsAt: 'startsAt',
   endsAt: 'endsAt',
   doneAt: 'doneAt',
+  isOpen: 'isOpen',
 } as const;

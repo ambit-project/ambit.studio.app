@@ -12,7 +12,6 @@ import {
 	crmLeadsList,
 	crmLeadUpdate,
 	crmLeadWin,
-	crmPeopleList,
 } from "#/api/generated/crm/endpoints";
 import type {
 	CrmLeadAssignRequest,
@@ -21,7 +20,7 @@ import type {
 	CrmLeadUpdateRequest,
 } from "#/api/generated/crm/models";
 import { newId } from "#/api/newId";
-import { COMPANIES, LEADS } from "#/api/queryKeys";
+import { ACTIVITIES, COMPANIES, LEADS } from "#/api/queryKeys";
 import { PAGE_SIZE } from "#/components/lists/Paging";
 import type { TotalQuery } from "#/components/lists/useTotal";
 import { type LeadFilters, orderOf } from "#/features/leads/leadFilters";
@@ -74,19 +73,6 @@ export const stageHistoryQuery = (leadId: string) =>
 			crmLeadStageHistoryList({ leadId, sort: "id", desc: true, pageSize: 200 }, { signal }),
 	});
 
-/** People to whom a lead can be given. */
-export const ownersQuery = queryOptions({
-	queryKey: ["people", "owners"],
-	queryFn: async ({ signal }) => {
-		const { items } = await crmPeopleList(
-			{ canOwnLeads: true, sort: "name", pageSize: 200 },
-			{ signal },
-		);
-		return items.map(({ id, name }) => ({ value: id ?? "", name: name ?? "" }));
-	},
-	staleTime: 5 * 60_000,
-});
-
 export type FoundCompany = { id: string; name: string; taxId: string | null };
 
 export const companyChoiceQuery = (text: string) => ({
@@ -106,6 +92,8 @@ function useRefresh() {
 	return () =>
 		Promise.all([
 			queryClient.invalidateQueries({ queryKey: LEADS }),
+			// Who sees a lead also sees what is planned about it.
+			queryClient.invalidateQueries({ queryKey: ACTIVITIES }),
 			// A won lead makes a client.
 			queryClient.invalidateQueries({ queryKey: COMPANIES }),
 		]);

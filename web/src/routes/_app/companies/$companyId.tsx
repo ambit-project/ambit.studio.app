@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { ActivitiesAbout } from "#/features/activities/lists/ActivitiesAbout";
 import { CompanyPage } from "#/features/companies/CompanyPage";
 import { CompanyContacts } from "#/features/contacts/CompanyContacts";
 import { CompanyLeads } from "#/features/leads/list/CompanyLeads";
@@ -18,6 +19,7 @@ export const Route = createFileRoute("/_app/companies/$companyId")({
 			<CompanyPage key={companyId} id={companyId}>
 				<CompanyContacts companyId={companyId} />
 				<CompanyLeads companyId={companyId} />
+				<ActivitiesAbout about={{ companyId }} />
 				<CompanyNotes companyId={companyId} />
 			</CompanyPage>
 		);

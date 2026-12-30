@@ -184,7 +184,9 @@ internal sealed class CompaniesSeed(DateTime now) : ISeedStep
 
         if (lead.Moves is [{ At: var first }, _, _])
         {
-            await AddActivityAsync(database, "meeting", $"First meeting: {lead.Title}", id, first, lead.Created);
+            // The stage changes at any time, but nobody meets at night.
+            var start = SampleLeads.AtWork(first, first.Minute % 14);
+            await AddActivityAsync(database, "meeting", $"First meeting: {lead.Title}", id, start, lead.Created);
         }
         if (lead.NextStep is { } next)
         {

@@ -38,4 +38,6 @@ export interface CrmActivitiesRow {
   doneAt: string | null;
   /** @nullable */
   rowVersion: number | null;
+  /** @nullable */
+  isOpen: boolean | null;
 }

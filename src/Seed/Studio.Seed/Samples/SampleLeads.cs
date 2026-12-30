@@ -93,8 +93,8 @@ internal static class SampleLeads
         DateTime? next = random.Next(100) switch
         {
             < 15 => null,
-            < 30 => AtWork(now.AddDays(-random.Next(1, 14)), random),
-            _ => AtWork(now.AddDays(random.Next(0, 28)), random),
+            < 30 => AtWork(now.AddDays(-random.Next(1, 14)), random.Next(14)),
+            _ => AtWork(now.AddDays(random.Next(0, 28)), random.Next(14)),
         };
         var owner = AccountsSeed.Sales[random.Next(AccountsSeed.Sales.Length)];
         return Lead(random, owner, created, moves[..random.Next(3)], next);
@@ -123,8 +123,8 @@ internal static class SampleLeads
         );
     }
 
-    /// <summary>A full or a half hour of a working day.</summary>
-    private static DateTime AtWork(DateTime day, Random random) =>
+    /// <summary>One of the 14 halves of an hour in a working day. From a weekend it goes to Monday.</summary>
+    public static DateTime AtWork(DateTime day, int half) =>
         (
             day.DayOfWeek switch
             {
@@ -132,5 +132,5 @@ internal static class SampleLeads
                 DayOfWeek.Sunday => day.Date.AddDays(1),
                 _ => day.Date,
             }
-        ).AddMinutes(7 * 60 + 30 * random.Next(14));
+        ).AddMinutes(7 * 60 + 30 * half);
 }

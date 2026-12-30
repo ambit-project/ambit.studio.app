@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { CircleCheck, CircleX, RotateCcw } from "lucide-react";
+import type { ReactNode } from "react";
 import { ApiError } from "#/api/ApiError";
 import type { CrmLeadsRow } from "#/api/generated/crm/models";
 import { DataState } from "#/components/data/DataState";
@@ -18,7 +19,13 @@ import { StageMark } from "#/features/leads/StageMark";
 import { LeadStages } from "#/features/leads/steps/LeadStages";
 import { useLeadSteps } from "#/features/leads/steps/useLeadSteps";
 
-export function LeadPage({ id }: { id: string }) {
+type Props = {
+	id: string;
+	/** What other areas know about this lead. */
+	children: ReactNode;
+};
+
+export function LeadPage({ id, children }: Props) {
 	const lead = useQuery(leadQuery(id));
 	const steps = useLeadSteps();
 	const canManage = useCan("leads.manage");
@@ -40,7 +47,10 @@ export function LeadPage({ id }: { id: string }) {
 				{(loaded) => (
 					<div className="grid items-start gap-4 lg:grid-cols-[22rem_1fr]">
 						<Details lead={loaded} />
-						<LeadStages lead={loaded} busy={steps.moving !== undefined} onStep={take} />
+						<div className="grid min-w-0 gap-4">
+							<LeadStages lead={loaded} busy={steps.moving !== undefined} onStep={take} />
+							{children}
+						</div>
 					</div>
 				)}
 			</DataState>

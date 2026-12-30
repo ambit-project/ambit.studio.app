@@ -15,6 +15,7 @@ import { Route as QuickloginRouteImport } from './routes/quicklogin'
 import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppAccountsRouteImport } from './routes/_app/accounts'
+import { Route as AppCalendarRouteImport } from './routes/_app/calendar'
 import { Route as AppCompaniesIndexRouteImport } from './routes/_app/companies/index'
 import { Route as AppCompaniesCompanyIdRouteImport } from './routes/_app/companies/$companyId'
 import { Route as AppLeadsIndexRouteImport } from './routes/_app/leads/index'
@@ -49,6 +50,11 @@ const AppAccountsRoute = AppAccountsRouteImport.update({
   path: '/accounts',
   getParentRoute: () => AppRoute,
 } as any)
+const AppCalendarRoute = AppCalendarRouteImport.update({
+  id: '/calendar',
+  path: '/calendar',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppCompaniesIndexRoute = AppCompaniesIndexRouteImport.update({
   id: '/companies/',
   path: '/companies/',
@@ -76,6 +82,7 @@ export interface FileRoutesByFullPath {
   '/quicklogin': typeof QuickloginRoute
   '/sign-in': typeof SignInRoute
   '/accounts': typeof AppAccountsRoute
+  '/calendar': typeof AppCalendarRoute
   '/companies/$companyId': typeof AppCompaniesCompanyIdRoute
   '/leads/$leadId': typeof AppLeadsLeadIdRoute
   '/companies/': typeof AppCompaniesIndexRoute
@@ -86,6 +93,7 @@ export interface FileRoutesByTo {
   '/quicklogin': typeof QuickloginRoute
   '/sign-in': typeof SignInRoute
   '/accounts': typeof AppAccountsRoute
+  '/calendar': typeof AppCalendarRoute
   '/': typeof AppIndexRoute
   '/companies/$companyId': typeof AppCompaniesCompanyIdRoute
   '/leads/$leadId': typeof AppLeadsLeadIdRoute
@@ -99,6 +107,7 @@ export interface FileRoutesById {
   '/quicklogin': typeof QuickloginRoute
   '/sign-in': typeof SignInRoute
   '/_app/accounts': typeof AppAccountsRoute
+  '/_app/calendar': typeof AppCalendarRoute
   '/_app/': typeof AppIndexRoute
   '/_app/companies/$companyId': typeof AppCompaniesCompanyIdRoute
   '/_app/leads/$leadId': typeof AppLeadsLeadIdRoute
@@ -113,6 +122,7 @@ export interface FileRouteTypes {
     | '/quicklogin'
     | '/sign-in'
     | '/accounts'
+    | '/calendar'
     | '/companies/$companyId'
     | '/leads/$leadId'
     | '/companies/'
@@ -123,6 +133,7 @@ export interface FileRouteTypes {
     | '/quicklogin'
     | '/sign-in'
     | '/accounts'
+    | '/calendar'
     | '/'
     | '/companies/$companyId'
     | '/leads/$leadId'
@@ -135,6 +146,7 @@ export interface FileRouteTypes {
     | '/quicklogin'
     | '/sign-in'
     | '/_app/accounts'
+    | '/_app/calendar'
     | '/_app/'
     | '/_app/companies/$companyId'
     | '/_app/leads/$leadId'
@@ -193,6 +205,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAccountsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/calendar': {
+      id: '/_app/calendar'
+      path: '/calendar'
+      fullPath: '/calendar'
+      preLoaderRoute: typeof AppCalendarRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/companies/': {
       id: '/_app/companies/'
       path: '/companies'
@@ -226,6 +245,7 @@ declare module '@tanstack/react-router' {
 
 interface AppRouteChildren {
   AppAccountsRoute: typeof AppAccountsRoute
+  AppCalendarRoute: typeof AppCalendarRoute
   AppIndexRoute: typeof AppIndexRoute
   AppCompaniesCompanyIdRoute: typeof AppCompaniesCompanyIdRoute
   AppLeadsLeadIdRoute: typeof AppLeadsLeadIdRoute
@@ -235,6 +255,7 @@ interface AppRouteChildren {
 
 const AppRouteChildren: AppRouteChildren = {
   AppAccountsRoute: AppAccountsRoute,
+  AppCalendarRoute: AppCalendarRoute,
   AppIndexRoute: AppIndexRoute,
   AppCompaniesCompanyIdRoute: AppCompaniesCompanyIdRoute,
   AppLeadsLeadIdRoute: AppLeadsLeadIdRoute,

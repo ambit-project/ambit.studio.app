@@ -46,4 +46,5 @@ export type CrmActivitiesListParams = {
   doneAtFrom?: string;
   /** Before this. */
   doneAtTo?: string;
+  isOpen?: boolean;
 };

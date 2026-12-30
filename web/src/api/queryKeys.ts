@@ -1,4 +1,5 @@
 /** The beginnings of the keys. A change in one area often makes the data of another one old. */
+export const ACTIVITIES = ["activities"] as const;
 export const COMPANIES = ["companies"] as const;
 export const CONTACTS = ["contacts"] as const;
 export const LEADS = ["leads"] as const;

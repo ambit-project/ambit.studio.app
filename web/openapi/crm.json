@@ -109,7 +109,8 @@
                 "leadTitle",
                 "startsAt",
                 "endsAt",
-                "doneAt"
+                "doneAt",
+                "isOpen"
               ]
             }
           },
@@ -252,6 +253,13 @@
             "schema": {
               "type": "string",
               "format": "date-time"
+            }
+          },
+          {
+            "name": "isOpen",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
             }
           }
         ]
@@ -5717,6 +5725,12 @@
               "null"
             ],
             "format": "int64"
+          },
+          "isOpen": {
+            "type": [
+              "boolean",
+              "null"
+            ]
           }
         },
         "additionalProperties": false,
@@ -5733,7 +5747,8 @@
           "startsAt",
           "endsAt",
           "doneAt",
-          "rowVersion"
+          "rowVersion",
+          "isOpen"
         ]
       },
       "CrmActivitiesPage": {

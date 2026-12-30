@@ -19,6 +19,10 @@ public sealed class ActivitiesTests(TestDatabase database) : IAsyncLifetime
             ("id", activity),
             ("row_version", await _anna.VersionAsync("activities", activity))
         );
+        Assert.Equal(
+            "false",
+            await _anna.Crm.OneAsync($"select is_open::text from crm_app.activities where id = '{activity}'")
+        );
         (string Name, object? Value)[] key =
         [
             ("id", activity),

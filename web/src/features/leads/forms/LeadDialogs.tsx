@@ -3,6 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { Pencil, Plus, UserRound } from "lucide-react";
 import { isStale } from "#/api/ApiError";
 import type { CrmLeadsRow } from "#/api/generated/crm/models";
+import { salesPeopleQuery } from "#/api/peopleQueries";
 import { toAmount } from "#/components/data/money";
 import { DialogForm, type FormField } from "#/components/forms/DialogForm";
 import { FormDialog } from "#/components/forms/FormDialog";
@@ -12,7 +13,6 @@ import { Button } from "#/components/ui/button";
 import { useCan, useMe } from "#/features/auth/authQueries";
 import { CompanyChoice } from "#/features/leads/forms/CompanyChoice";
 import {
-	ownersQuery,
 	useAssignLead,
 	useChangeLead,
 	useCreateLead,
@@ -43,7 +43,7 @@ export function NewLeadDialog({ companyId }: { companyId?: string }) {
 	const navigate = useNavigate();
 	const me = useMe();
 	const canGive = useCan("leads.all");
-	const owners = useQuery({ ...ownersQuery, enabled: canGive }).data;
+	const owners = useQuery({ ...salesPeopleQuery, enabled: canGive }).data;
 	const fields: FormField<Name>[] = [...(companyId ? [] : [COMPANY]), ...ABOUT];
 	if (canGive && owners) {
 		fields.push({ name: "ownerId", label: "Owner", options: owners });
@@ -145,7 +145,7 @@ function ChangeLead({ lead, change, onClose }: ChangeProps) {
 /** Only for a sales manager. */
 export function AssignLeadDialog({ lead }: { lead: CrmLeadsRow }) {
 	const assign = useAssignLead();
-	const owners = useQuery(ownersQuery).data ?? [];
+	const owners = useQuery(salesPeopleQuery).data ?? [];
 	const isKnown = owners.some(({ value }) => value === lead.ownerId);
 	return (
 		<FormDialog

@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Columns3, List } from "lucide-react";
+import { salesPeopleQuery } from "#/api/peopleQueries";
 import { DataState } from "#/components/data/DataState";
 import { Page } from "#/components/layout/Page";
 import { Panel } from "#/components/layout/Panel";
@@ -7,12 +8,12 @@ import { EmptyList } from "#/components/lists/EmptyList";
 import { FilterSelect } from "#/components/lists/FilterSelect";
 import { Paging } from "#/components/lists/Paging";
 import { SearchField } from "#/components/lists/SearchField";
-import { Button } from "#/components/ui/button";
+import { ViewSwitch } from "#/components/lists/ViewSwitch";
 import { useCan } from "#/features/auth/authQueries";
 import { LeadBoard } from "#/features/leads/board/LeadBoard";
 import { NewLeadDialog } from "#/features/leads/forms/LeadDialogs";
 import type { LeadFilters } from "#/features/leads/leadFilters";
-import { leadsQuery, leadsTotal, ownersQuery } from "#/features/leads/leadQueries";
+import { leadsQuery, leadsTotal } from "#/features/leads/leadQueries";
 import { LeadCards, LeadTable } from "#/features/leads/list/LeadList";
 import { STAGES } from "#/features/leads/stages";
 import { useLeadSteps } from "#/features/leads/steps/useLeadSteps";
@@ -29,7 +30,7 @@ export function LeadsPage({ filters, onFilter }: Props) {
 	const steps = useLeadSteps();
 	const canManage = useCan("leads.manage");
 	const seesAll = useCan("leads.all");
-	const owners = useQuery({ ...ownersQuery, enabled: seesAll }).data ?? [];
+	const owners = useQuery({ ...salesPeopleQuery, enabled: seesAll }).data ?? [];
 	const isList = filters.view === "list";
 	return (
 		<Page title="Leads" actions={canManage && <NewLeadDialog />}>
@@ -58,27 +59,14 @@ export function LeadsPage({ filters, onFilter }: Props) {
 						/>
 					)}
 				</search>
-				<fieldset className="ml-auto flex">
-					<legend className="sr-only">View</legend>
-					<Button
-						variant={isList ? "outline" : "default"}
-						aria-pressed={!isList}
-						className="rounded-r-none"
-						onClick={() => onFilter({ view: undefined })}
-					>
-						<Columns3 aria-hidden />
-						Board
-					</Button>
-					<Button
-						variant={isList ? "default" : "outline"}
-						aria-pressed={isList}
-						className="rounded-l-none"
-						onClick={() => onFilter({ view: "list" })}
-					>
-						<List aria-hidden />
-						List
-					</Button>
-				</fieldset>
+				<ViewSwitch
+					views={[
+						{ name: "Board", icon: Columns3, value: undefined },
+						{ name: "List", icon: List, value: "list" as const },
+					]}
+					value={filters.view}
+					onChange={(view) => onFilter({ view })}
+				/>
 			</div>
 			{steps.message}
 			{isList ? (

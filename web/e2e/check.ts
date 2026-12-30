@@ -8,7 +8,10 @@ export const DEVICES = [
 
 /** No violations of accessibility, and nothing sticks out of the screen. */
 export async function check(page: Page, name: string, ...without: string[]) {
-	await page.evaluate(() => Promise.all(document.getAnimations().map((one) => one.finished)));
+	// Settled, because the animation of loading is cancelled when the data comes.
+	await page.evaluate(async () => {
+		await Promise.allSettled(document.getAnimations().map((one) => one.finished));
+	});
 	// SCREENSHOTS=1 keeps pictures for a look at the design.
 	if (process.env.SCREENSHOTS) {
 		await page.screenshot({ path: `test-results/screens/${name}.png` });

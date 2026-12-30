@@ -117,7 +117,7 @@ test("the pages of companies are accessible", async ({ browser }) => {
 			.first()
 			.click();
 		await expect(page.getByRole("region", { name: "Contacts" })).toBeVisible();
-		await expect(page.getByRole("status")).toHaveCount(0);
+		await expect(page.getByRole("status").filter({ hasText: /./ })).toHaveCount(0);
 		await check(page, `${device}-company`);
 		await page.getByRole("button", { name: "Change", exact: true }).click();
 		await expect(page.getByRole("dialog")).toBeVisible();
