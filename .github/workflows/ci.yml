@@ -40,6 +40,6 @@ jobs:
       - run: yarn build
       - run: yarn check
       - run: yarn test
-      - run: ../start.sh
+      - run: ../start.sh --seed
       - run: yarn playwright install --with-deps chromium
       - run: yarn e2e

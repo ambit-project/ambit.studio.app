@@ -3,8 +3,8 @@
 A small CRM and project delivery system that shows one way of building: **the rules live in PostgreSQL**, in views and procedures, and
 the API is made from the catalog of the database.
 
-> **Status:** early. Signing in, sessions and accounts work. The CRM is ready in the database and in the
-> API: companies, leads, activities and the sales report. Its pages come next, then projects.
+> **Status:** early. Accounts, companies and leads work. Activities and the sales report are ready in the
+> database and in the API, and their pages come next. Then projects.
 
 ## Run it
 
@@ -17,11 +17,11 @@ Only Docker is needed.
 ./start.sh --help     # everything else
 ```
 
-Then open <http://localhost:7510> and sign in as `admin`. The password is `ADMIN_PASSWORD` in `infrastructure/.env`, which the first start
-creates with values for local use only.
+Then open <http://localhost:7510> and sign in as `admin` with the password `app512`. After `--seed` the page
+<http://localhost:7510/quicklogin> signs in as any of the sample people with one click.
 
-The sign-in page is already filled with `WEB_LOGIN` and `WEB_PASSWORD` from the same file. They are built into the page, where anybody can
-read them, so leave them empty for real use. For `yarn dev` set `VITE_SIGN_IN_LOGIN` and `VITE_SIGN_IN_PASSWORD`.
+This is a demonstration, so it starts without any settings and everybody has the same password, which is also built into the page. To
+change it, or the ports, copy `infrastructure/.env.example` to `infrastructure/.env`. For `yarn dev` set `VITE_SIGN_IN_PASSWORD=app512`.
 
 ## Parts
 

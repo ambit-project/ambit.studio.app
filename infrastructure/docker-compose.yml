@@ -1,5 +1,10 @@
 name: ambit-studio
 
+# A demonstration that starts without any settings. A file .env next to this one changes them, see .env.example.
+
+# One password for everything: the database, its roles, the administrator and the sample people.
+x-password: &password ${APP_PASSWORD:-app512}
+
 x-service: &service
   depends_on:
     liquibase:
@@ -17,7 +22,7 @@ services:
   postgres:
     image: postgres:18.7
     environment:
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run start.sh, which creates .env}
+      POSTGRES_PASSWORD: *password
     ports:
       - "127.0.0.1:${DB_PORT:-7511}:5432"
     volumes:
@@ -40,12 +45,12 @@ services:
     environment:
       PGHOST: postgres
       PGUSER: postgres
-      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGPASSWORD: *password
       DB_NAME: ${DB_NAME:-studio}
-      DB_MIGRATOR_PASSWORD: ${DB_MIGRATOR_PASSWORD}
-      DB_GATEWAY_PASSWORD: ${DB_GATEWAY_PASSWORD}
-      DB_CRM_PASSWORD: ${DB_CRM_PASSWORD}
-      DB_DELIVERY_PASSWORD: ${DB_DELIVERY_PASSWORD}
+      DB_MIGRATOR_PASSWORD: *password
+      DB_GATEWAY_PASSWORD: *password
+      DB_CRM_PASSWORD: *password
+      DB_DELIVERY_PASSWORD: *password
     volumes:
       - ./postgres/roles.sh:/roles.sh:ro
     entrypoint: ["bash", "/roles.sh"]
@@ -60,7 +65,7 @@ services:
     environment:
       LIQUIBASE_COMMAND_URL: jdbc:postgresql://postgres:5432/${DB_NAME:-studio}
       LIQUIBASE_COMMAND_USERNAME: studio_migrator
-      LIQUIBASE_COMMAND_PASSWORD: ${DB_MIGRATOR_PASSWORD}
+      LIQUIBASE_COMMAND_PASSWORD: *password
       LIQUIBASE_COMMAND_CHANGELOG_FILE: changelog.yaml
     command: ["update"]
     restart: "no"
@@ -72,17 +77,18 @@ services:
       context: ..
       target: gateway
       args:
-        VITE_SIGN_IN_LOGIN: ${WEB_LOGIN:-}
-        VITE_SIGN_IN_PASSWORD: ${WEB_PASSWORD:-}
+        # They fill the sign-in page and make /quicklogin work, so anybody who opens the page can read them.
+        VITE_SIGN_IN_LOGIN: ${WEB_LOGIN:-admin}
+        VITE_SIGN_IN_PASSWORD: ${WEB_PASSWORD-${APP_PASSWORD:-app512}}
     environment:
       <<: *service-environment
-      DB_PASSWORD: ${DB_GATEWAY_PASSWORD}
+      DB_PASSWORD: *password
       CRM_URL: http://crm:8080
       DELIVERY_URL: http://delivery:8080
       PUBLIC_ORIGIN: http://localhost:${GATEWAY_PORT:-7510}
       # Created at the start when nobody has an account yet.
-      ADMIN_LOGIN: ${ADMIN_LOGIN:-}
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      ADMIN_LOGIN: admin
+      ADMIN_PASSWORD: *password
     ports:
       - "127.0.0.1:${GATEWAY_PORT:-7510}:8080"
 
@@ -93,7 +99,7 @@ services:
       target: crm
     environment:
       <<: *service-environment
-      DB_PASSWORD: ${DB_CRM_PASSWORD}
+      DB_PASSWORD: *password
 
   delivery:
     <<: *service
@@ -102,7 +108,7 @@ services:
       target: delivery
     environment:
       <<: *service-environment
-      DB_PASSWORD: ${DB_DELIVERY_PASSWORD}
+      DB_PASSWORD: *password
 
   # Adds sample data, then exits. Runs only when asked: ./start.sh --seed
   seed:
@@ -117,8 +123,8 @@ services:
       DB_HOST: postgres
       DB_PORT: 5432
       DB_NAME: ${DB_NAME:-studio}
-      DB_MIGRATOR_PASSWORD: ${DB_MIGRATOR_PASSWORD}
-      STUDIO_SEED_PASSWORD: ${STUDIO_SEED_PASSWORD:-}
+      DB_MIGRATOR_PASSWORD: *password
+      STUDIO_SEED_PASSWORD: *password
     restart: "no"
 
   # Shows traces, metrics and logs. It keeps them in memory, so they are gone together with it.

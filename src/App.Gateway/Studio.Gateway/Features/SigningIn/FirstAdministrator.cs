@@ -18,7 +18,7 @@ internal static partial class FirstAdministrator
 {
     extension(WebApplication app)
     {
-        /// <summary>A wrong password in the settings stops the start: it is better than to start without anybody.</summary>
+        /// <summary>A missing password in the settings stops the start: it is better than to start without anybody.</summary>
         public async Task CreateFirstAdministratorAsync()
         {
             var settings = app.Configuration.Get<FirstAdministratorOptions>() ?? new FirstAdministratorOptions();
@@ -26,9 +26,10 @@ internal static partial class FirstAdministrator
             {
                 return;
             }
-            if (Passwords.Check(settings.Password) is { } wrong)
+            // How long it is, is up to whoever starts the system. The rule is for people who choose their own.
+            if (settings.Password == "")
             {
-                throw new InvalidOperationException($"Wrong ADMIN_PASSWORD. {wrong}");
+                throw new InvalidOperationException("ADMIN_LOGIN needs ADMIN_PASSWORD.");
             }
             var hash = app.Services.GetRequiredService<Passwords>().Hash(settings.Password);
             if (

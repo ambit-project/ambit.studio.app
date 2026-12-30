@@ -1,8 +1,9 @@
 import { Menu } from "@base-ui/react/menu";
 import { Link } from "@tanstack/react-router";
-import { ChevronsUpDown, CircleUser, KeyRound, LogOut } from "lucide-react";
+import { ChevronsUpDown, CircleUser, KeyRound, LogOut, UsersRound } from "lucide-react";
 import { errorText } from "#/api/ApiError";
 import { useMe, useSignOut } from "#/features/auth/authQueries";
+import { DEMO } from "#/features/auth/demo";
 
 const ITEM =
 	"flex h-10 w-full items-center gap-2.5 px-3.5 outline-none data-highlighted:bg-accent md:h-8.5 [&_svg]:size-4";
@@ -39,6 +40,17 @@ export function UserMenu({ onNavigate }: { onNavigate?: () => void }) {
 								<KeyRound aria-hidden />
 								Change password
 							</Menu.LinkItem>
+							{DEMO.password && (
+								<Menu.LinkItem
+									closeOnClick
+									className={ITEM}
+									onClick={onNavigate}
+									render={<Link to="/quicklogin" />}
+								>
+									<UsersRound aria-hidden />
+									Switch person
+								</Menu.LinkItem>
+							)}
 							<Menu.Item
 								className={ITEM}
 								disabled={signOut.isPending}

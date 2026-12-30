@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as ChangePasswordRouteImport } from './routes/change-password'
+import { Route as QuickloginRouteImport } from './routes/quicklogin'
 import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppAccountsRouteImport } from './routes/_app/accounts'
@@ -26,6 +27,11 @@ const AppRoute = AppRouteImport.update({
 const ChangePasswordRoute = ChangePasswordRouteImport.update({
   id: '/change-password',
   path: '/change-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const QuickloginRoute = QuickloginRouteImport.update({
+  id: '/quicklogin',
+  path: '/quicklogin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SignInRoute = SignInRouteImport.update({
@@ -67,6 +73,7 @@ const AppLeadsLeadIdRoute = AppLeadsLeadIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/change-password': typeof ChangePasswordRoute
+  '/quicklogin': typeof QuickloginRoute
   '/sign-in': typeof SignInRoute
   '/accounts': typeof AppAccountsRoute
   '/companies/$companyId': typeof AppCompaniesCompanyIdRoute
@@ -76,6 +83,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/change-password': typeof ChangePasswordRoute
+  '/quicklogin': typeof QuickloginRoute
   '/sign-in': typeof SignInRoute
   '/accounts': typeof AppAccountsRoute
   '/': typeof AppIndexRoute
@@ -88,6 +96,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
   '/change-password': typeof ChangePasswordRoute
+  '/quicklogin': typeof QuickloginRoute
   '/sign-in': typeof SignInRoute
   '/_app/accounts': typeof AppAccountsRoute
   '/_app/': typeof AppIndexRoute
@@ -101,6 +110,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/change-password'
+    | '/quicklogin'
     | '/sign-in'
     | '/accounts'
     | '/companies/$companyId'
@@ -110,6 +120,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/change-password'
+    | '/quicklogin'
     | '/sign-in'
     | '/accounts'
     | '/'
@@ -121,6 +132,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/_app'
     | '/change-password'
+    | '/quicklogin'
     | '/sign-in'
     | '/_app/accounts'
     | '/_app/'
@@ -133,6 +145,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
   ChangePasswordRoute: typeof ChangePasswordRoute
+  QuickloginRoute: typeof QuickloginRoute
   SignInRoute: typeof SignInRoute
 }
 
@@ -150,6 +163,13 @@ declare module '@tanstack/react-router' {
       path: '/change-password'
       fullPath: '/change-password'
       preLoaderRoute: typeof ChangePasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/quicklogin': {
+      id: '/quicklogin'
+      path: '/quicklogin'
+      fullPath: '/quicklogin'
+      preLoaderRoute: typeof QuickloginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sign-in': {
@@ -227,6 +247,7 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
   ChangePasswordRoute: ChangePasswordRoute,
+  QuickloginRoute: QuickloginRoute,
   SignInRoute: SignInRoute,
 }
 export const routeTree = rootRouteImport

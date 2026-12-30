@@ -6,8 +6,6 @@ namespace Studio.Seed;
 /// <summary>The same names as in the compose file.</summary>
 internal sealed record SeedSettings(string Connection, string Password)
 {
-    private const int MinPassword = 12;
-
     /// <summary>The dates of the sample data are counted from it, so they always look current.</summary>
     public DateTime Now { get; init; } = TimeProvider.System.GetUtcNow().UtcDateTime;
 
@@ -18,10 +16,6 @@ internal sealed record SeedSettings(string Connection, string Password)
     {
         // No default on purpose: accounts with a known password must never appear by accident.
         var password = Required("STUDIO_SEED_PASSWORD");
-        if (password.Length < MinPassword)
-        {
-            throw new SeedException($"STUDIO_SEED_PASSWORD needs at least {MinPassword} characters.");
-        }
         var port = Optional("DB_PORT", "7511");
         if (!ushort.TryParse(port, NumberStyles.None, CultureInfo.InvariantCulture, out var number))
         {

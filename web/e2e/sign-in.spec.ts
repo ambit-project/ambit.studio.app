@@ -29,7 +29,7 @@ test("a wrong password clears only the password", async ({ page }) => {
 });
 
 test("for a demonstration the page is already filled", async ({ page }) => {
-	const { WEB_LOGIN = "", WEB_PASSWORD = "" } = process.env;
+	const { WEB_LOGIN = "admin", APP_PASSWORD = "app512", WEB_PASSWORD = APP_PASSWORD } = process.env;
 	await page.goto("/sign-in");
 	await expect(page.getByLabel("Login")).toHaveValue(WEB_LOGIN);
 	await expect(page.getByLabel("Password")).toHaveValue(WEB_PASSWORD);

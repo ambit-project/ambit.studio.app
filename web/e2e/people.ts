@@ -1,9 +1,9 @@
 import { type Browser, expect, type Page } from "@playwright/test";
 
-/** As in infrastructure/.env.example. */
+/** As in infrastructure/docker-compose.yml. */
 const ADMINISTRATOR = {
-	login: process.env.ADMIN_LOGIN ?? "admin",
-	password: process.env.ADMIN_PASSWORD ?? "local-administrator",
+	login: "admin",
+	password: process.env.APP_PASSWORD ?? "app512",
 };
 
 export async function signIn(page: Page, { login, password } = ADMINISTRATOR) {
