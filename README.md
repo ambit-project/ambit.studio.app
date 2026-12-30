@@ -78,6 +78,25 @@ of the front end is generated from the same catalog. A change of a procedure nee
 [Logic in PostgreSQL](docs/logic-in-postgresql.md) explains the SQL line by line: locks and versions, row-level security, the history of
 changes, the sales report. It also compares this way of building with EF Core and JPA, and says what it costs.
 
+### You do not need the services
+
+The gateway and the three services are a choice of this project, not a condition. One ASP.NET Core application can serve all the schemas:
+
+```csharp
+builder.Services.AddSqlContract(options =>
+{
+    options.Modules.Add(new("crm"));      // the schema crm_app
+    options.Modules.Add(new("delivery")); // the schema delivery_app
+    options.Modules.Add(new("billing"));  // the schema billing_app
+});
+
+app.MapSqlContract().RequireAuthorization();
+```
+
+Then there is no YARP, and modules in one database do not need copies of each other's data. For a small team, start this way.
+
+This project is split to show how services share one sign-in and pass changes to each other without a message broker.
+
 ## From one service to the other
 
 ```mermaid
