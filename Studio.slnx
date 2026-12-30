@@ -1,17 +1,17 @@
 <Solution>
-    <Folder Name="/Crm/">
-        <Project Path="src/Crm/Studio.Crm.Api/Studio.Crm.Api.csproj" />
-        <Project Path="src/Crm/Studio.Crm.Tests/Studio.Crm.Tests.csproj" />
+    <Folder Name="/App.Crm/">
+        <Project Path="src/App.Crm/Studio.Crm.Api/Studio.Crm.Api.csproj" />
+        <Project Path="src/App.Crm/Studio.Crm.Tests/Studio.Crm.Tests.csproj" />
     </Folder>
     <Folder Name="/Database/">
         <Project Path="src/Database/Studio.Database.Tests/Studio.Database.Tests.csproj" />
     </Folder>
-    <Folder Name="/Delivery/">
-        <Project Path="src/Delivery/Studio.Delivery.Api/Studio.Delivery.Api.csproj" />
+    <Folder Name="/App.Delivery/">
+        <Project Path="src/App.Delivery/Studio.Delivery.Api/Studio.Delivery.Api.csproj" />
     </Folder>
-    <Folder Name="/Gateway/">
-        <Project Path="src/Gateway/Studio.Gateway/Studio.Gateway.csproj" />
-        <Project Path="src/Gateway/Studio.Gateway.Tests/Studio.Gateway.Tests.csproj" />
+    <Folder Name="/App.Gateway/">
+        <Project Path="src/App.Gateway/Studio.Gateway/Studio.Gateway.csproj" />
+        <Project Path="src/App.Gateway/Studio.Gateway.Tests/Studio.Gateway.Tests.csproj" />
     </Folder>
     <Folder Name="/Seed/">
         <Project Path="src/Seed/Studio.Seed/Studio.Seed.csproj" />

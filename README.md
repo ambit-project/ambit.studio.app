@@ -24,9 +24,9 @@ creates with values for local use only.
 
 | Part | Role in the database | What it does |
 |---|---|---|
-| `src/Gateway` | `studio_gateway` | the only way in from outside: pages, signing in, accounts, YARP |
-| `src/Crm` | `studio_crm` | companies, leads, activities |
-| `src/Delivery` | `studio_delivery` | projects and their services |
+| `src/App.Gateway` | `studio_gateway` | the only way in from outside: pages, signing in, accounts, YARP |
+| `src/App.Crm` | `studio_crm` | companies, leads, activities |
+| `src/App.Delivery` | `studio_delivery` | projects and their services |
 | `src/Shared` | | the database, health checks and telemetry for all three |
 | `src/Seed` | `studio_migrator` | sample data, added with the same procedures as in the application |
 | `web` | | the front end in React, which the gateway serves |
@@ -71,7 +71,7 @@ dotnet test --solution Studio.slnx
 dotnet csharpier format .
 ```
 
-The tests of a service are next to it, so after a change in the CRM only `dotnet test --project src/Crm/Studio.Crm.Tests` is needed.
+The tests of a service are next to it, so after a change in the CRM only `dotnet test --project src/App.Crm/Studio.Crm.Tests` is needed.
 `src/Database` tests what concerns the whole database, and `src/System` what needs all the services at once.
 
 The front end needs Node 24. It talks to the system started with `./start.sh`.

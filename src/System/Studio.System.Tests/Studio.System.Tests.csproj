@@ -8,9 +8,9 @@
         <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
         <PackageReference Include="Yarp.ReverseProxy" />
         <!-- Each has a class named Program, so each needs its own alias. -->
-        <ProjectReference Include="../../Crm/Studio.Crm.Api/Studio.Crm.Api.csproj" Aliases="Crm" />
-        <ProjectReference Include="../../Delivery/Studio.Delivery.Api/Studio.Delivery.Api.csproj" Aliases="Delivery" />
-        <ProjectReference Include="../../Gateway/Studio.Gateway/Studio.Gateway.csproj" Aliases="Gateway" />
+        <ProjectReference Include="../../App.Crm/Studio.Crm.Api/Studio.Crm.Api.csproj" Aliases="Crm" />
+        <ProjectReference Include="../../App.Delivery/Studio.Delivery.Api/Studio.Delivery.Api.csproj" Aliases="Delivery" />
+        <ProjectReference Include="../../App.Gateway/Studio.Gateway/Studio.Gateway.csproj" Aliases="Gateway" />
     </ItemGroup>
     <ItemGroup>
         <Using Include="Studio.SystemTests.Support" />

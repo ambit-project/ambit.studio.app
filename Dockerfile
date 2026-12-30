@@ -4,13 +4,13 @@ FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 WORKDIR /src
 COPY global.json Directory.Build.props Directory.Packages.props ./
 COPY src/Shared/Studio.Shared/Studio.Shared.csproj src/Shared/Studio.Shared/
-COPY src/Gateway/Studio.Gateway/Studio.Gateway.csproj src/Gateway/Studio.Gateway/
-COPY src/Crm/Studio.Crm.Api/Studio.Crm.Api.csproj src/Crm/Studio.Crm.Api/
-COPY src/Delivery/Studio.Delivery.Api/Studio.Delivery.Api.csproj src/Delivery/Studio.Delivery.Api/
+COPY src/App.Gateway/Studio.Gateway/Studio.Gateway.csproj src/App.Gateway/Studio.Gateway/
+COPY src/App.Crm/Studio.Crm.Api/Studio.Crm.Api.csproj src/App.Crm/Studio.Crm.Api/
+COPY src/App.Delivery/Studio.Delivery.Api/Studio.Delivery.Api.csproj src/App.Delivery/Studio.Delivery.Api/
 COPY src/Seed/Studio.Seed/Studio.Seed.csproj src/Seed/Studio.Seed/
-RUN for project in Gateway/Studio.Gateway Crm/Studio.Crm.Api Delivery/Studio.Delivery.Api Seed/Studio.Seed; do dotnet restore src/$project || exit 1; done
+RUN for project in App.Gateway/Studio.Gateway App.Crm/Studio.Crm.Api App.Delivery/Studio.Delivery.Api Seed/Studio.Seed; do dotnet restore src/$project || exit 1; done
 COPY src/ src/
-RUN for project in Gateway/Studio.Gateway Crm/Studio.Crm.Api Delivery/Studio.Delivery.Api Seed/Studio.Seed; do \
+RUN for project in App.Gateway/Studio.Gateway App.Crm/Studio.Crm.Api App.Delivery/Studio.Delivery.Api Seed/Studio.Seed; do \
         dotnet publish src/$project -c Release --no-restore -o /out/$(basename $project) /p:UseAppHost=false || exit 1; \
     done
 
