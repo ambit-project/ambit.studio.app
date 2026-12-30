@@ -117,8 +117,15 @@ Everybody has the same password, because this is a demonstration. To change it, 
 
 ## The example
 
-Ambit Studio has a CRM, delivery of projects, billing and accounts. It is at an early stage. [What is inside, and how the parts work
-together](docs/example.md).
+Ambit Studio has a CRM, delivery of projects, billing and accounts. The lists and numbers below come from views and functions, and
+each change is made by a procedure. It is at an early stage. [What is inside, and how the parts work together](docs/example.md).
+
+| | |
+|---|---|
+| ![A table of companies with filters](docs/screens/companies.png)<br />**Companies.** Filters and sorting come from the columns of a view | ![A board with leads in three stages](docs/screens/leads.png)<br />**Leads.** A manager sees all of them, a sales person only their own |
+| ![Calls with one company, next to the tasks of today](docs/screens/sales-desk.png)<br />**Sales desk.** One company, what was said, and the tasks of today | ![An invoice with two lines and the VAT](docs/screens/invoice.png)<br />**Invoice.** The number, the VAT and the total are made in the database |
+
+The companies and people are made up.
 
 ## Use it in your project
 
@@ -143,6 +150,18 @@ cp -r /tmp/ambit-studio/.claude/skills/postgres-procedures-views .claude/skills/
 
 It comes with [a small area to copy](.claude/skills/postgres-procedures-views/templates/README.md): a table with a policy, procedures, a view and the
 history of changes. Its database works alone, and a test in this repository installs and uses it.
+
+## When not to use it
+
+- **The product has to run on several databases.** This is only PostgreSQL.
+- **The team knows C# well, and SQL little.** Every rule is in PL/pgSQL, so everybody has to read and review it.
+- **You want an API that differs from the database.** Here a column of a public view is a field of the API. When you rename it, the front end has
+  to change too.
+- **There is a lot of calculation and little data,** or an operation is mostly calls to other systems. This belongs in the application.
+- **There will be no tests on a real database.** PostgreSQL finds a wrong name of a column in a procedure only when it runs.
+
+[What it costs](docs/logic-in-postgresql.md#what-it-costs) says more, and [when to choose what](docs/logic-in-postgresql.md#when-to-choose-what)
+compares it with an ORM.
 
 ## Documentation
 
