@@ -967,7 +967,8 @@
           "name",
           "mustChangePassword",
           "permissions",
-          "avatar"
+          "avatar",
+          "hasApiPage"
         ],
         "type": "object",
         "properties": {
@@ -999,6 +1000,10 @@
             ],
             "description": "Key of the picture, or null without one",
             "format": "uuid"
+          },
+          "hasApiPage": {
+            "type": "boolean",
+            "description": "Whether the page /scalar with the description of the API is turned on"
           }
         }
       },

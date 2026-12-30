@@ -18,4 +18,6 @@ export interface MeResponse {
      * @nullable
      */
   avatar: string | null;
+  /** Whether the page /scalar with the description of the API is turned on */
+  hasApiPage: boolean;
 }

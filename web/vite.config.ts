@@ -13,6 +13,9 @@ export default defineConfig({
 	test: { include: ["src/**/*.test.ts"] },
 	server: {
 		proxy: {
+			// The page with the description of the API, and what it reads.
+			"/scalar": gateway,
+			"/openapi": gateway,
 			"/api": {
 				target: gateway,
 				// The gateway accepts changes only from its own pages, and here Vite stands in for it.

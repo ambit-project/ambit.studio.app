@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.Json;
 
 namespace Studio.Gateway.Tests.Http;
 
@@ -31,5 +32,17 @@ public sealed class ApiPageTests(TestDatabase database)
         using var client = gateway.CreateClient();
         using var answer = await client.GetAsync(address, TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.NotFound, answer.StatusCode);
+    }
+
+    [Theory]
+    [InlineData("true", true)]
+    [InlineData("false", false)]
+    public async Task TheMenuKnowsWhetherItIsThere(string setting, bool expected)
+    {
+        await using var site = new GatewaySite(database, ("API_DOCS", setting));
+        var browser = await site.SignInAsync(await site.AddPersonAsync("sales"));
+        using var answer = await browser.SendAsync(HttpMethod.Get, "/api/auth/me");
+        var me = await answer.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
+        Assert.Equal(expected, me.GetProperty("hasApiPage").GetBoolean());
     }
 }

@@ -38,6 +38,15 @@ test("the home page shows what waits, until it is done", async ({ browser }) => 
 	await expect(waiting).toContainText(company);
 });
 
+test("the menu leads to the documentation of the API", async ({ browser }) => {
+	const page = await openAs(browser, SALES, "/");
+	const opened = page.waitForEvent("popup");
+	await page.getByRole("link", { name: "API documentation" }).click();
+	const documentation = await opened;
+	await expect(documentation).toHaveURL(/\/scalar\/$/);
+	await expect(documentation).toHaveTitle("Ambit Studio API");
+});
+
 test("the history says who changed what", async ({ browser }) => {
 	const page = await openAs(browser, SALES, "/");
 	const company = await addLead(page);
