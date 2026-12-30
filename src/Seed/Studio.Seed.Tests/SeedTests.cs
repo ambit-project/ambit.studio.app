@@ -8,7 +8,8 @@ public sealed class SeedTests(SeededDatabase database)
         const string state = """
             select concat_ws(' ', (select count(*) from auth.users), (select count(*) from crm.companies),
                              (select count(*) from crm.leads), (select count(*) from crm.notes), (select count(*) from crm.activities),
-                             (select count(*) from audit.change_log), (select count(*) from crm.client_changes))
+                             (select count(*) from audit.change_log), (select count(*) from crm.client_changes), (select count(*) from delivery.clients),
+                             (select count(*) from delivery.projects), (select count(*) from delivery.project_services))
             """;
         await using var admin = await database.OpenAsync("postgres");
         var before = await admin.OneAsync(state);
@@ -17,12 +18,14 @@ public sealed class SeedTests(SeededDatabase database)
 
         Assert.Equal(
             "Accounts: 6 added, 0 already there\nCompanies with leads: 64 added, 0 already there\n"
-                + "Meetings of the team: 4 added, 0 already there\n",
+                + "Meetings of the team: 4 added, 0 already there\nClients in delivery: 60 added, 0 already there\n"
+                + "Projects with services: 29 added, 0 already there\n",
             database.FirstOutput
         );
         Assert.Equal(
             "Accounts: 0 added, 6 already there\nCompanies with leads: 0 added, 64 already there\n"
-                + "Meetings of the team: 0 added, 4 already there\n",
+                + "Meetings of the team: 0 added, 4 already there\nClients in delivery: 0 added, 60 already there\n"
+                + "Projects with services: 0 added, 29 already there\n",
             second
         );
         Assert.Equal(before, await admin.OneAsync(state));
@@ -78,10 +81,36 @@ public sealed class SeedTests(SeededDatabase database)
         """
     )]
     [InlineData(
+        "delivery has the clients of the CRM",
+        """
+        select coalesce(c.id, d.id)::text from (select * from crm.companies where client_since is not null) c
+        full join delivery.clients d on d.id = c.id
+        where (c.name, c.client_version) is distinct from (d.name, d.version)
+        """
+    )]
+    [InlineData(
+        "the history of a project has the times of its states",
+        """
+        select p.id::text from delivery.projects p
+        where array(select changed_at from audit.change_log where row_id = p.id order by id)
+              <> array(select changed_at from delivery.project_status_history where project_id = p.id order by id)
+           or p.created_at <> (select min(changed_at) from delivery.project_status_history where project_id = p.id)
+           or p.status <> (select to_status from delivery.project_status_history where project_id = p.id order by id desc limit 1)
+        """
+    )]
+    [InlineData(
+        "codes of projects go with the time",
+        """
+        select p.code from (select code, created_at, lag(created_at) over (order by code) as previous from delivery.projects) p
+        where p.created_at < p.previous
+        """
+    )]
+    [InlineData(
         "nothing done is in the future",
         """
         select id::text from crm.activities where done_at > '2026-12-15 11:00+00'
         union all select id::text from crm.notes where created_at > '2026-12-15 11:00+00'
+        union all select project_id::text from delivery.project_status_history where changed_at > '2026-12-15 11:00+00'
         union all select id::text from crm.leads where greatest(created_at, closed_at) > '2026-12-15 11:00+00'
         """
     )]
@@ -89,7 +118,7 @@ public sealed class SeedTests(SeededDatabase database)
         "the backdating itself left no entry",
         """
         select h.id::text from audit.change_log h
-        where h.table_schema = 'crm' and h.table_name <> 'activities' and h.changed_at > '2026-12-15 11:00+00'
+        where h.table_schema in ('crm', 'delivery') and h.table_name <> 'activities' and h.changed_at > '2026-12-15 11:00+00'
         """
     )]
     public async Task TheStoryIsConsistent(string rule, string wrong)
@@ -132,6 +161,27 @@ public sealed class SeedTests(SeededDatabase database)
         Assert.NotEmpty(await crm.RowsAsync("select id::text from crm_app.leads_without_next_step"));
         Assert.NotEmpty(
             await crm.RowsAsync("select id::text from crm_app.leads where next_step_at < '2026-12-15 00:00+01'")
+        );
+    }
+
+    [Fact]
+    public async Task DeliveryHasSomethingToShow()
+    {
+        await using var admin = await database.OpenAsync("postgres");
+
+        Assert.Equal(
+            ["active", "cancelled", "done", "on_hold", "planned"],
+            await admin.RowsAsync("select distinct status::text from delivery.projects order by 1")
+        );
+        // Late, soon and later, from the day of the sample.
+        Assert.Equal(
+            ["late", "later", "soon"],
+            await admin.RowsAsync(
+                """
+                select distinct case when renews_on < '2026-12-15' then 'late' when renews_on < '2026-12-29' then 'soon' else 'later' end
+                from delivery.project_services where status = 'active' and renews_on is not null order by 1
+                """
+            )
         );
     }
 

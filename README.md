@@ -4,7 +4,7 @@ A small CRM and project delivery system that shows one way of building: **the ru
 the API is made from the catalog of the database.
 
 > **Status:** early. Accounts and the whole CRM work: companies, leads, the calendar, the sales report and the
-> history of changes. Projects come next.
+> history of changes. Projects and their services are ready in the database and in the API, and their pages come next.
 
 ## Run it
 
@@ -59,6 +59,12 @@ sequenceDiagram
 
 There is no C# for companies or leads. A view, a function or a procedure in the schema `crm_app` is an address of the API, and the client
 of the front end is generated from the same catalog. A change of a procedure needs only a migration.
+
+## From one service to the other
+
+Winning the first lead of a company makes it a client. The same transaction writes the change to `crm.client_changes`. Delivery looks
+there every 2 seconds, and takes the change and saves its own copy in one transaction, so nothing is lost or done twice, and no queue is
+needed. The way in is one function in `crm_feed`. When a change waits for longer than a minute, `/health/ready` of delivery says `Degraded`.
 
 ## Who may do what in the database
 

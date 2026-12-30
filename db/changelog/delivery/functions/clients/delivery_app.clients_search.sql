@@ -1,0 +1,27 @@
+--liquibase formatted sql
+
+--changeset studio:function-delivery-app-clients-search runOnChange:true splitStatements:false stripComments:false
+--comment: A short list for choosing a client of a new project, so only active ones. In the text % and _ mean themselves.
+set local role delivery_owner;
+
+create or replace function delivery_app.clients_search(p_text text, p_limit integer default 20)
+    returns table (id uuid, name text)
+    language plpgsql
+    stable
+    security definer
+    set plan_cache_mode = force_custom_plan
+    set search_path = pg_catalog, pg_temp
+as $$
+declare
+    v_pattern text := '%' || regexp_replace(btrim(p_text), '([\\%_])', '\\\1', 'g') || '%';
+begin
+    return query
+    select c.id, c.name::text
+    from delivery.clients as c
+    where c.is_active and c.name ilike v_pattern
+    order by c.name, c.id
+    limit greatest(1, least(p_limit, 50));
+end
+$$;
+
+reset role;

@@ -34,7 +34,13 @@ internal static class SeedApp
 
     /// <summary>In the order of dependencies.</summary>
     private static ISeedStep[] Steps(SeedSettings settings) =>
-        [new AccountsSeed(settings), new CompaniesSeed(settings.Now), new MeetingsSeed(settings.Now)];
+        [
+            new AccountsSeed(settings),
+            new CompaniesSeed(settings.Now),
+            new MeetingsSeed(settings.Now),
+            new ClientsSeed(),
+            new ProjectsSeed(settings.Now),
+        ];
 }
 
 /// <summary>

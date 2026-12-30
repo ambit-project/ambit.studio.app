@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <!-- The rules of projects and services, and the copy of clients. -->
+    <ItemGroup>
+        <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+        <ProjectReference Include="../Studio.Delivery.Api/Studio.Delivery.Api.csproj" />
+    </ItemGroup>
+    <ItemGroup>
+        <Using Include="Studio.Delivery.Tests.Support" />
+        <Using Include="Studio.Testing.Http" />
+    </ItemGroup>
+</Project>

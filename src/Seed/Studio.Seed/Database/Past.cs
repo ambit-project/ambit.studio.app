@@ -10,19 +10,25 @@ internal static class Past
     {
         /// <summary>
         /// The first time is of creating, and the others are of the later changes, one for each. The column, when given, has the
-        /// time of the last change.
+        /// time of the last change. The owner is the one of the table.
         /// </summary>
-        public async Task MoveToPastAsync(string table, Guid id, DateTime[] times, string? lastColumn = null)
+        public async Task MoveToPastAsync(
+            string owner,
+            string table,
+            Guid id,
+            DateTime[] times,
+            string? lastColumn = null
+        )
         {
             await database.BecomeAsync(SeedDatabase.Audit);
             var last = await database.OneAsync<long>(
                 "select coalesce(max(id), 0) from audit.change_log where row_id = @id",
                 new { id }
             );
-            await database.BecomeAsync(SeedDatabase.Crm);
+            await database.BecomeAsync(owner);
             var change = lastColumn is null ? "" : $", {lastColumn} = @last";
             await database.ExecuteAsync(
-                $"update crm.{table} set created_at = @first{change} where id = @id",
+                $"update {table} set created_at = @first{change} where id = @id",
                 new
                 {
                     id,
@@ -55,19 +61,20 @@ internal static class Past
                     column = lastColumn ?? "",
                 }
             );
-            await database.BecomeAsync(SeedDatabase.Crm);
+            await database.BecomeAsync(owner);
         }
 
-        public Task MoveStagesToPastAsync(Guid lead, DateTime[] times) =>
+        /// <summary>The same for a table of stages, where the column has the id of what went through them.</summary>
+        public Task MoveStagesToPastAsync(string table, string column, Guid id, DateTime[] times) =>
             database.ExecuteAsync(
-                """
-                update crm.lead_stage_history h
+                $"""
+                update {table} h
                 set changed_at = t.at
-                from (select id, row_number() over (order by id) as n from crm.lead_stage_history where lead_id = @lead) numbered
+                from (select id, row_number() over (order by id) as n from {table} where {column} = @id) numbered
                 join unnest(@times) with ordinality as t (at, n) on t.n = numbered.n
                 where h.id = numbered.id
                 """,
-                new { lead, times }
+                new { id, times }
             );
     }
 }

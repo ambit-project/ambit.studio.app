@@ -1,3 +1,4 @@
+using Studio.Delivery.Api.Clients;
 using Studio.Shared.Database;
 using Studio.Shared.Health;
 using Studio.Shared.Http;
@@ -29,6 +30,7 @@ internal static class DeliveryApp
         builder.AddHttp();
         builder.AddServiceSessions();
         builder.AddServiceApi("delivery");
+        builder.AddClientCopy();
     }
 
     /// <summary>The order matters.</summary>

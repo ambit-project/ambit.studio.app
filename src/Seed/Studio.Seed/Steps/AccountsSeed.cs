@@ -18,15 +18,11 @@ internal sealed class AccountsSeed(SeedSettings settings) : ISeedStep
         new("kasia.wrona", "Kasia Wrona", "sales"),
     ];
 
+    public static readonly SamplePerson Delivery = new("tomek.sowa", "Tomek Sowa", "delivery");
+
     private static readonly SamplePerson Administrator = new("marta.krol", "Marta Król", "admin");
 
-    private static readonly SamplePerson[] People =
-    [
-        Administrator,
-        Manager,
-        .. Sales,
-        new("tomek.sowa", "Tomek Sowa", "delivery"),
-    ];
+    private static readonly SamplePerson[] People = [Administrator, Manager, .. Sales, Delivery];
 
     public string Name => "Accounts";
 

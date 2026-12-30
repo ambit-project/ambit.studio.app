@@ -8,6 +8,9 @@
         <PackageReference Include="xunit.v3.extensibility.core" />
     </ItemGroup>
     <ItemGroup>
+        <ProjectReference Include="../Studio.Shared/Studio.Shared.csproj" />
+    </ItemGroup>
+    <ItemGroup>
         <Using Include="Xunit" />
     </ItemGroup>
 </Project>

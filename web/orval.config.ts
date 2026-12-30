@@ -18,4 +18,8 @@ const clientOf = (name: string) => ({
 	},
 });
 
-export default defineConfig({ gateway: clientOf("gateway"), crm: clientOf("crm") });
+export default defineConfig({
+	gateway: clientOf("gateway"),
+	crm: clientOf("crm"),
+	delivery: clientOf("delivery"),
+});

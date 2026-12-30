@@ -1,0 +1,30 @@
+--liquibase formatted sql
+
+--changeset studio:function-delivery-app-projects-count runOnChange:true splitStatements:false stripComments:false
+--comment: How many projects the same filters find. Asked only when somebody wants to know.
+set local role delivery_owner;
+
+create or replace function delivery_app.projects_count(
+    p_q text default null, p_client_id uuid default null, p_manager_id uuid default null, p_status text default null)
+    returns table (total bigint)
+    language plpgsql
+    stable
+    security definer
+    set plan_cache_mode = force_custom_plan
+    set search_path = pg_catalog, pg_temp
+as $$
+declare
+    v_pattern text := '%' || regexp_replace(btrim(p_q), '([\\%_])', '\\\1', 'g') || '%';
+begin
+    return query
+    select count(*)
+    from delivery.projects as p
+    join delivery.clients as c on c.id = p.client_id
+    where (v_pattern is null or p.code ilike v_pattern or p.name ilike v_pattern or c.name ilike v_pattern)
+      and (p_client_id is null or p.client_id = p_client_id)
+      and (p_manager_id is null or p.manager_id = p_manager_id)
+      and (p_status is null or p.status = p_status);
+end
+$$;
+
+reset role;

@@ -8,6 +8,7 @@
     </Folder>
     <Folder Name="/App.Delivery/">
         <Project Path="src/App.Delivery/Studio.Delivery.Api/Studio.Delivery.Api.csproj" />
+        <Project Path="src/App.Delivery/Studio.Delivery.Tests/Studio.Delivery.Tests.csproj" />
     </Folder>
     <Folder Name="/App.Gateway/">
         <Project Path="src/App.Gateway/Studio.Gateway/Studio.Gateway.csproj" />
