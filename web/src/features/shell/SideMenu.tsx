@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { cn } from "cn";
+import { LockKeyhole } from "lucide-react";
 import { BrandMark } from "#/components/layout/BrandMark";
 import { UserMenu } from "#/features/shell/UserMenu";
 import { useMenu } from "#/features/shell/useMenu";
@@ -25,7 +26,7 @@ export function SideMenu({ className, onNavigate }: Props) {
 							<h2 className="px-4 pt-4 pb-1 text-xs font-semibold text-ink-muted">{name}</h2>
 						)}
 						<ul className="px-1.5">
-							{pages.map(({ to, title, icon: Icon }) => (
+							{pages.map(({ to, title, icon: Icon, allowed }) => (
 								<li key={to}>
 									<Link
 										to={to}
@@ -38,7 +39,14 @@ export function SideMenu({ className, onNavigate }: Props) {
 											aria-hidden
 										/>
 										<Icon className="size-4 shrink-0 text-ink-muted" aria-hidden />
-										{title}
+										<span className={cn("flex-1", !allowed && "text-ink-muted")}>{title}</span>
+										{!allowed && (
+											<LockKeyhole
+												className="size-3.5 shrink-0 text-ink-muted"
+												role="img"
+												aria-label="no access"
+											/>
+										)}
 									</Link>
 								</li>
 							))}

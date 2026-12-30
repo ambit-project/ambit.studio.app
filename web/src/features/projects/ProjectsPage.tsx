@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { X } from "lucide-react";
 import { projectPeopleQuery } from "#/api/peopleQueries";
 import { DataState } from "#/components/data/DataState";
 import { Page } from "#/components/layout/Page";
@@ -7,12 +8,13 @@ import { EmptyList } from "#/components/lists/EmptyList";
 import { FilterSelect } from "#/components/lists/FilterSelect";
 import { Paging } from "#/components/lists/Paging";
 import { SearchField } from "#/components/lists/SearchField";
+import { Button } from "#/components/ui/button";
 import { useCan } from "#/features/auth/authQueries";
 import { NewProjectDialog } from "#/features/projects/forms/ProjectDialogs";
 import { ProjectCards, ProjectTable } from "#/features/projects/list/ProjectList";
 import { isFiltered, type ProjectFilters } from "#/features/projects/projectFilters";
-import { projectsQuery, projectsTotal } from "#/features/projects/projectQueries";
-import { STATUSES, type Status } from "#/features/projects/statuses";
+import { clientQuery, projectsQuery, projectsTotal } from "#/features/projects/projectQueries";
+import { STATUSES } from "#/features/projects/statuses";
 
 type Props = {
 	filters: ProjectFilters;
@@ -20,9 +22,17 @@ type Props = {
 	onFilter: (change: ProjectFilters) => void;
 };
 
-const NO_FILTERS = { search: undefined, status: undefined, manager: undefined };
+const NO_FILTERS = {
+	search: undefined,
+	status: undefined,
+	manager: undefined,
+	client: undefined,
+};
 
-const STATUS_OPTIONS = Object.entries(STATUSES).map(([value, { name }]) => ({ value, name }));
+const STATUS_OPTIONS = [
+	{ value: "open", name: "Open" },
+	...Object.entries(STATUSES).map(([value, { name }]) => ({ value, name })),
+];
 
 export function ProjectsPage({ filters, onFilter }: Props) {
 	const projects = useQuery(projectsQuery(filters));
@@ -41,7 +51,7 @@ export function ProjectsPage({ filters, onFilter }: Props) {
 					label="Status"
 					value={filters.status}
 					options={STATUS_OPTIONS}
-					onChange={(status) => onFilter({ status: status as Status | undefined })}
+					onChange={(status) => onFilter({ status: status as ProjectFilters["status"] })}
 				/>
 				<FilterSelect
 					label="Leader"
@@ -49,6 +59,9 @@ export function ProjectsPage({ filters, onFilter }: Props) {
 					options={people}
 					onChange={(manager) => onFilter({ manager })}
 				/>
+				{filters.client && (
+					<ClientFilter id={filters.client} onClear={() => onFilter({ client: undefined })} />
+				)}
 			</search>
 			<DataState
 				query={projects}
@@ -81,5 +94,21 @@ export function ProjectsPage({ filters, onFilter }: Props) {
 				)}
 			</DataState>
 		</Page>
+	);
+}
+
+/** Chosen on the list of clients. Here it can only be taken off. */
+function ClientFilter({ id, onClear }: { id: string; onClear: () => void }) {
+	const client = useQuery(clientQuery(id));
+	const name = client.data?.name ?? (client.error ? "Unknown client" : "…");
+	return (
+		<Button
+			variant="outline"
+			aria-label={`Projects of all clients, not only ${name}`}
+			onClick={onClear}
+		>
+			{name}
+			<X aria-hidden />
+		</Button>
 	);
 }

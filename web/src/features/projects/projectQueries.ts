@@ -1,5 +1,12 @@
-import { keepPreviousData, queryOptions, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
+	infiniteQueryOptions,
+	keepPreviousData,
+	queryOptions,
+	useMutation,
+	useQueryClient,
+} from "@tanstack/react-query";
+import {
+	deliveryClientsGet,
 	deliveryClientsSearch,
 	deliveryProjectChangeStatus,
 	deliveryProjectChangesList,
@@ -23,9 +30,10 @@ import type { TotalQuery } from "#/components/lists/useTotal";
 import { orderOf, type ProjectFilters } from "#/features/projects/projectFilters";
 import type { Status } from "#/features/projects/statuses";
 
-const toParams = ({ search, status, manager }: ProjectFilters) => ({
+const toParams = ({ search, status, manager, client }: ProjectFilters) => ({
 	q: search,
-	status,
+	...(status === "open" ? { isOpen: true } : { status }),
+	clientId: client,
 	managerId: manager,
 });
 
@@ -64,6 +72,25 @@ export const projectChangesQuery = (projectId: string) =>
 	historyOptions([...PROJECTS, projectId], (paging, signal) =>
 		deliveryProjectChangesList({ projectId, ...paging }, { signal }),
 	);
+
+/** My open projects, for the home page. What ends first is first. */
+export const myProjectsQuery = (managerId: string) =>
+	infiniteQueryOptions({
+		queryKey: [...PROJECTS, "mine", managerId],
+		queryFn: ({ pageParam, signal }) =>
+			deliveryProjectsList(
+				{ managerId, isOpen: true, sort: "endsOn", pageSize: 8, page: pageParam },
+				{ signal },
+			),
+		initialPageParam: 1,
+		getNextPageParam: ({ hasMore }, _, page) => (hasMore ? page + 1 : undefined),
+	});
+
+export const clientQuery = (id: string) =>
+	queryOptions({
+		queryKey: ["delivery-clients", "one", id],
+		queryFn: ({ signal }) => deliveryClientsGet(id, { signal }),
+	});
 
 export type FoundClient = { id: string; name: string };
 

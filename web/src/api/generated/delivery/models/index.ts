@@ -5,6 +5,9 @@
  * OpenAPI spec version: 1
  */
 
+export * from './deliveryClientsCountParams.ts';
+export * from './deliveryClientsCountResult.ts';
+export * from './deliveryClientsCountRow.ts';
 export * from './deliveryClientsListParams.ts';
 export * from './deliveryClientsListSort.ts';
 export * from './deliveryClientsPage.ts';

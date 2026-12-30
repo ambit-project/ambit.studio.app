@@ -1,8 +1,10 @@
 import { useRouter } from "@tanstack/react-router";
 import {
 	Building2,
+	CalendarClock,
 	CalendarDays,
 	ChartColumn,
+	Contact,
 	FolderKanban,
 	Handshake,
 	House,
@@ -19,28 +21,37 @@ const PAGES = [
 	{ to: "/calendar", route: "/_app/calendar", icon: CalendarDays },
 	{ to: "/sales-report", route: "/_app/sales-report", icon: ChartColumn },
 	{ to: "/projects", route: "/_app/projects/", icon: FolderKanban },
+	{ to: "/renewals", route: "/_app/renewals", icon: CalendarClock },
+	{ to: "/clients", route: "/_app/clients", icon: Contact },
 	{ to: "/accounts", route: "/_app/accounts", icon: UserCog },
 ] as const;
 
-export type MenuPage = { to: (typeof PAGES)[number]["to"]; icon: LucideIcon; title: string };
+export type MenuPage = {
+	to: (typeof PAGES)[number]["to"];
+	icon: LucideIcon;
+	title: string;
+	/** Otherwise the page says which permission is missing. */
+	allowed: boolean;
+};
 export type MenuGroup = { name: string | undefined; pages: MenuPage[] };
 
-/** Pages this person may open, in groups. A group without pages is left out. */
+/** All pages in groups, also those this person may not open, so everybody sees what the system has. */
 export function useMenu(): MenuGroup[] {
 	const { permissions } = useMe();
 	const { routesById } = useRouter();
 	const groups: MenuGroup[] = [];
 	for (const { route, ...page } of PAGES) {
 		const { title = page.to, group, permission } = routesById[route].options.staticData ?? {};
-		if (permission && !permissions.includes(permission)) {
-			continue;
-		}
 		let last = groups.at(-1);
 		if (!last || last.name !== group) {
 			last = { name: group, pages: [] };
 			groups.push(last);
 		}
-		last.pages.push({ ...page, title });
+		last.pages.push({
+			...page,
+			title,
+			allowed: !permission || permissions.includes(permission),
+		});
 	}
 	return groups;
 }

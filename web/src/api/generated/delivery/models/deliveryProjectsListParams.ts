@@ -61,6 +61,7 @@ export type DeliveryProjectsListParams = {
   nextRenewalOnFrom?: string;
   /** Before this. */
   nextRenewalOnTo?: string;
+  isOpen?: boolean;
   /**
    * A part of: code, name, clientName.
    * @maxLength 100

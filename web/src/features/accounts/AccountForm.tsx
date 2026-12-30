@@ -5,7 +5,7 @@ import { placeErrors } from "#/api/placeErrors";
 import { TextField } from "#/components/fields/TextField";
 import { DialogBody, DialogButtons } from "#/components/forms/FormDialog";
 import { ErrorAlert } from "#/components/messages/ErrorAlert";
-import { ROLE_CODES, ROLES } from "#/features/accounts/roles";
+import { ROLE_CODES, ROLES } from "#/features/auth/roles";
 
 const FIELDS = ["login", "name", "roles"] as const;
 

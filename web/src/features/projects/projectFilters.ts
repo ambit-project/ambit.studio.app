@@ -5,11 +5,14 @@ import { STATUSES, type Status } from "#/features/projects/statuses";
 /** The address of the list. What is wrong in it is left out, because people send links to each other. */
 export const projectFilters = z.object({
 	search: z.string().optional().catch(undefined),
+	/** Open is planned, active or on hold. */
 	status: z
-		.enum(Object.keys(STATUSES) as [Status, ...Status[]])
+		.enum(["open", ...(Object.keys(STATUSES) as Status[])])
 		.optional()
 		.catch(undefined),
 	manager: z.guid().optional().catch(undefined),
+	/** Where the list of clients leads. */
+	client: z.guid().optional().catch(undefined),
 	sort: z
 		.enum(["createdAt", "name", "clientName", "managerName", "endsOn", "nextRenewalOn"])
 		.optional()
@@ -37,5 +40,5 @@ export const sortChange = (filters: ProjectFilters, column: Sort): ProjectFilter
 	desc: sortedBy(filters, column) === "ascending" ? true : undefined,
 });
 
-export const isFiltered = ({ search, status, manager }: ProjectFilters) =>
-	Boolean(search || status || manager);
+export const isFiltered = ({ search, status, manager, client }: ProjectFilters) =>
+	Boolean(search || status || manager || client);

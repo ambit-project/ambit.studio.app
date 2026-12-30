@@ -263,6 +263,83 @@
         ]
       }
     },
+    "/api/delivery/clients-count": {
+      "get": {
+        "operationId": "delivery_clients_count",
+        "tags": [
+          "delivery"
+        ],
+        "summary": "Function delivery_app.clients_count",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeliveryClientsCountResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not correct",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Try again in a moment",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "hasProjects",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ]
+      }
+    },
     "/api/delivery/clients-search": {
       "get": {
         "operationId": "delivery_clients_search",
@@ -1769,7 +1846,8 @@
                 "endsOn",
                 "createdAt",
                 "openWorkCount",
-                "nextRenewalOn"
+                "nextRenewalOn",
+                "isOpen"
               ]
             }
           },
@@ -1991,6 +2069,13 @@
             }
           },
           {
+            "name": "isOpen",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
             "name": "q",
             "in": "query",
             "description": "A part of: code, name, clientName.",
@@ -2172,6 +2257,13 @@
             "in": "query",
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "isOpen",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
             }
           }
         ]
@@ -2796,6 +2888,41 @@
           "items",
           "hasMore",
           "next"
+        ]
+      },
+      "DeliveryClientsCountRow": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "total"
+        ]
+      },
+      "DeliveryClientsCountResult": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeliveryClientsCountRow"
+            }
+          },
+          "hasMore": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "items",
+          "hasMore"
         ]
       },
       "DeliveryClientsSearchRow": {
@@ -3445,6 +3572,12 @@
               "null"
             ],
             "format": "int64"
+          },
+          "isOpen": {
+            "type": [
+              "boolean",
+              "null"
+            ]
           }
         },
         "additionalProperties": false,
@@ -3462,7 +3595,8 @@
           "createdAt",
           "openWorkCount",
           "nextRenewalOn",
-          "rowVersion"
+          "rowVersion",
+          "isOpen"
         ]
       },
       "DeliveryProjectsPage": {

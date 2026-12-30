@@ -33,4 +33,6 @@ export interface DeliveryProjectsRow {
   nextRenewalOn: string | null;
   /** @nullable */
   rowVersion: number | null;
+  /** @nullable */
+  isOpen: boolean | null;
 }

@@ -24,10 +24,11 @@ test("a new person signs in, chooses a password and is signed out when blocked",
 	await other.getByRole("button", { name: "Change password" }).click();
 	await expect(other.getByRole("heading", { name: /^Hello/ })).toBeVisible();
 
-	// The menu has only what the role allows, and a typed address gives no more.
-	await expect(other.getByRole("link", { name: "Accounts" })).toHaveCount(0);
-	await other.goto("/accounts");
+	// The menu shows every page, and the page says what is missing.
+	await other.getByRole("link", { name: "Accounts no access" }).click();
 	await expect(other.getByText("You have no access to this page")).toBeVisible();
+	await expect(other.getByRole("main")).toContainText("accounts.manage");
+	await expect(other.getByRole("main")).toContainText("Administrator");
 
 	await page.reload();
 	await page.getByRole("button", { name: `Actions for Person ${person.login}` }).click();

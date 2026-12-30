@@ -5,6 +5,8 @@
  * OpenAPI spec version: 1
  */
 import type {
+  DeliveryClientsCountParams,
+  DeliveryClientsCountResult,
   DeliveryClientsListParams,
   DeliveryClientsPage,
   DeliveryClientsRow,
@@ -119,6 +121,37 @@ export const getDeliveryClientsGetUrl = (id: string,) => {
 export const deliveryClientsGet = async (id: string, options?: Parameters<typeof request>[1]): Promise<DeliveryClientsRow> => {
 
   return request<DeliveryClientsRow>(getDeliveryClientsGetUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getDeliveryClientsCountUrl = (params?: DeliveryClientsCountParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/delivery/clients-count?${stringifiedParams}` : `/api/delivery/clients-count`
+}
+
+/**
+ * @summary Function delivery_app.clients_count
+ */
+export const deliveryClientsCount = async (params?: DeliveryClientsCountParams, options?: Parameters<typeof request>[1]): Promise<DeliveryClientsCountResult> => {
+
+  return request<DeliveryClientsCountResult>(getDeliveryClientsCountUrl(params),
   {
     ...options,
     method: 'GET'

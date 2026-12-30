@@ -1,7 +1,7 @@
 --liquibase formatted sql
 
 --changeset studio:view-delivery-app-projects runOnChange:true splitStatements:false stripComments:false
---comment: All projects. ?q= looks into the code, the name and the client.
+--comment: All projects. ?q= looks into the code, the name and the client. is_open is a filter for lists.
 set local role delivery_owner;
 
 create or replace view delivery_app.projects as
@@ -14,7 +14,7 @@ select p.id, p.code, p.name, p.client_id, c.name as client_name, p.manager_id, m
        (
            select min(s.renews_on) from delivery.project_services as s where s.project_id = p.id and s.status = 'active'
        ) as next_renewal_on,
-       p.xmin::text::bigint as row_version
+       p.xmin::text::bigint as row_version, p.status in ('planned', 'active', 'on_hold') as is_open
 from delivery.projects as p
 join delivery.clients as c on c.id = p.client_id
 left join auth_internal.people as m on m.id = p.manager_id;

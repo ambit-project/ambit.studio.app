@@ -22,8 +22,8 @@ import {
 	useUnblockAccount,
 } from "#/features/accounts/accountQueries";
 import { type AccountFilters, filterAccounts } from "#/features/accounts/filterAccounts";
-import { roleNames } from "#/features/accounts/roles";
 import { type NewPassword, TemporaryPassword } from "#/features/accounts/TemporaryPassword";
+import { roleNames } from "#/features/auth/roles";
 
 type Props = { filters: AccountFilters; onFilter: (change: AccountFilters) => void };
 

@@ -28,7 +28,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
 					className="flex h-13 items-center border-b bg-card px-6 max-md:hidden"
 				>
 					<ol className="flex items-center gap-1.5">
-						{allowed && page?.group && (
+						{page?.group && (
 							<li className="flex items-center gap-1.5 text-muted-foreground">
 								{page.group}
 								<ChevronRight className="size-3.5" aria-hidden />
@@ -43,12 +43,12 @@ export function AppLayout({ children }: { children: ReactNode }) {
 							</li>
 						)}
 						<li aria-current="page" className="font-semibold">
-							{allowed ? page?.title : "No access"}
+							{page?.title}
 						</li>
 					</ol>
 				</nav>
 				<div id="content" tabIndex={-1} className="outline-none">
-					{allowed ? children : <NoAccessPage />}
+					{page?.permission && !allowed ? <NoAccessPage permission={page.permission} /> : children}
 				</div>
 			</div>
 		</div>

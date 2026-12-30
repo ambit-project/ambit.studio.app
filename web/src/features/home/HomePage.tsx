@@ -4,26 +4,37 @@ import type { ReactNode } from "react";
 import { Page } from "#/components/layout/Page";
 import { Panel } from "#/components/layout/Panel";
 import { useCan, useMe } from "#/features/auth/authQueries";
+import { DeliveryNumbers } from "#/features/home/DeliveryNumbers";
 import { Numbers } from "#/features/home/Numbers";
 
 type Props = {
 	/** Where the person may go. */
 	pages: { to: string; title: string; icon: LucideIcon }[];
 	/** What waits for somebody who works in sales. */
-	children: ReactNode;
+	sales: ReactNode;
+	/** What waits for somebody who works on projects. */
+	delivery: ReactNode;
 };
 
-export function HomePage({ pages, children }: Props) {
+export function HomePage({ pages, sales, delivery }: Props) {
 	const { name } = useMe();
 	const sells = useCan("leads.manage");
+	const delivers = useCan("projects.manage");
 	return (
 		<Page title={`Hello, ${name}`} card>
-			{sells ? (
+			{sells && (
 				<>
 					<Numbers />
-					{children}
+					{sales}
 				</>
-			) : pages.length === 0 ? (
+			)}
+			{delivers && (
+				<>
+					<DeliveryNumbers />
+					{delivery}
+				</>
+			)}
+			{sells || delivers ? null : pages.length === 0 ? (
 				<Panel>
 					<p>There is no page for your role yet.</p>
 				</Panel>

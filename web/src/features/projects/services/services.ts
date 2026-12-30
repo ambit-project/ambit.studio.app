@@ -1,4 +1,3 @@
-import type { DeliveryProjectServicesRow } from "#/api/generated/delivery/models";
 import { money, toAmount } from "#/components/data/money";
 import { addMonths } from "#/components/moments/days";
 
@@ -24,11 +23,13 @@ export const SERVICE_STATUSES = {
 
 const PERIODS: Record<string, string> = { monthly: " / month", yearly: " / year" };
 
-export const priceOf = ({ netPrice, currencyCode, billing }: DeliveryProjectServicesRow) =>
-	`${money(netPrice, currencyCode)}${PERIODS[billing] ?? ""}`;
+type Price = { netPrice: number | null; currencyCode: string | null; billing: string | null };
+
+export const priceOf = ({ netPrice, currencyCode, billing }: Price) =>
+	`${money(netPrice ?? 0, currencyCode ?? "")}${PERIODS[billing ?? ""] ?? ""}`;
 
 /** Until when it is paid for after a renewal, counted from the old day as in delivery_app.service_renew. */
-export const renewedUntil = (renewsOn: string, billing: string) =>
+export const renewedUntil = (renewsOn: string, billing: string | null) =>
 	addMonths(renewsOn, billing === "monthly" ? 1 : 12);
 
 export type ServiceValues = Record<

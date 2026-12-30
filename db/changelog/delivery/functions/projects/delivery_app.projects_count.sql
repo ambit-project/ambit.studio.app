@@ -4,8 +4,12 @@
 --comment: How many projects the same filters find. Asked only when somebody wants to know.
 set local role delivery_owner;
 
+-- The earlier one, with fewer filters, would stay next to this one.
+drop function if exists delivery_app.projects_count(text, uuid, uuid, text);
+
 create or replace function delivery_app.projects_count(
-    p_q text default null, p_client_id uuid default null, p_manager_id uuid default null, p_status text default null)
+    p_q text default null, p_client_id uuid default null, p_manager_id uuid default null, p_status text default null,
+    p_is_open boolean default null)
     returns table (total bigint)
     language plpgsql
     stable
@@ -23,7 +27,8 @@ begin
     where (v_pattern is null or p.code ilike v_pattern or p.name ilike v_pattern or c.name ilike v_pattern)
       and (p_client_id is null or p.client_id = p_client_id)
       and (p_manager_id is null or p.manager_id = p_manager_id)
-      and (p_status is null or p.status = p_status);
+      and (p_status is null or p.status = p_status)
+      and (p_is_open is null or (p.status in ('planned', 'active', 'on_hold')) = p_is_open);
 end
 $$;
 

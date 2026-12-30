@@ -98,7 +98,13 @@ test("typed text survives when somebody else saved first", async ({ browser }) =
 test("without the right role there are no companies", async ({ browser }) => {
 	const page = await openAs(browser, "Delivery", "/companies");
 	await expect(page.getByText("You have no access to this page")).toBeVisible();
-	await expect(page.getByRole("link", { name: "Companies" })).toHaveCount(0);
+	await expect(page.getByRole("main")).toContainText("crm.view");
+	await expect(page.getByRole("main")).toContainText("Sales, Sales manager");
+	await expect(page.getByRole("link", { name: "Companies no access" })).toBeVisible();
+	for (const [device, size] of DEVICES) {
+		await page.setViewportSize(size);
+		await check(page, `${device}-no-access`);
+	}
 });
 
 test("the pages of companies are accessible", async ({ browser }) => {

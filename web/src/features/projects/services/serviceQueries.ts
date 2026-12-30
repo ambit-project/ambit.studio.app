@@ -1,7 +1,8 @@
-import { queryOptions, useMutation, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, queryOptions, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
 	deliveryProjectServicesGet,
 	deliveryProjectServicesList,
+	deliveryRenewals,
 	deliveryServiceAdd,
 	deliveryServiceCancel,
 	deliveryServiceFinish,
@@ -9,7 +10,7 @@ import {
 	deliveryServiceUpdate,
 } from "#/api/generated/delivery/endpoints";
 import type {
-	DeliveryProjectServicesRow,
+	DeliveryRenewalsRow,
 	DeliveryServiceAddRequest,
 	DeliveryServiceUpdateRequest,
 } from "#/api/generated/delivery/models";
@@ -21,6 +22,14 @@ export const servicesQuery = (projectId: string) =>
 		queryKey: [...PROJECTS, "services", projectId],
 		queryFn: ({ signal }) =>
 			deliveryProjectServicesList({ projectId, sort: "createdAt", pageSize: 200 }, { signal }),
+	});
+
+/** What has to be renewed in the next days, and what is late. The first to pay for is first. */
+export const renewalsQuery = (days: number) =>
+	queryOptions({
+		queryKey: [...PROJECTS, "renewals", days],
+		queryFn: async ({ signal }) => (await deliveryRenewals({ days }, { signal })).items,
+		placeholderData: keepPreviousData,
 	});
 
 /** The newest version, also when an older one is in memory. */
@@ -56,6 +65,12 @@ const STEPS = {
 
 export type ServiceStep = keyof typeof STEPS;
 
+/** What a step needs to know, on the page of a project and on the list of renewals. */
+export type SteppedService = Pick<
+	DeliveryRenewalsRow,
+	"id" | "name" | "renewsOn" | "billing" | "rowVersion"
+>;
+
 /** Refreshes also after a refusal: it often means that the page is out of date. */
 export function useServiceStep() {
 	return useMutation({
@@ -63,7 +78,7 @@ export function useServiceStep() {
 			service: { id, rowVersion },
 			step,
 		}: {
-			service: DeliveryProjectServicesRow;
+			service: SteppedService;
 			step: ServiceStep;
 		}) => STEPS[step]({ id, rowVersion }),
 		onSettled: useRefreshProjects(),

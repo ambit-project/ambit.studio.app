@@ -83,7 +83,7 @@ export function ProjectCards({ projects }: Props) {
 	);
 }
 
-function ProjectLink({ project: { id, name } }: { project: DeliveryProjectsRow }) {
+export function ProjectLink({ project: { id, name } }: { project: DeliveryProjectsRow }) {
 	return (
 		<Link
 			to="/projects/$projectId"

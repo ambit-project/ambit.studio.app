@@ -10,4 +10,5 @@ export type DeliveryProjectsCountParams = {
   clientId?: string;
   managerId?: string;
   status?: string;
+  isOpen?: boolean;
 };

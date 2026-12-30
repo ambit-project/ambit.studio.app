@@ -140,7 +140,7 @@ test("a project is done only after its work is finished", async ({ browser }) =>
 	);
 });
 
-test("a sales manager only looks at projects, and a sales person does not see them", async ({
+test("a sales manager only looks at projects, and a sales person has no access", async ({
 	browser,
 }) => {
 	const [manager, seller] = await Promise.all([
@@ -153,7 +153,61 @@ test("a sales manager only looks at projects, and a sales person does not see th
 		await expect(manager.getByRole("button", { name })).toHaveCount(0);
 	}
 	await expect(seller.getByRole("link", { name: "Leads" })).toBeVisible();
-	await expect(seller.getByRole("link", { name: "Projects" })).toHaveCount(0);
+	await seller.getByRole("link", { name: "Projects no access" }).click();
+	await expect(seller.getByRole("main")).toContainText("delivery.view");
+	// Looking is allowed, and renewing is not.
+	await manager.getByRole("link", { name: "Renewals" }).click();
+	await expect(manager.getByRole("table", { name: "Renewals" })).toBeVisible();
+	await expect(manager.getByRole("button", { name: /^Renew/ })).toHaveCount(0);
+});
+
+test("the home page of delivery leads to what waits, and a renewal takes it off the list", async ({
+	browser,
+}) => {
+	test.setTimeout(60_000);
+	const client = await winClient(browser);
+	const page = await openAs(browser, DELIVERY, "/");
+	const mine = page.getByRole("list", { name: "Projects and renewals" });
+	await expect(mine.getByRole("link", { name: "My open projects" })).toHaveText(
+		"My open projects0",
+	);
+	await expect(page.getByText("You lead no open projects.")).toBeVisible();
+
+	await page.getByRole("link", { name: "Projects", exact: true }).click();
+	const project = await addProject(page, client);
+	await page.getByRole("button", { name: "New service" }).click();
+	const form = page.getByRole("dialog", { name: "New service" });
+	await form.getByLabel("Name").fill("Hosting");
+	await form.getByLabel("Kind").selectOption("Cloud");
+	await form.getByLabel("Net price").fill("50");
+	await form.getByLabel("Billing").selectOption("Yearly");
+	await form.getByLabel("Paid until", { exact: true }).fill("1.2.2026");
+	await form.getByRole("button", { name: "Add service" }).click();
+	await expect(form).toHaveCount(0);
+
+	await page.getByRole("link", { name: "Home" }).click();
+	await expect(page.getByRole("list", { name: "My open projects" })).toContainText(project);
+	const renew = page.getByRole("button", { name: `Renew Hosting, ${client}` });
+	await expect(renew).toBeVisible();
+	await mine.getByRole("link", { name: "My open projects" }).click();
+	await expect(page.getByRole("table", { name: "Projects" }).getByRole("row")).toHaveCount(2);
+
+	await page.getByRole("link", { name: "Renewals" }).click();
+	await page.getByRole("button", { name: "14 days" }).click();
+	await expect(page).toHaveURL(/days=14/);
+	await renew.click();
+	await page.getByRole("alertdialog").getByRole("button", { name: "Renew" }).click();
+	await expect(page.getByText("Hosting is paid for until 1 Feb 2027.")).toBeVisible();
+
+	await page.getByRole("link", { name: "Clients" }).click();
+	await page.getByRole("searchbox").fill(client);
+	await expect(page.getByRole("table", { name: "Clients" }).getByRole("row")).toHaveCount(2);
+	await page.getByRole("button", { name: "Count all" }).click();
+	await expect(page.getByText("of 1", { exact: true })).toBeVisible();
+	await page.getByRole("link", { name: `1 project of ${client}` }).click();
+	await expect(page.getByRole("link", { name: project })).toBeVisible();
+	await page.getByRole("button", { name: `Projects of all clients, not only ${client}` }).click();
+	await expect(page).not.toHaveURL(/client=/);
 });
 
 for (const [device, viewport] of DEVICES) {
@@ -173,5 +227,15 @@ for (const [device, viewport] of DEVICES) {
 		await page.getByRole("dialog").getByLabel("Kind").selectOption("Domain");
 		await page.getByRole("dialog").getByLabel("Billing").selectOption("Yearly");
 		await check(page, `project-service-${device}`);
+		await page.goto("/renewals?days=365");
+		await expect(page.getByRole("button", { name: /^Renew / }).first()).toBeVisible();
+		await check(page, `renewals-${device}`);
+		await page.goto("/clients");
+		await expect(page.getByRole("button", { name: "Count all" })).toBeVisible();
+		await check(page, `clients-${device}`);
+		await page.goto("/");
+		await expect(page.getByText("You lead no open projects.")).toBeVisible();
+		await expect(page.getByRole("list", { name: "Projects and renewals" })).toBeVisible();
+		await check(page, `delivery-home-${device}`);
 	});
 }

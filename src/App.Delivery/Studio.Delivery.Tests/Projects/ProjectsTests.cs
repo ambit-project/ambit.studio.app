@@ -142,6 +142,18 @@ public sealed class ProjectsTests(TestDatabase database) : IAsyncLifetime
         Assert.Equal("1", await CountAsync($"p_client_id => '{client}', p_status => 'active'"));
         Assert.Equal("2", await CountAsync($"p_manager_id => '{_tomek.Id}'"));
 
+        await _tomek.MoveAsync(await _tomek.AddProjectAsync(client), "cancelled");
+        foreach (var (isOpen, expected) in ((string, string)[])[("true", "2"), ("false", "1")])
+        {
+            Assert.Equal(expected, await CountAsync($"p_client_id => '{client}', p_is_open => {isOpen}"));
+            Assert.Equal(
+                expected,
+                await _tomek.Delivery.OneAsync(
+                    $"select count(*)::text from delivery_app.projects where client_id = '{client}' and is_open = {isOpen}"
+                )
+            );
+        }
+
         Task<string> CountAsync(string filter) =>
             _tomek.Delivery.OneAsync($"select total::text from delivery_app.projects_count({filter})");
     }

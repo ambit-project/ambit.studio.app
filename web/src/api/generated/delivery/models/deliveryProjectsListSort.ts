@@ -22,4 +22,5 @@ export const DeliveryProjectsListSort = {
   createdAt: 'createdAt',
   openWorkCount: 'openWorkCount',
   nextRenewalOn: 'nextRenewalOn',
+  isOpen: 'isOpen',
 } as const;
