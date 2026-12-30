@@ -2,7 +2,7 @@
 
 --changeset studio:function-auth-internal-is-open-session runOnChange:true splitStatements:false stripComments:false
 --comment: How long a session lives. The only place that says it.
-set local role auth_owner;
+set local role app_owner;
 
 create or replace function auth_internal.is_open_session(p_session auth.sessions) returns boolean
     language sql

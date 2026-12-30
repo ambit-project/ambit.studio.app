@@ -2,7 +2,7 @@
 
 --changeset studio:procedure-auth-internal-session-open runOnChange:true splitStatements:false stripComments:false
 --comment: Opens a session after the password was compared. Checks the account again, because time has passed.
-set local role auth_owner;
+set local role app_owner;
 
 -- Before the browser was remembered.
 drop procedure if exists auth_internal.session_open(uuid, text, bytea, inet, out boolean);
@@ -33,6 +33,6 @@ begin
 end
 $$;
 
-grant execute on procedure auth_internal.session_open to studio_gateway;
+grant execute on procedure auth_internal.session_open to app;
 
 reset role;

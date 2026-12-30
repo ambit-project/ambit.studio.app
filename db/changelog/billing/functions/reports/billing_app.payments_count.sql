@@ -2,7 +2,7 @@
 
 --changeset studio:function-billing-app-payments-count runOnChange:true splitStatements:false stripComments:false
 --comment: How many payments the same filters find. Asked only when somebody wants to know. PL/pgSQL, because the view is made later.
-set local role billing_owner;
+set local role app_owner;
 
 create or replace function billing_app.payments_count(p_q text default null, p_status text default null)
     returns table (total bigint)

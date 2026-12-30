@@ -2,7 +2,7 @@
 
 --changeset studio:function-auth-internal-account-check runOnChange:true splitStatements:false stripComments:false
 --comment: The rules of one account, the same when it is created and changed.
-set local role auth_owner;
+set local role app_owner;
 
 create or replace function auth_internal.account_check(p_id uuid, p_login text, p_name text, p_roles text[]) returns void
     language plpgsql

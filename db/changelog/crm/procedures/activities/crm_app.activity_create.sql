@@ -2,7 +2,7 @@
 
 --changeset studio:procedure-crm-app-activity-create runOnChange:true splitStatements:false stripComments:false
 --comment: Something to do. Without a person it is for whoever adds it.
-set local role crm_owner;
+set local role app_owner;
 
 create or replace procedure crm_app.activity_create(
     p_kind text, p_title text, p_starts_at timestamptz, out p_id uuid, p_ends_at timestamptz default null, p_company_id uuid default null,

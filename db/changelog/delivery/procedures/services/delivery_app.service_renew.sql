@@ -3,7 +3,7 @@
 --changeset studio:procedure-delivery-app-service-renew runOnChange:true splitStatements:false stripComments:false
 --comment: Paid for the next month or year, counted from the old date and not from today, so a late renewal gives nothing for free.
 --comment: The client has to pay for that time. From the last day of a longer month it goes to the last day of a shorter one. The version stops a second click.
-set local role delivery_owner;
+set local role app_owner;
 
 create or replace procedure delivery_app.service_renew(p_id uuid, inout p_row_version bigint)
     language plpgsql

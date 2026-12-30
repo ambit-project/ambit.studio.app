@@ -2,7 +2,7 @@
 
 --changeset studio:trigger-billing-invoices runOnChange:true splitStatements:false stripComments:false
 --comment: An issued invoice never changes, and everything else has a history.
-set local role billing_owner;
+set local role app_owner;
 
 create or replace trigger invoices_issued
     before update or delete on billing.invoices

@@ -3,7 +3,7 @@
 --changeset studio:function-delivery-app-renewals runOnChange:true splitStatements:false stripComments:false
 --comment: What has to be renewed in the next days, also what is late: then days_left is below zero. A closed project does not end
 --comment: its domains, so they are here too.
-set local role delivery_owner;
+set local role app_owner;
 
 create or replace function delivery_app.renewals(p_days integer default 60)
     returns table (

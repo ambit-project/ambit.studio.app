@@ -2,7 +2,7 @@
 
 --changeset studio:function-crm-app-companies-count runOnChange:true splitStatements:false stripComments:false
 --comment: How many companies the same filters find. Asked only when somebody wants to know.
-set local role crm_owner;
+set local role app_owner;
 
 -- The earlier one, with only ?q=, would stay next to this one.
 drop function if exists crm_app.companies_count(text);

@@ -5,16 +5,12 @@ using Npgsql;
 namespace Studio.Seed.Database;
 
 /// <summary>
-/// Connects as the role of the migrations, because only it may act as the owners. What it writes goes through the same
+/// Connects as the role of the migrations, because only it may act as the owner. What it writes goes through the same
 /// procedures as in the application, with the same row-level security.
 /// </summary>
 internal sealed class SeedDatabase : IAsyncDisposable
 {
-    public const string Auth = "auth_owner";
-    public const string Audit = "audit_owner";
-    public const string Crm = "crm_owner";
-    public const string Delivery = "delivery_owner";
-    public const string Billing = "billing_owner";
+    private const string Owner = "app_owner";
 
     private readonly NpgsqlConnection _connection;
 
@@ -30,27 +26,19 @@ internal sealed class SeedDatabase : IAsyncDisposable
     public ValueTask DisposeAsync() => _connection.DisposeAsync();
 
     /// <summary>All of the work succeeds, or none of it.</summary>
-    public async Task WriteAsync(string owner, Guid actor, Func<SeedDatabase, Task> work)
+    public async Task WriteAsync(Guid actor, Func<SeedDatabase, Task> work)
     {
         // Rolled back when disposed without a commit.
         await using var transaction = await _connection.BeginTransactionAsync();
-        await ActAsync(owner, actor);
+        await _connection.ExecuteAsync($"set local role {Owner}");
+        await ActAsync(actor);
         await work(this);
         await transaction.CommitAsync();
     }
 
     /// <summary>Until the end of the transaction.</summary>
-    public async Task ActAsync(string owner, Guid actor)
-    {
-        await _connection.ExecuteAsync(
-            "select set_config('app.actor_id', @actor, true)",
-            new { actor = actor.ToString() }
-        );
-        await BecomeAsync(owner);
-    }
-
-    /// <summary>The name is one of the constants above, never a text from outside.</summary>
-    public Task BecomeAsync(string owner) => _connection.ExecuteAsync($"set local role {owner}");
+    public Task ActAsync(Guid actor) =>
+        _connection.ExecuteAsync("select set_config('app.actor_id', @actor, true)", new { actor = actor.ToString() });
 
     public Task ExecuteAsync(string sql, object arguments) => _connection.ExecuteAsync(sql, arguments);
 

@@ -2,7 +2,7 @@
 
 --changeset studio:procedure-crm-app-company-create runOnChange:true splitStatements:false stripComments:false
 --comment: A new company, not a client yet.
-set local role crm_owner;
+set local role app_owner;
 
 create or replace procedure crm_app.company_create(
     p_name text, out p_id uuid, p_tax_id text default null, p_phone text default null,

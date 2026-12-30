@@ -2,7 +2,7 @@
 
 --changeset studio:procedure-crm-app-lead-lose runOnChange:true splitStatements:false stripComments:false
 --comment: Closes a lead that will not be a sale.
-set local role crm_owner;
+set local role app_owner;
 
 create or replace procedure crm_app.lead_lose(p_id uuid, p_reason text, inout p_row_version bigint)
     language plpgsql

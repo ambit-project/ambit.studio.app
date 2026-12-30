@@ -2,7 +2,7 @@
 
 --changeset studio:procedure-billing-app-draft-line-remove runOnChange:true splitStatements:false stripComments:false
 --comment: A charge from this line waits for an invoice again.
-set local role billing_owner;
+set local role app_owner;
 
 create or replace procedure billing_app.draft_line_remove(p_id uuid, inout p_row_version bigint)
     language plpgsql

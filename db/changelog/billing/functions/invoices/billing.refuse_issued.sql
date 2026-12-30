@@ -2,7 +2,7 @@
 
 --changeset studio:function-billing-refuse-issued runOnChange:true splitStatements:false stripComments:false
 --comment: Guards what was issued from everybody, also from the owner of the tables and from a mistake in a procedure.
-set local role billing_owner;
+set local role app_owner;
 
 create or replace function billing.refuse_issued() returns trigger
     language plpgsql

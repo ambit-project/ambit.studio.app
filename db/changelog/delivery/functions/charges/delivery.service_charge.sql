@@ -3,7 +3,7 @@
 --changeset studio:function-delivery-service-charge runOnChange:true splitStatements:false stripComments:false
 --comment: Notes what the client has to pay for this service: for a period, or for the whole work when there is none.
 --comment: The caller holds the lock of the service. What is free is not charged.
-set local role delivery_owner;
+set local role app_owner;
 
 create or replace function delivery.service_charge(p_service delivery.project_services, p_period daterange) returns void
     language plpgsql

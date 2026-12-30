@@ -2,7 +2,7 @@
 
 --changeset studio:function-billing-charge-text runOnChange:true splitStatements:false stripComments:false
 --comment: How a charge is called on an invoice. The last day is written, not the first one after it.
-set local role billing_owner;
+set local role app_owner;
 
 create or replace function billing.charge_text(p_charge billing.charges) returns text
     language sql

@@ -2,7 +2,7 @@
 
 --changeset studio:trigger-auth-users-log runOnChange:true splitStatements:false stripComments:false
 --comment: The history of accounts. The hash of a password must never get there.
-set local role auth_owner;
+set local role app_owner;
 
 create or replace trigger users_log
     after insert or update or delete on auth.users

@@ -2,7 +2,7 @@
 
 --changeset studio:20261230-01-create-companies splitStatements:false stripComments:false
 --comment: Companies, people in them and notes. Everybody in sales sees all of them.
-set local role crm_owner;
+set local role app_owner;
 
 create table crm.companies (
     id             uuid         primary key default uuidv7(),

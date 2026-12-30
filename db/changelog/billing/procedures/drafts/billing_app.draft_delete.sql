@@ -2,7 +2,7 @@
 
 --changeset studio:procedure-billing-app-draft-delete runOnChange:true splitStatements:false stripComments:false
 --comment: With all lines. Their charges wait for an invoice again.
-set local role billing_owner;
+set local role app_owner;
 
 create or replace procedure billing_app.draft_delete(p_id uuid, p_row_version bigint)
     language plpgsql

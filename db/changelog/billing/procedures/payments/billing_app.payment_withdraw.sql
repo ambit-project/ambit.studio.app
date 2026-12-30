@@ -2,7 +2,7 @@
 
 --changeset studio:procedure-billing-app-payment-withdraw runOnChange:true splitStatements:false stripComments:false
 --comment: For a mistake. The payment stays visible with the reason, and covers nothing any more.
-set local role billing_owner;
+set local role app_owner;
 
 create or replace procedure billing_app.payment_withdraw(p_id uuid, p_reason text, inout p_row_version bigint)
     language plpgsql

@@ -2,7 +2,7 @@
 
 --changeset studio:function-delivery-project-lock runOnChange:true splitStatements:false stripComments:false
 --comment: The project as somebody has seen it. Others wait until the end of the transaction.
-set local role delivery_owner;
+set local role app_owner;
 
 create or replace function delivery.project_lock(p_id uuid, p_row_version bigint) returns delivery.projects
     language plpgsql

@@ -2,7 +2,7 @@
 
 --changeset studio:view-delivery-app-project-changes runOnChange:true splitStatements:false stripComments:false
 --comment: The history of a project.
-set local role delivery_owner;
+set local role app_owner;
 
 create or replace view delivery_app.project_changes as
 select h.id, h.row_id as project_id, h.before, h.after, h.actor_id, p.name as actor_name, h.changed_at

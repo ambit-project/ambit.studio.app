@@ -2,7 +2,7 @@
 
 --changeset studio:view-crm-app-clients runOnChange:true splitStatements:false stripComments:false
 --comment: Companies that have bought something.
-set local role crm_owner;
+set local role app_owner;
 
 create or replace view crm_app.clients as
 select c.id, c.name, c.tax_id, c.country_code, c.client_since

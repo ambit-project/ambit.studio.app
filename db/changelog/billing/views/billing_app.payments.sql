@@ -2,7 +2,7 @@
 
 --changeset studio:view-billing-app-payments runOnChange:true splitStatements:false stripComments:false
 --comment: Payments of clients, also the withdrawn ones.
-set local role billing_owner;
+set local role app_owner;
 
 create or replace view billing_app.payments as
 select p.id, p.client_id, c.name as client_name, p.received_on, p.amount, p.currency_code, p.title, p.withdrawn_at, p.withdrawn_reason,

@@ -14,19 +14,18 @@ internal sealed class ProjectsSeed(DateTime now) : ISeedStep
         foreach (var project in SampleProjects.Make(now))
         {
             var company = SampleCompanies.All[project.Company];
-            await database.WriteAsync(SeedDatabase.Auth, Guid.Empty, async work =>
+            await database.WriteAsync(Guid.Empty, async work =>
             {
                 var actor = await work.OneAsync<Guid>(
                     "select id from auth.users where login = @Login",
                     AccountsSeed.Delivery
                 );
-                await work.ActAsync(SeedDatabase.Crm, actor);
+                await work.ActAsync(actor);
                 // By the number, because a person could have changed the name.
                 var client = await work.OneAsync<Guid>(
                     "select id from crm_app.companies where tax_id = @TaxId and country_code = @Country",
                     company
                 );
-                await work.BecomeAsync(SeedDatabase.Delivery);
                 switch (await FindAsync(work, client, project))
                 {
                     case "client":
@@ -91,7 +90,7 @@ internal sealed class ProjectsSeed(DateTime now) : ISeedStep
         }
 
         DateTime[] times = [project.Created, .. project.Moves.Select(move => move.At)];
-        await database.MoveToPastAsync(SeedDatabase.Delivery, "delivery.projects", id, times);
+        await database.MoveToPastAsync("delivery.projects", id, times);
         await database.MoveStagesToPastAsync("delivery.project_status_history", "project_id", id, times);
         foreach (
             var service in await database.AllAsync<Guid>(
@@ -101,12 +100,7 @@ internal sealed class ProjectsSeed(DateTime now) : ISeedStep
         )
         {
             // The second time is only for those that have ended together with the project.
-            await database.MoveToPastAsync(
-                SeedDatabase.Delivery,
-                "delivery.project_services",
-                service,
-                [project.Created, times[^1]]
-            );
+            await database.MoveToPastAsync("delivery.project_services", service, [project.Created, times[^1]]);
         }
         // A period is charged when the service is added, and work when it is finished. That was just before the project ended.
         await database.ExecuteAsync(

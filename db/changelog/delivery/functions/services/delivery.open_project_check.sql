@@ -2,7 +2,7 @@
 
 --changeset studio:function-delivery-open-project-check runOnChange:true splitStatements:false stripComments:false
 --comment: Nothing new can be done in a closed project. The lock makes closing it wait, so it cannot close with work in it.
-set local role delivery_owner;
+set local role app_owner;
 
 create or replace function delivery.open_project_check(p_project_id uuid) returns void
     language plpgsql

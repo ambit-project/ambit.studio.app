@@ -2,7 +2,7 @@
 
 --changeset studio:function-auth-internal-require-permission runOnChange:true splitStatements:false stripComments:false
 --comment: The first line of every procedure that changes something. Returns the actor.
-set local role auth_owner;
+set local role app_owner;
 
 create or replace function auth_internal.require_permission(p_permission text) returns uuid
     language plpgsql
@@ -22,7 +22,5 @@ begin
     return v_actor_id;
 end
 $$;
-
-grant execute on function auth_internal.require_permission to crm_owner, delivery_owner, billing_owner;
 
 reset role;

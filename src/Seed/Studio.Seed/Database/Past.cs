@@ -2,7 +2,7 @@ namespace Studio.Seed.Database;
 
 /// <summary>
 /// Moves what has just been created into the past, in the same transaction. The procedures always use the clock, and that has
-/// to stay so in the application. So only here, and only as the owners of the tables.
+/// to stay so in the application. So only here, and only as the owner of the tables.
 /// </summary>
 internal static class Past
 {
@@ -10,22 +10,14 @@ internal static class Past
     {
         /// <summary>
         /// The first time is of creating, and the others are of the later changes, one for each. The column, when given, has the
-        /// time of the last change. The owner is the one of the table.
+        /// time of the last change.
         /// </summary>
-        public async Task MoveToPastAsync(
-            string owner,
-            string table,
-            Guid id,
-            DateTime[] times,
-            string? lastColumn = null
-        )
+        public async Task MoveToPastAsync(string table, Guid id, DateTime[] times, string? lastColumn = null)
         {
-            await database.BecomeAsync(SeedDatabase.Audit);
             var last = await database.OneAsync<long>(
                 "select coalesce(max(id), 0) from audit.change_log where row_id = @id",
                 new { id }
             );
-            await database.BecomeAsync(owner);
             var change = lastColumn is null ? "" : $", {lastColumn} = @last";
             await database.ExecuteAsync(
                 $"update {table} set created_at = @first{change} where id = @id",
@@ -37,7 +29,6 @@ internal static class Past
                 }
             );
 
-            await database.BecomeAsync(SeedDatabase.Audit);
             // The move itself is not a change that anybody made.
             await database.ExecuteAsync(
                 "delete from audit.change_log where row_id = @id and id > @last",
@@ -61,7 +52,6 @@ internal static class Past
                     column = lastColumn ?? "",
                 }
             );
-            await database.BecomeAsync(owner);
         }
 
         /// <summary>The same for a table of stages, where the column has the id of what went through them.</summary>

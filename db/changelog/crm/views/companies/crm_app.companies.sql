@@ -2,7 +2,7 @@
 
 --changeset studio:view-crm-app-companies runOnChange:true splitStatements:false stripComments:false
 --comment: All companies. ?q= looks into the name and the tax number.
-set local role crm_owner;
+set local role app_owner;
 
 create or replace view crm_app.companies as
 select c.id, c.name, c.tax_id, c.phone, c.email, c.address, c.client_since, c.created_at,

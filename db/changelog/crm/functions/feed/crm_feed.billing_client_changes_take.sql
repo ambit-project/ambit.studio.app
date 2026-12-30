@@ -2,7 +2,7 @@
 
 --changeset studio:function-crm-feed-billing-client-changes-take runOnChange:true splitStatements:false stripComments:false
 --comment: The same for billing, with what has to be on an invoice.
-set local role crm_owner;
+set local role app_owner;
 
 create or replace function crm_feed.billing_client_changes_take(p_limit integer)
     returns table (
@@ -24,6 +24,6 @@ as $$
     returning c.client_id, c.version, c.name::text, c.is_active, c.tax_id::text, c.address::text, c.country_code::text, c.email::text
 $$;
 
-grant execute on function crm_feed.billing_client_changes_take to studio_billing;
+grant execute on function crm_feed.billing_client_changes_take to app;
 
 reset role;

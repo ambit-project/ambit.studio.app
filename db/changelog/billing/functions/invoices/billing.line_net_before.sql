@@ -2,7 +2,7 @@
 
 --changeset studio:function-billing-line-net-before runOnChange:true splitStatements:false stripComments:false
 --comment: What was already invoiced in this line: the first invoice with all its issued corrections. Zero for a line that corrects nothing.
-set local role billing_owner;
+set local role app_owner;
 
 create or replace function billing.line_net_before(p_corrected_line_id uuid) returns numeric
     language sql

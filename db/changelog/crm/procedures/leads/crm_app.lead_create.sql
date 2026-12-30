@@ -2,7 +2,7 @@
 
 --changeset studio:procedure-crm-app-lead-create runOnChange:true splitStatements:false stripComments:false
 --comment: A new lead. Its owner is the person who adds it, unless a manager gives it to somebody.
-set local role crm_owner;
+set local role app_owner;
 
 create or replace procedure crm_app.lead_create(
     p_company_id uuid, p_title text, p_estimated_value numeric, out p_id uuid,

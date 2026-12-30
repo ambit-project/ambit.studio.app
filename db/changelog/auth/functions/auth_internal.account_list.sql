@@ -2,7 +2,7 @@
 
 --changeset studio:function-auth-internal-account-list runOnChange:true splitStatements:false stripComments:false
 --comment: Everybody who has an account, for the person who manages accounts.
-set local role auth_owner;
+set local role app_owner;
 
 -- The shape of the answer cannot change in place.
 drop function if exists auth_internal.account_list();
@@ -30,6 +30,6 @@ begin
 end
 $$;
 
-grant execute on function auth_internal.account_list to studio_gateway;
+grant execute on function auth_internal.account_list to app;
 
 reset role;

@@ -2,7 +2,7 @@
 
 --changeset studio:procedure-billing-internal-charge-apply runOnChange:true splitStatements:false stripComments:false
 --comment: Writes a charge that came from delivery. It never changes there, so the same one again does nothing.
-set local role billing_owner;
+set local role app_owner;
 
 create or replace procedure billing_internal.charge_apply(
     p_id uuid, p_client_id uuid, p_service_id uuid, p_project_code text, p_name text, p_domain_name text, p_net_price numeric,
@@ -20,6 +20,6 @@ as $$
     on conflict (id) do nothing
 $$;
 
-grant execute on procedure billing_internal.charge_apply to studio_billing;
+grant execute on procedure billing_internal.charge_apply to app;
 
 reset role;

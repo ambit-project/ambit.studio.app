@@ -3,7 +3,7 @@
 --changeset studio:function-crm-app-dashboard runOnChange:true splitStatements:false stripComments:false
 --comment: What waits for the person who asks: always one row. Tasks are their own, and leads are those they may see, so a
 --comment: manager watches over all of them. Overdue is what should have started, as in the calendar. The day ends in Poland.
-set local role crm_owner;
+set local role app_owner;
 
 create or replace function crm_app.dashboard()
     returns table (overdue_count bigint, today_count bigint, open_leads_count bigint, leads_without_next_step_count bigint)

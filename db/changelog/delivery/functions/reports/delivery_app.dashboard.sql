@@ -3,7 +3,7 @@
 --changeset studio:function-delivery-app-dashboard runOnChange:true splitStatements:false stripComments:false
 --comment: What waits for the person who asks: always one row. Projects are their own, and renewals are of everybody, because a lost
 --comment: domain hurts more than two people looking at it. Days are those in Poland.
-set local role delivery_owner;
+set local role app_owner;
 
 create or replace function delivery_app.dashboard()
     returns table (

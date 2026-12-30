@@ -2,7 +2,7 @@
 
 --changeset studio:procedure-billing-app-client-payment-days-set runOnChange:true splitStatements:false stripComments:false
 --comment: How long this client has to pay. Only for invoices issued from now on.
-set local role billing_owner;
+set local role app_owner;
 
 create or replace procedure billing_app.client_payment_days_set(p_client_id uuid, p_payment_days integer)
     language plpgsql

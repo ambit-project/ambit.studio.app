@@ -3,7 +3,7 @@
 --changeset studio:procedure-crm-app-company-update runOnChange:true splitStatements:false stripComments:false
 --comment: All fields together, as on the form. What an invoice shows about a client also goes to the other
 --comment: services.
-set local role crm_owner;
+set local role app_owner;
 
 create or replace procedure crm_app.company_update(
     p_id uuid, p_name text, p_country_code text, inout p_row_version bigint, p_tax_id text default null, p_phone text default null,

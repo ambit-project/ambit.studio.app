@@ -7,7 +7,7 @@ internal static class GatewayQueries
 {
     public static async Task<NpgsqlConnection> OpenGatewayAsync(this TestDatabase database, Person person)
     {
-        var gateway = await database.OpenAsync("studio_gateway");
+        var gateway = await database.OpenAsync("app");
         await gateway.ActAsAsync(person.Id);
         return gateway;
     }

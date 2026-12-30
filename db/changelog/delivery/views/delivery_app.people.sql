@@ -2,7 +2,7 @@
 
 --changeset studio:view-delivery-app-people runOnChange:true splitStatements:false stripComments:false
 --comment: Names for lists and histories, and who can lead a project.
-set local role delivery_owner;
+set local role app_owner;
 
 create or replace view delivery_app.people as
 select p.id, p.name, p.is_active,

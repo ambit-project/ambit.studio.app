@@ -2,7 +2,7 @@
 
 --changeset studio:function-crm-app-companies-search runOnChange:true splitStatements:false stripComments:false
 --comment: A short list for choosing a company. In the text % and _ mean themselves.
-set local role crm_owner;
+set local role app_owner;
 
 create or replace function crm_app.companies_search(p_text text, p_limit integer default 20)
     returns table (id uuid, name text, tax_id text)

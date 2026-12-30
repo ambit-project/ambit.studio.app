@@ -2,7 +2,7 @@
 
 --changeset studio:function-auth-internal-actor-id runOnChange:true splitStatements:false stripComments:false
 --comment: The person on whose behalf the transaction runs. Null when nobody was set.
-set local role auth_owner;
+set local role app_owner;
 
 create or replace function auth_internal.actor_id() returns uuid
     language sql
@@ -13,7 +13,6 @@ as $$
     select nullif(current_setting('app.actor_id', true), '')::uuid
 $$;
 
-grant execute on function auth_internal.actor_id to audit_owner, crm_owner, delivery_owner, billing_owner,
-    studio_gateway, studio_crm, studio_delivery, studio_billing;
+grant execute on function auth_internal.actor_id to app;
 
 reset role;

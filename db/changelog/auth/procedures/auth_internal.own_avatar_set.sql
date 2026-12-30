@@ -2,7 +2,7 @@
 
 --changeset studio:procedure-auth-internal-own-avatar-set runOnChange:true splitStatements:false stripComments:false
 --comment: The actor changes their own picture. Of two changes at once the later one stays. Returns the file that nobody needs any more.
-set local role auth_owner;
+set local role app_owner;
 
 create or replace procedure auth_internal.own_avatar_set(p_file_key uuid, out p_old_key uuid)
     language plpgsql
@@ -21,6 +21,6 @@ begin
 end
 $$;
 
-grant execute on procedure auth_internal.own_avatar_set to studio_gateway;
+grant execute on procedure auth_internal.own_avatar_set to app;
 
 reset role;

@@ -2,7 +2,7 @@
 
 --changeset studio:function-auth-internal-profile-sessions runOnChange:true splitStatements:false stripComments:false
 --comment: Where a person is signed in now. The hash only says which of the sessions asks.
-set local role auth_owner;
+set local role app_owner;
 
 create or replace function auth_internal.profile_sessions(p_user_id uuid, p_token_hash bytea)
     returns table (
@@ -23,6 +23,6 @@ begin
 end
 $$;
 
-grant execute on function auth_internal.profile_sessions to studio_gateway;
+grant execute on function auth_internal.profile_sessions to app;
 
 reset role;

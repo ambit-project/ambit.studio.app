@@ -12,23 +12,12 @@ public sealed class RolesTests(TestDatabase database)
         """;
 
     [Fact]
-    public async Task OwnersCannotSignInAndNobodyIsPowerful()
+    public async Task ThereAreThreeRolesAndNobodyIsPowerful()
     {
         await using var admin = await database.OpenAsync("postgres");
 
         Assert.Equal(
-            [
-                "audit_owner",
-                "auth_owner",
-                "billing_owner",
-                "crm_owner",
-                "delivery_owner",
-                "studio_billing login",
-                "studio_crm login",
-                "studio_delivery login",
-                "studio_gateway login",
-                "studio_migrator login",
-            ],
+            ["app login", "app_migrator login", "app_owner"],
             await admin.RowsAsync(
                 """
                 select concat_ws(' ', rolname, case when rolcanlogin then 'login' end) from pg_roles
@@ -48,22 +37,38 @@ public sealed class RolesTests(TestDatabase database)
     }
 
     [Fact]
-    public async Task OnlyTheMigrationsMayActAsOwners()
+    public async Task OnlyTheMigrationsMayActAsTheOwner()
     {
         await using var admin = await database.OpenAsync("postgres");
 
         Assert.Equal(
-            [
-                "studio_migrator is audit_owner",
-                "studio_migrator is auth_owner",
-                "studio_migrator is billing_owner",
-                "studio_migrator is crm_owner",
-                "studio_migrator is delivery_owner",
-            ],
+            ["app_migrator is app_owner"],
             await admin.RowsAsync(
                 """
                 select member::regrole || ' is ' || roleid::regrole from pg_auth_members
                 where member::regrole::text !~ '^pg_' order by 1
+                """
+            )
+        );
+    }
+
+    /// <summary>A file without "set local role" would leave its object to the role of the migrations.</summary>
+    [Fact]
+    public async Task EverythingBelongsToTheOwner()
+    {
+        await using var admin = await database.OpenAsync("postgres");
+
+        Assert.Empty(
+            await admin.RowsAsync(
+                $"""
+                with schemas as ({OurSchemas}), objects as (
+                    select n.nspname::text as name, n.nspowner as owner from pg_namespace n join schemas s on s.oid = n.oid
+                    union all
+                    select c.oid::regclass::text, c.relowner from pg_class c join schemas s on s.oid = c.relnamespace
+                    union all
+                    select p.oid::regprocedure::text, p.proowner from pg_proc p join schemas s on s.oid = p.pronamespace
+                )
+                select name || ' of ' || owner::regrole from objects where owner <> 'app_owner'::regrole
                 """
             )
         );
@@ -75,46 +80,110 @@ public sealed class RolesTests(TestDatabase database)
         await using var admin = await database.OpenAsync("postgres");
 
         Assert.Equal(
-            ["studio studio_billing", "studio studio_crm", "studio studio_delivery", "studio studio_gateway"],
+            ["studio"],
             await admin.RowsAsync(
                 """
-                select concat_ws(' ', d.datname, r.name,
-                                 case when has_database_privilege(r.name, d.oid, 'temporary') then 'temporary' end)
-                from pg_database d, unnest(array['studio_gateway', 'studio_crm', 'studio_delivery', 'studio_billing']) r (name)
-                where d.datallowconn and has_database_privilege(r.name, d.oid, 'connect') order by 1
+                select concat_ws(' ', datname, case when has_database_privilege('app', oid, 'temporary') then 'temporary' end)
+                from pg_database where datallowconn and has_database_privilege('app', oid, 'connect') order by 1
                 """
             )
         );
     }
 
     [Fact]
-    public async Task EachServiceEntersOnlyItsSchemas()
+    public async Task ServicesDoNotEnterSchemasWithTables()
+    {
+        await using var admin = await database.OpenAsync("postgres");
+
+        Assert.Equal(
+            ["audit", "auth", "billing", "crm", "delivery"],
+            await admin.RowsAsync(
+                $"select name::text from ({OurSchemas}) schemas where not has_schema_privilege('app', oid, 'usage') order by 1"
+            )
+        );
+        Assert.Empty(
+            await admin.RowsAsync(
+                "select nspname::text from pg_namespace where has_schema_privilege('app', oid, 'create')"
+            )
+        );
+    }
+
+    /// <summary>A right to a table would matter as soon as somebody opened its schema.</summary>
+    [Fact]
+    public async Task ServicesHaveNoRightToAnyTable()
+    {
+        await using var admin = await database.OpenAsync("postgres");
+
+        Assert.Empty(
+            await admin.RowsAsync(
+                """
+                select c.oid::regclass::text from pg_class c
+                where c.relkind in ('r', 'p', 'S') and c.relnamespace::regnamespace::text !~ '^(pg_|information_schema)'
+                  and case when c.relkind = 'S' then has_sequence_privilege('app', c.oid, 'usage, select, update')
+                           else has_table_privilege('app', c.oid, 'select, insert, update, delete, truncate, references, trigger')
+                                or has_any_column_privilege('app', c.oid, 'select, insert, update, references') end
+                """
+            )
+        );
+    }
+
+    /// <summary>
+    /// What services may use without an endpoint. A new one has to be added here, so nobody opens anything by accident.
+    /// </summary>
+    [Fact]
+    public async Task OnlyTheseHelpersAreOpen()
     {
         await using var admin = await database.OpenAsync("postgres");
 
         Assert.Equal(
             [
-                "studio_billing: auth_internal, billing_app, billing_internal, crm_feed, delivery_feed",
-                "studio_crm: auth_internal, crm_app",
-                "studio_delivery: auth_internal, crm_feed, delivery_app, delivery_internal",
-                "studio_gateway: auth_internal",
+                "auth_internal.account_change",
+                "auth_internal.account_create",
+                "auth_internal.account_create_first",
+                "auth_internal.account_list",
+                "auth_internal.account_set_active",
+                "auth_internal.account_set_temporary_password",
+                "auth_internal.actor_id",
+                "auth_internal.avatar_remove",
+                "auth_internal.has_permission",
+                "auth_internal.own_avatar",
+                "auth_internal.own_avatar_set",
+                "auth_internal.own_password_change",
+                "auth_internal.profile_find",
+                "auth_internal.profile_sessions",
+                "auth_internal.profile_sessions_end",
+                "auth_internal.profile_sign_ins",
+                "auth_internal.session_end",
+                "auth_internal.session_find",
+                "auth_internal.session_open",
+                "auth_internal.session_use",
+                "auth_internal.sign_in_failed",
+                "auth_internal.sign_in_find",
+                "billing.invoice_balances",
+                "billing.payment_days",
+                "billing.today",
+                "billing.waiting_charges",
+                "billing_internal.charge_apply",
+                "billing_internal.client_apply",
+                "crm_feed.billing_client_changes_take",
+                "crm_feed.billing_client_changes_waiting",
+                "crm_feed.client_changes_take",
+                "crm_feed.client_changes_waiting",
+                "delivery_feed.charges_take",
+                "delivery_feed.charges_waiting",
+                "delivery_internal.client_apply",
             ],
             await admin.RowsAsync(
                 $"""
-                select service || ': ' || string_agg(name, ', ' order by name)
-                from unnest(array['studio_gateway', 'studio_crm', 'studio_delivery', 'studio_billing']) service, ({OurSchemas}) schemas
-                where has_schema_privilege(service, schemas.oid, 'usage')
-                group by service order by service
-                """
-            )
-        );
-        Assert.Empty(
-            await admin.RowsAsync(
-                $"""
-                select service || ' can create in ' || name
-                from unnest(array['studio_gateway', 'studio_crm', 'studio_delivery', 'studio_billing']) service,
-                     ({OurSchemas} union all select oid, nspname from pg_namespace where nspname in ('public', 'extensions')) schemas
-                where has_schema_privilege(service, schemas.oid, 'create')
+                select * from (
+                    select p.pronamespace::regnamespace || '.' || p.proname as name
+                    from pg_proc p join ({OurSchemas}) s on s.oid = p.pronamespace
+                    where s.name !~ '_app$' and has_function_privilege('app', p.oid, 'execute')
+                    union all
+                    select c.oid::regclass::text from pg_class c join ({OurSchemas}) s on s.oid = c.relnamespace
+                    where c.relkind = 'v' and s.name !~ '_app$' and has_table_privilege('app', c.oid, 'select')
+                ) helpers
+                order by name collate "C"
                 """
             )
         );
@@ -122,7 +191,7 @@ public sealed class RolesTests(TestDatabase database)
 
     /// <summary>Otherwise it could be used with the rights of the caller, or pick up an object of the same name.</summary>
     [Fact]
-    public async Task RoutinesOfServicesRunAsTheirOwnersWithAFixedPath()
+    public async Task RoutinesOfServicesRunAsTheOwnerWithAFixedPath()
     {
         await using var admin = await database.OpenAsync("postgres");
 
@@ -132,96 +201,61 @@ public sealed class RolesTests(TestDatabase database)
                 select p.oid::regprocedure::text from pg_proc p join ({OurSchemas}) schemas on schemas.oid = p.pronamespace
                 where not coalesce(p.proconfig, '{"{}"}') @> array['search_path=pg_catalog, pg_temp']
                    -- It reads only a setting.
-                   or (not p.prosecdef and p.proname <> 'actor_id' and exists (
-                       select from unnest(array['studio_gateway', 'studio_crm', 'studio_delivery', 'studio_billing']) service
-                       where has_function_privilege(service, p.oid, 'execute')))
+                   or (not p.prosecdef and p.proname <> 'actor_id' and has_function_privilege('app', p.oid, 'execute'))
                 """
             )
         );
     }
 
-    [Fact]
-    public async Task ServicesOnlyAskAboutTheSessionAndPermissions()
-    {
-        await using var admin = await database.OpenAsync("postgres");
-
-        foreach (var service in (string[])["studio_crm", "studio_delivery", "studio_billing"])
-        {
-            Assert.Equal(
-                ["actor_id", "has_permission", "session_find"],
-                await admin.RowsAsync(
-                    $"""
-                    select proname::text from pg_proc
-                    where pronamespace = 'auth_internal'::regnamespace and has_function_privilege('{service}', oid, 'execute')
-                    order by proname
-                    """
-                )
-            );
-        }
-    }
-
     /// <summary>
-    /// The rights of objects that do not exist yet. In a public schema a new object is open to its service, and everywhere
+    /// The rights of objects that do not exist yet. In a public schema a new object is open to the services, and everywhere
     /// else it is closed until its own file opens it.
     /// </summary>
-    [Theory]
-    [InlineData("crm", "crm_owner", "")]
-    [InlineData("crm_app", "crm_owner", "studio_crm")]
-    [InlineData("crm_feed", "crm_owner", "")]
-    [InlineData("delivery", "delivery_owner", "")]
-    [InlineData("delivery_app", "delivery_owner", "studio_delivery")]
-    [InlineData("delivery_feed", "delivery_owner", "")]
-    [InlineData("delivery_internal", "delivery_owner", "")]
-    [InlineData("billing", "billing_owner", "")]
-    [InlineData("billing_app", "billing_owner", "studio_billing")]
-    [InlineData("billing_internal", "billing_owner", "")]
-    [InlineData("auth", "auth_owner", "")]
-    [InlineData("auth_internal", "auth_owner", "")]
-    [InlineData("audit", "audit_owner", "")]
-    public async Task ANewObjectIsOpenOnlyInAPublicSchema(string schema, string owner, string openTo)
+    [Fact]
+    public async Task ANewObjectIsOpenOnlyInAPublicSchema()
     {
-        await using var migrator = await database.OpenAsync("studio_migrator");
+        await using var migrator = await database.OpenAsync("app_migrator");
         // Never committed, so other tests do not see it.
         await using var transaction = await migrator.BeginTransactionAsync(TestContext.Current.CancellationToken);
-        await migrator.ExecuteAsync(
-            $"""
-            set local role {owner};
-            create view {schema}.new_view as select 1 as id;
-            create function {schema}.new_function() returns integer language sql return 1;
-            """
-        );
+        await migrator.ExecuteAsync("set local role app_owner");
+        var schemas = await migrator.RowsAsync($"select name::text from ({OurSchemas}) schemas");
+        foreach (var schema in schemas)
+        {
+            await migrator.ExecuteAsync(
+                $"""
+                create view {schema}.new_view as select 1 as id;
+                create function {schema}.new_function() returns integer language sql return 1;
+                """
+            );
+        }
 
-        const string services =
-            "unnest(array['public', 'studio_gateway', 'studio_crm', 'studio_delivery', 'studio_billing']) service";
+        string[] open = ["app: billing_app", "app: crm_app", "app: delivery_app"];
+        const string roles = "unnest(array['app', 'public']) role";
         Assert.Equal(
-            openTo,
-            string.Join(
-                ", ",
-                await migrator.RowsAsync(
-                    $"select service from {services} where has_table_privilege(service, '{schema}.new_view', 'select')"
-                )
+            open,
+            await migrator.RowsAsync(
+                $"""
+                select role || ': ' || relnamespace::regnamespace from pg_class, {roles}
+                where relname = 'new_view' and has_table_privilege(role, oid, 'select') order by 1
+                """
             )
         );
         Assert.Equal(
-            openTo,
-            string.Join(
-                ", ",
-                await migrator.RowsAsync(
-                    $"select service from {services} where has_function_privilege(service, '{schema}.new_function()', 'execute')"
-                )
+            open,
+            await migrator.RowsAsync(
+                $"""
+                select role || ': ' || pronamespace::regnamespace from pg_proc, {roles}
+                where proname = 'new_function' and has_function_privilege(role, oid, 'execute') order by 1
+                """
             )
         );
     }
 
-    /// <summary>Asked from their connections, because this is what the services get.</summary>
-    [Theory]
-    [InlineData("studio_gateway")]
-    [InlineData("studio_crm")]
-    [InlineData("studio_delivery")]
-    [InlineData("studio_billing")]
-    public async Task AServiceHasItsLimitsAndCreatesNothing(string service)
+    /// <summary>Asked from their connection, because this is what the services get.</summary>
+    [Fact]
+    public async Task AServiceHasItsLimitsAndCreatesNothing()
     {
-        await using var connection = await database.OpenAsync(service);
+        await using var connection = await database.OpenAsync("app");
 
         Assert.Equal(
             ["statement 10s, lock 2s, idle 10s"],
@@ -236,7 +270,9 @@ public sealed class RolesTests(TestDatabase database)
         await AssertDeniedAsync(connection, "create table public.x (id int)");
         await AssertDeniedAsync(connection, "create temporary table x (id int)");
         await AssertDeniedAsync(connection, "select from public.databasechangelog");
-        await AssertDeniedAsync(connection, "set role crm_owner");
+        await AssertDeniedAsync(connection, "select from crm.leads");
+        await AssertDeniedAsync(connection, "delete from audit.change_log");
+        await AssertDeniedAsync(connection, "set role app_owner");
     }
 
     private static async Task AssertDeniedAsync(NpgsqlConnection connection, string sql)

@@ -25,7 +25,7 @@ internal static class DeliveryApp
     private static void AddParts(WebApplicationBuilder builder)
     {
         builder.AddTelemetry("studio-delivery");
-        builder.AddDatabase("studio_delivery");
+        builder.AddDatabase("studio-delivery");
         builder.AddHealth();
         builder.AddHttp();
         builder.AddServiceSessions();

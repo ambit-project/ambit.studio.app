@@ -188,7 +188,7 @@ public sealed class SeedTests(SeededDatabase database)
     [Fact]
     public async Task TheReportHasSomethingToShow()
     {
-        await using var crm = await database.OpenAsync("studio_crm");
+        await using var crm = await database.OpenAsync("app");
         await using var admin = await database.OpenAsync("postgres");
         await crm.ActAsAsync(
             Guid.Parse(await admin.OneAsync("select id::text from auth.users where login = 'ewa.lis'"))

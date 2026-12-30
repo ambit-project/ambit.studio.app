@@ -2,7 +2,7 @@
 
 --changeset studio:procedure-billing-app-seller-change runOnChange:true splitStatements:false stripComments:false
 --comment: Our own company, as on every invoice issued from now on. The first time there is no version yet.
-set local role billing_owner;
+set local role app_owner;
 
 create or replace procedure billing_app.seller_change(
     p_name text, p_tax_id text, p_address text, p_bank_account text, inout p_row_version bigint)

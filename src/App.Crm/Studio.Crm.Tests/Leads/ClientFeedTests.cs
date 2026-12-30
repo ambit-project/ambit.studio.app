@@ -20,8 +20,8 @@ public sealed class ClientFeedTests(TestDatabase database) : IAsyncLifetime
         await _anna.WinAsync(await _anna.AddLeadAsync(company));
         await RenameAsync(company, "Oak and Sons");
         string[] mine = [$"{company} 1 Oak", $"{company} 2 Oak and Sons"];
-        await using var first = await database.OpenAsync("studio_delivery");
-        await using var second = await database.OpenAsync("studio_delivery");
+        await using var first = await database.OpenAsync("app");
+        await using var second = await database.OpenAsync("app");
 
         await using (var interrupted = await first.BeginTransactionAsync(token))
         {
@@ -56,8 +56,8 @@ public sealed class ClientFeedTests(TestDatabase database) : IAsyncLifetime
             ("address", "Elm Street 2"),
             ("phone", "123")
         );
-        await using var billing = await database.OpenAsync("studio_billing");
-        await using var delivery = await database.OpenAsync("studio_delivery");
+        await using var billing = await database.OpenAsync("app");
+        await using var delivery = await database.OpenAsync("app");
 
         Assert.Contains($"{company} 2 Elm", await delivery.RowsAsync(Take));
         Assert.Equal(
@@ -69,8 +69,6 @@ public sealed class ClientFeedTests(TestDatabase database) : IAsyncLifetime
                 """
             )
         );
-        await delivery.AssertRefusedAsync("42501", "select from crm_feed.billing_client_changes_take(1)");
-        await billing.AssertRefusedAsync("42501", "select from crm_feed.client_changes_take(1)");
     }
 
     [Fact]

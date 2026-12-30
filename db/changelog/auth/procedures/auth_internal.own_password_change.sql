@@ -2,7 +2,7 @@
 
 --changeset studio:procedure-auth-internal-own-password-change runOnChange:true splitStatements:false stripComments:false
 --comment: The actor changes their own password. Their other sessions end, this one stays.
-set local role auth_owner;
+set local role app_owner;
 
 create or replace procedure auth_internal.own_password_change(
     p_old_hash text, p_new_hash text, p_token_hash bytea, out p_changed boolean)
@@ -35,6 +35,6 @@ begin
 end
 $$;
 
-grant execute on procedure auth_internal.own_password_change to studio_gateway;
+grant execute on procedure auth_internal.own_password_change to app;
 
 reset role;

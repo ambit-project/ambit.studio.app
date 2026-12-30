@@ -2,7 +2,7 @@
 
 --changeset studio:procedure-billing-internal-client-apply runOnChange:true splitStatements:false stripComments:false
 --comment: Writes a change of a client that came from the CRM. The same change again, or an older one, does nothing.
-set local role billing_owner;
+set local role app_owner;
 
 create or replace procedure billing_internal.client_apply(
     p_client_id uuid, p_version integer, p_name text, p_is_active boolean, p_tax_id text, p_address text, p_country_code text,
@@ -19,6 +19,6 @@ as $$
     where c.version < excluded.version
 $$;
 
-grant execute on procedure billing_internal.client_apply to studio_billing;
+grant execute on procedure billing_internal.client_apply to app;
 
 reset role;

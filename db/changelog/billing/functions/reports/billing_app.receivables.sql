@@ -2,7 +2,7 @@
 
 --changeset studio:function-billing-app-receivables runOnChange:true splitStatements:false stripComments:false
 --comment: Who has not paid yet and for how long, on a given day. Without a day it is today. Each currency is a row of its own.
-set local role billing_owner;
+set local role app_owner;
 
 create or replace function billing_app.receivables(p_as_of date default null)
     returns table (

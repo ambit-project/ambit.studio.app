@@ -3,7 +3,7 @@
 --changeset studio:function-billing-invoice-balances runOnChange:true splitStatements:false stripComments:false
 --comment: What is paid of each invoice on a given day. Payments cover the invoices that are due first, and what is left waits for the next
 --comment: one. Corrections change the amount of their invoice. Nothing of it is saved, so any day in the past gives the right answer too.
-set local role billing_owner;
+set local role app_owner;
 
 create or replace function billing.invoice_balances(p_as_of date)
     returns table (invoice_id uuid, client_id uuid, currency_code text, due_on date, gross numeric, paid numeric)
@@ -39,6 +39,6 @@ as $$
 $$;
 
 -- Views call it with the rights of the one who asks.
-grant execute on function billing.invoice_balances(date) to studio_billing;
+grant execute on function billing.invoice_balances(date) to app;
 
 reset role;

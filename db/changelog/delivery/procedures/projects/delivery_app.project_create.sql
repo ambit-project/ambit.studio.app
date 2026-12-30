@@ -2,7 +2,7 @@
 
 --changeset studio:procedure-delivery-app-project-create runOnChange:true splitStatements:false stripComments:false
 --comment: A new project for an active client. It is led by the person who adds it, unless they choose somebody else.
-set local role delivery_owner;
+set local role app_owner;
 
 create or replace procedure delivery_app.project_create(
     p_client_id uuid, p_name text, out p_id uuid, p_manager_id uuid default null, p_starts_on date default null,

@@ -2,7 +2,7 @@
 
 --changeset studio:function-auth-internal-has-permission runOnChange:true splitStatements:false stripComments:false
 --comment: Whether the actor has the permission. Row-level security asks it with the rights of whoever reads.
-set local role auth_owner;
+set local role app_owner;
 
 create or replace function auth_internal.has_permission(p_permission text) returns boolean
     language sql
@@ -22,7 +22,6 @@ as $$
     )
 $$;
 
-grant execute on function auth_internal.has_permission to crm_owner, delivery_owner, billing_owner,
-    studio_crm, studio_delivery, studio_billing;
+grant execute on function auth_internal.has_permission to app;
 
 reset role;

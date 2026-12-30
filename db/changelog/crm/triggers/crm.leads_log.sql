@@ -2,7 +2,7 @@
 
 --changeset studio:trigger-crm-leads-log runOnChange:true splitStatements:false stripComments:false
 --comment: The history of leads.
-set local role crm_owner;
+set local role app_owner;
 
 create or replace trigger leads_log
     after insert or update or delete on crm.leads

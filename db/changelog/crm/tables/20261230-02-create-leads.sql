@@ -2,7 +2,7 @@
 
 --changeset studio:20261230-02-create-leads splitStatements:false stripComments:false
 --comment: Leads, their stages and activities. A person sees their own, and with leads.all also those of others.
-set local role crm_owner;
+set local role app_owner;
 
 create table crm.leads (
     id              uuid          primary key default uuidv7(),

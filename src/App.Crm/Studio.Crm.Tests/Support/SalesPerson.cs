@@ -12,7 +12,7 @@ internal sealed class SalesPerson(Person person, NpgsqlConnection connection) : 
     public static async Task<SalesPerson> StartAsync(TestDatabase database, string role = "sales")
     {
         var person = await database.AddPersonAsync([role]);
-        var connection = await database.OpenAsync("studio_crm");
+        var connection = await database.OpenAsync("app");
         await connection.ActAsAsync(person.Id);
         return new SalesPerson(person, connection);
     }

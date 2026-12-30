@@ -2,7 +2,7 @@
 
 --changeset studio:procedure-delivery-app-service-add runOnChange:true splitStatements:false stripComments:false
 --comment: A service in an open project. The client pays for the time until the first renewal, unless it was paid for elsewhere.
-set local role delivery_owner;
+set local role app_owner;
 
 -- The earlier one, without the first period, would stay next to this one.
 drop procedure if exists delivery_app.service_add(uuid, text, text, numeric, text, out uuid, text, text, date);

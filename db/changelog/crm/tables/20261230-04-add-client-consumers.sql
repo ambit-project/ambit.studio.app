@@ -3,7 +3,7 @@
 --changeset studio:20261230-04-add-client-consumers splitStatements:false stripComments:false
 --comment: Changes of clients for more than one service. Each has its own rows, so none waits for another. Billing also needs what is
 --comment: on an invoice, and starts with all the present clients.
-set local role crm_owner;
+set local role app_owner;
 
 alter table crm.client_changes
     add column consumer varchar(20) not null default 'delivery',

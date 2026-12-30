@@ -2,7 +2,7 @@
 
 --changeset studio:20261230-01-create-billing-copies splitStatements:false stripComments:false
 --comment: Copies of clients from the CRM and of charges from delivery. Invoices will be made from them.
-set local role billing_owner;
+set local role app_owner;
 
 create table billing.clients (
     id           uuid         primary key,

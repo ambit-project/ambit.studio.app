@@ -2,7 +2,7 @@
 
 --changeset studio:function-auth-internal-sign-in-find runOnChange:true splitStatements:false stripComments:false
 --comment: The hash to compare the password with. No row for an unknown or blocked person and during a pause.
-set local role auth_owner;
+set local role app_owner;
 
 create or replace function auth_internal.sign_in_find(p_login text)
     returns table (user_id uuid, password_hash text)
@@ -18,6 +18,6 @@ as $$
       and not auth_internal.login_is_paused(p_login)
 $$;
 
-grant execute on function auth_internal.sign_in_find to studio_gateway;
+grant execute on function auth_internal.sign_in_find to app;
 
 reset role;

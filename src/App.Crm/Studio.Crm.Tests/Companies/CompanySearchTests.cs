@@ -58,7 +58,7 @@ public sealed class CompanySearchTests(TestDatabase database) : IAsyncLifetime
             -- As autovacuum does. New rows wait in a list that every search would have to read.
             select gin_clean_pending_list('crm.ix_companies_search');
             analyze crm.companies, crm.leads;
-            set local role studio_crm;
+            set local role app;
             """
         );
 

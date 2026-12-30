@@ -2,7 +2,7 @@
 
 --changeset studio:function-crm-client-changed runOnChange:true splitStatements:false stripComments:false
 --comment: Tells every other service what a client looks like now. A new service is added only here.
-set local role crm_owner;
+set local role app_owner;
 
 create or replace function crm.client_changed(p_client_id uuid) returns void
     language sql

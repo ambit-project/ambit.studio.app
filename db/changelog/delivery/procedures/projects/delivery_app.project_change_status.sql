@@ -3,7 +3,7 @@
 --changeset studio:procedure-delivery-app-project-change-status runOnChange:true splitStatements:false stripComments:false
 --comment: Forward from planned to done, with breaks. Each open project can be cancelled, and then its unfinished work is cancelled too.
 --comment: What is paid for each month or year stays, because the client may still need the domain.
-set local role delivery_owner;
+set local role app_owner;
 
 create or replace procedure delivery_app.project_change_status(p_id uuid, p_status text, inout p_row_version bigint)
     language plpgsql

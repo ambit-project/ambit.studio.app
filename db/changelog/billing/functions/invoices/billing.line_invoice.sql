@@ -2,7 +2,7 @@
 
 --changeset studio:function-billing-line-invoice runOnChange:true splitStatements:false stripComments:false
 --comment: To which invoice a line belongs.
-set local role billing_owner;
+set local role app_owner;
 
 create or replace function billing.line_invoice(p_line_id uuid) returns uuid
     language plpgsql

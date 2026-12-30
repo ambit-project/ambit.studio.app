@@ -27,13 +27,12 @@ internal sealed class ClientsSeed : ISeedStep
     private static async Task<bool> CopyAsync(SeedDatabase database)
     {
         var waits = false;
-        await database.WriteAsync(SeedDatabase.Crm, Guid.Empty, async work =>
+        await database.WriteAsync(Guid.Empty, async work =>
         {
             waits = await work.OneAsync<double>("select crm_feed.client_changes_waiting()") > 0;
             var changes = await work.AllAsync<Change>(
                 "select client_id as ClientId, version, name, is_active as IsActive from crm_feed.client_changes_take(1000)"
             );
-            await work.BecomeAsync(SeedDatabase.Delivery);
             foreach (var change in changes.OrderBy(change => change.ClientId).ThenBy(change => change.Version))
             {
                 await work.ExecuteAsync(
@@ -48,7 +47,7 @@ internal sealed class ClientsSeed : ISeedStep
     private static async Task<int> CountAsync(SeedDatabase database)
     {
         var count = 0;
-        await database.WriteAsync(SeedDatabase.Delivery, Guid.Empty, async work =>
+        await database.WriteAsync(Guid.Empty, async work =>
             count = await work.OneAsync<int>("select count(*)::integer from delivery.clients")
         );
         return count;

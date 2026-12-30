@@ -9,9 +9,9 @@ public sealed class HealthTests(TestDatabase database)
 
     [Theory]
     [MemberData(nameof(Services))]
-    public async Task ReadyWhenTheDatabaseAnswers(string role)
+    public async Task ReadyWhenTheDatabaseAnswers(string name)
     {
-        await using var service = Programs.Start(role, database);
+        await using var service = Programs.Start(name, database);
         using var client = service.CreateClient();
 
         Assert.Equal((HttpStatusCode.OK, "Healthy"), await AskAsync(client, "/health/live"));
@@ -19,16 +19,16 @@ public sealed class HealthTests(TestDatabase database)
 
         await using var admin = await database.OpenAsync("postgres");
         Assert.Contains(
-            role,
-            await admin.RowsAsync("select usename::text from pg_stat_activity where usename = application_name")
+            name,
+            await admin.RowsAsync("select application_name from pg_stat_activity where usename = 'app'")
         );
     }
 
     [Theory]
     [MemberData(nameof(Services))]
-    public async Task AliveButNotReadyWhenTheDatabaseRefuses(string role)
+    public async Task AliveButNotReadyWhenTheDatabaseRefuses(string name)
     {
-        await using var service = Programs.Start(role, database, password: "wrong");
+        await using var service = Programs.Start(name, database, password: "wrong");
         using var client = service.CreateClient();
 
         Assert.Equal((HttpStatusCode.OK, "Healthy"), await AskAsync(client, "/health/live"));
@@ -37,9 +37,9 @@ public sealed class HealthTests(TestDatabase database)
 
     [Theory]
     [MemberData(nameof(Services))]
-    public async Task DoesNotStartWithoutAPassword(string role)
+    public async Task DoesNotStartWithoutAPassword(string name)
     {
-        await using var service = Programs.Start(role, database, password: "");
+        await using var service = Programs.Start(name, database, password: "");
 
         Assert.Throws<OptionsValidationException>(service.CreateClient);
     }

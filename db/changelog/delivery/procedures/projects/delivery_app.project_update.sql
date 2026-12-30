@@ -2,7 +2,7 @@
 
 --changeset studio:procedure-delivery-app-project-update runOnChange:true splitStatements:false stripComments:false
 --comment: The name, the leader and the days of an open project. The client and the code never change.
-set local role delivery_owner;
+set local role app_owner;
 
 create or replace procedure delivery_app.project_update(
     p_id uuid, p_name text, p_manager_id uuid, inout p_row_version bigint, p_starts_on date default null,

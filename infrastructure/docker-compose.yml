@@ -51,10 +51,7 @@ services:
       PGPASSWORD: *password
       DB_NAME: ${DB_NAME:-studio}
       DB_MIGRATOR_PASSWORD: *password
-      DB_GATEWAY_PASSWORD: *password
-      DB_CRM_PASSWORD: *password
-      DB_DELIVERY_PASSWORD: *password
-      DB_BILLING_PASSWORD: *password
+      DB_APP_PASSWORD: *password
     volumes:
       - ./postgres/roles.sh:/roles.sh:ro
     entrypoint: ["bash", "/roles.sh"]
@@ -68,7 +65,7 @@ services:
         condition: service_completed_successfully
     environment:
       LIQUIBASE_COMMAND_URL: jdbc:postgresql://postgres:5432/${DB_NAME:-studio}
-      LIQUIBASE_COMMAND_USERNAME: studio_migrator
+      LIQUIBASE_COMMAND_USERNAME: app_migrator
       LIQUIBASE_COMMAND_PASSWORD: *password
       LIQUIBASE_COMMAND_CHANGELOG_FILE: changelog.yaml
     command: ["update"]

@@ -24,7 +24,7 @@ internal static class CrmApp
     private static void AddParts(WebApplicationBuilder builder)
     {
         builder.AddTelemetry("studio-crm");
-        builder.AddDatabase("studio_crm");
+        builder.AddDatabase("studio-crm");
         builder.AddHealth();
         builder.AddHttp();
         builder.AddServiceSessions();

@@ -2,7 +2,7 @@
 
 --changeset studio:procedure-billing-app-charge-restore runOnChange:true splitStatements:false stripComments:false
 --comment: A skipped charge waits for an invoice again.
-set local role billing_owner;
+set local role app_owner;
 
 create or replace procedure billing_app.charge_restore(p_id uuid)
     language plpgsql

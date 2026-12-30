@@ -2,7 +2,7 @@
 
 --changeset studio:20261230-03-add-accountant splitStatements:false stripComments:false
 --comment: Who works with invoices, and who only sees them.
-set local role auth_owner;
+set local role app_owner;
 
 alter table auth.user_roles
     drop constraint ck_user_roles_role,

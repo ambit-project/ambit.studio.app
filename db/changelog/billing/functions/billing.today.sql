@@ -2,7 +2,7 @@
 
 --changeset studio:function-billing-today runOnChange:true splitStatements:false stripComments:false
 --comment: The present day in Poland, also when the server is somewhere else.
-set local role billing_owner;
+set local role app_owner;
 
 create or replace function billing.today() returns date
     language sql
@@ -14,6 +14,6 @@ as $$
 $$;
 
 -- Views call it with the rights of the one who asks.
-grant execute on function billing.today() to studio_billing;
+grant execute on function billing.today() to app;
 
 reset role;

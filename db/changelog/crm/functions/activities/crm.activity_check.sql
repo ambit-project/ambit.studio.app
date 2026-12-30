@@ -2,7 +2,7 @@
 
 --changeset studio:function-crm-activity-check runOnChange:true splitStatements:false stripComments:false
 --comment: What is wrong with an activity. Returns its company, which is the one of the lead when there is a lead.
-set local role crm_owner;
+set local role app_owner;
 
 create or replace function crm.activity_check(
     p_kind text, p_starts_at timestamptz, p_ends_at timestamptz, p_company_id uuid, p_lead_id uuid) returns uuid

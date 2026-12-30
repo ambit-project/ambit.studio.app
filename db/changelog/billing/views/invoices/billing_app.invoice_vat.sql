@@ -2,7 +2,7 @@
 
 --changeset studio:view-billing-app-invoice-vat runOnChange:true splitStatements:false stripComments:false
 --comment: The table of VAT under the lines.
-set local role billing_owner;
+set local role app_owner;
 
 create or replace view billing_app.invoice_vat as
 select v.invoice_id, v.vat_code, r.name as vat_name, r.position, v.net, v.vat, v.net + v.vat as gross

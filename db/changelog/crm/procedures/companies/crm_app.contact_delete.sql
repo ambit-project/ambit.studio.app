@@ -2,7 +2,7 @@
 
 --changeset studio:procedure-crm-app-contact-delete runOnChange:true splitStatements:false stripComments:false
 --comment: Removes a person from a company. The history keeps who it was.
-set local role crm_owner;
+set local role app_owner;
 
 create or replace procedure crm_app.contact_delete(p_id uuid, p_row_version bigint)
     language plpgsql

@@ -2,7 +2,7 @@
 
 --changeset studio:20261230-01-create-users splitStatements:false stripComments:false
 --comment: People, their roles, what the roles allow, sessions and attempts to sign in.
-set local role auth_owner;
+set local role app_owner;
 
 create table auth.users (
     id                   uuid         primary key default uuidv7(),

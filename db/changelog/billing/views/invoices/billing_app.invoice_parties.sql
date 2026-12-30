@@ -2,7 +2,7 @@
 
 --changeset studio:view-billing-app-invoice-parties runOnChange:true splitStatements:false stripComments:false
 --comment: Who sells and who buys. On a draft as they are now, and on an issued invoice as they were then.
-set local role billing_owner;
+set local role app_owner;
 
 create or replace view billing_app.invoice_parties as
 select i.id,

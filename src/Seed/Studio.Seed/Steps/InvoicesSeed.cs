@@ -25,13 +25,13 @@ internal sealed class InvoicesSeed(DateTime now) : ISeedStep
     public async Task<(int Added, int Existing)> RunAsync(SeedDatabase database)
     {
         var (added, existing) = (0, 0);
-        await database.WriteAsync(SeedDatabase.Auth, Guid.Empty, async work =>
+        await database.WriteAsync(Guid.Empty, async work =>
         {
             var actor = await work.OneAsync<Guid>(
                 "select id from auth.users where login = @Login",
                 AccountsSeed.Accountant
             );
-            await work.ActAsync(SeedDatabase.Billing, actor);
+            await work.ActAsync(actor);
             existing = await work.OneAsync<int>("select count(*)::integer from billing_app.invoices");
             if (existing == 0)
             {
@@ -126,7 +126,7 @@ internal sealed class InvoicesSeed(DateTime now) : ISeedStep
     private static async Task IssueAsync(SeedDatabase database, Guid draft, DateTime issued)
     {
         // The draft, and then its sums.
-        await database.MoveToPastAsync(SeedDatabase.Billing, "billing.invoices", draft, [issued, issued]);
+        await database.MoveToPastAsync("billing.invoices", draft, [issued, issued]);
         await database.ExecuteAsync(
             """
             call billing_app.invoice_issue(
@@ -139,12 +139,10 @@ internal sealed class InvoicesSeed(DateTime now) : ISeedStep
                 on = DateOnly.FromDateTime(issued),
             }
         );
-        await database.BecomeAsync(SeedDatabase.Audit);
         await database.ExecuteAsync(
             "update audit.change_log set changed_at = @issued where row_id = @draft and changed_at > @issued",
             new { draft, issued }
         );
-        await database.BecomeAsync(SeedDatabase.Billing);
     }
 
     private static async Task CorrectAsync(SeedDatabase database, Guid invoice, DateTime issued)
@@ -206,6 +204,6 @@ internal sealed class InvoicesSeed(DateTime now) : ISeedStep
                 amount = decimal.Round(invoice.Gross * SampleBilling.Share(number), 2),
             }
         );
-        await database.MoveToPastAsync(SeedDatabase.Billing, "billing.payments", payment, [received]);
+        await database.MoveToPastAsync("billing.payments", payment, [received]);
     }
 }

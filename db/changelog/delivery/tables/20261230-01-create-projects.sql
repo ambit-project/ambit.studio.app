@@ -2,7 +2,7 @@
 
 --changeset studio:20261230-01-create-projects splitStatements:false stripComments:false
 --comment: Clients copied from the CRM, projects for them and what is delivered in a project.
-set local role delivery_owner;
+set local role app_owner;
 
 create table delivery.clients (
     id        uuid         primary key,

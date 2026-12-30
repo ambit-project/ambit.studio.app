@@ -3,7 +3,7 @@
 --changeset studio:procedure-delivery-app-services-renew-monthly runOnChange:true splitStatements:false stripComments:false
 --comment: One more month for each monthly service that is paid for until some day of this month, or until an earlier one. All in one
 --comment: statement. What is late by several months gets one, so it stays on the list and somebody looks at it.
-set local role delivery_owner;
+set local role app_owner;
 
 create or replace procedure delivery_app.services_renew_monthly(out p_renewed_count integer)
     language plpgsql

@@ -2,7 +2,7 @@
 
 --changeset studio:procedure-crm-app-activity-delete runOnChange:true splitStatements:false stripComments:false
 --comment: Removes a plan that is not needed any more. The history keeps it.
-set local role crm_owner;
+set local role app_owner;
 
 create or replace procedure crm_app.activity_delete(p_id uuid, p_row_version bigint)
     language plpgsql

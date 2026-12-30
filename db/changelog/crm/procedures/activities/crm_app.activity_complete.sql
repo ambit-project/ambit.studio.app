@@ -2,7 +2,7 @@
 
 --changeset studio:procedure-crm-app-activity-complete runOnChange:true splitStatements:false stripComments:false
 --comment: Marks it as done, now.
-set local role crm_owner;
+set local role app_owner;
 
 create or replace procedure crm_app.activity_complete(p_id uuid, inout p_row_version bigint)
     language plpgsql

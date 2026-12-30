@@ -37,7 +37,7 @@ internal sealed class CompaniesSeed(DateTime now) : ISeedStep
     public async Task<(int Added, int Existing)> RunAsync(SeedDatabase database)
     {
         var people = new Dictionary<string, Guid>();
-        await database.WriteAsync(SeedDatabase.Auth, Guid.Empty, async work =>
+        await database.WriteAsync(Guid.Empty, async work =>
         {
             foreach (var person in (SamplePerson[])[AccountsSeed.Manager, .. AccountsSeed.Sales])
             {
@@ -54,7 +54,7 @@ internal sealed class CompaniesSeed(DateTime now) : ISeedStep
             var company = SampleCompanies.All[i];
             // In the order of closing, so the first sale is also the first in time.
             SampleLead[] ofCompany = [.. leads[i].OrderBy(lead => lead.Last)];
-            await database.WriteAsync(SeedDatabase.Crm, people[AccountsSeed.Manager.Login], async work =>
+            await database.WriteAsync(people[AccountsSeed.Manager.Login], async work =>
                 added += await AddAsync(work, company, i, ofCompany, people) ? 1 : 0
             );
         }
@@ -114,40 +114,34 @@ internal sealed class CompaniesSeed(DateTime now) : ISeedStep
                     email = $"{name[0]}.{name.Split(' ')[1]}@{company.Domain}".ToLowerInvariant(),
                 }
             );
-            await database.MoveToPastAsync(SeedDatabase.Crm, "crm.contacts", contact, [since]);
+            await database.MoveToPastAsync("crm.contacts", contact, [since]);
         }
         for (var i = 0; i < leads.Length; i++)
         {
-            await database.ActAsync(SeedDatabase.Crm, people[leads[i].Owner.Login]);
+            await database.ActAsync(people[leads[i].Owner.Login]);
             await AddLeadAsync(database, id, leads[i], Reasons[(index + i) % Reasons.Length]);
         }
 
         for (var i = 0; i < index % 3; i++)
         {
             var author = leads.Length > i ? people[leads[i].Owner.Login] : manager;
-            await database.ActAsync(SeedDatabase.Crm, author);
+            await database.ActAsync(author);
             var note = await database.CallAsync<Guid>(
                 "call crm_app.note_create(p_company_id => @id, p_body => @body, p_id => null)",
                 new { id, body = Notes[(index + i) % Notes.Length] }
             );
-            await database.MoveToPastAsync(SeedDatabase.Crm, "crm.notes", note, [since.AddDays(1 + i)]);
+            await database.MoveToPastAsync("crm.notes", note, [since.AddDays(1 + i)]);
         }
 
-        await database.ActAsync(SeedDatabase.Crm, manager);
+        await database.ActAsync(manager);
         var firstSale = leads.FirstOrDefault(lead => lead.IsWon);
         if (firstSale is null)
         {
-            await database.MoveToPastAsync(SeedDatabase.Crm, "crm.companies", id, [since]);
+            await database.MoveToPastAsync("crm.companies", id, [since]);
         }
         else
         {
-            await database.MoveToPastAsync(
-                SeedDatabase.Crm,
-                "crm.companies",
-                id,
-                [since, firstSale.Last],
-                "client_since"
-            );
+            await database.MoveToPastAsync("crm.companies", id, [since, firstSale.Last], "client_since");
         }
         return true;
     }
@@ -201,7 +195,7 @@ internal sealed class CompaniesSeed(DateTime now) : ISeedStep
 
         DateTime[] times = [lead.Created, .. lead.Moves.Select(move => move.At)];
         var isClosed = lead.Moves is [.., { Stage: "won" or "lost" }];
-        await database.MoveToPastAsync(SeedDatabase.Crm, "crm.leads", id, times, isClosed ? "closed_at" : null);
+        await database.MoveToPastAsync("crm.leads", id, times, isClosed ? "closed_at" : null);
         await database.MoveStagesToPastAsync("crm.lead_stage_history", "lead_id", id, times);
     }
 
@@ -236,13 +230,7 @@ internal sealed class CompaniesSeed(DateTime now) : ISeedStep
                 new { id }
             );
             await database.ExecuteAsync("call crm_app.activity_complete(@id, @version)", new { id, version });
-            await database.MoveToPastAsync(
-                SeedDatabase.Crm,
-                "crm.activities",
-                id,
-                [created, start.AddMinutes(30)],
-                "done_at"
-            );
+            await database.MoveToPastAsync("crm.activities", id, [created, start.AddMinutes(30)], "done_at");
         }
     }
 }

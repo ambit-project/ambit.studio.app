@@ -2,7 +2,7 @@
 
 --changeset studio:20261230-03-create-dictionaries splitStatements:false stripComments:false
 --comment: The country, the industry and the size of a company. The code never changes, the name is only for showing.
-set local role crm_owner;
+set local role app_owner;
 
 create table crm.countries (
     code      varchar(2)  primary key,

@@ -99,10 +99,7 @@ public sealed class TestDatabase : IAsyncLifetime
             $"PGPASSWORD={Password}",
             $"DB_NAME={Name}",
             $"DB_MIGRATOR_PASSWORD={Password}",
-            $"DB_GATEWAY_PASSWORD={Password}",
-            $"DB_CRM_PASSWORD={Password}",
-            $"DB_DELIVERY_PASSWORD={Password}",
-            $"DB_BILLING_PASSWORD={Password}",
+            $"DB_APP_PASSWORD={Password}",
             "bash",
             "/roles.sh",
         ]);
@@ -119,7 +116,7 @@ public sealed class TestDatabase : IAsyncLifetime
             .WithNetwork(_network)
             .WithCommand(
                 $"--url=jdbc:postgresql://{Alias}:5432/{Name}",
-                "--username=studio_migrator",
+                "--username=app_migrator",
                 $"--password={Password}",
                 "--changelog-file=changelog.yaml",
                 "update"

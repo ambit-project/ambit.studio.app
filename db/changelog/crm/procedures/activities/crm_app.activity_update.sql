@@ -2,7 +2,7 @@
 
 --changeset studio:procedure-crm-app-activity-update runOnChange:true splitStatements:false stripComments:false
 --comment: All fields together, as on the form. Without a person it stays with the same one.
-set local role crm_owner;
+set local role app_owner;
 
 create or replace procedure crm_app.activity_update(
     p_id uuid, p_kind text, p_title text, p_starts_at timestamptz, inout p_row_version bigint,

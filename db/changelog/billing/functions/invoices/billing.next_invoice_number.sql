@@ -3,7 +3,7 @@
 --changeset studio:function-billing-next-invoice-number runOnChange:true splitStatements:false stripComments:false
 --comment: The next number of a series. Others who issue wait here until the end of the transaction, so no number is missing and the
 --comment: dates go with the numbers.
-set local role billing_owner;
+set local role app_owner;
 
 create or replace function billing.next_invoice_number(p_series text, p_issued_on date) returns text
     language plpgsql

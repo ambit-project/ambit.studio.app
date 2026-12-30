@@ -3,7 +3,7 @@
 --changeset studio:procedure-billing-app-invoice-issue runOnChange:true splitStatements:false stripComments:false
 --comment: Gives the number and writes down who sells and who buys. After this nothing changes. All of it is one transaction, so a failure
 --comment: gives the number back.
-set local role billing_owner;
+set local role app_owner;
 
 create or replace procedure billing_app.invoice_issue(
     p_id uuid, inout p_row_version bigint, out p_number text, p_issued_on date default null)

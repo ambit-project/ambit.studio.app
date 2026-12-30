@@ -2,7 +2,7 @@
 
 --changeset studio:procedure-billing-app-payment-add runOnChange:true splitStatements:false stripComments:false
 --comment: Money from a client. Which invoices it covers comes out by itself: those that are due first.
-set local role billing_owner;
+set local role app_owner;
 
 create or replace procedure billing_app.payment_add(
     p_client_id uuid, p_received_on date, p_amount numeric, p_currency_code text, out p_id uuid, p_title text default null)

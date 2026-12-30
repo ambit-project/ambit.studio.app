@@ -2,7 +2,7 @@
 
 --changeset studio:procedure-crm-app-contact-create runOnChange:true splitStatements:false stripComments:false
 --comment: A new person in a company.
-set local role crm_owner;
+set local role app_owner;
 
 create or replace procedure crm_app.contact_create(
     p_company_id uuid, p_name text, out p_id uuid, p_position text default null, p_phone text default null, p_email text default null)

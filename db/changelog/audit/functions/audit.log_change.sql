@@ -2,7 +2,7 @@
 
 --changeset studio:function-audit-log-change runOnChange:true splitStatements:false stripComments:false
 --comment: The history of every followed table. A new column has history unless the trigger of its table leaves it out.
-set local role audit_owner;
+set local role app_owner;
 
 create or replace function audit.log_change() returns trigger
     language plpgsql
@@ -37,7 +37,5 @@ begin
     return null;
 end
 $$;
-
-grant execute on function audit.log_change to auth_owner, crm_owner, delivery_owner, billing_owner;
 
 reset role;

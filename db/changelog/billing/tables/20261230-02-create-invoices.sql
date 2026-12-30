@@ -2,7 +2,7 @@
 
 --changeset studio:20261230-02-create-invoices splitStatements:false stripComments:false
 --comment: Invoices with their corrections. A draft is an invoice without a number. With a number it never changes.
-set local role billing_owner;
+set local role app_owner;
 
 create table billing.sellers (
     id           uuid         primary key default uuidv7(),

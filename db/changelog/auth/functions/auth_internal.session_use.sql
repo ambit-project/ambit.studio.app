@@ -2,7 +2,7 @@
 
 --changeset studio:function-auth-internal-session-use runOnChange:true splitStatements:false stripComments:false
 --comment: The same as session_find, and it prolongs the session. Writes at most once a minute.
-set local role auth_owner;
+set local role app_owner;
 
 create or replace function auth_internal.session_use(p_token_hash bytea)
     returns table (user_id uuid, login text, name text, must_change_password boolean, permissions text[])
@@ -20,6 +20,6 @@ begin
 end
 $$;
 
-grant execute on function auth_internal.session_use to studio_gateway;
+grant execute on function auth_internal.session_use to app;
 
 reset role;

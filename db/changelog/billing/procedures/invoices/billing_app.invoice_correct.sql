@@ -2,7 +2,7 @@
 
 --changeset studio:procedure-billing-app-invoice-correct runOnChange:true splitStatements:false stripComments:false
 --comment: A draft of a correction, with the lines as they are after the earlier corrections. Change what was wrong, then issue it.
-set local role billing_owner;
+set local role app_owner;
 
 create or replace procedure billing_app.invoice_correct(p_invoice_id uuid, p_reason text, out p_id uuid)
     language plpgsql

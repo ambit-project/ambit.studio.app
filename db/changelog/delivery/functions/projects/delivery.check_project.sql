@@ -2,7 +2,7 @@
 
 --changeset studio:function-delivery-check-project runOnChange:true splitStatements:false stripComments:false
 --comment: Who can lead a project, and in what order its days are.
-set local role delivery_owner;
+set local role app_owner;
 
 create or replace function delivery.check_project(p_manager_id uuid, p_starts_on date, p_ends_on date) returns void
     language plpgsql

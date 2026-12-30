@@ -2,7 +2,7 @@
 
 --changeset studio:function-crm-clean-tax-id runOnChange:true splitStatements:false stripComments:false
 --comment: The tax number without separators. Only the Polish one is checked, others have rules of their own countries.
-set local role crm_owner;
+set local role app_owner;
 
 create or replace function crm.clean_tax_id(p_value text, p_country_code text) returns text
     language plpgsql

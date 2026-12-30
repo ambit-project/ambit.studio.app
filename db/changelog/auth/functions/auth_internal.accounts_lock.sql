@@ -2,7 +2,7 @@
 
 --changeset studio:function-auth-internal-accounts-lock runOnChange:true splitStatements:false stripComments:false
 --comment: The first line of every change of accounts. One at a time, and the permission is checked after waiting.
-set local role auth_owner;
+set local role app_owner;
 
 create or replace function auth_internal.accounts_lock() returns void
     language plpgsql

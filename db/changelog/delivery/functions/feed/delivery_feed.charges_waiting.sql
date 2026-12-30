@@ -2,7 +2,7 @@
 
 --changeset studio:function-delivery-feed-charges-waiting runOnChange:true splitStatements:false stripComments:false
 --comment: For how many seconds the oldest charge has been waiting for billing. Zero when nothing waits.
-set local role delivery_owner;
+set local role app_owner;
 
 create or replace function delivery_feed.charges_waiting() returns double precision
     language sql
@@ -15,6 +15,6 @@ as $$
     where c.taken_at is null
 $$;
 
-grant execute on function delivery_feed.charges_waiting to studio_billing;
+grant execute on function delivery_feed.charges_waiting to app;
 
 reset role;

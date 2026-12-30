@@ -3,7 +3,7 @@
 --changeset studio:function-crm-feed-client-changes-take runOnChange:true splitStatements:false stripComments:false
 --comment: Gives delivery what has changed about clients. It is taken only when the transaction of delivery succeeds, and another
 --comment: copy of the service takes other rows.
-set local role crm_owner;
+set local role app_owner;
 
 create or replace function crm_feed.client_changes_take(p_limit integer)
     returns table (client_id uuid, version integer, name text, is_active boolean)
@@ -25,6 +25,6 @@ as $$
     returning c.client_id, c.version, c.name::text, c.is_active
 $$;
 
-grant execute on function crm_feed.client_changes_take to studio_delivery;
+grant execute on function crm_feed.client_changes_take to app;
 
 reset role;

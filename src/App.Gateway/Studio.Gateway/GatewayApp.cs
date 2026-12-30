@@ -33,7 +33,7 @@ internal static class GatewayApp
     private static void AddParts(WebApplicationBuilder builder)
     {
         builder.AddTelemetry("studio-gateway");
-        builder.AddDatabase("studio_gateway");
+        builder.AddDatabase("studio-gateway");
         builder.AddHealth();
         // Before the errors of the database, which would take a storage that is down for a database that is down.
         builder.Services.AddFiles();

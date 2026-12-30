@@ -2,7 +2,7 @@
 
 --changeset studio:view-billing-app-waiting-clients runOnChange:true splitStatements:false stripComments:false
 --comment: For whom an invoice can be made: one row for each client and currency.
-set local role billing_owner;
+set local role app_owner;
 
 create or replace view billing_app.waiting_clients as
 select h.client_id, c.name as client_name, h.currency_code, count(*) as charges_count, sum(h.net_price) as net,

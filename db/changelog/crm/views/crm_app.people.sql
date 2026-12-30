@@ -2,7 +2,7 @@
 
 --changeset studio:view-crm-app-people runOnChange:true splitStatements:false stripComments:false
 --comment: Names for lists and histories, and who can be given a lead.
-set local role crm_owner;
+set local role app_owner;
 
 create or replace view crm_app.people as
 select p.id, p.name, p.is_active,

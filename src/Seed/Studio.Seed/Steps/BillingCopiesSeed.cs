@@ -16,7 +16,6 @@ internal sealed class BillingCopiesSeed : ISeedStep
         // Clients first, because a charge needs its client.
         await CopyAsync(
             database,
-            SeedDatabase.Crm,
             "select crm_feed.billing_client_changes_waiting()",
             "select * from crm_feed.billing_client_changes_take(1000) order by client_id, version",
             """
@@ -26,7 +25,6 @@ internal sealed class BillingCopiesSeed : ISeedStep
         );
         await CopyAsync(
             database,
-            SeedDatabase.Delivery,
             "select delivery_feed.charges_waiting()",
             "select * from delivery_feed.charges_take(1000)",
             """
@@ -37,9 +35,9 @@ internal sealed class BillingCopiesSeed : ISeedStep
         return (await CountAsync(database) - before, before);
     }
 
-    private static async Task CopyAsync(SeedDatabase database, string owner, string waiting, string take, string apply)
+    private static async Task CopyAsync(SeedDatabase database, string waiting, string take, string apply)
     {
-        while (await CopyPortionAsync(database, owner, waiting, take, apply))
+        while (await CopyPortionAsync(database, waiting, take, apply))
         {
             // What the service has taken and not saved yet, still waits.
             await Task.Delay(100);
@@ -47,20 +45,13 @@ internal sealed class BillingCopiesSeed : ISeedStep
     }
 
     /// <summary>Whether something may still wait.</summary>
-    private static async Task<bool> CopyPortionAsync(
-        SeedDatabase database,
-        string owner,
-        string waiting,
-        string take,
-        string apply
-    )
+    private static async Task<bool> CopyPortionAsync(SeedDatabase database, string waiting, string take, string apply)
     {
         var waits = false;
-        await database.WriteAsync(owner, Guid.Empty, async work =>
+        await database.WriteAsync(Guid.Empty, async work =>
         {
             waits = await work.OneAsync<double>(waiting) > 0;
             var rows = await work.AllAsync<dynamic>(take);
-            await work.BecomeAsync(SeedDatabase.Billing);
             foreach (var row in rows)
             {
                 await work.ExecuteAsync(apply, (object)row);
@@ -72,7 +63,7 @@ internal sealed class BillingCopiesSeed : ISeedStep
     private static async Task<int> CountAsync(SeedDatabase database)
     {
         var count = 0;
-        await database.WriteAsync(SeedDatabase.Billing, Guid.Empty, async work =>
+        await database.WriteAsync(Guid.Empty, async work =>
             count = await work.OneAsync<int>("select count(*)::integer from billing.charges")
         );
         return count;

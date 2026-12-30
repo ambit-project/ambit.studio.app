@@ -2,7 +2,7 @@
 
 --changeset studio:function-billing-app-dashboard runOnChange:true splitStatements:false stripComments:false
 --comment: What waits for the accountant, in each currency that has anything.
-set local role billing_owner;
+set local role app_owner;
 
 create or replace function billing_app.dashboard()
     returns table (

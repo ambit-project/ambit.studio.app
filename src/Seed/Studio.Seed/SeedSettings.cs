@@ -27,7 +27,7 @@ internal sealed record SeedSettings(string Connection, string Password)
                 Host = Optional("DB_HOST", "127.0.0.1"),
                 Port = number,
                 Database = Optional("DB_NAME", "studio"),
-                Username = "studio_migrator",
+                Username = "app_migrator",
                 Password = Required("DB_MIGRATOR_PASSWORD"),
             }.ConnectionString,
             password

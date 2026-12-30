@@ -2,7 +2,7 @@
 
 --changeset studio:procedure-auth-internal-account-create-first runOnChange:true splitStatements:false stripComments:false
 --comment: The first administrator, only when there is nobody yet. The new person is the actor of their own creation.
-set local role auth_owner;
+set local role app_owner;
 
 create or replace procedure auth_internal.account_create_first(
     p_id uuid, p_login text, p_name text, p_password_hash text, out p_created boolean)
@@ -25,6 +25,6 @@ begin
 end
 $$;
 
-grant execute on procedure auth_internal.account_create_first to studio_gateway;
+grant execute on procedure auth_internal.account_create_first to app;
 
 reset role;

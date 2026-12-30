@@ -2,7 +2,7 @@
 
 --changeset studio:function-auth-internal-profile-find runOnChange:true splitStatements:false stripComments:false
 --comment: Who a person is and what they may do.
-set local role auth_owner;
+set local role app_owner;
 
 create or replace function auth_internal.profile_find(p_user_id uuid)
     returns table (
@@ -32,6 +32,6 @@ begin
 end
 $$;
 
-grant execute on function auth_internal.profile_find to studio_gateway;
+grant execute on function auth_internal.profile_find to app;
 
 reset role;

@@ -2,7 +2,7 @@
 
 --changeset studio:function-delivery-next-project-code runOnChange:true splitStatements:false stripComments:false
 --comment: The next number of the year. Other new projects wait for the end of the transaction, so no number is missing.
-set local role delivery_owner;
+set local role app_owner;
 
 create or replace function delivery.next_project_code(p_at timestamptz) returns text
     language plpgsql

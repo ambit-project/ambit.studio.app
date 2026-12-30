@@ -2,7 +2,7 @@
 
 --changeset studio:procedure-crm-app-lead-win runOnChange:true splitStatements:false stripComments:false
 --comment: The lead, the client and what the other services have to know: all three or none.
-set local role crm_owner;
+set local role app_owner;
 
 create or replace procedure crm_app.lead_win(p_id uuid, inout p_row_version bigint)
     language plpgsql

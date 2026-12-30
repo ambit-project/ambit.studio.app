@@ -2,7 +2,7 @@
 
 --changeset studio:function-crm-open-activity-lock runOnChange:true splitStatements:false stripComments:false
 --comment: The activity as somebody has seen it. What is done stays as it was.
-set local role crm_owner;
+set local role app_owner;
 
 create or replace function crm.open_activity_lock(p_id uuid, p_row_version bigint) returns crm.activities
     language plpgsql

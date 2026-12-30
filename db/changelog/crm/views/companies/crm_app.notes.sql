@@ -2,7 +2,7 @@
 
 --changeset studio:view-crm-app-notes runOnChange:true splitStatements:false stripComments:false
 --comment: Notes about companies.
-set local role crm_owner;
+set local role app_owner;
 
 create or replace view crm_app.notes as
 select n.id, n.company_id, n.body, n.author_id, p.name as author_name, n.created_at

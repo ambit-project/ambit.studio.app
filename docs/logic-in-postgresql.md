@@ -50,10 +50,10 @@ The schemas say what is public:
 
 | Schema | What is there | Who can use it |
 |---|---|---|
-| `auth`, `crm`, `delivery`, `billing` | tables and helper functions | only the owners of the schemas, never a service |
-| `crm_app`, `delivery_app`, `billing_app` | views, functions and procedures that become endpoints | the service of that area |
-| `auth_internal`, `crm_feed`, `delivery_feed`, `delivery_internal`, `billing_internal` | what one part gives another, without an endpoint | the roles named in a `grant` |
-| `audit` | the history of changes, written by a trigger | the owners read it in their views |
+| `auth`, `crm`, `delivery`, `billing` | tables and helper functions | only the owner, never a service |
+| `crm_app`, `delivery_app`, `billing_app` | views, functions and procedures that become endpoints | the services |
+| `auth_internal`, `crm_feed`, `delivery_feed`, `delivery_internal`, `billing_internal` | what one part gives another, without an endpoint | what has its own `grant`: the services |
+| `audit` | the history of changes, written by a trigger | each area reads it in its views |
 
 A service signs in with a role that has no rights to tables. Even SQL that somebody managed to inject cannot run `delete from crm.leads`.
 
@@ -98,7 +98,7 @@ Source: [`crm_app.lead_win.sql`](../db/changelog/crm/procedures/leads/crm_app.le
 -- inout: the version that the person has seen comes in, and the version after the change goes out.
 create or replace procedure crm_app.lead_win(p_id uuid, inout p_row_version bigint)
     language plpgsql
-    -- Runs with the rights of the owner of the procedure (crm_owner), not of the service that calls it.
+    -- Runs with the rights of the owner of the procedure (app_owner), not of the service that calls it.
     -- This is why the service needs no rights to the tables.
     security definer
     -- Where names without a schema are looked up. Fixed, because otherwise the caller could put an object of their own
@@ -269,7 +269,7 @@ Source: [`audit.log_change.sql`](../db/changelog/audit/functions/audit.log_chang
 ```sql
 create or replace function audit.log_change() returns trigger
     language plpgsql
-    -- Only the owner of the history can write to it. Nobody can add a false entry by hand.
+    -- Runs as the owner, because a service has no rights to this table. Nobody can add a false entry by hand.
     security definer
     set search_path = pg_catalog, pg_temp
 as $$

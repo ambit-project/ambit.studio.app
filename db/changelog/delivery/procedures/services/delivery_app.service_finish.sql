@@ -3,7 +3,7 @@
 --changeset studio:procedure-delivery-app-service-finish runOnChange:true splitStatements:false stripComments:false
 --comment: The work is done and the client has to pay for it, or the client does not need the service any more. What is paid for
 --comment: each month or year was charged when it was renewed.
-set local role delivery_owner;
+set local role app_owner;
 
 create or replace procedure delivery_app.service_finish(p_id uuid, inout p_row_version bigint)
     language plpgsql

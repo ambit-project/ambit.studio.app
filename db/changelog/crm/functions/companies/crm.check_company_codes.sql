@@ -2,7 +2,7 @@
 
 --changeset studio:function-crm-check-company-codes runOnChange:true splitStatements:false stripComments:false
 --comment: Codes from the dictionaries. One that is not active can only stay where it already is.
-set local role crm_owner;
+set local role app_owner;
 
 create or replace function crm.check_company_codes(
     p_country_code text, p_industry_code text, p_size_code text, p_company crm.companies default null) returns void

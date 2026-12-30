@@ -2,7 +2,7 @@
 
 --changeset studio:view-billing-app-invoices runOnChange:true splitStatements:false stripComments:false
 --comment: Invoices, corrections and drafts, with what is paid today. Amounts of a correction are the difference.
-set local role billing_owner;
+set local role app_owner;
 
 create or replace view billing_app.invoices as
 select i.id, i.kind, i.number, i.client_id, coalesce(i.buyer_name, c.name) as client_name, i.currency_code, i.issued_on, i.due_on,

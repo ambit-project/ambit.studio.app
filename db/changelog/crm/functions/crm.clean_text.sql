@@ -2,7 +2,7 @@
 
 --changeset studio:function-crm-clean-text runOnChange:true splitStatements:false stripComments:false
 --comment: A text from a form without spaces around it. Null when empty.
-set local role crm_owner;
+set local role app_owner;
 
 create or replace function crm.clean_text(
     p_value text, p_column text, p_max integer, p_missing text default null) returns text

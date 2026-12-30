@@ -2,7 +2,7 @@
 
 --changeset studio:function-delivery-billing-period runOnChange:true splitStatements:false stripComments:false
 --comment: How long one payment lasts. Null for what is paid for once.
-set local role delivery_owner;
+set local role app_owner;
 
 create or replace function delivery.billing_period(p_billing text) returns interval
     language sql

@@ -2,7 +2,7 @@
 
 --changeset studio:function-crm-lead-lock runOnChange:true splitStatements:false stripComments:false
 --comment: The lead as somebody has seen it. A lead of another person does not exist for those who may not see it.
-set local role crm_owner;
+set local role app_owner;
 
 create or replace function crm.lead_lock(p_id uuid, p_row_version bigint) returns crm.leads
     language plpgsql

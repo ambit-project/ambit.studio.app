@@ -2,7 +2,7 @@
 
 --changeset studio:view-crm-app-lead-stage-history runOnChange:true splitStatements:false stripComments:false
 --comment: How a lead went through its stages.
-set local role crm_owner;
+set local role app_owner;
 
 create or replace view crm_app.lead_stage_history as
 select h.id, h.lead_id, h.from_stage, h.to_stage, h.actor_id, p.name as actor_name, h.changed_at

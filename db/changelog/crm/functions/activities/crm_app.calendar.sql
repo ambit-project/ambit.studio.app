@@ -2,7 +2,7 @@
 
 --changeset studio:function-crm-app-calendar runOnChange:true splitStatements:false stripComments:false
 --comment: Everything that touches these days, counted in Poland. At most a year at once.
-set local role crm_owner;
+set local role app_owner;
 
 create or replace function crm_app.calendar(p_from date, p_to date, p_user_id uuid default null)
     returns table (

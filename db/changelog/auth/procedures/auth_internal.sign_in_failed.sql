@@ -2,7 +2,7 @@
 
 --changeset studio:procedure-auth-internal-sign-in-failed runOnChange:true splitStatements:false stripComments:false
 --comment: Remembers a wrong password. Also for an unknown login, so nothing differs. Old attempts are removed on the way.
-set local role auth_owner;
+set local role app_owner;
 
 -- Before the browser was remembered.
 drop procedure if exists auth_internal.sign_in_failed(text, inet);
@@ -24,6 +24,6 @@ begin
 end
 $$;
 
-grant execute on procedure auth_internal.sign_in_failed to studio_gateway;
+grant execute on procedure auth_internal.sign_in_failed to app;
 
 reset role;

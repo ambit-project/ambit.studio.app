@@ -2,7 +2,7 @@
 
 --changeset studio:function-billing-clean-text runOnChange:true splitStatements:false stripComments:false
 --comment: A text from a form without spaces around it. Null when empty. Each service has its own, so that none needs another.
-set local role billing_owner;
+set local role app_owner;
 
 create or replace function billing.clean_text(
     p_value text, p_column text, p_max integer, p_missing text default null) returns text

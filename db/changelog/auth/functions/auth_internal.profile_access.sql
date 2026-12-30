@@ -2,7 +2,7 @@
 
 --changeset studio:function-auth-internal-profile-access runOnChange:true splitStatements:false stripComments:false
 --comment: Everybody sees their own profile, and whoever manages accounts sees all of them.
-set local role auth_owner;
+set local role app_owner;
 
 create or replace function auth_internal.profile_access(p_user_id uuid) returns void
     language plpgsql

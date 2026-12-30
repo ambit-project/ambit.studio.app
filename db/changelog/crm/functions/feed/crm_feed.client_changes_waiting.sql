@@ -2,7 +2,7 @@
 
 --changeset studio:function-crm-feed-client-changes-waiting runOnChange:true splitStatements:false stripComments:false
 --comment: For how many seconds the oldest change has been waiting for delivery. Zero when nothing waits.
-set local role crm_owner;
+set local role app_owner;
 
 create or replace function crm_feed.client_changes_waiting() returns double precision
     language sql
@@ -15,6 +15,6 @@ as $$
     where c.consumer = 'delivery' and c.taken_at is null
 $$;
 
-grant execute on function crm_feed.client_changes_waiting to studio_delivery;
+grant execute on function crm_feed.client_changes_waiting to app;
 
 reset role;

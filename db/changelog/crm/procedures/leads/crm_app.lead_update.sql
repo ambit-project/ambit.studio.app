@@ -2,7 +2,7 @@
 
 --changeset studio:procedure-crm-app-lead-update runOnChange:true splitStatements:false stripComments:false
 --comment: The title and the value of an open lead. The stage and the owner have procedures of their own.
-set local role crm_owner;
+set local role app_owner;
 
 create or replace procedure crm_app.lead_update(
     p_id uuid, p_title text, p_estimated_value numeric, p_currency_code text, inout p_row_version bigint)

@@ -32,7 +32,7 @@ public sealed class SeededDatabase : IAsyncLifetime
             Host = _database.Host,
             Port = _database.Port,
             Database = TestDatabase.Name,
-            Username = "studio_migrator",
+            Username = "app_migrator",
             Password = TestDatabase.Password,
             Pooling = false,
         }.ConnectionString;

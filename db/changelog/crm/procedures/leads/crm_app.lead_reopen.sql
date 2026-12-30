@@ -2,7 +2,7 @@
 
 --changeset studio:procedure-crm-app-lead-reopen runOnChange:true splitStatements:false stripComments:false
 --comment: Back to the stage before closing. The company stays a client, and the sale leaves the report.
-set local role crm_owner;
+set local role app_owner;
 
 create or replace procedure crm_app.lead_reopen(p_id uuid, inout p_row_version bigint)
     language plpgsql

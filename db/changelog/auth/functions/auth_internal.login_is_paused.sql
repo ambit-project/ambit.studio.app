@@ -2,7 +2,7 @@
 
 --changeset studio:function-auth-internal-login-is-paused runOnChange:true splitStatements:false stripComments:false
 --comment: Five wrong passwords since the last good one pause signing in, until the oldest of them is 15 minutes old.
-set local role auth_owner;
+set local role app_owner;
 
 create or replace function auth_internal.login_is_paused(p_login text) returns boolean
     language sql

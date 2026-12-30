@@ -2,7 +2,7 @@
 
 --changeset studio:function-billing-waiting-charges runOnChange:true splitStatements:false stripComments:false
 --comment: What is on no invoice and was not skipped.
-set local role billing_owner;
+set local role app_owner;
 
 create or replace function billing.waiting_charges() returns setof billing.charges
     language sql
@@ -17,6 +17,6 @@ as $$
 $$;
 
 -- Views call it with the rights of the one who asks.
-grant execute on function billing.waiting_charges() to studio_billing;
+grant execute on function billing.waiting_charges() to app;
 
 reset role;

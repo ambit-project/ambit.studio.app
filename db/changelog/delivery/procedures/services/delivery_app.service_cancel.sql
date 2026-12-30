@@ -2,7 +2,7 @@
 
 --changeset studio:procedure-delivery-app-service-cancel runOnChange:true splitStatements:false stripComments:false
 --comment: The service will not be delivered.
-set local role delivery_owner;
+set local role app_owner;
 
 create or replace procedure delivery_app.service_cancel(p_id uuid, inout p_row_version bigint)
     language plpgsql

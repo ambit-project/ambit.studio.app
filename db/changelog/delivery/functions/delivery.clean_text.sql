@@ -2,7 +2,7 @@
 
 --changeset studio:function-delivery-clean-text runOnChange:true splitStatements:false stripComments:false
 --comment: A text from a form without spaces around it. Null when empty. The CRM has its own, so that neither needs the other.
-set local role delivery_owner;
+set local role app_owner;
 
 create or replace function delivery.clean_text(
     p_value text, p_column text, p_max integer, p_missing text default null) returns text

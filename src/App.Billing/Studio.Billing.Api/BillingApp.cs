@@ -25,7 +25,7 @@ internal static class BillingApp
     private static void AddParts(WebApplicationBuilder builder)
     {
         builder.AddTelemetry("studio-billing");
-        builder.AddDatabase("studio_billing");
+        builder.AddDatabase("studio-billing");
         builder.AddHealth();
         builder.AddHttp();
         builder.AddServiceSessions();

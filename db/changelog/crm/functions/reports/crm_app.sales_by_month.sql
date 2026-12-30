@@ -3,7 +3,7 @@
 --changeset studio:function-crm-app-sales-by-month runOnChange:true splitStatements:false stripComments:false
 --comment: Sales of a year, month by month: the value of leads won in a month, in one currency. Row-level security works here
 --comment: too, so a sales person gets their own sales and a manager those of the company.
-set local role crm_owner;
+set local role app_owner;
 
 create or replace function crm_app.sales_by_month(p_year integer, p_currency text default 'PLN')
     returns table (

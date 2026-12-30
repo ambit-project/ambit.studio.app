@@ -2,7 +2,7 @@
 
 --changeset studio:function-billing-payment-days runOnChange:true splitStatements:false stripComments:false
 --comment: How many days this client has to pay an invoice.
-set local role billing_owner;
+set local role app_owner;
 
 create or replace function billing.payment_days(p_client_id uuid) returns integer
     language sql
@@ -14,6 +14,6 @@ as $$
 $$;
 
 -- Views call it with the rights of the one who asks.
-grant execute on function billing.payment_days(uuid) to studio_billing;
+grant execute on function billing.payment_days(uuid) to app;
 
 reset role;

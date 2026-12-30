@@ -2,7 +2,7 @@
 
 --changeset studio:function-delivery-check-service runOnChange:true splitStatements:false stripComments:false
 --comment: What a service needs, depending on its kind and on how it is paid for.
-set local role delivery_owner;
+set local role app_owner;
 
 create or replace function delivery.check_service(
     p_kind text, p_net_price numeric, p_currency_code text, p_billing text, p_domain_name text, p_renews_on date) returns void

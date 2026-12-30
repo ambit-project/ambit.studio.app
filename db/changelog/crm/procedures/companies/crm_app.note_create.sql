@@ -2,7 +2,7 @@
 
 --changeset studio:procedure-crm-app-note-create runOnChange:true splitStatements:false stripComments:false
 --comment: A note about a company.
-set local role crm_owner;
+set local role app_owner;
 
 create or replace procedure crm_app.note_create(p_company_id uuid, p_body text, out p_id uuid)
     language plpgsql

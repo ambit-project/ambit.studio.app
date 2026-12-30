@@ -3,7 +3,7 @@
 --changeset studio:procedure-billing-app-draft-line-change runOnChange:true splitStatements:false stripComments:false
 --comment: All fields together, as on the form. In a correction only the quantity and the price can be different. The version is the
 --comment: one of the invoice.
-set local role billing_owner;
+set local role app_owner;
 
 create or replace procedure billing_app.draft_line_change(
     p_id uuid, p_description text, p_quantity numeric, p_unit_price numeric, p_vat_code text, inout p_row_version bigint)

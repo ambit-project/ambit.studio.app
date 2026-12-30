@@ -2,7 +2,7 @@
 
 --changeset studio:procedure-auth-internal-account-set-active runOnChange:true splitStatements:false stripComments:false
 --comment: Blocks a person or lets them in again. Blocking ends their sessions.
-set local role auth_owner;
+set local role app_owner;
 
 create or replace procedure auth_internal.account_set_active(p_id uuid, p_row_version bigint, p_is_active boolean)
     language plpgsql
@@ -26,6 +26,6 @@ begin
 end
 $$;
 
-grant execute on procedure auth_internal.account_set_active to studio_gateway;
+grant execute on procedure auth_internal.account_set_active to app;
 
 reset role;

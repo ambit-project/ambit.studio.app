@@ -24,7 +24,7 @@ public sealed class Accountant : IAsyncDisposable
     public static async Task<Accountant> StartAsync(TestDatabase database, string role = "accountant")
     {
         var person = await database.AddPersonAsync([role]);
-        var billing = await database.OpenAsync("studio_billing");
+        var billing = await database.OpenAsync("app");
         await billing.ActAsAsync(person.Id);
         var admin = await database.OpenAsync("postgres");
         await admin.ActAsAsync(person.Id);
@@ -46,7 +46,7 @@ public sealed class Accountant : IAsyncDisposable
     /// <summary>The same person at another computer.</summary>
     public async Task<NpgsqlConnection> OpenAnotherAsync()
     {
-        var other = await _database.OpenAsync("studio_billing");
+        var other = await _database.OpenAsync("app");
         await other.ActAsAsync(Guid.Parse(await Admin.OneAsync("select current_setting('app.actor_id')")));
         return other;
     }

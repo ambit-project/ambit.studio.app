@@ -2,7 +2,7 @@
 
 --changeset studio:function-auth-internal-account-lock runOnChange:true splitStatements:false stripComments:false
 --comment: Locks an account for a change and checks that nobody changed it since it was read.
-set local role auth_owner;
+set local role app_owner;
 
 create or replace function auth_internal.account_lock(p_id uuid, p_row_version bigint) returns auth.users
     language plpgsql

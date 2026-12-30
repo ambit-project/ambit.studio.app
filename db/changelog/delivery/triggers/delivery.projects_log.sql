@@ -2,7 +2,7 @@
 
 --changeset studio:trigger-delivery-projects-log runOnChange:true splitStatements:false stripComments:false
 --comment: The history of projects.
-set local role delivery_owner;
+set local role app_owner;
 
 create or replace trigger projects_log
     after insert or update or delete on delivery.projects

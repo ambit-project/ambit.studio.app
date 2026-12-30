@@ -2,7 +2,7 @@
 
 --changeset studio:20261230-02-add-profiles splitStatements:false stripComments:false
 --comment: Where people sign in from, and their pictures.
-set local role auth_owner;
+set local role app_owner;
 
 alter table auth.sessions
     add column id uuid not null default uuidv7(),

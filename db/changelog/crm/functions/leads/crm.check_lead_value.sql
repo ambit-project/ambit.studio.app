@@ -2,7 +2,7 @@
 
 --changeset studio:function-crm-check-lead-value runOnChange:true splitStatements:false stripComments:false
 --comment: The value and the currency of a lead.
-set local role crm_owner;
+set local role app_owner;
 
 create or replace function crm.check_lead_value(p_value numeric, p_currency_code text) returns void
     language plpgsql

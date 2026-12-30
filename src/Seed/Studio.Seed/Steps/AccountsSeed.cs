@@ -37,9 +37,7 @@ internal sealed class AccountsSeed(SeedSettings settings) : ISeedStep
         var added = 0;
         foreach (var person in People)
         {
-            await database.WriteAsync(SeedDatabase.Auth, Guid.Empty, async work =>
-                added += await AddAsync(work, person, hash) ? 1 : 0
-            );
+            await database.WriteAsync(Guid.Empty, async work => added += await AddAsync(work, person, hash) ? 1 : 0);
         }
         return (added, People.Length - added);
     }
@@ -75,7 +73,7 @@ internal sealed class AccountsSeed(SeedSettings settings) : ISeedStep
                 : throw new SeedException("No administrator can add accounts. Sign in and choose a password first.");
         }
 
-        await database.ActAsync(SeedDatabase.Auth, administrator);
+        await database.ActAsync(administrator);
         var id = await database.CallAsync<Guid>(
             "call auth_internal.account_create(@Login, @Name, @roles, @hash, null)",
             new
@@ -87,7 +85,7 @@ internal sealed class AccountsSeed(SeedSettings settings) : ISeedStep
             }
         );
         // Otherwise each of them would have to choose a password first.
-        await database.ActAsync(SeedDatabase.Auth, id);
+        await database.ActAsync(id);
         await database.ExecuteAsync("call auth_internal.own_password_change(@hash, @hash, null, null)", new { hash });
         return true;
     }

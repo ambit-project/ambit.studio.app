@@ -15,10 +15,10 @@ internal sealed class MeetingsSeed(DateTime now) : ISeedStep
         var added = 0;
         foreach (var person in people)
         {
-            await database.WriteAsync(SeedDatabase.Auth, Guid.Empty, async work =>
+            await database.WriteAsync(Guid.Empty, async work =>
             {
                 var id = await work.OneAsync<Guid>("select id from auth.users where login = @Login", person);
-                await work.ActAsync(SeedDatabase.Crm, id);
+                await work.ActAsync(id);
                 added += await AddAsync(work, id) ? 1 : 0;
             });
         }

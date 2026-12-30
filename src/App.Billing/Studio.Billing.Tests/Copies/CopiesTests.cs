@@ -11,7 +11,7 @@ public sealed class CopiesTests(TestDatabase database) : IAsyncLifetime
 
     public async ValueTask InitializeAsync()
     {
-        _billing = await database.OpenAsync("studio_billing");
+        _billing = await database.OpenAsync("app");
         _admin = await database.OpenAsync("postgres");
         await _admin.ActAsAsync((await database.AddPersonAsync(["delivery"])).Id);
     }
@@ -45,7 +45,7 @@ public sealed class CopiesTests(TestDatabase database) : IAsyncLifetime
     {
         var token = TestContext.Current.CancellationToken;
         var charge = await AddChargeAsync(Guid.CreateVersion7(), "null");
-        await using var other = await database.OpenAsync("studio_billing");
+        await using var other = await database.OpenAsync("app");
 
         await using (var interrupted = await _billing.BeginTransactionAsync(token))
         {

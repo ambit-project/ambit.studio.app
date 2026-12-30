@@ -2,7 +2,7 @@
 
 --changeset studio:function-crm-contact-lock runOnChange:true splitStatements:false stripComments:false
 --comment: The contact as somebody has seen it. Others wait until the end of the transaction.
-set local role crm_owner;
+set local role app_owner;
 
 create or replace function crm.contact_lock(p_id uuid, p_row_version bigint) returns crm.contacts
     language plpgsql

@@ -2,7 +2,7 @@
 
 --changeset studio:function-crm-company-lock runOnChange:true splitStatements:false stripComments:false
 --comment: The company as somebody has seen it. Others wait until the end of the transaction.
-set local role crm_owner;
+set local role app_owner;
 
 create or replace function crm.company_lock(p_id uuid, p_row_version bigint) returns crm.companies
     language plpgsql

@@ -2,7 +2,7 @@
 
 --changeset studio:procedure-crm-app-lead-change-stage runOnChange:true splitStatements:false stripComments:false
 --comment: Between the open stages, in any direction. Winning and losing need more than a stage.
-set local role crm_owner;
+set local role app_owner;
 
 create or replace procedure crm_app.lead_change_stage(p_id uuid, p_stage text, inout p_row_version bigint)
     language plpgsql

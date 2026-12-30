@@ -2,7 +2,7 @@
 
 --changeset studio:function-auth-internal-profile-sign-ins runOnChange:true splitStatements:false stripComments:false
 --comment: The last attempts to sign in as this person, also the failed ones. They are kept for 30 days.
-set local role auth_owner;
+set local role app_owner;
 
 create or replace function auth_internal.profile_sign_ins(p_user_id uuid)
     returns table (id bigint, address text, browser text, succeeded boolean, attempted_at timestamptz)
@@ -22,6 +22,6 @@ begin
 end
 $$;
 
-grant execute on function auth_internal.profile_sign_ins to studio_gateway;
+grant execute on function auth_internal.profile_sign_ins to app;
 
 reset role;

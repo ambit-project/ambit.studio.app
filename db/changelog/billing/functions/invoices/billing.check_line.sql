@@ -2,7 +2,7 @@
 
 --changeset studio:function-billing-check-line runOnChange:true splitStatements:false stripComments:false
 --comment: What a line of an invoice needs. More digits than the table keeps are refused, not rounded in silence.
-set local role billing_owner;
+set local role app_owner;
 
 create or replace function billing.check_line(p_quantity numeric, p_unit_price numeric, p_vat_code text) returns void
     language plpgsql

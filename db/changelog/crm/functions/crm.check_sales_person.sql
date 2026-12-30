@@ -2,7 +2,7 @@
 
 --changeset studio:function-crm-check-sales-person runOnChange:true splitStatements:false stripComments:false
 --comment: To whom a lead or an activity may be given.
-set local role crm_owner;
+set local role app_owner;
 
 create or replace function crm.check_sales_person(p_user_id uuid, p_column text) returns void
     language plpgsql

@@ -2,7 +2,7 @@
 
 --changeset studio:procedure-auth-internal-account-create runOnChange:true splitStatements:false stripComments:false
 --comment: A new person with a temporary password.
-set local role auth_owner;
+set local role app_owner;
 
 create or replace procedure auth_internal.account_create(
     p_login text, p_name text, p_roles text[], p_password_hash text, out p_id uuid)
@@ -21,6 +21,6 @@ begin
 end
 $$;
 
-grant execute on procedure auth_internal.account_create to studio_gateway;
+grant execute on procedure auth_internal.account_create to app;
 
 reset role;

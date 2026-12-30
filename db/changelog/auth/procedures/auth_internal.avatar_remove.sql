@@ -2,7 +2,7 @@
 
 --changeset studio:procedure-auth-internal-avatar-remove runOnChange:true splitStatements:false stripComments:false
 --comment: By the person or by whoever manages accounts. Removing it again is a success. Returns the file that nobody needs any more.
-set local role auth_owner;
+set local role app_owner;
 
 create or replace procedure auth_internal.avatar_remove(p_user_id uuid, out p_old_key uuid)
     language plpgsql
@@ -15,6 +15,6 @@ begin
 end
 $$;
 
-grant execute on procedure auth_internal.avatar_remove to studio_gateway;
+grant execute on procedure auth_internal.avatar_remove to app;
 
 reset role;

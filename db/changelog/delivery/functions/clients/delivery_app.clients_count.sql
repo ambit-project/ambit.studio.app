@@ -2,7 +2,7 @@
 
 --changeset studio:function-delivery-app-clients-count runOnChange:true splitStatements:false stripComments:false
 --comment: How many clients the same filters find. Asked only when somebody wants to know.
-set local role delivery_owner;
+set local role app_owner;
 
 create or replace function delivery_app.clients_count(p_q text default null, p_has_projects boolean default null)
     returns table (total bigint)

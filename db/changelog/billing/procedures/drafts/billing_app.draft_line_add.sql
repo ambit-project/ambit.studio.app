@@ -2,7 +2,7 @@
 
 --changeset studio:procedure-billing-app-draft-line-add runOnChange:true splitStatements:false stripComments:false
 --comment: A line that does not come from a charge, e.g. a discount agreed by telephone.
-set local role billing_owner;
+set local role app_owner;
 
 create or replace procedure billing_app.draft_line_add(
     p_invoice_id uuid, p_description text, p_quantity numeric, p_unit_price numeric, p_vat_code text, inout p_row_version bigint,

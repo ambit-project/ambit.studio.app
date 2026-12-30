@@ -2,7 +2,7 @@
 
 --changeset studio:function-billing-app-client-statement runOnChange:true splitStatements:false stripComments:false
 --comment: Invoices, corrections and payments of a client in one currency, with the balance after each. Above zero the client has to pay.
-set local role billing_owner;
+set local role app_owner;
 
 create or replace function billing_app.client_statement(p_client_id uuid, p_currency_code text)
     returns table (day date, kind text, document_id uuid, name text, charged numeric, paid numeric, balance numeric)

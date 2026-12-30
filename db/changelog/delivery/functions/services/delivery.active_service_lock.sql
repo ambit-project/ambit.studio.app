@@ -2,7 +2,7 @@
 
 --changeset studio:function-delivery-active-service-lock runOnChange:true splitStatements:false stripComments:false
 --comment: An active service as somebody has seen it. Others wait until the end of the transaction.
-set local role delivery_owner;
+set local role app_owner;
 
 create or replace function delivery.active_service_lock(p_id uuid, p_row_version bigint) returns delivery.project_services
     language plpgsql

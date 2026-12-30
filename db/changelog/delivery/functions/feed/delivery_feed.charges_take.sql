@@ -3,7 +3,7 @@
 --changeset studio:function-delivery-feed-charges-take runOnChange:true splitStatements:false stripComments:false
 --comment: Gives billing what clients have to pay for. It is taken only when the transaction of billing succeeds, and another copy of
 --comment: the service takes other rows.
-set local role delivery_owner;
+set local role app_owner;
 
 create or replace function delivery_feed.charges_take(p_limit integer)
     returns table (
@@ -30,6 +30,6 @@ as $$
               lower(c.period), upper(c.period), c.created_at
 $$;
 
-grant execute on function delivery_feed.charges_take to studio_billing;
+grant execute on function delivery_feed.charges_take to app;
 
 reset role;

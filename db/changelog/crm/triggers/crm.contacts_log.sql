@@ -2,7 +2,7 @@
 
 --changeset studio:trigger-crm-contacts-log runOnChange:true splitStatements:false stripComments:false
 --comment: The history of contacts.
-set local role crm_owner;
+set local role app_owner;
 
 create or replace trigger contacts_log
     after insert or update or delete on crm.contacts

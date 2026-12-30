@@ -4,7 +4,7 @@
 --comment: Sums of a draft after a change of its lines. Returns the new version.
 --comment: VAT of a correction is VAT of everything after it minus VAT of everything before it. Counting it from the difference alone
 --comment: could leave one cent that nobody can ever pay.
-set local role billing_owner;
+set local role app_owner;
 
 create or replace function billing.draft_recalculate(p_id uuid) returns bigint
     language plpgsql

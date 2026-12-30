@@ -2,7 +2,7 @@
 
 --changeset studio:procedure-crm-app-contact-update runOnChange:true splitStatements:false stripComments:false
 --comment: All fields together, as on the form.
-set local role crm_owner;
+set local role app_owner;
 
 create or replace procedure crm_app.contact_update(
     p_id uuid, p_name text, inout p_row_version bigint, p_position text default null, p_phone text default null, p_email text default null)

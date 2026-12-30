@@ -2,7 +2,7 @@
 
 --changeset studio:20261230-03-add-charges-taken splitStatements:false stripComments:false
 --comment: The table of charges is also the queue for billing, so there is no second place that could differ from it.
-set local role delivery_owner;
+set local role app_owner;
 
 alter table delivery.charges add column taken_at timestamptz;
 comment on column delivery.charges.taken_at is 'When billing has copied it. The only column that ever changes.';

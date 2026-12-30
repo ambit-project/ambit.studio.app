@@ -2,7 +2,7 @@
 
 --changeset studio:procedure-crm-app-note-delete runOnChange:true splitStatements:false stripComments:false
 --comment: Only the author can take a note back, or a sales manager.
-set local role crm_owner;
+set local role app_owner;
 
 create or replace procedure crm_app.note_delete(p_id uuid)
     language plpgsql

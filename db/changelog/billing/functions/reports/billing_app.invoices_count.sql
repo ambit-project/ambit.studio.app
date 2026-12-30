@@ -3,7 +3,7 @@
 --changeset studio:function-billing-app-invoices-count runOnChange:true splitStatements:false stripComments:false
 --comment: How many invoices the same filters find. Asked only when somebody wants to know. It reads the view of the list, which is
 --comment: made later, so PL/pgSQL is needed: it looks for the view when it runs.
-set local role billing_owner;
+set local role app_owner;
 
 create or replace function billing_app.invoices_count(
     p_q text default null, p_status text default null, p_kind text default null, p_client_id uuid default null)

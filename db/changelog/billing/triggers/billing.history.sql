@@ -2,7 +2,7 @@
 
 --changeset studio:trigger-billing-history runOnChange:true splitStatements:false stripComments:false
 --comment: Who has changed payments, terms and the data of our company, and who has skipped a charge.
-set local role billing_owner;
+set local role app_owner;
 
 create or replace trigger payments_log
     after insert or update or delete on billing.payments

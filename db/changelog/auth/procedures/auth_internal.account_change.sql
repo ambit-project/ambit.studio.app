@@ -2,7 +2,7 @@
 
 --changeset studio:procedure-auth-internal-account-change runOnChange:true splitStatements:false stripComments:false
 --comment: Changes the login, the name and the roles together, as on the form. Works for the person from the next request.
-set local role auth_owner;
+set local role app_owner;
 
 create or replace procedure auth_internal.account_change(
     p_id uuid, p_row_version bigint, p_login text, p_name text, p_roles text[])
@@ -30,6 +30,6 @@ begin
 end
 $$;
 
-grant execute on procedure auth_internal.account_change to studio_gateway;
+grant execute on procedure auth_internal.account_change to app;
 
 reset role;

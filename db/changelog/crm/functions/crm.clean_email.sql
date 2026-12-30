@@ -2,7 +2,7 @@
 
 --changeset studio:function-crm-clean-email runOnChange:true splitStatements:false stripComments:false
 --comment: Only the shape. Whether the address exists is known after sending a message.
-set local role crm_owner;
+set local role app_owner;
 
 create or replace function crm.clean_email(p_value text) returns text
     language plpgsql

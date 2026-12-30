@@ -2,7 +2,7 @@
 
 --changeset studio:view-delivery-app-projects runOnChange:true splitStatements:false stripComments:false
 --comment: All projects. ?q= looks into the code, the name and the client. is_open is a filter for lists.
-set local role delivery_owner;
+set local role app_owner;
 
 create or replace view delivery_app.projects as
 select p.id, p.code, p.name, p.client_id, c.name as client_name, p.manager_id, m.name as manager_name, p.status,

@@ -2,7 +2,7 @@
 
 --changeset studio:view-crm-app-leads-without-next-step runOnChange:true splitStatements:false stripComments:false
 --comment: Open leads that nobody plans to do anything about.
-set local role crm_owner;
+set local role app_owner;
 
 create or replace view crm_app.leads_without_next_step as
 select l.id, l.title, l.company_id, l.company_name, l.owner_id, l.owner_name, l.stage, l.created_at

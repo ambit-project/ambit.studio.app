@@ -2,7 +2,7 @@
 
 --changeset studio:20261230-01-create-change-log splitStatements:false stripComments:false
 --comment: Who changed what, from which value to which. Filled only by triggers.
-set local role audit_owner;
+set local role app_owner;
 
 create table audit.change_log (
     id           bigint      generated always as identity primary key,

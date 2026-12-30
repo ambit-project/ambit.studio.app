@@ -2,7 +2,7 @@
 
 --changeset studio:function-delivery-service-close runOnChange:true splitStatements:false stripComments:false
 --comment: Ends a service. Returns the new version.
-set local role delivery_owner;
+set local role app_owner;
 
 create or replace function delivery.service_close(p_id uuid, p_status text, p_row_version bigint) returns bigint
     language plpgsql

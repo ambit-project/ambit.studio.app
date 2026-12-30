@@ -2,7 +2,7 @@
 
 --changeset studio:function-crm-lead-move runOnChange:true splitStatements:false stripComments:false
 --comment: The only place that changes a stage, so each change is in the history. Returns the new version.
-set local role crm_owner;
+set local role app_owner;
 
 create or replace function crm.lead_move(p_lead crm.leads, p_stage text, p_lost_reason text default null) returns bigint
     language plpgsql

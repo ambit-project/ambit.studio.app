@@ -2,7 +2,7 @@
 
 --changeset studio:procedure-billing-app-charge-skip runOnChange:true splitStatements:false stripComments:false
 --comment: This will not be invoiced, e.g. because it was agreed so. The reason stays.
-set local role billing_owner;
+set local role app_owner;
 
 create or replace procedure billing_app.charge_skip(p_id uuid, p_reason text)
     language plpgsql

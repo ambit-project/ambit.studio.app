@@ -2,7 +2,7 @@
 
 --changeset studio:function-delivery-app-projects-count runOnChange:true splitStatements:false stripComments:false
 --comment: How many projects the same filters find. Asked only when somebody wants to know.
-set local role delivery_owner;
+set local role app_owner;
 
 -- The earlier one, with fewer filters, would stay next to this one.
 drop function if exists delivery_app.projects_count(text, uuid, uuid, text);

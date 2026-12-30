@@ -2,7 +2,7 @@
 
 --changeset studio:procedure-auth-internal-account-set-temporary-password runOnChange:true splitStatements:false stripComments:false
 --comment: Gives a new temporary password. Whoever knew the old one is signed out.
-set local role auth_owner;
+set local role app_owner;
 
 create or replace procedure auth_internal.account_set_temporary_password(
     p_id uuid, p_row_version bigint, p_password_hash text)
@@ -23,6 +23,6 @@ begin
 end
 $$;
 
-grant execute on procedure auth_internal.account_set_temporary_password to studio_gateway;
+grant execute on procedure auth_internal.account_set_temporary_password to app;
 
 reset role;

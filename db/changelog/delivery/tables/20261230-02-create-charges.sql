@@ -2,7 +2,7 @@
 
 --changeset studio:20261230-02-create-charges splitStatements:false stripComments:false
 --comment: What a client has to pay for. Written in the transaction of what caused it, so neither is there without the other.
-set local role delivery_owner;
+set local role app_owner;
 
 create table delivery.charges (
     id            uuid          primary key default uuidv7(),

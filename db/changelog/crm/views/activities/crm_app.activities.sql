@@ -2,7 +2,7 @@
 
 --changeset studio:view-crm-app-activities runOnChange:true splitStatements:false stripComments:false
 --comment: What people have to do and have done. is_open is a filter for lists: what is late is open and started before now.
-set local role crm_owner;
+set local role app_owner;
 
 create or replace view crm_app.activities as
 select a.id, a.kind, a.title, a.assignee_id, p.name as assignee_name, a.company_id, c.name as company_name,

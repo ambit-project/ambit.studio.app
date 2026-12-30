@@ -2,7 +2,7 @@
 
 --changeset studio:function-billing-charge-lock runOnChange:true splitStatements:false stripComments:false
 --comment: A charge, together with its client. Making drafts locks the client too, so skipping and invoicing never happen at once.
-set local role billing_owner;
+set local role app_owner;
 
 create or replace function billing.charge_lock(p_id uuid) returns billing.charges
     language plpgsql

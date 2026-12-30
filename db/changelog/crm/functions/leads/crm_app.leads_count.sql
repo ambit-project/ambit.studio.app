@@ -2,7 +2,7 @@
 
 --changeset studio:function-crm-app-leads-count runOnChange:true splitStatements:false stripComments:false
 --comment: How many leads the same filters find. Asked only when somebody wants to know.
-set local role crm_owner;
+set local role app_owner;
 
 -- The earlier one, with fewer filters, would stay next to this one.
 drop function if exists crm_app.leads_count(text, uuid, text);

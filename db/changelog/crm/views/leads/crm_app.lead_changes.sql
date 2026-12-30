@@ -2,7 +2,7 @@
 
 --changeset studio:view-crm-app-lead-changes runOnChange:true splitStatements:false stripComments:false
 --comment: The history of a lead. The join with the table hides what the person may not see.
-set local role crm_owner;
+set local role app_owner;
 
 create or replace view crm_app.lead_changes as
 select h.id, h.row_id as lead_id, h.before, h.after, h.actor_id, p.name as actor_name, h.changed_at

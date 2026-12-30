@@ -3,7 +3,7 @@
 --changeset studio:procedure-billing-app-drafts-prepare runOnChange:true splitStatements:false stripComments:false
 --comment: A draft for each client and currency from everything that waits, in one statement. Only what was charged until a given day, and
 --comment: only for one client when somebody wants it.
-set local role billing_owner;
+set local role app_owner;
 
 create or replace procedure billing_app.drafts_prepare(
     out p_drafts_count integer, p_until date default null, p_client_id uuid default null)

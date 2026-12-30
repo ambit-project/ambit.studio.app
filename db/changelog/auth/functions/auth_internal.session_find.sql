@@ -2,7 +2,7 @@
 
 --changeset studio:function-auth-internal-session-find runOnChange:true splitStatements:false stripComments:false
 --comment: Who the session belongs to and what they may do now. No row when it is not valid. Changes nothing.
-set local role auth_owner;
+set local role app_owner;
 
 create or replace function auth_internal.session_find(p_token_hash bytea)
     returns table (user_id uuid, login text, name text, must_change_password boolean, permissions text[])
@@ -26,6 +26,6 @@ as $$
       and u.is_active
 $$;
 
-grant execute on function auth_internal.session_find to studio_gateway, studio_crm, studio_delivery, studio_billing;
+grant execute on function auth_internal.session_find to app;
 
 reset role;

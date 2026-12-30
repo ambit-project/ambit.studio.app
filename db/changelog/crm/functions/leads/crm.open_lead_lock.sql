@@ -2,7 +2,7 @@
 
 --changeset studio:function-crm-open-lead-lock runOnChange:true splitStatements:false stripComments:false
 --comment: The same, for changes that a closed lead does not allow.
-set local role crm_owner;
+set local role app_owner;
 
 create or replace function crm.open_lead_lock(p_id uuid, p_row_version bigint) returns crm.leads
     language plpgsql

@@ -28,16 +28,16 @@ change it, or the ports, copy `infrastructure/.env.example` to `infrastructure/.
 
 | Part | Role in the database | What it does |
 |---|---|---|
-| `src/App.Gateway` | `studio_gateway` | the only way in from outside: pages, signing in, accounts, YARP |
-| `src/App.Crm` | `studio_crm` | companies, leads, activities |
-| `src/App.Delivery` | `studio_delivery` | projects and their services |
-| `src/App.Billing` | `studio_billing` | invoices, corrections and payments. Also who is late, on any day |
+| `src/App.Gateway` | `app` | the only way in from outside: pages, signing in, accounts, YARP |
+| `src/App.Crm` | `app` | companies, leads, activities |
+| `src/App.Delivery` | `app` | projects and their services |
+| `src/App.Billing` | `app` | invoices, corrections and payments. Also who is late, on any day |
 | `src/Shared/App.SqlContract` | | makes the API from the catalog of the database. [How it works](src/Shared/App.SqlContract/README.md) |
 | `src/Shared/App.Files` | | keeps files in any storage that speaks S3, here [RustFS](https://github.com/rustfs/rustfs) |
 | `src/Shared/Studio.Shared` | | the database, sessions, health checks, telemetry, and copying from one service to another |
-| `src/Seed` | `studio_migrator` | sample data, added with the same procedures as in the application |
+| `src/Seed` | `app_migrator` | sample data, added with the same procedures as in the application |
 | `web` | | the front end in React, which the gateway serves |
-| `db` | `studio_migrator` | the changelog for Liquibase |
+| `db` | `app_migrator` | the changelog for Liquibase |
 
 ## Sessions
 
@@ -116,12 +116,13 @@ This is an example, not a program for real invoices: it does not send them to KS
 
 ## Who may do what in the database
 
-- Tables belong to roles that cannot sign in: `auth_owner`, `crm_owner`, `delivery_owner`, `billing_owner`, `audit_owner`.
-- A service cannot read or change any table. It gets only views and procedures.
-- Whatever is created in `crm_app`, `delivery_app` or `billing_app` is open to its service. Everything else stays closed until its own file opens it.
+- Everything belongs to `app_owner`, which cannot sign in. Only the migrations may act as it.
+- The services sign in as `app`. It cannot read or change any table, and gets only views and procedures.
+- Whatever is created in `crm_app`, `delivery_app` or `billing_app` is open to the services. Everything else stays closed until its own file opens it.
 - None of the roles skips row-level security.
 
 The roles are made by [`roles.sh`](infrastructure/postgres/roles.sh), and [`RolesTests`](src/Database/Studio.Database.Tests/RolesTests.cs) checks them.
+[`BoundariesTests`](src/Database/Studio.Database.Tests/BoundariesTests.cs) checks that no area uses the tables of another.
 
 ## Develop
 

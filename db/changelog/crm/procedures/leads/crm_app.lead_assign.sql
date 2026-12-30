@@ -2,7 +2,7 @@
 
 --changeset studio:procedure-crm-app-lead-assign runOnChange:true splitStatements:false stripComments:false
 --comment: Gives an open lead to somebody else, together with what the previous owner has planned for it.
-set local role crm_owner;
+set local role app_owner;
 
 create or replace procedure crm_app.lead_assign(p_id uuid, p_owner_id uuid, inout p_row_version bigint)
     language plpgsql

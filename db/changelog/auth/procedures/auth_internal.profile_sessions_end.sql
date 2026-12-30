@@ -2,7 +2,7 @@
 
 --changeset studio:procedure-auth-internal-profile-sessions-end runOnChange:true splitStatements:false stripComments:false
 --comment: Signs a person out in one place, or without p_session_id everywhere except the session that asks.
-set local role auth_owner;
+set local role app_owner;
 
 create or replace procedure auth_internal.profile_sessions_end(p_user_id uuid, p_session_id uuid, p_token_hash bytea)
     language plpgsql
@@ -20,6 +20,6 @@ begin
 end
 $$;
 
-grant execute on procedure auth_internal.profile_sessions_end to studio_gateway;
+grant execute on procedure auth_internal.profile_sessions_end to app;
 
 reset role;
