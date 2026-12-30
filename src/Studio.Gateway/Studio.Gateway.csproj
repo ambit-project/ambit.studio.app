@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+    <!-- The only way in from outside: sessions, accounts and the way to the services. -->
+    <ItemGroup>
+        <ProjectReference Include="../Studio.Shared/Studio.Shared.csproj" />
+    </ItemGroup>
+</Project>

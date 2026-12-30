@@ -1,0 +1,20 @@
+# Local plans, rules and agent files, never published
+/plans/
+/.claude/
+/CLAUDE.md
+/CLAUDE.local.md
+
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+*.user
+
+# Build output
+bin/
+obj/
+node_modules/
+dist/
+TestResults/
+test-results/
+playwright-report/

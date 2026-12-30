@@ -1,0 +1,7 @@
+databaseChangeLog:
+  # Folders run in this order, files in the order of their names. A new folder has to be added here.
+  - includeAll:
+      path: changelog/schemas/
+      relativeToChangelogFile: true
+      endsWithFilter: .sql
+      errorIfMissingOrEmpty: true
