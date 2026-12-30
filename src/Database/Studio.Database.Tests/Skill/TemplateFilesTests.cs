@@ -1,0 +1,36 @@
+namespace Studio.Database.Tests.Skill;
+
+public sealed class TemplateFilesTests(ShopDatabase shop)
+{
+    [Fact]
+    public async Task RunningTheTemplatesAgainChangesNothing()
+    {
+        await using var admin = await shop.OpenAsync("postgres");
+        var before = await AppliedAsync();
+        Assert.NotEmpty(before);
+
+        await shop.CreateRolesAsync();
+        await shop.MigrateAsync();
+
+        Assert.Equal(before, await AppliedAsync());
+
+        Task<List<string>> AppliedAsync() =>
+            admin.RowsAsync(
+                "select concat_ws(' ', id, md5sum, dateexecuted) from public.databasechangelog order by orderexecuted"
+            );
+    }
+
+    /// <summary>These are copies of what the system uses. A correction in one place has to reach the other.</summary>
+    [Theory]
+    [InlineData("infrastructure/postgres/roles.sh")]
+    [InlineData("db/Dockerfile")]
+    [InlineData("db/changelog/auth/functions/auth_internal.actor_id.sql")]
+    [InlineData("db/changelog/auth/functions/auth_internal.require_permission.sql")]
+    [InlineData("db/changelog/audit/tables/20261230-01-create-change-log.sql")]
+    [InlineData("db/changelog/audit/functions/audit.log_change.sql")]
+    public void TheSameFileIsInTheTemplates(string path) =>
+        Assert.Equal(
+            File.ReadAllText($"{RepositoryFiles.Root}/{path}"),
+            File.ReadAllText($"{RepositoryFiles.Root}/{ShopDatabase.Folder}/{path}")
+        );
+}

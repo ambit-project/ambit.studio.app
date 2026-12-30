@@ -12,7 +12,7 @@ namespace Studio.Testing.Database;
 /// One PostgreSQL for all tests of a project, with the roles from the same script and the objects from the same changelog as
 /// everywhere else.
 /// </summary>
-public sealed class TestDatabase : IAsyncLifetime
+public class TestDatabase : IAsyncLifetime
 {
     /// <summary>Of every role that can sign in.</summary>
     public const string Password = "test";
@@ -26,6 +26,10 @@ public sealed class TestDatabase : IAsyncLifetime
     private readonly IFutureDockerImage _liquibase;
 
     public TestDatabase()
+        : this(RepositoryFiles.Root, "") { }
+
+    /// <summary>From another folder with the same layout. The tag keeps its image apart.</summary>
+    protected TestDatabase(string root, string tag)
     {
         _network = new NetworkBuilder().Build();
         _postgres = new PostgreSqlBuilder("postgres:18.7")
@@ -33,15 +37,12 @@ public sealed class TestDatabase : IAsyncLifetime
             .WithNetworkAliases(Alias)
             .WithUsername("postgres")
             .WithPassword(Password)
-            .WithResourceMapping(
-                FilePath.Of($"{RepositoryFiles.Root}/infrastructure/postgres/roles.sh"),
-                DirectoryPath.Of("/")
-            )
+            .WithResourceMapping(FilePath.Of($"{root}/infrastructure/postgres/roles.sh"), DirectoryPath.Of("/"))
             .Build();
         _liquibase = new ImageFromDockerfileBuilder()
-            .WithDockerfileDirectory($"{RepositoryFiles.Root}/db")
+            .WithDockerfileDirectory($"{root}/db")
             // Projects with tests start together, so each has its own name.
-            .WithName($"studio-liquibase:{Assembly.GetEntryAssembly()!.GetName().Name!.ToLowerInvariant()}")
+            .WithName($"studio-liquibase:{Assembly.GetEntryAssembly()!.GetName().Name!.ToLowerInvariant()}{tag}")
             .WithCleanUp(false)
             .Build();
     }
@@ -60,6 +61,7 @@ public sealed class TestDatabase : IAsyncLifetime
     {
         await _postgres.DisposeAsync();
         await _network.DisposeAsync();
+        GC.SuppressFinalize(this);
     }
 
     /// <summary>As one of the roles, or as the superuser <c>postgres</c>.</summary>

@@ -1,3 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
-    <!-- What concerns the whole database: roles, rights, the history of changes and the migrations. -->
+    <!-- What concerns the whole database: roles, rights, the history of changes, the migrations, and the skill that teaches them. -->
+    <ItemGroup>
+        <Compile Include="../../../.claude/skills/postgres-procedures-views/templates/tests/*.cs" LinkBase="Skill" />
+    </ItemGroup>
 </Project>
