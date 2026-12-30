@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <!-- What needs the gateway and both services at once. -->
+    <PropertyGroup>
+        <!-- Not Studio.System, which would hide the System of .NET. -->
+        <RootNamespace>Studio.SystemTests</RootNamespace>
+    </PropertyGroup>
+    <ItemGroup>
+        <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+        <PackageReference Include="Yarp.ReverseProxy" />
+        <!-- Each has a class named Program, so each needs its own alias. -->
+        <ProjectReference Include="../../Crm/Studio.Crm.Api/Studio.Crm.Api.csproj" Aliases="Crm" />
+        <ProjectReference Include="../../Delivery/Studio.Delivery.Api/Studio.Delivery.Api.csproj" Aliases="Delivery" />
+        <ProjectReference Include="../../Gateway/Studio.Gateway/Studio.Gateway.csproj" Aliases="Gateway" />
+    </ItemGroup>
+    <ItemGroup>
+        <Using Include="Studio.SystemTests.Support" />
+        <Using Include="Studio.Testing.Http" />
+    </ItemGroup>
+</Project>

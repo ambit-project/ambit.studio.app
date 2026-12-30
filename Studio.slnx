@@ -1,15 +1,27 @@
 <Solution>
-    <Folder Name="/src/">
-        <Project Path="src/Studio.Crm.Api/Studio.Crm.Api.csproj" />
-        <Project Path="src/Studio.Delivery.Api/Studio.Delivery.Api.csproj" />
-        <Project Path="src/Studio.Gateway/Studio.Gateway.csproj" />
-        <Project Path="src/Studio.Seed/Studio.Seed.csproj" />
-        <Project Path="src/Studio.Shared/Studio.Shared.csproj" />
+    <Folder Name="/Crm/">
+        <Project Path="src/Crm/Studio.Crm.Api/Studio.Crm.Api.csproj" />
+        <Project Path="src/Crm/Studio.Crm.Tests/Studio.Crm.Tests.csproj" />
     </Folder>
-    <Folder Name="/tests/">
-        <Project Path="tests/Studio.Api.Tests/Studio.Api.Tests.csproj" />
-        <Project Path="tests/Studio.Database.Tests/Studio.Database.Tests.csproj" />
-        <Project Path="tests/Studio.Seed.Tests/Studio.Seed.Tests.csproj" />
-        <Project Path="tests/Studio.Testing/Studio.Testing.csproj" />
+    <Folder Name="/Database/">
+        <Project Path="src/Database/Studio.Database.Tests/Studio.Database.Tests.csproj" />
+    </Folder>
+    <Folder Name="/Delivery/">
+        <Project Path="src/Delivery/Studio.Delivery.Api/Studio.Delivery.Api.csproj" />
+    </Folder>
+    <Folder Name="/Gateway/">
+        <Project Path="src/Gateway/Studio.Gateway/Studio.Gateway.csproj" />
+        <Project Path="src/Gateway/Studio.Gateway.Tests/Studio.Gateway.Tests.csproj" />
+    </Folder>
+    <Folder Name="/Seed/">
+        <Project Path="src/Seed/Studio.Seed/Studio.Seed.csproj" />
+        <Project Path="src/Seed/Studio.Seed.Tests/Studio.Seed.Tests.csproj" />
+    </Folder>
+    <Folder Name="/Shared/">
+        <Project Path="src/Shared/Studio.Shared/Studio.Shared.csproj" />
+        <Project Path="src/Shared/Studio.Testing/Studio.Testing.csproj" />
+    </Folder>
+    <Folder Name="/System/">
+        <Project Path="src/System/Studio.System.Tests/Studio.System.Tests.csproj" />
     </Folder>
 </Solution>

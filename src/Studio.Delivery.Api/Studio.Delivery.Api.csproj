@@ -1,6 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
-    <!-- Projects and their services for clients taken from the CRM. -->
-    <ItemGroup>
-        <ProjectReference Include="../Studio.Shared/Studio.Shared.csproj" />
-    </ItemGroup>
-</Project>

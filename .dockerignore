@@ -2,6 +2,8 @@
 !global.json
 !Directory.*.props
 !src/
+src/**/*.Tests/
+src/**/Studio.Testing/
 **/bin/
 **/obj/
 !web/

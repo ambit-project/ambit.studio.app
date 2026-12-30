@@ -1,0 +1,64 @@
+using System.Collections.Concurrent;
+using Microsoft.Extensions.DependencyInjection;
+using Yarp.ReverseProxy.Forwarder;
+
+namespace Studio.SystemTests.Support;
+
+/// <summary>The gateway in front of both services, as in production, with everything that they log.</summary>
+internal sealed class StudioSystem : Site
+{
+    private readonly ServiceLog _log = new();
+    private readonly Service _crm;
+    private readonly Service _delivery;
+    private readonly Service _gateway;
+
+    public StudioSystem(TestDatabase database)
+        : base(database)
+    {
+        _crm = Programs.Start(Programs.Crm, database, replace: _log.Keep);
+        _delivery = Programs.Start(Programs.Delivery, database, replace: _log.Keep);
+        _gateway = Programs.Start(Programs.Gateway, database, replace: services =>
+        {
+            _log.Keep(services);
+            services.AddSingleton<IForwarderHttpClientFactory>(new ToServices(this));
+        });
+    }
+
+    public IEnumerable<string> Log => _log.Lines;
+
+    protected override Service Gateway => _gateway;
+
+    /// <summary>What the gateway has sent to the services, with all headers.</summary>
+    public ConcurrentQueue<HttpRequestMessage> Forwarded { get; } = new();
+
+    public override async ValueTask DisposeAsync()
+    {
+        await _gateway.DisposeAsync();
+        await _crm.DisposeAsync();
+        await _delivery.DisposeAsync();
+    }
+
+    /// <summary>The services run inside the test, so there is no network between.</summary>
+    private sealed class ToServices(StudioSystem system) : IForwarderHttpClientFactory
+    {
+        public HttpMessageInvoker CreateClient(ForwarderHttpClientContext context) =>
+            new(
+                new Recorder(system.Forwarded)
+                {
+                    InnerHandler = (context.ClusterId == "crm" ? system._crm : system._delivery).CreateHandler(),
+                }
+            );
+    }
+
+    private sealed class Recorder(ConcurrentQueue<HttpRequestMessage> forwarded) : DelegatingHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request,
+            CancellationToken cancellationToken
+        )
+        {
+            forwarded.Enqueue(request);
+            return base.SendAsync(request, cancellationToken);
+        }
+    }
+}

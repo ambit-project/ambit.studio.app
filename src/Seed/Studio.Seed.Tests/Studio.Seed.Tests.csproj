@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <!-- Runs the program on an empty database, twice. -->
+    <ItemGroup>
+        <ProjectReference Include="../Studio.Seed/Studio.Seed.csproj" />
+    </ItemGroup>
+</Project>

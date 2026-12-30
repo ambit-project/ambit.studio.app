@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <!-- The rules of the CRM. -->
+    <ItemGroup>
+        <Using Include="Studio.Crm.Tests.Support" />
+    </ItemGroup>
+</Project>

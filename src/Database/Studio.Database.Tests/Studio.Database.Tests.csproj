@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <!-- What concerns the whole database: roles, rights, the history of changes and the migrations. -->
+</Project>

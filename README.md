@@ -24,11 +24,11 @@ creates with values for local use only.
 
 | Part | Role in the database | What it does |
 |---|---|---|
-| `src/Studio.Gateway` | `studio_gateway` | the only way in from outside: pages, signing in, accounts, YARP |
-| `src/Studio.Crm.Api` | `studio_crm` | companies, leads, activities |
-| `src/Studio.Delivery.Api` | `studio_delivery` | projects and their services |
-| `src/Studio.Shared` | | the database, health checks and telemetry for all three |
-| `src/Studio.Seed` | `studio_migrator` | sample data, added with the same procedures as in the application |
+| `src/Gateway` | `studio_gateway` | the only way in from outside: pages, signing in, accounts, YARP |
+| `src/Crm` | `studio_crm` | companies, leads, activities |
+| `src/Delivery` | `studio_delivery` | projects and their services |
+| `src/Shared` | | the database, health checks and telemetry for all three |
+| `src/Seed` | `studio_migrator` | sample data, added with the same procedures as in the application |
 | `web` | | the front end in React, which the gateway serves |
 | `db` | `studio_migrator` | the changelog for Liquibase |
 
@@ -58,7 +58,7 @@ sequenceDiagram
 - Whatever is created in `crm_app` or `delivery_app` is open to its service. Everything else stays closed until its own file opens it.
 - None of the roles skips row-level security.
 
-The roles are made by [`roles.sh`](infrastructure/postgres/roles.sh), and [`RolesTests`](tests/Studio.Database.Tests/RolesTests.cs) checks them.
+The roles are made by [`roles.sh`](infrastructure/postgres/roles.sh), and [`RolesTests`](src/Database/Studio.Database.Tests/RolesTests.cs) checks them.
 
 ## Develop
 
@@ -70,6 +70,9 @@ dotnet build Studio.slnx
 dotnet test --solution Studio.slnx
 dotnet csharpier format .
 ```
+
+The tests of a service are next to it, so after a change in the CRM only `dotnet test --project src/Crm/Studio.Crm.Tests` is needed.
+`src/Database` tests what concerns the whole database, and `src/System` what needs all the services at once.
 
 The front end needs Node 24. It talks to the system started with `./start.sh`.
 

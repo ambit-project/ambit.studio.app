@@ -9,4 +9,17 @@
         <NoWarn>$(NoWarn);CA1711;CA1716</NoWarn>
         <IsPackable>false</IsPackable>
     </PropertyGroup>
+    <!-- The same for every project with tests. -->
+    <PropertyGroup Condition="$(MSBuildProjectName.EndsWith('.Tests'))">
+        <OutputType>Exe</OutputType>
+    </PropertyGroup>
+    <ItemGroup Condition="$(MSBuildProjectName.EndsWith('.Tests'))">
+        <PackageReference Include="Npgsql" />
+        <PackageReference Include="xunit.v3.mtp-v2" />
+        <ProjectReference Include="$(MSBuildThisFileDirectory)src/Shared/Studio.Testing/Studio.Testing.csproj" />
+        <Using Include="Xunit" />
+        <Using Include="Studio.Testing.Database" />
+        <Using Include="Studio.Testing.People" />
+        <Using Include="Studio.Testing.Queries" />
+    </ItemGroup>
 </Project>

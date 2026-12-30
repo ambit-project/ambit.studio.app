@@ -1,0 +1,135 @@
+using System.Reflection;
+using DotNet.Testcontainers.Builders;
+using DotNet.Testcontainers.Images;
+using DotNet.Testcontainers.Networks;
+using Npgsql;
+using Studio.Testing.Queries;
+using Testcontainers.PostgreSql;
+
+namespace Studio.Testing.Database;
+
+/// <summary>
+/// One PostgreSQL for all tests of a project, with the roles from the same script and the objects from the same changelog as
+/// everywhere else.
+/// </summary>
+public sealed class TestDatabase : IAsyncLifetime
+{
+    /// <summary>Of every role that can sign in.</summary>
+    public const string Password = "test";
+
+    public const string Name = "studio";
+
+    private const string Alias = "postgres";
+
+    private readonly INetwork _network;
+    private readonly PostgreSqlContainer _postgres;
+    private readonly IFutureDockerImage _liquibase;
+
+    public TestDatabase()
+    {
+        _network = new NetworkBuilder().Build();
+        _postgres = new PostgreSqlBuilder("postgres:18.7")
+            .WithNetwork(_network)
+            .WithNetworkAliases(Alias)
+            .WithUsername("postgres")
+            .WithPassword(Password)
+            .WithResourceMapping(
+                FilePath.Of($"{RepositoryFiles.Root}/infrastructure/postgres/roles.sh"),
+                DirectoryPath.Of("/")
+            )
+            .Build();
+        _liquibase = new ImageFromDockerfileBuilder()
+            .WithDockerfileDirectory($"{RepositoryFiles.Root}/db")
+            // Projects with tests start together, so each has its own name.
+            .WithName($"studio-liquibase:{Assembly.GetEntryAssembly()!.GetName().Name!.ToLowerInvariant()}")
+            .WithCleanUp(false)
+            .Build();
+    }
+
+    public string Host => _postgres.Hostname;
+    public int Port => _postgres.GetMappedPublicPort(5432);
+
+    public async ValueTask InitializeAsync()
+    {
+        await Task.WhenAll(_liquibase.CreateAsync(), _postgres.StartAsync());
+        await CreateRolesAsync();
+        await MigrateAsync();
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        await _postgres.DisposeAsync();
+        await _network.DisposeAsync();
+    }
+
+    /// <summary>As one of the roles, or as the superuser <c>postgres</c>.</summary>
+    public async Task<NpgsqlConnection> OpenAsync(string role)
+    {
+        var settings = new NpgsqlConnectionStringBuilder
+        {
+            Host = Host,
+            Port = Port,
+            Database = Name,
+            Username = role,
+            Password = Password,
+            Pooling = false,
+        };
+        var connection = new NpgsqlConnection(settings.ConnectionString);
+        await connection.OpenAsync(TestContext.Current.CancellationToken);
+        return connection;
+    }
+
+    /// <summary>Until it waits for a lock of another one. The database says so, and the test does not guess the time.</summary>
+    public async Task WaitUntilBlockedAsync(NpgsqlConnection connection)
+    {
+        await using var admin = await OpenAsync("postgres");
+        while (await admin.OneAsync($"select cardinality(pg_blocking_pids({connection.ProcessID}))::text") == "0")
+        {
+            await Task.Delay(10, TestContext.Current.CancellationToken);
+        }
+    }
+
+    /// <summary>The same script as in the compose file. Safe to run again.</summary>
+    public async Task CreateRolesAsync()
+    {
+        var result = await _postgres.ExecAsync([
+            "env",
+            "PGHOST=127.0.0.1",
+            "PGUSER=postgres",
+            $"PGPASSWORD={Password}",
+            $"DB_NAME={Name}",
+            $"DB_MIGRATOR_PASSWORD={Password}",
+            $"DB_GATEWAY_PASSWORD={Password}",
+            $"DB_CRM_PASSWORD={Password}",
+            $"DB_DELIVERY_PASSWORD={Password}",
+            "bash",
+            "/roles.sh",
+        ]);
+        if (result.ExitCode != 0)
+        {
+            throw new InvalidOperationException($"Creating roles failed: {result.Stderr}");
+        }
+    }
+
+    /// <summary>Runs Liquibase as in the compose file. Safe to run again.</summary>
+    public async Task MigrateAsync()
+    {
+        await using var container = new ContainerBuilder(_liquibase)
+            .WithNetwork(_network)
+            .WithCommand(
+                $"--url=jdbc:postgresql://{Alias}:5432/{Name}",
+                "--username=studio_migrator",
+                $"--password={Password}",
+                "--changelog-file=changelog.yaml",
+                "update"
+            )
+            .Build();
+        await container.StartAsync();
+        var exitCode = await container.GetExitCodeAsync();
+        if (exitCode != 0)
+        {
+            var (output, errors) = await container.GetLogsAsync();
+            throw new InvalidOperationException($"Migrations failed with {exitCode}: {output}{errors}");
+        }
+    }
+}
