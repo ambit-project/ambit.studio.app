@@ -83,10 +83,56 @@ public sealed class CrmApiTests(TestDatabase database) : IAsyncLifetime
         Assert.Equal(404, (await piotr.PostAsync("lead-win", new { id = lead, rowVersion = 1 })).Status);
     }
 
+    /// <summary>The numbers and versions go through JSON here, unlike in the tests of the rules.</summary>
+    [Fact]
+    public async Task FromALeadToAnApprovedOffer()
+    {
+        using var piotr = await ServiceClient.StartAsync(_service, "crm", database, "sales");
+        var company = await _anna.CreateAsync("company-create", new { name = "Company" });
+        var lead = await _anna.CreateAsync(
+            "lead-create",
+            new
+            {
+                companyId = company,
+                title = "A new page",
+                estimatedValue = 1,
+            }
+        );
+        var offer = await _anna.CreateAsync(
+            "offer-create",
+            new { leadId = lead, validUntil = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(30)) }
+        );
+        var (_, draft) = await _anna.GetAsync($"offers/{offer}");
+        var (status, line) = await _anna.PostAsync(
+            "offer-line-add",
+            new
+            {
+                offerId = offer,
+                description = "Pages",
+                quantity = 2.5,
+                unitPrice = 100.1,
+                rowVersion = draft.GetProperty("rowVersion").GetInt64(),
+            }
+        );
+        Assert.True(status == 200, line.ToString());
+
+        var approve = new { id = offer, rowVersion = line.GetProperty("rowVersion").GetInt64() };
+        Assert.Equal(404, (await piotr.PostAsync("offer-approve", approve)).Status);
+        Assert.Equal(200, (await _anna.PostAsync("offer-approve", approve)).Status);
+        Assert.Equal((409, "U1901"), ServiceClient.Refusal(await _anna.PostAsync("offer-reopen", approve)));
+
+        var (_, found) = await _anna.GetAsync($"offers?leadId={lead}&status=approved");
+        Assert.Equal(
+            250.25m,
+            Assert.Single(found.GetProperty("items").EnumerateArray()).GetProperty("net").GetDecimal()
+        );
+        Assert.Equal(404, (await piotr.GetAsync($"offers/{offer}")).Status);
+    }
+
     [Fact]
     public Task EverythingThatCanBeReadAnswers() =>
         _anna.AssertEverythingAnswersAsync(
-            19,
+            23,
             ("actions-by-person", "?from=2026-01-01&to=2026-01-31"),
             ("calendar", "?from=2026-01-01&to=2026-02-01"),
             ("companies-search", "?text=a"),

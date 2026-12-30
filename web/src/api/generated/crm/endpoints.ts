@@ -88,6 +88,37 @@ import type {
   CrmNotesListParams,
   CrmNotesPage,
   CrmNotesRow,
+  CrmOfferApproveRequest,
+  CrmOfferApproveResult,
+  CrmOfferChangeRequest,
+  CrmOfferChangeResult,
+  CrmOfferChangesListParams,
+  CrmOfferChangesPage,
+  CrmOfferCreateRequest,
+  CrmOfferCreateResult,
+  CrmOfferDeleteRequest,
+  CrmOfferLineAddRequest,
+  CrmOfferLineAddResult,
+  CrmOfferLineChangeRequest,
+  CrmOfferLineChangeResult,
+  CrmOfferLineRemoveRequest,
+  CrmOfferLineRemoveResult,
+  CrmOfferLinesListParams,
+  CrmOfferLinesPage,
+  CrmOfferLinesRow,
+  CrmOfferLoseRequest,
+  CrmOfferLoseResult,
+  CrmOfferMarkSentRequest,
+  CrmOfferMarkSentResult,
+  CrmOfferReopenRequest,
+  CrmOfferReopenResult,
+  CrmOfferWinRequest,
+  CrmOfferWinResult,
+  CrmOffersCountParams,
+  CrmOffersCountResult,
+  CrmOffersListParams,
+  CrmOffersPage,
+  CrmOffersRow,
   CrmPeopleListParams,
   CrmPeoplePage,
   CrmPeopleRow,
@@ -1359,6 +1390,420 @@ export const getCrmNotesGetUrl = (id: string,) => {
 export const crmNotesGet = async (id: string, options?: Parameters<typeof request>[1]): Promise<CrmNotesRow> => {
 
   return request<CrmNotesRow>(getCrmNotesGetUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getCrmOfferApproveUrl = () => {
+
+
+
+
+  return `/api/crm/offer-approve`
+}
+
+/**
+ * @summary Procedure crm_app.offer_approve
+ */
+export const crmOfferApprove = async (crmOfferApproveRequest: CrmOfferApproveRequest, options?: Parameters<typeof request>[1]): Promise<CrmOfferApproveResult> => {
+
+  return request<CrmOfferApproveResult>(getCrmOfferApproveUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', crmOfferApproveRequest, options?.headers)
+  }
+);}
+
+
+
+export const getCrmOfferChangeUrl = () => {
+
+
+
+
+  return `/api/crm/offer-change`
+}
+
+/**
+ * @summary Procedure crm_app.offer_change
+ */
+export const crmOfferChange = async (crmOfferChangeRequest: CrmOfferChangeRequest, options?: Parameters<typeof request>[1]): Promise<CrmOfferChangeResult> => {
+
+  return request<CrmOfferChangeResult>(getCrmOfferChangeUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', crmOfferChangeRequest, options?.headers)
+  }
+);}
+
+
+
+export const getCrmOfferChangesListUrl = (params?: CrmOfferChangesListParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/crm/offer-changes?${stringifiedParams}` : `/api/crm/offer-changes`
+}
+
+/**
+ * @summary View crm_app.offer_changes
+ */
+export const crmOfferChangesList = async (params?: CrmOfferChangesListParams, options?: Parameters<typeof request>[1]): Promise<CrmOfferChangesPage> => {
+
+  return request<CrmOfferChangesPage>(getCrmOfferChangesListUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getCrmOfferCreateUrl = () => {
+
+
+
+
+  return `/api/crm/offer-create`
+}
+
+/**
+ * @summary Procedure crm_app.offer_create
+ */
+export const crmOfferCreate = async (crmOfferCreateRequest: CrmOfferCreateRequest, options?: Parameters<typeof request>[1]): Promise<CrmOfferCreateResult> => {
+
+  return request<CrmOfferCreateResult>(getCrmOfferCreateUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', crmOfferCreateRequest, options?.headers)
+  }
+);}
+
+
+
+export const getCrmOfferDeleteUrl = () => {
+
+
+
+
+  return `/api/crm/offer-delete`
+}
+
+/**
+ * @summary Procedure crm_app.offer_delete
+ */
+export const crmOfferDelete = async (crmOfferDeleteRequest: CrmOfferDeleteRequest, options?: Parameters<typeof request>[1]): Promise<void> => {
+
+  return request<void>(getCrmOfferDeleteUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', crmOfferDeleteRequest, options?.headers)
+  }
+);}
+
+
+
+export const getCrmOfferLineAddUrl = () => {
+
+
+
+
+  return `/api/crm/offer-line-add`
+}
+
+/**
+ * @summary Procedure crm_app.offer_line_add
+ */
+export const crmOfferLineAdd = async (crmOfferLineAddRequest: CrmOfferLineAddRequest, options?: Parameters<typeof request>[1]): Promise<CrmOfferLineAddResult> => {
+
+  return request<CrmOfferLineAddResult>(getCrmOfferLineAddUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', crmOfferLineAddRequest, options?.headers)
+  }
+);}
+
+
+
+export const getCrmOfferLineChangeUrl = () => {
+
+
+
+
+  return `/api/crm/offer-line-change`
+}
+
+/**
+ * @summary Procedure crm_app.offer_line_change
+ */
+export const crmOfferLineChange = async (crmOfferLineChangeRequest: CrmOfferLineChangeRequest, options?: Parameters<typeof request>[1]): Promise<CrmOfferLineChangeResult> => {
+
+  return request<CrmOfferLineChangeResult>(getCrmOfferLineChangeUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', crmOfferLineChangeRequest, options?.headers)
+  }
+);}
+
+
+
+export const getCrmOfferLineRemoveUrl = () => {
+
+
+
+
+  return `/api/crm/offer-line-remove`
+}
+
+/**
+ * @summary Procedure crm_app.offer_line_remove
+ */
+export const crmOfferLineRemove = async (crmOfferLineRemoveRequest: CrmOfferLineRemoveRequest, options?: Parameters<typeof request>[1]): Promise<CrmOfferLineRemoveResult> => {
+
+  return request<CrmOfferLineRemoveResult>(getCrmOfferLineRemoveUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', crmOfferLineRemoveRequest, options?.headers)
+  }
+);}
+
+
+
+export const getCrmOfferLinesListUrl = (params?: CrmOfferLinesListParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/crm/offer-lines?${stringifiedParams}` : `/api/crm/offer-lines`
+}
+
+/**
+ * @summary View crm_app.offer_lines
+ */
+export const crmOfferLinesList = async (params?: CrmOfferLinesListParams, options?: Parameters<typeof request>[1]): Promise<CrmOfferLinesPage> => {
+
+  return request<CrmOfferLinesPage>(getCrmOfferLinesListUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getCrmOfferLinesGetUrl = (id: string,) => {
+
+
+
+
+  return `/api/crm/offer-lines/${id}`
+}
+
+/**
+ * @summary View crm_app.offer_lines
+ */
+export const crmOfferLinesGet = async (id: string, options?: Parameters<typeof request>[1]): Promise<CrmOfferLinesRow> => {
+
+  return request<CrmOfferLinesRow>(getCrmOfferLinesGetUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getCrmOfferLoseUrl = () => {
+
+
+
+
+  return `/api/crm/offer-lose`
+}
+
+/**
+ * @summary Procedure crm_app.offer_lose
+ */
+export const crmOfferLose = async (crmOfferLoseRequest: CrmOfferLoseRequest, options?: Parameters<typeof request>[1]): Promise<CrmOfferLoseResult> => {
+
+  return request<CrmOfferLoseResult>(getCrmOfferLoseUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', crmOfferLoseRequest, options?.headers)
+  }
+);}
+
+
+
+export const getCrmOfferMarkSentUrl = () => {
+
+
+
+
+  return `/api/crm/offer-mark-sent`
+}
+
+/**
+ * @summary Procedure crm_app.offer_mark_sent
+ */
+export const crmOfferMarkSent = async (crmOfferMarkSentRequest: CrmOfferMarkSentRequest, options?: Parameters<typeof request>[1]): Promise<CrmOfferMarkSentResult> => {
+
+  return request<CrmOfferMarkSentResult>(getCrmOfferMarkSentUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', crmOfferMarkSentRequest, options?.headers)
+  }
+);}
+
+
+
+export const getCrmOfferReopenUrl = () => {
+
+
+
+
+  return `/api/crm/offer-reopen`
+}
+
+/**
+ * @summary Procedure crm_app.offer_reopen
+ */
+export const crmOfferReopen = async (crmOfferReopenRequest: CrmOfferReopenRequest, options?: Parameters<typeof request>[1]): Promise<CrmOfferReopenResult> => {
+
+  return request<CrmOfferReopenResult>(getCrmOfferReopenUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', crmOfferReopenRequest, options?.headers)
+  }
+);}
+
+
+
+export const getCrmOfferWinUrl = () => {
+
+
+
+
+  return `/api/crm/offer-win`
+}
+
+/**
+ * @summary Procedure crm_app.offer_win
+ */
+export const crmOfferWin = async (crmOfferWinRequest: CrmOfferWinRequest, options?: Parameters<typeof request>[1]): Promise<CrmOfferWinResult> => {
+
+  return request<CrmOfferWinResult>(getCrmOfferWinUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', crmOfferWinRequest, options?.headers)
+  }
+);}
+
+
+
+export const getCrmOffersListUrl = (params?: CrmOffersListParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/crm/offers?${stringifiedParams}` : `/api/crm/offers`
+}
+
+/**
+ * @summary View crm_app.offers
+ */
+export const crmOffersList = async (params?: CrmOffersListParams, options?: Parameters<typeof request>[1]): Promise<CrmOffersPage> => {
+
+  return request<CrmOffersPage>(getCrmOffersListUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getCrmOffersGetUrl = (id: string,) => {
+
+
+
+
+  return `/api/crm/offers/${id}`
+}
+
+/**
+ * @summary View crm_app.offers
+ */
+export const crmOffersGet = async (id: string, options?: Parameters<typeof request>[1]): Promise<CrmOffersRow> => {
+
+  return request<CrmOffersRow>(getCrmOffersGetUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getCrmOffersCountUrl = (params?: CrmOffersCountParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/crm/offers-count?${stringifiedParams}` : `/api/crm/offers-count`
+}
+
+/**
+ * @summary Function crm_app.offers_count
+ */
+export const crmOffersCount = async (params?: CrmOffersCountParams, options?: Parameters<typeof request>[1]): Promise<CrmOffersCountResult> => {
+
+  return request<CrmOffersCountResult>(getCrmOffersCountUrl(params),
   {
     ...options,
     method: 'GET'

@@ -1,5 +1,5 @@
 import type { BillingInvoicesRow, BillingInvoiceVatRow } from "#/api/generated/billing/models";
-import { cents } from "#/features/billing/numbers";
+import { cents } from "#/components/data/numbers";
 
 const HEAD = "py-1 pl-4 text-right font-normal text-muted-foreground";
 const CELL = "py-1 pl-4 text-right font-mono text-xs whitespace-nowrap";

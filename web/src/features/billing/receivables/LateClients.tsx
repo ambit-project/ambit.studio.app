@@ -1,9 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { DataState } from "#/components/data/DataState";
+import { cents } from "#/components/data/numbers";
 import { Section } from "#/components/layout/Section";
 import { AccountLink } from "#/features/billing/account/AccountLink";
-import { cents } from "#/features/billing/numbers";
 import { overdueOf } from "#/features/billing/receivables/ages";
 import { receivablesQuery } from "#/features/billing/receivables/receivableQueries";
 

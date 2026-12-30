@@ -2,13 +2,13 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import type { BillingInvoicesRow } from "#/api/generated/billing/models";
 import { DetailRow } from "#/components/data/DetailRow";
+import { cents } from "#/components/data/numbers";
 import { Section } from "#/components/layout/Section";
 import { dayText } from "#/components/moments/days";
 import { AccountLink } from "#/features/billing/account/AccountLink";
 import { correctionsQuery } from "#/features/billing/invoice/oneInvoiceQueries";
 import { InvoiceLink } from "#/features/billing/invoices/InvoiceList";
 import { isCorrection } from "#/features/billing/invoices/statuses";
-import { cents } from "#/features/billing/numbers";
 
 /** What is not printed: how much is paid, and what belongs together. */
 export function InvoiceDetails({ invoice }: { invoice: BillingInvoicesRow }) {

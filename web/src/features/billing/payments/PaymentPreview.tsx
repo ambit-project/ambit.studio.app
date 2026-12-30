@@ -1,8 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { errorText } from "#/api/ApiError";
+import { cents } from "#/components/data/numbers";
 import { usePaused } from "#/components/fields/usePaused";
 import { dayText } from "#/components/moments/days";
-import { cents } from "#/features/billing/numbers";
 import { previewQuery } from "#/features/billing/payments/paymentQueries";
 
 type Props = { clientId: string; currency: string; amount: number | null };

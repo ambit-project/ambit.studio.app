@@ -1,7 +1,7 @@
 import type { BillingPaymentsRow } from "#/api/generated/billing/models";
+import { cents } from "#/components/data/numbers";
 import { DialogForm } from "#/components/forms/DialogForm";
 import { FormDialog } from "#/components/forms/FormDialog";
-import { cents } from "#/features/billing/numbers";
 import { useWithdrawPayment } from "#/features/billing/payments/paymentQueries";
 
 /** Open from the start, because it is chosen in a row. A payment is never deleted, so the reason stays with it. */

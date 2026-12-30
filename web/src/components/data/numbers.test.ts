@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { cents, quantity, unitPrice } from "#/features/billing/numbers";
+import { cents, quantity, unitPrice } from "#/components/data/numbers";
 
 test("amounts of an invoice are written with all that matters", () => {
 	expect([cents(1200), cents(-20.5), cents(null)]).toEqual(["1,200.00", "-20.50", "0.00"]);

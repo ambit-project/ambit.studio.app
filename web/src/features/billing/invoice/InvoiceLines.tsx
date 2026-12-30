@@ -1,10 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import type { BillingInvoiceLinesRow, BillingInvoicesRow } from "#/api/generated/billing/models";
+import { cents, quantity, unitPrice } from "#/components/data/numbers";
 import { Table } from "#/components/data/Table";
 import { vatRatesQuery } from "#/features/billing/invoice/oneInvoiceQueries";
 import { isCorrection } from "#/features/billing/invoices/statuses";
-import { cents, quantity, unitPrice } from "#/features/billing/numbers";
 
 type Props = {
 	invoice: BillingInvoicesRow;

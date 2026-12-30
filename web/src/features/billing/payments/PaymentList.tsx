@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
 import type { BillingPaymentsRow } from "#/api/generated/billing/models";
 import { None } from "#/components/data/None";
+import { cents } from "#/components/data/numbers";
 import { StatusMark } from "#/components/data/StatusMark";
 import { Table } from "#/components/data/Table";
 import { dayText } from "#/components/moments/days";
 import { AccountLink } from "#/features/billing/account/AccountLink";
-import { cents } from "#/features/billing/numbers";
 import {
 	type PaymentFilters,
 	sortChange,
