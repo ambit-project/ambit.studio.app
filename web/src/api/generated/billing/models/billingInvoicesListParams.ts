@@ -85,4 +85,9 @@ export type BillingInvoicesListParams = {
   createdAtFrom?: string;
   /** Before this. */
   createdAtTo?: string;
+  /**
+   * A part of: number, clientName.
+   * @maxLength 100
+   */
+  q?: string;
 };

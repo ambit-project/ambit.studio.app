@@ -111,7 +111,10 @@ internal sealed class ProjectsSeed(DateTime now) : ISeedStep
         // A period is charged when the service is added, and work when it is finished. That was just before the project ended.
         await database.ExecuteAsync(
             """
-            update delivery.charges c set created_at = case when c.period is null then @last else @first end
+            update delivery.charges c
+            set created_at = case when c.period is null then @last else @first end,
+                period = case when s.billing = 'monthly'
+                              then daterange(@from, (@from + interval '1 month')::date) else c.period end
             from delivery.project_services s where s.id = c.service_id and s.project_id = @id
             """,
             new
@@ -119,6 +122,8 @@ internal sealed class ProjectsSeed(DateTime now) : ISeedStep
                 id,
                 first = times[0],
                 last = times[^1],
+                // The first month begins with the project, and not just before the next renewal.
+                from = DateOnly.FromDateTime(times[0]),
             }
         );
     }

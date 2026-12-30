@@ -1,59 +1,7 @@
-import { type Browser, expect, type Page, test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { check, DEVICES } from "./check";
+import { act, addProject, DELIVERY, winClient } from "./clients";
 import { openAs } from "./people";
-
-/** A name that no other run has used. */
-const unique = () => `E2E ${crypto.randomUUID().slice(0, 13)}`;
-
-const DELIVERY = /^Delivery/;
-
-/** Sales wins a lead of a new company, which makes it a client. Returns its name. */
-async function winClient(browser: Browser) {
-	const page = await openAs(browser, "Sales manager", "/companies");
-	const name = unique();
-	await page.getByRole("button", { name: "New company" }).click();
-	await page.getByRole("dialog").getByLabel("Name").fill(name);
-	await page.getByRole("button", { name: "Add company" }).click();
-	await page.getByRole("button", { name: "New lead" }).click();
-	const form = page.getByRole("dialog", { name: "New lead" });
-	await form.getByLabel("Title").fill("Shop");
-	await form.getByLabel("Net value").fill("5000");
-	await form.getByRole("button", { name: "Add lead" }).click();
-	await page.getByRole("button", { name: "Won" }).click();
-	await page.getByRole("alertdialog").getByRole("button", { name: "Won" }).click();
-	await expect(page.getByText("It will appear in projects shortly.")).toBeVisible();
-	await page.context().close();
-	return name;
-}
-
-/** Leaves the person on the page of the new project. */
-async function addProject(page: Page, client: string) {
-	const name = unique();
-	await page.getByRole("button", { name: "New project" }).click();
-	const form = page.getByRole("dialog", { name: "New project" });
-	const choice = form.getByRole("combobox", { name: "Client" });
-	// The copy of the client comes within seconds.
-	await expect(async () => {
-		await choice.fill("");
-		await choice.fill(client);
-		await expect(page.getByRole("option", { name: client })).toBeVisible({ timeout: 1500 });
-	}).toPass({ timeout: 20_000 });
-	await page.getByRole("option", { name: client }).click();
-	await form.getByLabel("Name").fill(name);
-	await form.getByLabel("Starts", { exact: true }).fill("1.2.2027");
-	await form.getByLabel("Ends", { exact: true }).fill("1.1.2027");
-	await form.getByRole("button", { name: "Add project" }).click();
-	await expect(form.getByText("The end cannot be before the start.")).toBeVisible();
-	await form.getByLabel("Ends", { exact: true }).fill("30.6.2099");
-	await form.getByRole("button", { name: "Add project" }).click();
-	await expect(page.getByRole("heading", { name, level: 1 })).toBeVisible();
-	return name;
-}
-
-const act = async (page: Page, service: string, action: string) => {
-	await page.getByRole("button", { name: `Actions for ${service}` }).click();
-	await page.getByRole("menuitem", { name: action, exact: true }).click();
-};
 
 test("a won lead becomes a client, a project with a domain, and a renewal", async ({ browser }) => {
 	test.setTimeout(60_000);
@@ -91,7 +39,7 @@ test("a won lead becomes a client, a project with a domain, and a renewal", asyn
 	await expect(services.getByRole("table")).toContainText("28 Feb 2029");
 	const charges = page.getByRole("list", { name: "Charges" }).getByRole("listitem");
 	await expect(charges).toHaveCount(2);
-	await expect(charges.first()).toContainText("29 Feb 2028 – 28 Feb 2029");
+	await expect(charges.first()).toContainText("29 Feb 2028 – 27 Feb 2029");
 
 	await page
 		.getByRole("navigation", { name: "Path" })

@@ -24,6 +24,10 @@ export function dayText(day: string) {
 	return `${date} ${MONTHS[month - 1]} ${year}`;
 }
 
+/** From the first to the last day of it. The API gives the day after the last one. */
+export const periodText = (from: string, to: string) =>
+	`${dayText(from)} – ${dayText(addDays(to, -1))}`;
+
 const utc = (day: string) => new Date(`${day}T00:00:00Z`);
 const toDay = (date: Date) => date.toISOString().slice(0, 10);
 

@@ -17,5 +17,7 @@ from billing.invoices as i
 join billing.clients as c on c.id = i.client_id
 left join billing.invoices as f on f.id = i.corrected_invoice_id
 left join billing.invoice_balances(billing.today()) as b on b.invoice_id = i.id;
+comment on column billing_app.invoices.number is '@search';
+comment on column billing_app.invoices.client_name is '@search';
 
 reset role;

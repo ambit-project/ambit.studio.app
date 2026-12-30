@@ -38,6 +38,8 @@ import type {
   BillingInvoicePartiesRow,
   BillingInvoiceVatListParams,
   BillingInvoiceVatPage,
+  BillingInvoicesCountParams,
+  BillingInvoicesCountResult,
   BillingInvoicesListParams,
   BillingInvoicesPage,
   BillingInvoicesRow,
@@ -660,6 +662,37 @@ export const getBillingInvoicesGetUrl = (id: string,) => {
 export const billingInvoicesGet = async (id: string, options?: Parameters<typeof request>[1]): Promise<BillingInvoicesRow> => {
 
   return request<BillingInvoicesRow>(getBillingInvoicesGetUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getBillingInvoicesCountUrl = (params?: BillingInvoicesCountParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/billing/invoices-count?${stringifiedParams}` : `/api/billing/invoices-count`
+}
+
+/**
+ * @summary Function billing_app.invoices_count
+ */
+export const billingInvoicesCount = async (params?: BillingInvoicesCountParams, options?: Parameters<typeof request>[1]): Promise<BillingInvoicesCountResult> => {
+
+  return request<BillingInvoicesCountResult>(getBillingInvoicesCountUrl(params),
   {
     ...options,
     method: 'GET'

@@ -5,10 +5,12 @@ import {
 	CalendarDays,
 	ChartColumn,
 	Contact,
+	FileClock,
 	FolderKanban,
 	Handshake,
 	House,
 	type LucideIcon,
+	ReceiptText,
 	UserCog,
 } from "lucide-react";
 import { useMe } from "#/features/auth/authQueries";
@@ -23,6 +25,8 @@ const PAGES = [
 	{ to: "/projects", route: "/_app/projects/", icon: FolderKanban },
 	{ to: "/renewals", route: "/_app/renewals", icon: CalendarClock },
 	{ to: "/clients", route: "/_app/clients", icon: Contact },
+	{ to: "/to-invoice", route: "/_app/to-invoice", icon: FileClock },
+	{ to: "/invoices", route: "/_app/invoices/", icon: ReceiptText },
 	{ to: "/accounts", route: "/_app/accounts", icon: UserCog },
 ] as const;
 

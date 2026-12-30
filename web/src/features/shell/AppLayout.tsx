@@ -20,12 +20,12 @@ export function AppLayout({ children }: { children: ReactNode }) {
 			>
 				Skip to content
 			</a>
-			<SideMenu className="sticky top-0 h-dvh w-58 shrink-0 max-md:hidden" />
+			<SideMenu className="sticky top-0 h-dvh w-58 shrink-0 max-md:hidden print:hidden" />
 			<PhoneBar />
 			<div className="min-w-0 flex-1">
 				<nav
 					aria-label="Path"
-					className="flex h-13 items-center border-b bg-card px-6 max-md:hidden"
+					className="flex h-13 items-center border-b bg-card px-6 max-md:hidden print:hidden"
 				>
 					<ol className="flex items-center gap-1.5">
 						{page?.group && (
@@ -59,7 +59,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
 function PhoneBar() {
 	const [open, setOpen] = useState(false);
 	return (
-		<header className="flex h-12 items-center gap-1.5 bg-ink px-1.5 text-ink-foreground md:hidden">
+		<header className="flex h-12 items-center gap-1.5 bg-ink px-1.5 text-ink-foreground md:hidden print:hidden">
 			<Dialog.Root open={open} onOpenChange={setOpen}>
 				<Dialog.Trigger
 					aria-label="Open menu"

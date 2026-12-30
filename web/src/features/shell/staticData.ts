@@ -7,7 +7,10 @@ declare module "@tanstack/react-router" {
 		/** Group of the menu. */
 		group?: string;
 		/** The list to which a page of one thing belongs. */
-		parent?: { to: "/accounts" | "/companies" | "/leads" | "/projects"; title: string };
+		parent?: {
+			to: "/accounts" | "/companies" | "/invoices" | "/leads" | "/projects";
+			title: string;
+		};
 		/** Without it every signed-in person may open the page. */
 		permission?: Permission;
 	}

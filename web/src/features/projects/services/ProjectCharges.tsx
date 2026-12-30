@@ -3,7 +3,7 @@ import { DataState } from "#/components/data/DataState";
 import { dayKey } from "#/components/data/dates";
 import { money } from "#/components/data/money";
 import { Section } from "#/components/layout/Section";
-import { dayText } from "#/components/moments/days";
+import { dayText, periodText } from "#/components/moments/days";
 import { chargesQuery } from "#/features/projects/services/serviceQueries";
 
 /** What the client has to pay for in this project, the newest first. */
@@ -32,7 +32,7 @@ export function ProjectCharges({ projectId }: { projectId: string }) {
 								<span className="font-semibold wrap-anywhere">{charge.name}</span>
 								{charge.periodFrom && charge.periodTo && (
 									<span className="text-muted-foreground">
-										{dayText(charge.periodFrom)} – {dayText(charge.periodTo)}
+										{periodText(charge.periodFrom, charge.periodTo)}
 									</span>
 								)}
 								<span className="ml-auto font-mono text-xs whitespace-nowrap">

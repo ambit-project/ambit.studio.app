@@ -19,8 +19,11 @@ import { Route as AppCalendarRouteImport } from './routes/_app/calendar'
 import { Route as AppClientsRouteImport } from './routes/_app/clients'
 import { Route as AppRenewalsRouteImport } from './routes/_app/renewals'
 import { Route as AppSalesReportRouteImport } from './routes/_app/sales-report'
+import { Route as AppToInvoiceRouteImport } from './routes/_app/to-invoice'
 import { Route as AppCompaniesIndexRouteImport } from './routes/_app/companies/index'
 import { Route as AppCompaniesCompanyIdRouteImport } from './routes/_app/companies/$companyId'
+import { Route as AppInvoicesIndexRouteImport } from './routes/_app/invoices/index'
+import { Route as AppInvoicesInvoiceIdRouteImport } from './routes/_app/invoices/$invoiceId'
 import { Route as AppLeadsIndexRouteImport } from './routes/_app/leads/index'
 import { Route as AppLeadsLeadIdRouteImport } from './routes/_app/leads/$leadId'
 import { Route as AppProfileIndexRouteImport } from './routes/_app/profile/index'
@@ -77,6 +80,11 @@ const AppSalesReportRoute = AppSalesReportRouteImport.update({
   path: '/sales-report',
   getParentRoute: () => AppRoute,
 } as any)
+const AppToInvoiceRoute = AppToInvoiceRouteImport.update({
+  id: '/to-invoice',
+  path: '/to-invoice',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppCompaniesIndexRoute = AppCompaniesIndexRouteImport.update({
   id: '/companies/',
   path: '/companies/',
@@ -85,6 +93,16 @@ const AppCompaniesIndexRoute = AppCompaniesIndexRouteImport.update({
 const AppCompaniesCompanyIdRoute = AppCompaniesCompanyIdRouteImport.update({
   id: '/companies/$companyId',
   path: '/companies/$companyId',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppInvoicesIndexRoute = AppInvoicesIndexRouteImport.update({
+  id: '/invoices/',
+  path: '/invoices/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppInvoicesInvoiceIdRoute = AppInvoicesInvoiceIdRouteImport.update({
+  id: '/invoices/$invoiceId',
+  path: '/invoices/$invoiceId',
   getParentRoute: () => AppRoute,
 } as any)
 const AppLeadsIndexRoute = AppLeadsIndexRouteImport.update({
@@ -128,11 +146,14 @@ export interface FileRoutesByFullPath {
   '/clients': typeof AppClientsRoute
   '/renewals': typeof AppRenewalsRoute
   '/sales-report': typeof AppSalesReportRoute
+  '/to-invoice': typeof AppToInvoiceRoute
   '/companies/$companyId': typeof AppCompaniesCompanyIdRoute
+  '/invoices/$invoiceId': typeof AppInvoicesInvoiceIdRoute
   '/leads/$leadId': typeof AppLeadsLeadIdRoute
   '/profile/$personId': typeof AppProfilePersonIdRoute
   '/projects/$projectId': typeof AppProjectsProjectIdRoute
   '/companies/': typeof AppCompaniesIndexRoute
+  '/invoices/': typeof AppInvoicesIndexRoute
   '/leads/': typeof AppLeadsIndexRoute
   '/profile/': typeof AppProfileIndexRoute
   '/projects/': typeof AppProjectsIndexRoute
@@ -146,12 +167,15 @@ export interface FileRoutesByTo {
   '/clients': typeof AppClientsRoute
   '/renewals': typeof AppRenewalsRoute
   '/sales-report': typeof AppSalesReportRoute
+  '/to-invoice': typeof AppToInvoiceRoute
   '/': typeof AppIndexRoute
   '/companies/$companyId': typeof AppCompaniesCompanyIdRoute
+  '/invoices/$invoiceId': typeof AppInvoicesInvoiceIdRoute
   '/leads/$leadId': typeof AppLeadsLeadIdRoute
   '/profile/$personId': typeof AppProfilePersonIdRoute
   '/projects/$projectId': typeof AppProjectsProjectIdRoute
   '/companies': typeof AppCompaniesIndexRoute
+  '/invoices': typeof AppInvoicesIndexRoute
   '/leads': typeof AppLeadsIndexRoute
   '/profile': typeof AppProfileIndexRoute
   '/projects': typeof AppProjectsIndexRoute
@@ -167,12 +191,15 @@ export interface FileRoutesById {
   '/_app/clients': typeof AppClientsRoute
   '/_app/renewals': typeof AppRenewalsRoute
   '/_app/sales-report': typeof AppSalesReportRoute
+  '/_app/to-invoice': typeof AppToInvoiceRoute
   '/_app/': typeof AppIndexRoute
   '/_app/companies/$companyId': typeof AppCompaniesCompanyIdRoute
+  '/_app/invoices/$invoiceId': typeof AppInvoicesInvoiceIdRoute
   '/_app/leads/$leadId': typeof AppLeadsLeadIdRoute
   '/_app/profile/$personId': typeof AppProfilePersonIdRoute
   '/_app/projects/$projectId': typeof AppProjectsProjectIdRoute
   '/_app/companies/': typeof AppCompaniesIndexRoute
+  '/_app/invoices/': typeof AppInvoicesIndexRoute
   '/_app/leads/': typeof AppLeadsIndexRoute
   '/_app/profile/': typeof AppProfileIndexRoute
   '/_app/projects/': typeof AppProjectsIndexRoute
@@ -189,11 +216,14 @@ export interface FileRouteTypes {
     | '/clients'
     | '/renewals'
     | '/sales-report'
+    | '/to-invoice'
     | '/companies/$companyId'
+    | '/invoices/$invoiceId'
     | '/leads/$leadId'
     | '/profile/$personId'
     | '/projects/$projectId'
     | '/companies/'
+    | '/invoices/'
     | '/leads/'
     | '/profile/'
     | '/projects/'
@@ -207,12 +237,15 @@ export interface FileRouteTypes {
     | '/clients'
     | '/renewals'
     | '/sales-report'
+    | '/to-invoice'
     | '/'
     | '/companies/$companyId'
+    | '/invoices/$invoiceId'
     | '/leads/$leadId'
     | '/profile/$personId'
     | '/projects/$projectId'
     | '/companies'
+    | '/invoices'
     | '/leads'
     | '/profile'
     | '/projects'
@@ -227,12 +260,15 @@ export interface FileRouteTypes {
     | '/_app/clients'
     | '/_app/renewals'
     | '/_app/sales-report'
+    | '/_app/to-invoice'
     | '/_app/'
     | '/_app/companies/$companyId'
+    | '/_app/invoices/$invoiceId'
     | '/_app/leads/$leadId'
     | '/_app/profile/$personId'
     | '/_app/projects/$projectId'
     | '/_app/companies/'
+    | '/_app/invoices/'
     | '/_app/leads/'
     | '/_app/profile/'
     | '/_app/projects/'
@@ -317,6 +353,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSalesReportRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/to-invoice': {
+      id: '/_app/to-invoice'
+      path: '/to-invoice'
+      fullPath: '/to-invoice'
+      preLoaderRoute: typeof AppToInvoiceRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/companies/': {
       id: '/_app/companies/'
       path: '/companies'
@@ -329,6 +372,20 @@ declare module '@tanstack/react-router' {
       path: '/companies/$companyId'
       fullPath: '/companies/$companyId'
       preLoaderRoute: typeof AppCompaniesCompanyIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/invoices/': {
+      id: '/_app/invoices/'
+      path: '/invoices'
+      fullPath: '/invoices/'
+      preLoaderRoute: typeof AppInvoicesIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/invoices/$invoiceId': {
+      id: '/_app/invoices/$invoiceId'
+      path: '/invoices/$invoiceId'
+      fullPath: '/invoices/$invoiceId'
+      preLoaderRoute: typeof AppInvoicesInvoiceIdRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/leads/': {
@@ -382,12 +439,15 @@ interface AppRouteChildren {
   AppClientsRoute: typeof AppClientsRoute
   AppRenewalsRoute: typeof AppRenewalsRoute
   AppSalesReportRoute: typeof AppSalesReportRoute
+  AppToInvoiceRoute: typeof AppToInvoiceRoute
   AppIndexRoute: typeof AppIndexRoute
   AppCompaniesCompanyIdRoute: typeof AppCompaniesCompanyIdRoute
+  AppInvoicesInvoiceIdRoute: typeof AppInvoicesInvoiceIdRoute
   AppLeadsLeadIdRoute: typeof AppLeadsLeadIdRoute
   AppProfilePersonIdRoute: typeof AppProfilePersonIdRoute
   AppProjectsProjectIdRoute: typeof AppProjectsProjectIdRoute
   AppCompaniesIndexRoute: typeof AppCompaniesIndexRoute
+  AppInvoicesIndexRoute: typeof AppInvoicesIndexRoute
   AppLeadsIndexRoute: typeof AppLeadsIndexRoute
   AppProfileIndexRoute: typeof AppProfileIndexRoute
   AppProjectsIndexRoute: typeof AppProjectsIndexRoute
@@ -399,12 +459,15 @@ const AppRouteChildren: AppRouteChildren = {
   AppClientsRoute: AppClientsRoute,
   AppRenewalsRoute: AppRenewalsRoute,
   AppSalesReportRoute: AppSalesReportRoute,
+  AppToInvoiceRoute: AppToInvoiceRoute,
   AppIndexRoute: AppIndexRoute,
   AppCompaniesCompanyIdRoute: AppCompaniesCompanyIdRoute,
+  AppInvoicesInvoiceIdRoute: AppInvoicesInvoiceIdRoute,
   AppLeadsLeadIdRoute: AppLeadsLeadIdRoute,
   AppProfilePersonIdRoute: AppProfilePersonIdRoute,
   AppProjectsProjectIdRoute: AppProjectsProjectIdRoute,
   AppCompaniesIndexRoute: AppCompaniesIndexRoute,
+  AppInvoicesIndexRoute: AppInvoicesIndexRoute,
   AppLeadsIndexRoute: AppLeadsIndexRoute,
   AppProfileIndexRoute: AppProfileIndexRoute,
   AppProjectsIndexRoute: AppProjectsIndexRoute,

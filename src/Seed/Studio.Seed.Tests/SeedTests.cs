@@ -141,6 +141,13 @@ public sealed class SeedTests(SeededDatabase database)
         """
     )]
     [InlineData(
+        "a month is charged when it begins",
+        """
+        select id::text from delivery.charges
+        where upper(period) - lower(period) < 32 and lower(period) <> (created_at at time zone 'UTC')::date
+        """
+    )]
+    [InlineData(
         "nothing done is in the future",
         """
         select id::text from crm.activities where done_at > '2026-12-15 11:00+00'
