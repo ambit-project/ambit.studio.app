@@ -8,7 +8,7 @@ public sealed class SeedTests(SeededDatabase database)
         const string state = """
             select concat_ws(' ', (select count(*) from auth.users), (select count(*) from crm.companies),
                              (select count(*) from crm.leads), (select count(*) from crm.notes), (select count(*) from crm.activities),
-                             (select count(*) from audit.change_log), (select count(*) from crm.client_changes), (select count(*) from delivery.clients),
+                             (select count(*) from crm.sales_actions), (select count(*) from audit.change_log), (select count(*) from crm.client_changes), (select count(*) from delivery.clients),
                              (select count(*) from delivery.projects), (select count(*) from delivery.project_services),
                              (select count(*) from billing.charges), (select count(*) from billing.invoices), (select count(*) from billing.payments))
             """;
@@ -19,14 +19,14 @@ public sealed class SeedTests(SeededDatabase database)
 
         Assert.Equal(
             "Accounts: 7 added, 0 already there\nCompanies with leads: 64 added, 0 already there\n"
-                + "Meetings of the team: 4 added, 0 already there\nClients in delivery: 60 added, 0 already there\n"
+                + "Meetings of the team: 4 added, 0 already there\nActions of sales people: 769 added, 0 already there\nClients in delivery: 60 added, 0 already there\n"
                 + "Projects with services: 29 added, 0 already there\nCharges in billing: 52 added, 0 already there\n"
                 + "Invoices: 32 added, 0 already there\n",
             database.FirstOutput
         );
         Assert.Equal(
             "Accounts: 0 added, 7 already there\nCompanies with leads: 0 added, 64 already there\n"
-                + "Meetings of the team: 0 added, 4 already there\nClients in delivery: 0 added, 60 already there\n"
+                + "Meetings of the team: 0 added, 4 already there\nActions of sales people: 0 added, 769 already there\nClients in delivery: 0 added, 60 already there\n"
                 + "Projects with services: 0 added, 29 already there\nCharges in billing: 0 added, 52 already there\n"
                 + "Invoices: 0 added, 33 already there\n",
             second
@@ -148,9 +148,24 @@ public sealed class SeedTests(SeededDatabase database)
         """
     )]
     [InlineData(
+        "an action is between the beginning and the end of its lead",
+        """
+        select a.id::text from crm.sales_actions a join crm.leads l on l.id = a.lead_id
+        where a.activity_id is null and (a.happened_at < l.created_at or a.happened_at > l.closed_at or a.user_id <> l.owner_id)
+        """
+    )]
+    [InlineData(
+        "actions take place in working hours",
+        """
+        select id::text from (select id, happened_at at time zone 'Europe/Warsaw' as at from crm.sales_actions) a
+        where extract(isodow from at) > 5 or extract(hour from at) not between 8 and 17
+        """
+    )]
+    [InlineData(
         "nothing done is in the future",
         """
         select id::text from crm.activities where done_at > '2026-12-15 11:00+00'
+        union all select id::text from crm.sales_actions where happened_at > '2026-12-15 11:00+00'
         union all select id::text from crm.notes where created_at > '2026-12-15 11:00+00'
         union all select project_id::text from delivery.project_status_history where changed_at > '2026-12-15 11:00+00'
         union all select id::text from billing.payments where greatest(created_at, received_on) > '2026-12-15 11:00+00'
@@ -204,6 +219,48 @@ public sealed class SeedTests(SeededDatabase database)
         Assert.NotEmpty(await crm.RowsAsync("select id::text from crm_app.leads_without_next_step"));
         Assert.NotEmpty(
             await crm.RowsAsync("select id::text from crm_app.leads where next_step_at < '2026-12-15 00:00+01'")
+        );
+    }
+
+    [Fact]
+    public async Task EachSalesPersonWorksInTheirOwnWay()
+    {
+        await using var crm = await database.OpenAsync("app");
+        await using var admin = await database.OpenAsync("postgres");
+        await crm.ActAsAsync(
+            Guid.Parse(await admin.OneAsync("select id::text from auth.users where login = 'ewa.lis'"))
+        );
+
+        Assert.Equal(
+            ["Anna Nowak mostly calls", "Kasia Wrona mostly meetings", "Piotr Żak mostly emails"],
+            await crm.RowsAsync(
+                """
+                select user_name || ' mostly ' || case greatest(calls_count, emails_count, meetings_count)
+                    when calls_count then 'calls' when emails_count then 'emails' else 'meetings' end
+                from crm_app.actions_by_person('2026-09-14', '2026-12-15') where total_count > 0 order by 1
+                """
+            )
+        );
+        // A week off, and only of one person.
+        Assert.Equal(
+            ["Kasia Wrona"],
+            await crm.RowsAsync(
+                """
+                select user_name from crm_app.actions_by_person('2026-11-09', '2026-11-15')
+                where user_name <> 'Ewa Lis' and calls_count + emails_count = 0
+                """
+            )
+        );
+        Assert.Equal(
+            ["Anna Nowak 5 true", "Kasia Wrona 5 true", "Piotr Żak 5 true"],
+            await admin.RowsAsync(
+                """
+                select concat_ws(' ', u.name, least(count(distinct r.company_id), 5),
+                                 (select count(*) >= 2 from crm.activities a where a.assignee_id = u.id and a.done_at is null
+                                  and a.starts_at between '2026-12-15 11:00+00' and '2026-12-15 23:00+01')::text)
+                from auth.users u join crm.recent_companies r on r.user_id = u.id group by u.id, u.name order by 1
+                """
+            )
         );
     }
 

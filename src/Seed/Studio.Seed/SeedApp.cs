@@ -38,6 +38,7 @@ internal static class SeedApp
             new AccountsSeed(settings),
             new CompaniesSeed(settings.Now),
             new MeetingsSeed(settings.Now),
+            new ActionsSeed(settings.Now),
             new ClientsSeed(),
             new ProjectsSeed(settings.Now),
             new BillingCopiesSeed(),
