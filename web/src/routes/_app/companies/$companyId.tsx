@@ -1,5 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { CompanyPage } from "#/features/companies/CompanyPage";
+import { CompanyContacts } from "#/features/contacts/CompanyContacts";
+import { CompanyLeads } from "#/features/leads/list/CompanyLeads";
+import { CompanyNotes } from "#/features/notes/CompanyNotes";
 
 export const Route = createFileRoute("/_app/companies/$companyId")({
 	staticData: {
@@ -11,6 +14,12 @@ export const Route = createFileRoute("/_app/companies/$companyId")({
 	component: function Company() {
 		const { companyId } = Route.useParams();
 		// Another company starts from the beginning, with no window left open.
-		return <CompanyPage key={companyId} id={companyId} />;
+		return (
+			<CompanyPage key={companyId} id={companyId}>
+				<CompanyContacts companyId={companyId} />
+				<CompanyLeads companyId={companyId} />
+				<CompanyNotes companyId={companyId} />
+			</CompanyPage>
+		);
 	},
 });

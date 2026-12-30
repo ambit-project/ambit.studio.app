@@ -8,12 +8,10 @@ import {
 } from "#/api/generated/crm/endpoints";
 import type { CrmCompanyCreateRequest, CrmCompanyUpdateRequest } from "#/api/generated/crm/models";
 import { newId } from "#/api/newId";
+import { COMPANIES, LEADS } from "#/api/queryKeys";
 import { PAGE_SIZE } from "#/components/lists/Paging";
 import type { TotalQuery } from "#/components/lists/useTotal";
 import type { CompanyFilters } from "#/features/companies/companyFilters";
-
-/** Everything about companies begins with it. */
-const COMPANIES = ["companies"] as const;
 
 const toParams = ({ search, country, industry, size }: CompanyFilters) => ({
 	q: search,
@@ -49,7 +47,12 @@ export function useReadCompany(id: string) {
 
 function useRefresh() {
 	const queryClient = useQueryClient();
-	return () => queryClient.invalidateQueries({ queryKey: COMPANIES });
+	return () =>
+		Promise.all([
+			queryClient.invalidateQueries({ queryKey: COMPANIES }),
+			// They show the name of the company.
+			queryClient.invalidateQueries({ queryKey: LEADS }),
+		]);
 }
 
 export function useCreateCompany() {

@@ -4,5 +4,6 @@ export type Permission =
 	| "companies.manage"
 	| "crm.view"
 	| "delivery.view"
+	| "leads.all"
 	| "leads.manage"
 	| "projects.manage";

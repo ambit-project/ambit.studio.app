@@ -7,7 +7,7 @@ public sealed class SeedTests(SeededDatabase database)
     {
         const string state = """
             select concat_ws(' ', (select count(*) from auth.users), (select count(*) from crm.companies),
-                             (select count(*) from crm.leads), (select count(*) from crm.activities),
+                             (select count(*) from crm.leads), (select count(*) from crm.notes), (select count(*) from crm.activities),
                              (select count(*) from audit.change_log), (select count(*) from crm.client_changes))
             """;
         await using var admin = await database.OpenAsync("postgres");
@@ -81,6 +81,7 @@ public sealed class SeedTests(SeededDatabase database)
         "nothing done is in the future",
         """
         select id::text from crm.activities where done_at > '2026-12-15 11:00+00'
+        union all select id::text from crm.notes where created_at > '2026-12-15 11:00+00'
         union all select id::text from crm.leads where greatest(created_at, closed_at) > '2026-12-15 11:00+00'
         """
     )]

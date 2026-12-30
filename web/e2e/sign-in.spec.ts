@@ -28,6 +28,13 @@ test("a wrong password clears only the password", async ({ page }) => {
 	await expect(page.getByLabel("Password")).toBeFocused();
 });
 
+test("for a demonstration the page is already filled", async ({ page }) => {
+	const { WEB_LOGIN = "", WEB_PASSWORD = "" } = process.env;
+	await page.goto("/sign-in");
+	await expect(page.getByLabel("Login")).toHaveValue(WEB_LOGIN);
+	await expect(page.getByLabel("Password")).toHaveValue(WEB_PASSWORD);
+});
+
 test("a session that ended while the page was open leads back to it", async ({ page, context }) => {
 	await page.goto("/accounts");
 	await signIn(page);

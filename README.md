@@ -20,6 +20,9 @@ Only Docker is needed.
 Then open <http://localhost:7510> and sign in as `admin`. The password is `ADMIN_PASSWORD` in `infrastructure/.env`, which the first start
 creates with values for local use only.
 
+The sign-in page is already filled with `WEB_LOGIN` and `WEB_PASSWORD` from the same file. They are built into the page, where anybody can
+read them, so leave them empty for real use. For `yarn dev` set `VITE_SIGN_IN_LOGIN` and `VITE_SIGN_IN_PASSWORD`.
+
 ## Parts
 
 | Part | Role in the database | What it does |

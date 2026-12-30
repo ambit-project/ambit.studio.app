@@ -11,8 +11,7 @@ import type {
 	CrmContactsRow,
 	CrmContactUpdateRequest,
 } from "#/api/generated/crm/models";
-
-const CONTACTS = ["contacts"] as const;
+import { CONTACTS } from "#/api/queryKeys";
 
 /** The most that one answer may have. Nobody has so many people in one company. */
 const ALL = 200;

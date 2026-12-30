@@ -71,6 +71,9 @@ services:
     build:
       context: ..
       target: gateway
+      args:
+        VITE_SIGN_IN_LOGIN: ${WEB_LOGIN:-}
+        VITE_SIGN_IN_PASSWORD: ${WEB_PASSWORD:-}
     environment:
       <<: *service-environment
       DB_PASSWORD: ${DB_GATEWAY_PASSWORD}

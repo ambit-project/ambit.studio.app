@@ -1,5 +1,5 @@
 import type { ComponentProps, ReactNode } from "react";
-import { Field, type FieldTexts } from "#/components/forms/Field";
+import { Field, type FieldTexts } from "#/components/fields/Field";
 import { Input } from "#/components/ui/input";
 
 type Props = Omit<ComponentProps<"input">, "id"> & FieldTexts & { end?: ReactNode };

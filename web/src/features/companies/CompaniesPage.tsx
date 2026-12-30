@@ -2,10 +2,10 @@ import { useQuery } from "@tanstack/react-query";
 import { DataState } from "#/components/data/DataState";
 import { Page } from "#/components/layout/Page";
 import { Panel } from "#/components/layout/Panel";
+import { EmptyList } from "#/components/lists/EmptyList";
 import { FilterSelect } from "#/components/lists/FilterSelect";
 import { Paging } from "#/components/lists/Paging";
 import { SearchField } from "#/components/lists/SearchField";
-import { Button } from "#/components/ui/button";
 import { useCan } from "#/features/auth/authQueries";
 import { NewCompanyDialog } from "#/features/companies/CompanyDialogs";
 import { CompanyCards, CompanyTable } from "#/features/companies/CompanyList";
@@ -61,7 +61,16 @@ export function CompaniesPage({ filters, onFilter }: Props) {
 			<DataState
 				query={companies}
 				isEmpty={({ items }) => items.length === 0}
-				empty={<Nothing filters={filters} onFilter={onFilter} />}
+				empty={
+					<EmptyList
+						page={filters.page}
+						filtered={isFiltered(filters)}
+						noMatch="No companies match these filters."
+						nothing="There are no companies yet."
+						onFirstPage={() => onFilter({ page: undefined })}
+						onClear={() => onFilter(NO_FILTERS)}
+					/>
+				}
 			>
 				{({ items, hasMore }) => (
 					<>
@@ -84,35 +93,5 @@ export function CompaniesPage({ filters, onFilter }: Props) {
 				)}
 			</DataState>
 		</Page>
-	);
-}
-
-function Nothing({ filters, onFilter }: Props) {
-	if (filters.page) {
-		return (
-			<Way text="There is nothing on this page.">
-				<Button variant="outline" onClick={() => onFilter({ page: undefined })}>
-					Go to the first page
-				</Button>
-			</Way>
-		);
-	}
-	return isFiltered(filters) ? (
-		<Way text="No companies match these filters.">
-			<Button variant="outline" onClick={() => onFilter(NO_FILTERS)}>
-				Clear filters
-			</Button>
-		</Way>
-	) : (
-		<p>There are no companies yet.</p>
-	);
-}
-
-function Way({ text, children }: { text: string; children: React.ReactNode }) {
-	return (
-		<div className="flex flex-wrap items-center gap-x-4 gap-y-3">
-			<p>{text}</p>
-			{children}
-		</div>
 	);
 }

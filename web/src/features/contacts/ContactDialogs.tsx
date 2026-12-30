@@ -10,7 +10,7 @@ import {
 	readContact,
 	useChangeContact,
 	useCreateContact,
-} from "#/features/companies/contactQueries";
+} from "#/features/contacts/contactQueries";
 
 const FIELDS: FormField<"name" | "position" | "phone" | "email">[] = [
 	{ name: "name", label: "Name" },

@@ -1,11 +1,12 @@
 import { useRouter } from "@tanstack/react-router";
-import { Building2, House, type LucideIcon, UserCog } from "lucide-react";
+import { Building2, Handshake, House, type LucideIcon, UserCog } from "lucide-react";
 import { useMe } from "#/features/auth/authQueries";
 
 /** The order of the menu. Titles, groups and permissions come from the routes. */
 const PAGES = [
 	{ to: "/", route: "/_app/", icon: House },
 	{ to: "/companies", route: "/_app/companies/", icon: Building2 },
+	{ to: "/leads", route: "/_app/leads/", icon: Handshake },
 	{ to: "/accounts", route: "/_app/accounts", icon: UserCog },
 ] as const;
 

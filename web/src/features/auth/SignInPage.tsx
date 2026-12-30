@@ -2,14 +2,20 @@ import { useForm } from "@tanstack/react-form";
 import { useNavigate } from "@tanstack/react-router";
 import { Info } from "lucide-react";
 import { useRef } from "react";
+import { TextField } from "#/components/fields/TextField";
 import { SubmitButton } from "#/components/forms/SubmitButton";
-import { TextField } from "#/components/forms/TextField";
 import { ErrorAlert } from "#/components/messages/ErrorAlert";
 import { Alert, AlertTitle } from "#/components/ui/alert";
 import { AuthLayout } from "#/features/auth/AuthLayout";
 import { useSignIn } from "#/features/auth/authQueries";
 
 type Props = { returnTo: string; expired: boolean };
+
+/** For a demonstration. Set when the page is built, and empty otherwise. */
+const FILLED = {
+	login: import.meta.env.VITE_SIGN_IN_LOGIN ?? "",
+	password: import.meta.env.VITE_SIGN_IN_PASSWORD ?? "",
+};
 
 const required = ({ value }: { value: string }) => (value.trim() ? undefined : "Fill this in.");
 
@@ -18,12 +24,12 @@ export function SignInPage({ returnTo, expired }: Props) {
 	const signIn = useSignIn();
 	const password = useRef<HTMLInputElement>(null);
 	const form = useForm({
-		defaultValues: { login: "", password: "" },
+		defaultValues: FILLED,
 		onSubmit: async ({ value, formApi }) => {
 			try {
 				await signIn.mutateAsync(value);
 			} catch {
-				formApi.resetField("password");
+				formApi.setFieldValue("password", "");
 				password.current?.focus();
 				return;
 			}

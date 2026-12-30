@@ -20,6 +20,8 @@ WORKDIR /web
 COPY web/package.json web/yarn.lock web/.yarnrc.yml ./
 RUN corepack enable && yarn install --immutable
 COPY web/ ./
+# Fills the sign-in page of a demonstration. Everybody who opens the page can read them.
+ARG VITE_SIGN_IN_LOGIN VITE_SIGN_IN_PASSWORD
 RUN yarn build
 
 FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS runtime

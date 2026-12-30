@@ -1,5 +1,5 @@
 import type { ComponentProps } from "react";
-import { Field, type FieldTexts } from "#/components/forms/Field";
+import { Field, type FieldTexts } from "#/components/fields/Field";
 import { CONTROL } from "#/components/ui/control";
 
 export type Option = { value: string; name: string };

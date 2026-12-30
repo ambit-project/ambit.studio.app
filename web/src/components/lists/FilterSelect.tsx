@@ -1,4 +1,4 @@
-import type { Option } from "#/components/forms/SelectField";
+import type { Option } from "#/components/fields/SelectField";
 
 type Props = {
 	label: string;

@@ -25,6 +25,13 @@ internal sealed class CompaniesSeed(DateTime now) : ISeedStep
         "No answer for a month",
     ];
 
+    private static readonly string[] Notes =
+    [
+        "They prefer calls before noon.\nThe office is closed on Fridays.",
+        "Their present system is from 2014, and the support ends next year.",
+        "The budget is decided in October. Send the offer earlier.",
+    ];
+
     public string Name => "Companies with leads";
 
     public async Task<(int Added, int Existing)> RunAsync(SeedDatabase database)
@@ -113,6 +120,17 @@ internal sealed class CompaniesSeed(DateTime now) : ISeedStep
         {
             await database.ActAsync(SeedDatabase.Crm, people[leads[i].Owner.Login]);
             await AddLeadAsync(database, id, leads[i], Reasons[(index + i) % Reasons.Length]);
+        }
+
+        for (var i = 0; i < index % 3; i++)
+        {
+            var author = leads.Length > i ? people[leads[i].Owner.Login] : manager;
+            await database.ActAsync(SeedDatabase.Crm, author);
+            var note = await database.CallAsync<Guid>(
+                "call crm_app.note_create(p_company_id => @id, p_body => @body, p_id => null)",
+                new { id, body = Notes[(index + i) % Notes.Length] }
+            );
+            await database.MoveToPastAsync("notes", note, [since.AddDays(1 + i)]);
         }
 
         await database.ActAsync(SeedDatabase.Crm, manager);

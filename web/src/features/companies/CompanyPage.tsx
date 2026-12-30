@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
+import type { ReactNode } from "react";
 import { ApiError } from "#/api/ApiError";
 import type { CrmCompaniesRow } from "#/api/generated/crm/models";
 import { emailLink, phoneLink } from "#/components/data/ContactLinks";
@@ -11,11 +12,16 @@ import { Section } from "#/components/layout/Section";
 import { buttonVariants } from "#/components/ui/button";
 import { useCan } from "#/features/auth/authQueries";
 import { ClientMark } from "#/features/companies/ClientMark";
-import { CompanyContacts } from "#/features/companies/CompanyContacts";
 import { ChangeCompanyDialog } from "#/features/companies/CompanyDialogs";
 import { companyQuery } from "#/features/companies/companyQueries";
 
-export function CompanyPage({ id }: { id: string }) {
+type Props = {
+	id: string;
+	/** What other areas know about this company. */
+	children: ReactNode;
+};
+
+export function CompanyPage({ id, children }: Props) {
 	const company = useQuery(companyQuery(id));
 	const canManage = useCan("companies.manage");
 	// An address cut in half is not an identifier, which is a different refusal of the API.
@@ -33,7 +39,7 @@ export function CompanyPage({ id }: { id: string }) {
 				{(loaded) => (
 					<div className="grid items-start gap-4 lg:grid-cols-[17.5rem_1fr]">
 						<Details company={loaded} />
-						<CompanyContacts companyId={loaded.id} canManage={canManage} />
+						<div className="grid min-w-0 gap-4">{children}</div>
 					</div>
 				)}
 			</DataState>

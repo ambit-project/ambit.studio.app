@@ -1,12 +1,12 @@
 import { useForm } from "@tanstack/react-form";
 import { type ComponentProps, type ReactNode, useRef } from "react";
 import { placeErrors } from "#/api/placeErrors";
+import { type Option, SelectField } from "#/components/fields/SelectField";
+import { TextField } from "#/components/fields/TextField";
 import { DialogBody, DialogButtons } from "#/components/forms/FormDialog";
-import { type Option, SelectField } from "#/components/forms/SelectField";
-import { TextField } from "#/components/forms/TextField";
 import { ErrorAlert } from "#/components/messages/ErrorAlert";
 
-export type FormField<Name extends string> = Pick<ComponentProps<"input">, "type"> & {
+export type FormField<Name extends string> = Pick<ComponentProps<"input">, "type" | "inputMode"> & {
 	/** As in the API, so a refusal finds its field. */
 	name: Name;
 	label: string;
@@ -14,6 +14,16 @@ export type FormField<Name extends string> = Pick<ComponentProps<"input">, "type
 	options?: Option[];
 	/** The name of the choice that means nothing. */
 	none?: string;
+	/** Something else than a text or a choice. */
+	render?: (control: FieldControl) => ReactNode;
+};
+
+export type FieldControl = {
+	name: string;
+	label: string;
+	value: string;
+	error: string | undefined;
+	onChange: (value: string) => void;
 };
 
 type Props<Name extends string> = {
@@ -62,7 +72,7 @@ export function DialogForm<Name extends string>({
 		>
 			<DialogBody>
 				{notice ?? (refused.rest != null && <ErrorAlert error={refused.rest} />)}
-				{fields.map(({ name, label, type, options, none }) => (
+				{fields.map(({ name, label, type, inputMode, options, none, render }) => (
 					<form.Field key={name} name={name as string}>
 						{(field) => {
 							const control = {
@@ -73,10 +83,13 @@ export function DialogForm<Name extends string>({
 								onChange: ({ target }: { target: { value: string } }) =>
 									field.handleChange(target.value),
 							};
+							if (render) {
+								return render({ ...control, onChange: (value) => field.handleChange(value) });
+							}
 							return options ? (
 								<SelectField {...control} options={options} none={none} />
 							) : (
-								<TextField {...control} type={type} autoComplete="off" />
+								<TextField {...control} type={type} inputMode={inputMode} autoComplete="off" />
 							);
 						}}
 					</form.Field>

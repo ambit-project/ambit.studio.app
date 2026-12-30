@@ -10,18 +10,14 @@ import { ConfirmDialog } from "#/components/forms/ConfirmDialog";
 import { ActionsMenu } from "#/components/layout/ActionsMenu";
 import { Section } from "#/components/layout/Section";
 import { ErrorAlert } from "#/components/messages/ErrorAlert";
-import { ChangeContactDialog, NewContactDialog } from "#/features/companies/ContactDialogs";
-import { contactsQuery, useDeleteContact } from "#/features/companies/contactQueries";
+import { useCan } from "#/features/auth/authQueries";
+import { ChangeContactDialog, NewContactDialog } from "#/features/contacts/ContactDialogs";
+import { contactsQuery, useDeleteContact } from "#/features/contacts/contactQueries";
 
 type Chosen = { action: "change" | "delete"; contact: CrmContactsRow };
 
-export function CompanyContacts({
-	companyId,
-	canManage,
-}: {
-	companyId: string;
-	canManage: boolean;
-}) {
+export function CompanyContacts({ companyId }: { companyId: string }) {
+	const canManage = useCan("companies.manage");
 	const contacts = useQuery(contactsQuery(companyId));
 	const remove = useDeleteContact();
 	const [chosen, setChosen] = useState<Chosen>();
