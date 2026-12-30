@@ -96,7 +96,7 @@ public sealed class RolesTests(TestDatabase database)
         await using var admin = await database.OpenAsync("postgres");
 
         Assert.Equal(
-            ["audit", "auth", "billing", "crm", "delivery"],
+            ["audit", "auth", "billing", "crm", "delivery", "jobs"],
             await admin.RowsAsync(
                 $"select name::text from ({OurSchemas}) schemas where not has_schema_privilege('app', oid, 'usage') order by 1"
             )
@@ -172,6 +172,12 @@ public sealed class RolesTests(TestDatabase database)
                 "delivery_feed.charges_take",
                 "delivery_feed.charges_waiting",
                 "delivery_internal.client_apply",
+                "jobs_internal.task_fail",
+                "jobs_internal.task_finish",
+                "jobs_internal.task_published",
+                "jobs_internal.task_start",
+                "jobs_internal.tasks_take",
+                "jobs_internal.tasks_waiting",
             ],
             await admin.RowsAsync(
                 $"""

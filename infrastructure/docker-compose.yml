@@ -107,6 +107,28 @@ services:
     entrypoint: ["sh", "/create-bucket.sh"]
     restart: "no"
 
+  # Carries tasks to the worker. What has to be done is in the database, so nothing is lost without it.
+  rabbitmq:
+    image: rabbitmq:4.4.2-management
+    # Its data is in a folder named after the host.
+    hostname: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: studio
+      RABBITMQ_DEFAULT_PASS: *password
+    ports:
+      # Its pages, for looking at the queues. The login is studio.
+      - "127.0.0.1:${RABBITMQ_PANEL_PORT:-7518}:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      interval: 5s
+      timeout: 10s
+      start_period: 60s
+      start_interval: 1s
+      retries: 6
+    restart: unless-stopped
+
   # The only service that can be reached from outside.
   gateway:
     <<: *service
@@ -164,6 +186,26 @@ services:
       <<: *service-environment
       DB_PASSWORD: *password
 
+  # Does tasks in the background. The other services do not wait for it.
+  jobs:
+    <<: *service
+    depends_on:
+      liquibase:
+        condition: service_completed_successfully
+      rabbitmq:
+        condition: service_healthy
+    build:
+      context: ..
+      target: jobs
+    # Longer than it needs to put the present tasks away.
+    stop_grace_period: 20s
+    environment:
+      <<: *service-environment
+      DB_PASSWORD: *password
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USER: studio
+      RABBITMQ_PASSWORD: *password
+
   # Adds sample data, then exits. Runs only when asked: ./start.sh --seed
   seed:
     build:
@@ -195,3 +237,4 @@ services:
 volumes:
   files_data:
   postgres_data:
+  rabbitmq_data:

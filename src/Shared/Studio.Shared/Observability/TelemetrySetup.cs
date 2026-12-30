@@ -19,7 +19,9 @@ public static class TelemetrySetup
     extension(WebApplicationBuilder builder)
     {
         /// <summary>Traces, metrics and logs, only when there is somebody to send them to.</summary>
-        public void AddTelemetry(string service)
+        /// <param name="service">The name to show.</param>
+        /// <param name="libraries">What else has traces and metrics of its own.</param>
+        public void AddTelemetry(string service, params string[] libraries)
         {
             if (string.IsNullOrWhiteSpace(builder.Configuration[Endpoint]))
             {
@@ -32,14 +34,20 @@ public static class TelemetrySetup
                 .WithTracing(tracing =>
                     tracing
                         .SetSampler(new ParentBasedSampler(new WholeWork()))
-                        .AddSource(Database)
+                        .AddSource([Database, .. libraries])
                         .AddAspNetCoreInstrumentation(options =>
                             options.Filter = context => !context.Request.Path.StartsWithSegments(HealthSetup.Path)
                         )
                         .AddHttpClientInstrumentation()
                 )
                 .WithMetrics(metrics =>
-                    metrics.AddMeter(Database, "Microsoft.AspNetCore.Hosting", "System.Net.Http", "System.Runtime")
+                    metrics.AddMeter([
+                        Database,
+                        "Microsoft.AspNetCore.Hosting",
+                        "System.Net.Http",
+                        "System.Runtime",
+                        .. libraries,
+                    ])
                 )
                 .WithLogging(
                     logging => logging.AddProcessor(new DatabaseErrors.ForLogs()),
