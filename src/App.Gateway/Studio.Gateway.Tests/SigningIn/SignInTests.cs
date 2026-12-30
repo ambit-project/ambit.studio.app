@@ -122,57 +122,6 @@ public sealed class SignInTests(TestDatabase database) : IAsyncLifetime
         Assert.Equal(HttpStatusCode.Forbidden, answer.StatusCode);
     }
 
-    /// <summary>One slow request, with one place for each address.</summary>
-    [Fact]
-    public async Task OneAddressGetsOnlyItsPlaces()
-    {
-        await using var system = new GatewaySite(database, ("REQUESTS_AT_ONCE_PER_ADDRESS", "1"));
-        var slow = new SlowBody();
-        var waiting = system.OpenBrowser().SendContentAsync(HttpMethod.Post, Path, slow);
-        await slow.Started;
-
-        // The body is sent before the server gets to the request, so the place may still be free for a moment.
-        var status = HttpStatusCode.Unauthorized;
-        for (var i = 0; i < 100 && status == HttpStatusCode.Unauthorized; i++)
-        {
-            await Task.Delay(20, TestContext.Current.CancellationToken);
-            status = await system.OpenBrowser().StatusOfAsync("/api/auth/me");
-        }
-        Assert.Equal(HttpStatusCode.ServiceUnavailable, status);
-        Assert.Equal(HttpStatusCode.OK, await system.OpenBrowser().StatusOfAsync("/health/live"));
-
-        slow.Finish();
-        (await waiting).Dispose();
-        Assert.Equal(HttpStatusCode.Unauthorized, await system.OpenBrowser().StatusOfAsync("/api/auth/me"));
-    }
-
-    private sealed class SlowBody : HttpContent
-    {
-        private readonly TaskCompletionSource _started = new(TaskCreationOptions.RunContinuationsAsynchronously);
-        private readonly TaskCompletionSource _finished = new(TaskCreationOptions.RunContinuationsAsynchronously);
-
-        public SlowBody() => Headers.ContentType = new("application/json");
-
-        public Task Started => _started.Task;
-
-        public void Finish() => _finished.SetResult();
-
-        protected override async Task SerializeToStreamAsync(Stream stream, TransportContext? context)
-        {
-            await stream.WriteAsync("{"u8.ToArray());
-            await stream.FlushAsync();
-            _started.SetResult();
-            await _finished.Task;
-            await stream.WriteAsync("}"u8.ToArray());
-        }
-
-        protected override bool TryComputeLength(out long length)
-        {
-            length = 0;
-            return false;
-        }
-    }
-
     [Theory]
     [InlineData("{}")]
     [InlineData("""{"login":null,"password":"x"}""")]

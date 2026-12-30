@@ -10,7 +10,8 @@ public sealed class ServiceLog : ILoggerProvider, ILogger
     public ConcurrentQueue<string> Lines { get; } = new();
 
     public void Keep(IServiceCollection services) =>
-        services.AddLogging(logging => logging.SetMinimumLevel(LogLevel.Trace).AddProvider(this));
+        // A filter for this provider wins over the levels in the settings of the program.
+        services.AddLogging(logging => logging.AddProvider(this).AddFilter<ServiceLog>("", LogLevel.Trace));
 
     public ILogger CreateLogger(string categoryName) => this;
 
