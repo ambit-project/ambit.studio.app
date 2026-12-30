@@ -1,13 +1,3 @@
-using Studio.Shared.Database;
-using Studio.Shared.Health;
-using Studio.Shared.Observability;
+using Studio.Gateway;
 
-var builder = WebApplication.CreateBuilder(args);
-builder.WebHost.ConfigureKestrel(server => server.AddServerHeader = false);
-builder.AddTelemetry("studio-gateway");
-builder.AddDatabase("studio_gateway");
-builder.AddHealth();
-
-var app = builder.Build();
-app.MapHealth();
-app.Run();
+await GatewayApp.RunAsync(args);

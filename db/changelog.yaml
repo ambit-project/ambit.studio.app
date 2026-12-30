@@ -5,3 +5,33 @@ databaseChangeLog:
       relativeToChangelogFile: true
       endsWithFilter: .sql
       errorIfMissingOrEmpty: true
+  - includeAll:
+      path: changelog/auth/tables/
+      relativeToChangelogFile: true
+      endsWithFilter: .sql
+      errorIfMissingOrEmpty: true
+  - includeAll:
+      path: changelog/audit/tables/
+      relativeToChangelogFile: true
+      endsWithFilter: .sql
+      errorIfMissingOrEmpty: true
+  - includeAll:
+      path: changelog/auth/functions/
+      relativeToChangelogFile: true
+      endsWithFilter: .sql
+      errorIfMissingOrEmpty: true
+  - includeAll:
+      path: changelog/audit/functions/
+      relativeToChangelogFile: true
+      endsWithFilter: .sql
+      errorIfMissingOrEmpty: true
+  - includeAll:
+      path: changelog/auth/procedures/
+      relativeToChangelogFile: true
+      endsWithFilter: .sql
+      errorIfMissingOrEmpty: true
+  - includeAll:
+      path: changelog/auth/triggers/
+      relativeToChangelogFile: true
+      endsWithFilter: .sql
+      errorIfMissingOrEmpty: true

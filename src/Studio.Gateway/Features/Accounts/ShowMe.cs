@@ -1,0 +1,24 @@
+using System.ComponentModel;
+using Microsoft.AspNetCore.Http.HttpResults;
+using Studio.Shared.Sessions;
+
+namespace Studio.Gateway.Features.Accounts;
+
+internal static class ShowMe
+{
+    internal sealed record MeResponse(
+        Guid Id,
+        string Login,
+        string Name,
+        [property: Description("Until it changes, only this answer, the change of the password and signing out work")]
+            bool MustChangePassword,
+        [property: Description("What the person may do. Screens depend on these, not on roles")]
+            IReadOnlyList<string> Permissions
+    );
+
+    public static void Map(IEndpointRouteBuilder auth) =>
+        auth.MapGet("/me", Handle).WithName("me").WithSummary("Get the signed-in person");
+
+    private static Ok<MeResponse> Handle(CurrentUser user) =>
+        TypedResults.Ok(new MeResponse(user.Id, user.Login, user.Name, user.MustChangePassword, user.Permissions));
+}

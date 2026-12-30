@@ -1,0 +1,66 @@
+using Studio.Gateway.Features.Accounts;
+using Studio.Gateway.Http;
+using Studio.Gateway.Proxy;
+using Studio.Shared.Database;
+using Studio.Shared.Health;
+using Studio.Shared.Http;
+using Studio.Shared.Observability;
+
+namespace Studio.Gateway;
+
+/// <summary>The gateway in steps. How a step works is in its own setup class.</summary>
+internal static class GatewayApp
+{
+    public static async Task RunAsync(string[] args)
+    {
+        var builder = WebApplication.CreateBuilder(args);
+        AddParts(builder);
+
+        var app = builder.Build();
+        UsePipeline(app);
+        MapEndpoints(app);
+
+        // Before the first request, because until then nobody could sign in.
+        await app.CreateFirstAdministratorAsync();
+        await app.RunAsync();
+    }
+
+    private static void AddParts(WebApplicationBuilder builder)
+    {
+        builder.AddTelemetry("studio-gateway");
+        builder.AddDatabase("studio_gateway");
+        builder.AddHealth();
+        builder.AddHttp();
+        builder.AddApiDescription();
+        builder.AddTrustedProxies();
+        builder.AddRequestLimit();
+        builder.AddSameOrigin();
+        builder.AddBrowserSessions();
+        builder.AddAccounts();
+        builder.AddServiceProxy();
+    }
+
+    /// <summary>The order matters.</summary>
+    private static void UsePipeline(WebApplication app)
+    {
+        // First: everything after it sees the address of the browser, not of a proxy.
+        app.UseForwardedHeaders();
+        app.UseSecurityHeaders();
+        app.UseErrors();
+        // Before the session is checked, so a crowd or a foreign page does not even reach the database.
+        app.UseRateLimiter();
+        app.UseSameOrigin();
+        app.UseAuthentication();
+        app.UseAuthorization();
+    }
+
+    private static void MapEndpoints(WebApplication app)
+    {
+        app.MapHealth();
+        app.MapApiDescription();
+        app.MapAccounts();
+        app.MapServiceProxy();
+        app.MapUnknownApi();
+        app.MapWebPages();
+    }
+}

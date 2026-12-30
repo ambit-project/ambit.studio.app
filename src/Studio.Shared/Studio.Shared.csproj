@@ -1,7 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
-    <!-- What the gateway and both services need: the database, health checks, telemetry. It knows none of them. -->
+    <!-- What the gateway and both services need: the database, sessions, errors, health checks, telemetry. It knows none of them. -->
     <ItemGroup>
         <FrameworkReference Include="Microsoft.AspNetCore.App" />
+        <PackageReference Include="Dapper" />
         <PackageReference Include="Npgsql" />
         <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" />
         <PackageReference Include="OpenTelemetry.Extensions.Hosting" />

@@ -1,3 +1,4 @@
+using Dapper;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
@@ -20,6 +21,8 @@ public static class DatabaseSetup
         /// </summary>
         public void AddDatabase(string role)
         {
+            // password_hash fills PasswordHash.
+            DefaultTypeMap.MatchNamesWithUnderscores = true;
             builder
                 .Services.AddOptions<DatabaseOptions>()
                 .Bind(builder.Configuration)

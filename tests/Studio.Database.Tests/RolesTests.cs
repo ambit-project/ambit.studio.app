@@ -98,6 +98,46 @@ public sealed class RolesTests(TestDatabase database)
         );
     }
 
+    /// <summary>Otherwise it could be used with the rights of the caller, or pick up an object of the same name.</summary>
+    [Fact]
+    public async Task RoutinesOfServicesRunAsTheirOwnersWithAFixedPath()
+    {
+        await using var admin = await database.OpenAsync("postgres");
+
+        Assert.Empty(
+            await admin.RowsAsync(
+                $"""
+                select p.oid::regprocedure::text from pg_proc p join ({OurSchemas}) schemas on schemas.oid = p.pronamespace
+                where not coalesce(p.proconfig, '{"{}"}') @> array['search_path=pg_catalog, pg_temp']
+                   -- It reads only a setting.
+                   or (not p.prosecdef and p.proname <> 'actor_id' and exists (
+                       select from unnest(array['studio_gateway', 'studio_crm', 'studio_delivery']) service
+                       where has_function_privilege(service, p.oid, 'execute')))
+                """
+            )
+        );
+    }
+
+    [Fact]
+    public async Task ServicesOnlyAskAboutTheSessionAndPermissions()
+    {
+        await using var admin = await database.OpenAsync("postgres");
+
+        foreach (var service in (string[])["studio_crm", "studio_delivery"])
+        {
+            Assert.Equal(
+                ["actor_id", "has_permission", "session_find"],
+                await admin.RowsAsync(
+                    $"""
+                    select proname::text from pg_proc
+                    where pronamespace = 'auth_internal'::regnamespace and has_function_privilege('{service}', oid, 'execute')
+                    order by proname
+                    """
+                )
+            );
+        }
+    }
+
     /// <summary>
     /// The rights of objects that do not exist yet. In a public schema a new object is open to its service, and everywhere
     /// else it is closed until its own file opens it.

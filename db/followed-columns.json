@@ -1,0 +1,4 @@
+{
+  "auth.user_roles": ["role"],
+  "auth.users": ["is_active", "login", "must_change_password", "name"]
+}
