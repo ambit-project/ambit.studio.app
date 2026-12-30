@@ -40,6 +40,12 @@ export function addMonths(day: string, months: number) {
 	return toDay(new Date(Date.UTC(year, month - 1 + months, Math.min(date, last))));
 }
 
+/** How many days are left in its month, without this one. */
+export function daysToMonthEnd(day: string) {
+	const { year, month, date } = partsOf(day);
+	return new Date(Date.UTC(year, month, 0)).getUTCDate() - date;
+}
+
 /** The Monday of its week. */
 export function weekStart(day: string) {
 	return addDays(day, -((utc(day).getUTCDay() + 6) % 7));

@@ -1,5 +1,6 @@
 import { keepPreviousData, queryOptions, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
+	deliveryChargesList,
 	deliveryProjectServicesGet,
 	deliveryProjectServicesList,
 	deliveryRenewals,
@@ -7,6 +8,7 @@ import {
 	deliveryServiceCancel,
 	deliveryServiceFinish,
 	deliveryServiceRenew,
+	deliveryServicesRenewMonthly,
 	deliveryServiceUpdate,
 } from "#/api/generated/delivery/endpoints";
 import type {
@@ -22,6 +24,13 @@ export const servicesQuery = (projectId: string) =>
 		queryKey: [...PROJECTS, "services", projectId],
 		queryFn: ({ signal }) =>
 			deliveryProjectServicesList({ projectId, sort: "createdAt", pageSize: 200 }, { signal }),
+	});
+
+export const chargesQuery = (projectId: string) =>
+	queryOptions({
+		queryKey: [...PROJECTS, "charges", projectId],
+		queryFn: ({ signal }) =>
+			deliveryChargesList({ projectId, sort: "createdAt", desc: true, pageSize: 200 }, { signal }),
 	});
 
 /** What has to be renewed in the next days, and what is late. The first to pay for is first. */
@@ -57,6 +66,13 @@ export function useChangeService() {
 	});
 }
 
+export function useRenewMonthly() {
+	return useMutation({
+		mutationFn: () => deliveryServicesRenewMonthly({}),
+		onSettled: useRefreshProjects(),
+	});
+}
+
 const STEPS = {
 	renew: deliveryServiceRenew,
 	finish: deliveryServiceFinish,
@@ -68,7 +84,7 @@ export type ServiceStep = keyof typeof STEPS;
 /** What a step needs to know, on the page of a project and on the list of renewals. */
 export type SteppedService = Pick<
 	DeliveryRenewalsRow,
-	"id" | "name" | "renewsOn" | "billing" | "rowVersion"
+	"id" | "name" | "renewsOn" | "billing" | "netPrice" | "currencyCode" | "rowVersion"
 >;
 
 /** Refreshes also after a refusal: it often means that the page is out of date. */

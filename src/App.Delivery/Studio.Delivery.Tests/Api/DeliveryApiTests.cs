@@ -21,7 +21,7 @@ public sealed class DeliveryApiTests(TestDatabase database) : IAsyncLifetime
 
     [Fact]
     public Task EverythingThatCanBeReadAnswers() =>
-        _tomek.AssertEverythingAnswersAsync(10, ("clients-search", "?text=a"));
+        _tomek.AssertEverythingAnswersAsync(11, ("clients-search", "?text=a"));
 
     [Fact]
     public async Task FromAClientToARenewedDomain()

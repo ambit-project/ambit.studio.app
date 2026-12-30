@@ -2,6 +2,7 @@ using System.Globalization;
 
 namespace Studio.Delivery.Tests.Services;
 
+[Collection("renewals")]
 public sealed class RenewalsTests(TestDatabase database) : IAsyncLifetime
 {
     private ProjectPerson _tomek = null!;

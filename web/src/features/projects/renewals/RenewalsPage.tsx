@@ -5,6 +5,7 @@ import { Panel } from "#/components/layout/Panel";
 import { ViewSwitch } from "#/components/lists/ViewSwitch";
 import { RenewalCards, RenewalTable } from "#/features/projects/renewals/RenewalList";
 import { DAYS, type Days } from "#/features/projects/renewals/renewalFilters";
+import { useMonthlyRenewal } from "#/features/projects/renewals/useMonthlyRenewal";
 import { useRenewButton } from "#/features/projects/renewals/useRenewButton";
 import { renewalsQuery } from "#/features/projects/services/serviceQueries";
 
@@ -15,12 +16,18 @@ const VIEWS = DAYS.map((days) => ({ name: days === 365 ? "A year" : `${days} day
 export function RenewalsPage({ days, onDays }: Props) {
 	const renewals = useQuery(renewalsQuery(days));
 	const { button, message, windows } = useRenewButton();
+	const monthly = useMonthlyRenewal();
 	return (
 		<Page
 			title="Renewals"
-			actions={<ViewSwitch label="How far ahead" views={VIEWS} value={days} onChange={onDays} />}
+			actions={
+				<div className="flex flex-wrap items-center gap-2">
+					{monthly.button}
+					<ViewSwitch label="How far ahead" views={VIEWS} value={days} onChange={onDays} />
+				</div>
+			}
 		>
-			{message}
+			{monthly.message ?? message}
 			<DataState
 				query={renewals}
 				isEmpty={(items) => items.length === 0}
@@ -34,6 +41,7 @@ export function RenewalsPage({ days, onDays }: Props) {
 				)}
 			</DataState>
 			{windows}
+			{monthly.window}
 		</Page>
 	);
 }

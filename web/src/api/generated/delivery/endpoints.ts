@@ -5,6 +5,9 @@
  * OpenAPI spec version: 1
  */
 import type {
+  DeliveryChargesListParams,
+  DeliveryChargesPage,
+  DeliveryChargesRow,
   DeliveryClientsCountParams,
   DeliveryClientsCountResult,
   DeliveryClientsListParams,
@@ -45,7 +48,9 @@ import type {
   DeliveryServiceRenewRequest,
   DeliveryServiceRenewResult,
   DeliveryServiceUpdateRequest,
-  DeliveryServiceUpdateResult
+  DeliveryServiceUpdateResult,
+  DeliveryServicesRenewMonthlyRequest,
+  DeliveryServicesRenewMonthlyResult
 } from './models';
 
 import { request } from '../../client.ts';
@@ -75,6 +80,61 @@ const jsonRequestOptions = <Method extends string>(method: Method, body: unknown
   headers: getHeaders({ 'Content-Type': 'application/json' }, headers),
   body: JSON.stringify(body),
 });
+
+export const getDeliveryChargesListUrl = (params?: DeliveryChargesListParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/delivery/charges?${stringifiedParams}` : `/api/delivery/charges`
+}
+
+/**
+ * @summary View delivery_app.charges
+ */
+export const deliveryChargesList = async (params?: DeliveryChargesListParams, options?: Parameters<typeof request>[1]): Promise<DeliveryChargesPage> => {
+
+  return request<DeliveryChargesPage>(getDeliveryChargesListUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getDeliveryChargesGetUrl = (id: string,) => {
+
+
+
+
+  return `/api/delivery/charges/${id}`
+}
+
+/**
+ * @summary View delivery_app.charges
+ */
+export const deliveryChargesGet = async (id: string, options?: Parameters<typeof request>[1]): Promise<DeliveryChargesRow> => {
+
+  return request<DeliveryChargesRow>(getDeliveryChargesGetUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
 
 export const getDeliveryClientsListUrl = (params?: DeliveryClientsListParams,) => {
   const normalizedParams = new URLSearchParams();
@@ -677,6 +737,28 @@ export const deliveryServiceUpdate = async (deliveryServiceUpdateRequest: Delive
   {
     ...options,
     ...jsonRequestOptions('POST', deliveryServiceUpdateRequest, options?.headers)
+  }
+);}
+
+
+
+export const getDeliveryServicesRenewMonthlyUrl = () => {
+
+
+
+
+  return `/api/delivery/services-renew-monthly`
+}
+
+/**
+ * @summary Procedure delivery_app.services_renew_monthly
+ */
+export const deliveryServicesRenewMonthly = async (deliveryServicesRenewMonthlyRequest: DeliveryServicesRenewMonthlyRequest, options?: Parameters<typeof request>[1]): Promise<DeliveryServicesRenewMonthlyResult> => {
+
+  return request<DeliveryServicesRenewMonthlyResult>(getDeliveryServicesRenewMonthlyUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', deliveryServicesRenewMonthlyRequest, options?.headers)
   }
 );}
 

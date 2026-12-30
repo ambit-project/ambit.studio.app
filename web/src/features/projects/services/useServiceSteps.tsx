@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { money } from "#/components/data/money";
 import { ConfirmDialog } from "#/components/forms/ConfirmDialog";
 import { ErrorAlert } from "#/components/messages/ErrorAlert";
 import { SuccessAlert } from "#/components/messages/SuccessAlert";
@@ -59,19 +60,26 @@ function resultOf(step: ServiceStep, { name, renewsOn, billing }: SteppedService
 	}
 }
 
-function questionOf(step: ServiceStep, { name, renewsOn, billing }: SteppedService) {
+/** What is free is not charged. */
+const chargeOf = ({ netPrice, currencyCode }: SteppedService) =>
+	netPrice ? ` The client will be charged ${money(netPrice, currencyCode ?? "")}.` : "";
+
+function questionOf(step: ServiceStep, service: SteppedService) {
+	const { name, renewsOn, billing } = service;
 	switch (step) {
 		case "renew":
 			return {
 				title: `Renew ${name}?`,
 				confirm: "Renew",
-				text: renewsOn && `It will be paid for until ${dayText(renewedUntil(renewsOn, billing))}.`,
+				text:
+					renewsOn &&
+					`It will be paid for until ${dayText(renewedUntil(renewsOn, billing))}.${chargeOf(service)}`,
 			};
 		case "finish":
 			return {
 				title: `Is ${name} finished?`,
 				confirm: "Finish",
-				text: "A finished service cannot be changed any more.",
+				text: `A finished service cannot be changed any more.${chargeOf(service)}`,
 			};
 		case "cancel":
 			return {

@@ -108,6 +108,19 @@ internal sealed class ProjectsSeed(DateTime now) : ISeedStep
                 [project.Created, times[^1]]
             );
         }
+        // A period is charged when the service is added, and work when it is finished. That was just before the project ended.
+        await database.ExecuteAsync(
+            """
+            update delivery.charges c set created_at = case when c.period is null then @last else @first end
+            from delivery.project_services s where s.id = c.service_id and s.project_id = @id
+            """,
+            new
+            {
+                id,
+                first = times[0],
+                last = times[^1],
+            }
+        );
     }
 
     private async Task AddServiceAsync(

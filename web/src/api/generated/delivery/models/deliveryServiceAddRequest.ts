@@ -22,4 +22,6 @@ export interface DeliveryServiceAddRequest {
   domainName?: string | null;
   /** @nullable */
   renewsOn?: string | null;
+  /** @nullable */
+  chargeFirstPeriod?: boolean | null;
 }

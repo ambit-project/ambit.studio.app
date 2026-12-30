@@ -18,7 +18,9 @@ import {
 	isDomain,
 	isRenewable,
 	KINDS,
+	type NewServiceValues,
 	type ServiceValues,
+	toNewServiceRequest,
 	toServiceRequest,
 } from "#/features/projects/services/services";
 
@@ -45,7 +47,21 @@ const FIELDS: FormField<keyof ServiceValues>[] = [
 	},
 ];
 
-const EMPTY: ServiceValues = {
+/** Only of a new service: later each renewal charges the next one. */
+const NEW_FIELDS: FormField<keyof NewServiceValues>[] = [
+	...FIELDS,
+	{
+		name: "chargeFirstPeriod",
+		label: "Time until then",
+		when: isRenewable,
+		options: [
+			{ value: "yes", name: "Charge the client now" },
+			{ value: "no", name: "Already paid for" },
+		],
+	},
+];
+
+const EMPTY: NewServiceValues = {
 	name: "",
 	kind: "software",
 	domainName: "",
@@ -53,6 +69,7 @@ const EMPTY: ServiceValues = {
 	currencyCode: "PLN",
 	billing: "one_time",
 	renewsOn: "",
+	chargeFirstPeriod: "yes",
 };
 
 export function NewServiceDialog({ projectId }: { projectId: string }) {
@@ -71,12 +88,12 @@ export function NewServiceDialog({ projectId }: { projectId: string }) {
 		>
 			{(close) => (
 				<DialogForm
-					fields={FIELDS}
+					fields={NEW_FIELDS}
 					values={EMPTY}
 					submit="Add service"
 					error={add.error}
 					onSave={async (values) => {
-						await add.mutateAsync({ ...toServiceRequest(values), projectId });
+						await add.mutateAsync({ ...toNewServiceRequest(values), projectId });
 						close();
 					}}
 				/>

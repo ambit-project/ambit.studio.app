@@ -93,7 +93,16 @@ internal sealed class ProjectPerson(Person person, NpgsqlConnection connection) 
             ("row_version", await VersionAsync("project_services", service))
         );
 
-    private async Task<Guid> AddServiceAsync(Guid project, params (string Name, object? Value)[] arguments) =>
+    /// <summary>What the client of the project has to pay for, the oldest first.</summary>
+    public Task<List<string>> ChargesAsync(Guid project) =>
+        Delivery.RowsAsync(
+            $"""
+            select concat_ws(' ', name, trim_scale(net_price), currency_code, period_from, period_to)
+            from delivery_app.charges where project_id = '{project}' order by id
+            """
+        );
+
+    public async Task<Guid> AddServiceAsync(Guid project, params (string Name, object? Value)[] arguments) =>
         (Guid)
             (
                 await Delivery.CallAsync(

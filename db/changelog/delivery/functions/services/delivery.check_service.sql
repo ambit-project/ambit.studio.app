@@ -35,11 +35,11 @@ begin
         if p_billing = 'one_time' then
             raise exception 'A domain is paid for each month or year.' using errcode = 'U1053', column = 'billing';
         end if;
-        if p_renews_on is null then
-            raise exception 'Enter until when the domain is paid for.' using errcode = 'U1051', column = 'renews_on';
-        end if;
     elsif p_domain_name is not null then
         raise exception 'Only a domain has a name of a domain.' using errcode = 'U1054', column = 'domain_name';
+    end if;
+    if p_billing <> 'one_time' and p_renews_on is null then
+        raise exception 'Enter until when it is paid for.' using errcode = 'U1051', column = 'renews_on';
     end if;
     if p_billing = 'one_time' and p_renews_on is not null then
         raise exception 'What is paid for once is not renewed.' using errcode = 'U1052', column = 'renews_on';

@@ -99,6 +99,15 @@ public sealed class SeedTests(SeededDatabase database)
         """
     )]
     [InlineData(
+        "finished work and each paid period are charged, and nothing else",
+        """
+        select s.id::text from delivery.project_services s
+        full join delivery.charges c on c.service_id = s.id
+        where (c.id is not null) <> (case when s.billing = 'one_time' then s.status = 'finished' else true end)
+           or c.created_at > '2026-12-15 11:00+00'
+        """
+    )]
+    [InlineData(
         "codes of projects go with the time",
         """
         select p.code from (select code, created_at, lag(created_at) over (order by code) as previous from delivery.projects) p

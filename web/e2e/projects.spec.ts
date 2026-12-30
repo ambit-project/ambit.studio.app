@@ -86,8 +86,12 @@ test("a won lead becomes a client, a project with a domain, and a renewal", asyn
 	await act(page, "Address of the shop", "Renew");
 	const question = page.getByRole("alertdialog");
 	await expect(question).toContainText("28 Feb 2029");
+	await expect(question).toContainText("charged 120 PLN");
 	await question.getByRole("button", { name: "Renew" }).click();
 	await expect(services.getByRole("table")).toContainText("28 Feb 2029");
+	const charges = page.getByRole("list", { name: "Charges" }).getByRole("listitem");
+	await expect(charges).toHaveCount(2);
+	await expect(charges.first()).toContainText("29 Feb 2028 – 28 Feb 2029");
 
 	await page
 		.getByRole("navigation", { name: "Path" })
@@ -125,6 +129,7 @@ test("a project is done only after its work is finished", async ({ browser }) =>
 	await act(page, "Coding", "Finish");
 	await question.getByRole("button", { name: "Finish" }).click();
 	await expect(page.getByRole("button", { name: "Actions for Coding" })).toHaveCount(0);
+	await expect(page.getByRole("list", { name: "Charges" })).toContainText("9,000 PLN");
 	await done.click();
 	await question.getByRole("button", { name: "Done" }).click();
 	await expect(
@@ -208,6 +213,35 @@ test("the home page of delivery leads to what waits, and a renewal takes it off 
 	await expect(page.getByRole("link", { name: project })).toBeVisible();
 	await page.getByRole("button", { name: `Projects of all clients, not only ${client}` }).click();
 	await expect(page).not.toHaveURL(/client=/);
+});
+
+test("all monthly services of this month are renewed at once", async ({ browser }) => {
+	test.setTimeout(60_000);
+	const client = await winClient(browser);
+	const page = await openAs(browser, DELIVERY, "/projects");
+	await addProject(page, client);
+	await page.getByRole("button", { name: "New service" }).click();
+	const form = page.getByRole("dialog", { name: "New service" });
+	await form.getByLabel("Name").fill("Backup");
+	await form.getByLabel("Net price").fill("70");
+	await form.getByLabel("Billing").selectOption("Monthly");
+	await form.getByRole("button", { name: "Add service" }).click();
+	await expect(form).toContainText("Enter until when it is paid for.");
+	const today = new Date().toLocaleDateString("pl-PL");
+	await form.getByLabel("Paid until", { exact: true }).fill(today);
+	await form.getByLabel("Time until then").selectOption("Already paid for");
+	await form.getByRole("button", { name: "Add service" }).click();
+	await expect(form).toHaveCount(0);
+	await expect(page.getByText("Nothing is charged yet.")).toBeVisible();
+	const project = page.url();
+
+	await page.getByRole("link", { name: "Renewals" }).click();
+	await page.getByRole("button", { name: /^Renew monthly/ }).click();
+	await page.getByRole("alertdialog").getByRole("button", { name: "Renew all" }).click();
+	await expect(page.getByText(/^Renewed: \d+ monthly services?\.$/)).toBeVisible();
+	await page.goto(project);
+	await expect(page.getByRole("list", { name: "Charges" }).getByRole("listitem")).toHaveCount(1);
+	await expect(page.getByRole("list", { name: "Charges" })).toContainText("70 PLN");
 });
 
 for (const [device, viewport] of DEVICES) {

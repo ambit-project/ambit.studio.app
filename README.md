@@ -82,6 +82,13 @@ Winning the first lead of a company makes it a client. The same transaction writ
 there every 2 seconds, and takes the change and saves its own copy in one transaction, so nothing is lost or done twice, and no queue is
 needed. The way in is one function in `crm_feed`. When a change waits for longer than a minute, `/health/ready` of delivery says `Degraded`.
 
+## What a client has to pay for
+
+Finishing work and renewing a service write a row to `delivery.charges` in the same transaction. The same time of a service cannot be
+charged twice: the table has an [exclusion constraint](db/changelog/delivery/tables/20261230-02-create-charges.sql) on the range of days.
+All monthly services of a month are renewed and charged by
+[one statement](db/changelog/delivery/procedures/services/delivery_app.services_renew_monthly.sql). Invoices will be made from these charges.
+
 ## Who may do what in the database
 
 - Tables belong to roles that cannot sign in: `auth_owner`, `crm_owner`, `delivery_owner`, `audit_owner`.

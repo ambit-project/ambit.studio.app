@@ -1,7 +1,7 @@
 --liquibase formatted sql
 
 --changeset studio:procedure-delivery-app-service-update runOnChange:true splitStatements:false stripComments:false
---comment: All fields together, as on the form. In a closed project a service can still change, but not into new work.
+--comment: All fields together, as on the form. Moving the day of renewal by hand charges nothing: it is for mistakes. In a closed project a service can still change, but not into new work.
 set local role delivery_owner;
 
 create or replace procedure delivery_app.service_update(

@@ -15,6 +15,7 @@ import { ChangeProjectDialog } from "#/features/projects/forms/ProjectDialogs";
 import { ProjectHistory } from "#/features/projects/history/ProjectHistory";
 import { ProjectMark } from "#/features/projects/ProjectMark";
 import { projectQuery } from "#/features/projects/projectQueries";
+import { ProjectCharges } from "#/features/projects/services/ProjectCharges";
 import { ProjectServices } from "#/features/projects/services/ProjectServices";
 import { isClosed } from "#/features/projects/statuses";
 import { ProjectActions } from "#/features/projects/steps/ProjectActions";
@@ -56,6 +57,7 @@ export function ProjectPage({ id }: { id: string }) {
 						<Details project={loaded} />
 						<div className="grid min-w-0 gap-4">
 							<ProjectServices project={loaded} />
+							<ProjectCharges projectId={loaded.id} />
 							<ProjectStatuses projectId={loaded.id} />
 						</div>
 					</div>

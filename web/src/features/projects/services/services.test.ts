@@ -1,5 +1,9 @@
 import { expect, test } from "vitest";
-import { renewedUntil, toServiceRequest } from "#/features/projects/services/services";
+import {
+	renewedUntil,
+	toNewServiceRequest,
+	toServiceRequest,
+} from "#/features/projects/services/services";
 
 const TYPED = {
 	kind: "domain",
@@ -21,6 +25,11 @@ test("what a field held before it disappeared is not sent", () => {
 		renewsOn: null,
 	});
 	expect(toServiceRequest({ ...TYPED, renewsOn: "" }).renewsOn).toBeNull();
+});
+
+test("the first period is charged unless it was paid for elsewhere", () => {
+	expect(toNewServiceRequest({ ...TYPED, chargeFirstPeriod: "yes" }).chargeFirstPeriod).toBe(true);
+	expect(toNewServiceRequest({ ...TYPED, chargeFirstPeriod: "no" }).chargeFirstPeriod).toBe(false);
 });
 
 test.each([

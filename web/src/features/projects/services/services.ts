@@ -37,6 +37,8 @@ export type ServiceValues = Record<
 	string
 >;
 
+export type NewServiceValues = ServiceValues & Record<"chargeFirstPeriod", string>;
+
 export const isDomain = ({ kind }: Pick<ServiceValues, "kind">) => kind === "domain";
 export const isRenewable = ({ billing }: Pick<ServiceValues, "billing">) => billing !== "one_time";
 
@@ -46,4 +48,9 @@ export const toServiceRequest = (values: ServiceValues) => ({
 	netPrice: toAmount(values.netPrice),
 	domainName: (isDomain(values) && values.domainName) || null,
 	renewsOn: (isRenewable(values) && values.renewsOn) || null,
+});
+
+export const toNewServiceRequest = ({ chargeFirstPeriod, ...values }: NewServiceValues) => ({
+	...toServiceRequest(values),
+	chargeFirstPeriod: chargeFirstPeriod === "yes",
 });

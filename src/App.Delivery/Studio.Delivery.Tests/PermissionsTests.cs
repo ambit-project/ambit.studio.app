@@ -20,7 +20,7 @@ public sealed class PermissionsTests(TestDatabase database)
             """
         );
 
-        Assert.Equal(8, procedures.Count);
+        Assert.Equal(9, procedures.Count);
         foreach (var procedure in procedures)
         {
             await person.Delivery.AssertRefusedAsync("U1300", procedure);

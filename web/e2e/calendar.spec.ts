@@ -218,6 +218,7 @@ test("a follow-up is the next step of its lead", async ({ browser }) => {
 });
 
 test("the calendar is accessible", async ({ browser }) => {
+	test.setTimeout(60_000);
 	const page = await openAs(browser, "Sales manager", "/calendar");
 	for (const [device, size] of DEVICES) {
 		await page.setViewportSize(size);

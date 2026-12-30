@@ -4,6 +4,8 @@ import { signIn } from "./people";
 
 for (const [device, size] of DEVICES) {
 	test(`every page is accessible on a ${device}`, async ({ page }) => {
+		// The list of accounts is long after many runs, and all of it is checked.
+		test.setTimeout(60_000);
 		await page.setViewportSize(size);
 		await page.goto("/sign-in");
 		await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();

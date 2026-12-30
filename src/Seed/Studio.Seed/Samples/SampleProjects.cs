@@ -33,7 +33,7 @@ internal static class SampleProjects
         ("Online shop", [Software("Shop", 48_000), Software("Payments and delivery", 12_500), Domain(-5)]),
         ("Warehouse application", [Software("Application", 96_000), It("Training of the team", 4_800, "one_time")]),
         ("Moving to the cloud", [It("Moving the servers", 21_000, "one_time"), Cloud("Virtual machines", 1_450, 12)]),
-        ("Care of computers", [It("Help desk", 2_300, "monthly"), Cloud("Backup", 320, 6)]),
+        ("Care of computers", [It("Help desk", 2_300, "monthly", 3), Cloud("Backup", 320, 6)]),
         ("Company mail", [It("Setting up accounts", 1_900, "one_time"), Domain(45), Cloud("Mailboxes", 260, 19)]),
     ];
 
@@ -74,8 +74,8 @@ internal static class SampleProjects
 
     private static SampleService Software(string name, decimal price) => new("software", name, price, "one_time");
 
-    private static SampleService It(string name, decimal price, string billing) =>
-        new("it_service", name, price, billing);
+    private static SampleService It(string name, decimal price, string billing, int? renewsIn = null) =>
+        new("it_service", name, price, billing, renewsIn);
 
     private static SampleService Cloud(string name, decimal price, int renewsIn) =>
         new("cloud", name, price, "monthly", renewsIn);
