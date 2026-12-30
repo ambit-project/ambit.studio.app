@@ -1,7 +1,8 @@
 --liquibase formatted sql
 
 --changeset studio:function-crm-app-dashboard runOnChange:true splitStatements:false stripComments:false
---comment: What waits for the person who asks: always one row. A day is a day in Poland.
+--comment: What waits for the person who asks: always one row. Tasks are their own, and leads are those they may see, so a
+--comment: manager watches over all of them. Overdue is what should have started, as in the calendar. The day ends in Poland.
 set local role crm_owner;
 
 create or replace function crm_app.dashboard()
@@ -11,21 +12,19 @@ create or replace function crm_app.dashboard()
     security definer
     set search_path = pg_catalog, pg_temp
 as $$
-    with today as (
-        select date_trunc('day', now() at time zone 'Europe/Warsaw') as day
-    ), mine as (
-        select count(*) filter (where a.starts_at < t.day at time zone 'Europe/Warsaw') as overdue_count,
-               count(*) filter (where a.starts_at >= t.day at time zone 'Europe/Warsaw') as today_count
-        from today as t
-        join crm.activities as a on a.starts_at < (t.day + interval '1 day') at time zone 'Europe/Warsaw'
-        where a.done_at is null and a.assignee_id = auth_internal.actor_id()
+    with mine as (
+        select count(*) filter (where a.starts_at < now()) as overdue_count,
+               count(*) filter (where a.starts_at >= now()) as today_count
+        from crm.activities as a
+        where a.starts_at < (date_trunc('day', now() at time zone 'Europe/Warsaw') + interval '1 day') at time zone 'Europe/Warsaw'
+          and a.done_at is null and a.assignee_id = auth_internal.actor_id()
     ), leads as (
         select count(*) as open_leads_count,
                count(*) filter (where not exists (
                    select 1 from crm.activities as a where a.lead_id = l.id and a.done_at is null
                )) as leads_without_next_step_count
         from crm.leads as l
-        where l.closed_at is null and l.owner_id = auth_internal.actor_id()
+        where l.closed_at is null
     )
     select m.overdue_count, m.today_count, l.open_leads_count, l.leads_without_next_step_count
     from mine as m

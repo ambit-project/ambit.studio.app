@@ -68,6 +68,26 @@ export const overdueQuery = (person: string | undefined) =>
 		placeholderData: keepPreviousData,
 	});
 
+/** What a person should do before the end of this day, with what is overdue. */
+export const dueQuery = (person: string) =>
+	queryOptions({
+		queryKey: [...ACTIVITIES, "due", person],
+		queryFn: ({ signal }) => {
+			const midnight = new Date();
+			midnight.setHours(24, 0, 0, 0);
+			return crmActivitiesList(
+				{
+					isOpen: true,
+					startsAtTo: midnight.toISOString(),
+					assigneeId: person,
+					sort: "startsAt",
+					pageSize: 8,
+				},
+				{ signal },
+			);
+		},
+	});
+
 export type About = { leadId: string } | { companyId: string };
 
 export const activitiesAboutQuery = (about: About) =>

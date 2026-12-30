@@ -3,12 +3,14 @@ import {
 	crmCompaniesCount,
 	crmCompaniesGet,
 	crmCompaniesList,
+	crmCompanyChangesList,
 	crmCompanyCreate,
 	crmCompanyUpdate,
 } from "#/api/generated/crm/endpoints";
 import type { CrmCompanyCreateRequest, CrmCompanyUpdateRequest } from "#/api/generated/crm/models";
 import { newId } from "#/api/newId";
 import { COMPANIES, LEADS } from "#/api/queryKeys";
+import { historyOptions } from "#/components/history/historyOptions";
 import { PAGE_SIZE } from "#/components/lists/Paging";
 import type { TotalQuery } from "#/components/lists/useTotal";
 import type { CompanyFilters } from "#/features/companies/companyFilters";
@@ -38,6 +40,12 @@ export const companyQuery = (id: string) =>
 		queryKey: [...COMPANIES, "one", id],
 		queryFn: ({ signal }) => crmCompaniesGet(id, { signal }),
 	});
+
+/** The newest first. */
+export const companyChangesQuery = (companyId: string) =>
+	historyOptions([...COMPANIES, companyId], (paging, signal) =>
+		crmCompanyChangesList({ companyId, ...paging }, { signal }),
+	);
 
 /** The newest version, also when an older one is in memory. */
 export function useReadCompany(id: string) {

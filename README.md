@@ -3,8 +3,8 @@
 A small CRM and project delivery system that shows one way of building: **the rules live in PostgreSQL**, in views and procedures, and
 the API is made from the catalog of the database.
 
-> **Status:** early. Accounts, companies, leads, the calendar and the sales report work. The history of changes
-> and the home page come next. Then projects.
+> **Status:** early. Accounts and the whole CRM work: companies, leads, the calendar, the sales report and the
+> history of changes. Projects come next.
 
 ## Run it
 

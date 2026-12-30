@@ -1,8 +1,15 @@
-import { keepPreviousData, queryOptions, useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+	infiniteQueryOptions,
+	keepPreviousData,
+	queryOptions,
+	useMutation,
+	useQueryClient,
+} from "@tanstack/react-query";
 import {
 	crmCompaniesSearch,
 	crmLeadAssign,
 	crmLeadChangeStage,
+	crmLeadChangesList,
 	crmLeadCreate,
 	crmLeadLose,
 	crmLeadReopen,
@@ -10,6 +17,7 @@ import {
 	crmLeadsCount,
 	crmLeadsGet,
 	crmLeadsList,
+	crmLeadsWithoutNextStepList,
 	crmLeadUpdate,
 	crmLeadWin,
 } from "#/api/generated/crm/endpoints";
@@ -22,6 +30,7 @@ import type {
 import { newId } from "#/api/newId";
 import { ACTIVITIES, COMPANIES, LEADS } from "#/api/queryKeys";
 import { monthRange } from "#/components/data/months";
+import { historyOptions } from "#/components/history/historyOptions";
 import { PAGE_SIZE } from "#/components/lists/Paging";
 import type { TotalQuery } from "#/components/lists/useTotal";
 import { type LeadFilters, orderOf } from "#/features/leads/leadFilters";
@@ -83,6 +92,21 @@ export const stageHistoryQuery = (leadId: string) =>
 		queryFn: ({ signal }) =>
 			crmLeadStageHistoryList({ leadId, sort: "id", desc: true, pageSize: 200 }, { signal }),
 	});
+
+/** The newest first. */
+export const leadChangesQuery = (leadId: string) =>
+	historyOptions([...LEADS, leadId], (paging, signal) =>
+		crmLeadChangesList({ leadId, ...paging }, { signal }),
+	);
+
+/** Open leads that nobody plans to do anything about. Those that wait the longest are first. */
+export const waitingLeadsQuery = infiniteQueryOptions({
+	queryKey: [...LEADS, "waiting"],
+	queryFn: ({ pageParam, signal }) =>
+		crmLeadsWithoutNextStepList({ sort: "createdAt", pageSize: 8, page: pageParam }, { signal }),
+	initialPageParam: 1,
+	getNextPageParam: ({ hasMore }, _, page) => (hasMore ? page + 1 : undefined),
+});
 
 export type FoundCompany = { id: string; name: string; taxId: string | null };
 

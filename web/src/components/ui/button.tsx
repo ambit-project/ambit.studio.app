@@ -2,7 +2,7 @@ import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "cn";
 
-const buttonVariants = cva(
+const variants = cva(
 	"group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent text-sm font-semibold whitespace-nowrap transition-colors select-none disabled:pointer-events-none disabled:border-border disabled:bg-muted disabled:text-muted-foreground data-disabled:not-aria-busy:pointer-events-none data-disabled:not-aria-busy:border-border data-disabled:not-aria-busy:bg-muted data-disabled:not-aria-busy:text-muted-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
 	{
 		variants: {
@@ -36,16 +36,21 @@ const buttonVariants = cva(
 	},
 );
 
+type Variants = VariantProps<typeof variants>;
+
+/** For links that look like buttons. Of two classes for the same thing the later one wins. */
+const buttonVariants = (props: Parameters<typeof variants>[0]) => cn(variants(props));
+
 function Button({
 	className,
 	variant = "default",
 	size = "default",
 	...props
-}: ButtonPrimitive.Props & VariantProps<typeof buttonVariants>) {
+}: ButtonPrimitive.Props & Variants) {
 	return (
 		<ButtonPrimitive
 			data-slot="button"
-			className={cn(buttonVariants({ variant, size, className }))}
+			className={cn(variants({ variant, size, className }))}
 			{...props}
 		/>
 	);

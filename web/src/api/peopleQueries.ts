@@ -13,3 +13,13 @@ export const salesPeopleQuery = queryOptions({
 	},
 	staleTime: 5 * 60_000,
 });
+
+/** Names of everybody by their id, also of people who no longer work here. */
+export const namesQuery = queryOptions({
+	queryKey: ["people", "names"],
+	queryFn: async ({ signal }) => {
+		const { items } = await crmPeopleList({ sort: "name", pageSize: 200 }, { signal });
+		return new Map(items.map(({ id, name }) => [id ?? "", name ?? ""]));
+	},
+	staleTime: 5 * 60_000,
+});

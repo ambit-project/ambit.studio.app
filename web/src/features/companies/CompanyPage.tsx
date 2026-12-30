@@ -14,6 +14,7 @@ import { useCan } from "#/features/auth/authQueries";
 import { ClientMark } from "#/features/companies/ClientMark";
 import { ChangeCompanyDialog } from "#/features/companies/CompanyDialogs";
 import { companyQuery } from "#/features/companies/companyQueries";
+import { CompanyHistory } from "#/features/companies/history/CompanyHistory";
 
 type Props = {
 	id: string;
@@ -32,7 +33,14 @@ export function CompanyPage({ id, children }: Props) {
 		<Page
 			title={company.data?.name ?? "Company"}
 			beside={company.data && <ClientMark since={company.data.clientSince} />}
-			actions={canManage && company.data && <ChangeCompanyDialog company={company.data} />}
+			actions={
+				company.data && (
+					<div className="flex flex-wrap gap-2">
+						<CompanyHistory company={company.data} />
+						{canManage && <ChangeCompanyDialog company={company.data} />}
+					</div>
+				)
+			}
 			card
 		>
 			<DataState query={company}>

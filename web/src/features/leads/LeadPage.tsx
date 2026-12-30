@@ -13,6 +13,7 @@ import { Section } from "#/components/layout/Section";
 import { Button, buttonVariants } from "#/components/ui/button";
 import { useCan } from "#/features/auth/authQueries";
 import { AssignLeadDialog, ChangeLeadDialog } from "#/features/leads/forms/LeadDialogs";
+import { LeadHistory } from "#/features/leads/history/LeadHistory";
 import { leadQuery, type Step } from "#/features/leads/leadQueries";
 import { NextStep } from "#/features/leads/NextStep";
 import { StageMark } from "#/features/leads/StageMark";
@@ -39,7 +40,14 @@ export function LeadPage({ id, children }: Props) {
 		<Page
 			title={data?.title ?? "Lead"}
 			beside={data && <StageMark stage={data.stage} />}
-			actions={data && take && <Actions lead={data} onStep={take} />}
+			actions={
+				data && (
+					<div className="flex flex-wrap gap-2">
+						<LeadHistory lead={data} />
+						{take && <Actions lead={data} onStep={take} />}
+					</div>
+				)
+			}
 			card
 		>
 			{steps.message}
@@ -62,7 +70,7 @@ export function LeadPage({ id, children }: Props) {
 function Actions({ lead, onStep }: { lead: CrmLeadsRow; onStep: (step: Step) => void }) {
 	const canGive = useCan("leads.all");
 	return (
-		<div className="flex flex-wrap gap-2">
+		<>
 			{lead.closedAt ? (
 				<Button variant="outline" onClick={() => onStep("reopen")}>
 					<RotateCcw aria-hidden />
@@ -82,7 +90,7 @@ function Actions({ lead, onStep }: { lead: CrmLeadsRow; onStep: (step: Step) => 
 					</Button>
 				</>
 			)}
-		</div>
+		</>
 	);
 }
 

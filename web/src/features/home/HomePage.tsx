@@ -1,18 +1,29 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, type LucideIcon } from "lucide-react";
+import type { ReactNode } from "react";
 import { Page } from "#/components/layout/Page";
 import { Panel } from "#/components/layout/Panel";
-import { useMe } from "#/features/auth/authQueries";
-import { useMenu } from "#/features/shell/useMenu";
+import { useCan, useMe } from "#/features/auth/authQueries";
+import { Numbers } from "#/features/home/Numbers";
 
-export function HomePage() {
+type Props = {
+	/** Where the person may go. */
+	pages: { to: string; title: string; icon: LucideIcon }[];
+	/** What waits for somebody who works in sales. */
+	children: ReactNode;
+};
+
+export function HomePage({ pages, children }: Props) {
 	const { name } = useMe();
-	const pages = useMenu()
-		.flatMap((group) => group.pages)
-		.filter(({ to }) => to !== "/");
+	const sells = useCan("leads.manage");
 	return (
 		<Page title={`Hello, ${name}`} card>
-			{pages.length === 0 ? (
+			{sells ? (
+				<>
+					<Numbers />
+					{children}
+				</>
+			) : pages.length === 0 ? (
 				<Panel>
 					<p>There is no page for your role yet.</p>
 				</Panel>
