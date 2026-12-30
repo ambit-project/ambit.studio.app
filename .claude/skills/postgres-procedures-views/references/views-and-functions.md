@@ -17,7 +17,7 @@ Pattern: [`crm_app.leads`](https://github.com/ambit-project/ambit.studio.app/blo
 - `id` first. `xmin::text::bigint as row_version` last, when a procedure will ask for the version. A later column goes after it.
 - `left join` to people and other things that may be missing. An inner join would hide the row.
 - Leave a `varchar(n)` as it is. After `::text` it has no length, and the list loses its filter and its sorting.
-- No `order by` and no `limit`. The request says it.
+- No `order by` and no `limit`. The request says it: one column, up or down, and then `id`. A different order needs a column of its own.
 
 Filters are made from the types of the columns:
 

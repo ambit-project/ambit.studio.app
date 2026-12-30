@@ -42,6 +42,9 @@ one that is closed: [`crm.open_lead_lock`](https://github.com/ambit-project/ambi
 - Two tables: always the same one first. In delivery it is the project, then the service:
   [`active_service_lock`](https://github.com/ambit-project/ambit.studio.app/blob/main/db/changelog/delivery/functions/services/delivery.active_service_lock.sql).
 - Many rows: `order by` before `for update`.
+- No version when the result does not depend on what the person saw, as in
+  [`note_delete`](https://github.com/ambit-project/ambit.studio.app/blob/main/db/changelog/crm/procedures/companies/crm_app.note_delete.sql).
+  The lock stays.
 - "Is there already one like this?" is not safe without a unique index. Ask, to give a good text, and let the index stop the second of two
   people.
 

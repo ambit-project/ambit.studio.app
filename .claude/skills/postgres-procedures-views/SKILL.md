@@ -108,9 +108,10 @@ Those marked with a test fail in `Studio.Database.Tests` when broken. The others
     as [`lead_create`](https://github.com/ambit-project/ambit.studio.app/blob/main/db/changelog/crm/procedures/leads/crm_app.lead_create.sql) does.
 18. **An area uses only its own tables.** From others it gets what they put in `…_internal` or `…_feed`. *(test:
     `AnAreaUsesOnlyItsOwnTables`)*
-19. **Each table that people change has a trigger with `audit.log_change`.** Its arguments are the columns to leave out: ids,
+19. **Each table whose rows people update has a trigger with `audit.log_change`.** A table where rows were only added and deleted may
+    be without one, so its first `update` comes together with the trigger. Its arguments are the columns to leave out: ids,
     `created_at`, secrets. A new column gets a history by itself, so add it to `db/followed-columns.json`, or leave it out in the
-    trigger. *(test: `OnlyTheseColumnsHaveAHistory`)*
+    trigger. *(test: `OnlyTheseColumnsHaveAHistory`, which does not notice a missing trigger)*
 
 ## Changing what the front end already uses
 
@@ -148,7 +149,7 @@ Those marked with a test fail in `Studio.Database.Tests` when broken. The others
 - [ ] Nothing in an `_app` schema that should not be public. A helper goes to the schema with the tables.
 - [ ] The procedure asks for a permission, locks, checks the version, and refuses with a code from the right group.
 - [ ] The front end gets a new column at the end, and nothing it uses has disappeared.
-- [ ] `db/followed-columns.json` knows the new columns.
+- [ ] Every table that a procedure updates has a trigger of history, and `db/followed-columns.json` knows the new columns.
 - [ ] There is a test for each refusal, not only for success.
 - [ ] `web/openapi/*.json` and `web/src/api/generated` are written again and committed.
 - [ ] No endpoint, model or query written by hand in C#.
