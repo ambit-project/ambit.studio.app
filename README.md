@@ -3,8 +3,8 @@
 A small CRM and project delivery system that shows one way of building: **the rules live in PostgreSQL**, in views and procedures, and
 the API is made from the catalog of the database.
 
-> **Status:** early. Signing in, sessions and accounts work. The CRM is ready in the database: companies, leads, activities and
-> the sales report. Its API and pages come next, then projects.
+> **Status:** early. Signing in, sessions and accounts work. The CRM is ready in the database and in the
+> API: companies, leads, activities and the sales report. Its pages come next, then projects.
 
 ## Run it
 
@@ -27,7 +27,8 @@ creates with values for local use only.
 | `src/App.Gateway` | `studio_gateway` | the only way in from outside: pages, signing in, accounts, YARP |
 | `src/App.Crm` | `studio_crm` | companies, leads, activities |
 | `src/App.Delivery` | `studio_delivery` | projects and their services |
-| `src/Shared` | | the database, health checks and telemetry for all three |
+| `src/Shared/App.SqlContract` | | makes the API from the catalog of the database. [How it works](src/Shared/App.SqlContract/README.md) |
+| `src/Shared/Studio.Shared` | | the database, sessions, health checks and telemetry for all three |
 | `src/Seed` | `studio_migrator` | sample data, added with the same procedures as in the application |
 | `web` | | the front end in React, which the gateway serves |
 | `db` | `studio_migrator` | the changelog for Liquibase |
@@ -50,6 +51,11 @@ sequenceDiagram
 - The browser has a random token in a cookie that scripts cannot read. The database has only its SHA-256.
 - Each service asks the database by itself, so signing out or blocking a person works from the next request, everywhere.
 - The gateway throws away a hash that comes from outside, and accepts changes only from its own pages.
+
+## An API without endpoints
+
+There is no C# for companies or leads. A view, a function or a procedure in the schema `crm_app` is an address of the API, and the client
+of the front end is generated from the same catalog. A change of a procedure needs only a migration.
 
 ## Who may do what in the database
 
@@ -86,7 +92,7 @@ yarn test
 yarn e2e      # adds accounts to the running system
 ```
 
-After a change of the API of the gateway, write its description again with `UPDATE_API=1 dotnet test --solution Studio.slnx`, then run
+After a change of the API, in C# or in the database, write its description again with `UPDATE_API=1 dotnet test --solution Studio.slnx`, then run
 `yarn api:gen`.
 
 ## License

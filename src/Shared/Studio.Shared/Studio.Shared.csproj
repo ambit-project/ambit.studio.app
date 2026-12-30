@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
     <!-- What the gateway and both services need: the database, sessions, errors, health checks, telemetry. It knows none of them. -->
     <ItemGroup>
+        <ProjectReference Include="../App.SqlContract/App.SqlContract.csproj" />
         <FrameworkReference Include="Microsoft.AspNetCore.App" />
         <PackageReference Include="Dapper" />
         <PackageReference Include="Npgsql" />

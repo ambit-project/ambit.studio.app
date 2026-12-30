@@ -1,7 +1,7 @@
 using System.Net.Sockets;
 using Npgsql;
 
-namespace Studio.Shared.Database;
+namespace App.SqlContract.Problems;
 
 /// <summary>Recognizes database errors that do not come from any rule and may pass when repeated.</summary>
 internal static class DatabaseUnavailable
@@ -9,6 +9,7 @@ internal static class DatabaseUnavailable
     private static readonly HashSet<string> States =
     [
         PostgresErrorCodes.DeadlockDetected,
+        PostgresErrorCodes.SerializationFailure,
         PostgresErrorCodes.LockNotAvailable,
         // The limit of time for one statement.
         PostgresErrorCodes.QueryCanceled,

@@ -28,6 +28,7 @@ internal static class DeliveryApp
         builder.AddHealth();
         builder.AddHttp();
         builder.AddServiceSessions();
+        builder.AddServiceApi("delivery");
     }
 
     /// <summary>The order matters.</summary>
@@ -41,6 +42,6 @@ internal static class DeliveryApp
     private static void MapEndpoints(WebApplication app)
     {
         app.MapHealth();
-        app.MapServiceApi("/api/delivery", permission: "delivery.view");
+        app.MapServiceApi("delivery", permission: "delivery.view");
     }
 }

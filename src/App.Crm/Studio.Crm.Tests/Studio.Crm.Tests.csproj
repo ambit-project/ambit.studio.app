@@ -1,6 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
     <!-- The rules of the CRM. -->
     <ItemGroup>
+        <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+        <ProjectReference Include="../Studio.Crm.Api/Studio.Crm.Api.csproj" />
+    </ItemGroup>
+    <ItemGroup>
         <Using Include="Studio.Crm.Tests.Support" />
+        <Using Include="Studio.Testing.Http" />
     </ItemGroup>
 </Project>

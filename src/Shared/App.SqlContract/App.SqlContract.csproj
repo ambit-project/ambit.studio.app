@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <!-- An API made from the catalog of PostgreSQL. It knows nothing about this system, so another one can take it as it is. -->
+    <ItemGroup>
+        <FrameworkReference Include="Microsoft.AspNetCore.App" />
+        <PackageReference Include="Npgsql" />
+    </ItemGroup>
+</Project>

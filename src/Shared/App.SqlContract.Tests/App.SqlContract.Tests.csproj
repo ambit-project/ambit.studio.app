@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <!-- With a small shop of its own in the database. -->
+    <ItemGroup>
+        <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+        <PackageReference Include="Testcontainers.PostgreSql" />
+        <ProjectReference Include="../App.SqlContract/App.SqlContract.csproj" />
+    </ItemGroup>
+    <ItemGroup>
+        <Content Include="Support/shop.sql" CopyToOutputDirectory="PreserveNewest" />
+        <Using Include="App.SqlContract.Tests.Support" />
+    </ItemGroup>
+</Project>

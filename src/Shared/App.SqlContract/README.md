@@ -1,0 +1,47 @@
+# App.SqlContract
+
+Makes an HTTP API from a schema of PostgreSQL. It reads the catalog of the database at the start, so there are no endpoints, models or
+queries to write in C#. It knows nothing about this system: another one can take the folder as it is.
+
+```csharp
+builder.Services.AddSqlContract(options => options.Modules.Add(new("crm"))); // the schema crm_app
+
+app.UseExceptionHandler();
+app.MapSqlContract().RequireAuthorization("crm");
+app.MapSqlContractReload("/internal/sql-contract/reload");  // keep it away from strangers
+app.MapSqlContractDescription("/openapi/crm.json");
+```
+
+| In the database | In the API |
+|---|---|
+| view `crm_app.companies` | `GET /api/crm/companies`, and `GET /api/crm/companies/{id}` when it has `id uuid` |
+| function `crm_app.sales_by_month(p_year)` | `GET /api/crm/sales-by-month?year=2026` |
+| procedure `crm_app.lead_win(p_id, inout p_row_version)` | `POST /api/crm/lead-win` with `id` and `rowVersion`, which comes back changed |
+
+## Lists
+
+- `taxId=`, `taxIdIn=a,b`, `createdAtFrom=` (this or later), `createdAtTo=` (before this), depending on the type of the column.
+- `?q=` looks in the columns with `@search` in their comment, and `nameContains=` works for `@contains`. Both need a trigram index.
+- `sort`, `desc`, `pageSize`, and `page` or `after`. There is no count, only `hasMore`.
+- An unknown parameter is refused, because a mistyped filter would quietly show everything.
+
+## Refusals
+
+A procedure refuses with a code, a text for the person and, when it concerns a field, a column:
+
+```sql
+raise exception 'A company with this tax number already exists.' using errcode = 'U1902', column = 'tax_id';
+```
+
+`U13xx` is 403, `U14xx` 404, `U19xx` 409 and any other `U1xxx` 400. The column comes to the form as `errors.taxId`. Names of
+tables and constraints never leave the service.
+
+## What it cares for
+
+- Each request is one transaction. Procedures find the person in the setting `app.actor_id`, and reads cannot write.
+- A connection is taken only for the time of the command, so a slow client does not hold it.
+- A signed-in person is required, also at an unknown address.
+- The start fails, with all the problems at once, when an object belongs to a role that skips row-level security, when the service has
+  no right to it, or when it has a type or a name that cannot be used.
+
+Everything in the schema is public to the front end. Keep helpers in another one.

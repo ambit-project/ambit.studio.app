@@ -18,6 +18,8 @@
         <Project Path="src/Seed/Studio.Seed.Tests/Studio.Seed.Tests.csproj" />
     </Folder>
     <Folder Name="/Shared/">
+        <Project Path="src/Shared/App.SqlContract/App.SqlContract.csproj" />
+        <Project Path="src/Shared/App.SqlContract.Tests/App.SqlContract.Tests.csproj" />
         <Project Path="src/Shared/Studio.Shared/Studio.Shared.csproj" />
         <Project Path="src/Shared/Studio.Testing/Studio.Testing.csproj" />
     </Folder>

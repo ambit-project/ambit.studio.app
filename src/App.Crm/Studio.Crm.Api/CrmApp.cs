@@ -28,6 +28,7 @@ internal static class CrmApp
         builder.AddHealth();
         builder.AddHttp();
         builder.AddServiceSessions();
+        builder.AddServiceApi("crm");
     }
 
     /// <summary>The order matters.</summary>
@@ -41,6 +42,6 @@ internal static class CrmApp
     private static void MapEndpoints(WebApplication app)
     {
         app.MapHealth();
-        app.MapServiceApi("/api/crm", permission: "crm.view");
+        app.MapServiceApi("crm", permission: "crm.view");
     }
 }

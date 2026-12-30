@@ -3,7 +3,7 @@ indent_style = space
 indent_size = 4
 max_line_length = 120
 
-[src/**/Studio.{Gateway,Crm.Api,Delivery.Api,Shared,Seed}/**.cs]
+[src/**/{App.SqlContract,Studio.Gateway,Studio.Crm.Api,Studio.Delivery.Api,Studio.Shared,Studio.Seed}/**.cs]
 # Requests, answers and options are filled in and read by the framework.
 resharper_not_accessed_positional_property_global_highlighting = none
 resharper_not_accessed_positional_property_local_highlighting = none
@@ -11,7 +11,12 @@ resharper_class_never_instantiated_global_highlighting = none
 resharper_class_never_instantiated_local_highlighting = none
 resharper_unused_member_global_highlighting = none
 
-[src/**/{Studio.Testing,Studio.*.Tests}/**.cs]
+[src/**/App.SqlContract/**.cs]
+# Another system may use what this one does not.
+resharper_unused_method_return_value_global_highlighting = none
+resharper_auto_property_can_be_made_get_only_global_highlighting = none
+
+[src/**/{Studio.Testing,*.Tests}/**.cs]
 # The test waits for the task before the end of the scope.
 resharper_access_to_disposed_closure_highlighting = none
 # Arrays written in place are easier to read in a test.

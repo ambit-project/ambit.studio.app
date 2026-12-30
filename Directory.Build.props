@@ -16,8 +16,11 @@
     <ItemGroup Condition="$(MSBuildProjectName.EndsWith('.Tests'))">
         <PackageReference Include="Npgsql" />
         <PackageReference Include="xunit.v3.mtp-v2" />
-        <ProjectReference Include="$(MSBuildThisFileDirectory)src/Shared/Studio.Testing/Studio.Testing.csproj" />
         <Using Include="Xunit" />
+    </ItemGroup>
+    <!-- App.* knows nothing of this system, and neither do its tests. -->
+    <ItemGroup Condition="$(MSBuildProjectName.StartsWith('Studio.')) And $(MSBuildProjectName.EndsWith('.Tests'))">
+        <ProjectReference Include="$(MSBuildThisFileDirectory)src/Shared/Studio.Testing/Studio.Testing.csproj" />
         <Using Include="Studio.Testing.Database" />
         <Using Include="Studio.Testing.People" />
         <Using Include="Studio.Testing.Queries" />

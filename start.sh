@@ -25,8 +25,17 @@ compose() {
     docker compose --profile telemetry --profile seed "$@"
 }
 
+# A service that was already running still has the API from before the migrations. The image has no curl.
+reload_api() {
+    compose exec -T "$1" bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080 &&
+        printf "POST /internal/sql-contract/reload HTTP/1.0\r\nContent-Length: 0\r\n\r\n" >&3 && grep -q "200 OK" <&3' </dev/null ||
+        { echo "The API of $1 was not loaded again. See: ./start.sh --logs" >&2; return 1; }
+}
+
 start() {
     compose up -d --build --wait postgres gateway crm delivery
+    reload_api crm
+    reload_api delivery
     echo "Ready: http://localhost:$(compose port gateway 8080 | sed 's/.*://')/health/ready"
 }
 
