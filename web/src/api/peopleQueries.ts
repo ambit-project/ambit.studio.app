@@ -1,5 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import { crmPeopleList } from "#/api/generated/crm/endpoints";
+import { deliveryPeopleList } from "#/api/generated/delivery/endpoints";
 
 /** People who work in sales: a lead or a task can be given to them. */
 export const salesPeopleQuery = queryOptions({
@@ -19,6 +20,29 @@ export const namesQuery = queryOptions({
 	queryKey: ["people", "names"],
 	queryFn: async ({ signal }) => {
 		const { items } = await crmPeopleList({ sort: "name", pageSize: 200 }, { signal });
+		return new Map(items.map(({ id, name }) => [id ?? "", name ?? ""]));
+	},
+	staleTime: 5 * 60_000,
+});
+
+/** People who work on projects. Delivery has its own list, because not everybody there may look into the CRM. */
+export const projectPeopleQuery = queryOptions({
+	queryKey: ["people", "projects"],
+	queryFn: async ({ signal }) => {
+		const { items } = await deliveryPeopleList(
+			{ canLeadProjects: true, sort: "name", pageSize: 200 },
+			{ signal },
+		);
+		return items.map(({ id, name }) => ({ value: id ?? "", name: name ?? "" }));
+	},
+	staleTime: 5 * 60_000,
+});
+
+/** The same names as in the CRM, for people who see only projects. */
+export const deliveryNamesQuery = queryOptions({
+	queryKey: ["people", "delivery-names"],
+	queryFn: async ({ signal }) => {
+		const { items } = await deliveryPeopleList({ sort: "name", pageSize: 200 }, { signal });
 		return new Map(items.map(({ id, name }) => [id ?? "", name ?? ""]));
 	},
 	staleTime: 5 * 60_000,

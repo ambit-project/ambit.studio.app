@@ -21,6 +21,8 @@ import { Route as AppCompaniesIndexRouteImport } from './routes/_app/companies/i
 import { Route as AppCompaniesCompanyIdRouteImport } from './routes/_app/companies/$companyId'
 import { Route as AppLeadsIndexRouteImport } from './routes/_app/leads/index'
 import { Route as AppLeadsLeadIdRouteImport } from './routes/_app/leads/$leadId'
+import { Route as AppProjectsIndexRouteImport } from './routes/_app/projects/index'
+import { Route as AppProjectsProjectIdRouteImport } from './routes/_app/projects/$projectId'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -81,6 +83,16 @@ const AppLeadsLeadIdRoute = AppLeadsLeadIdRouteImport.update({
   path: '/leads/$leadId',
   getParentRoute: () => AppRoute,
 } as any)
+const AppProjectsIndexRoute = AppProjectsIndexRouteImport.update({
+  id: '/projects/',
+  path: '/projects/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppProjectsProjectIdRoute = AppProjectsProjectIdRouteImport.update({
+  id: '/projects/$projectId',
+  path: '/projects/$projectId',
+  getParentRoute: () => AppRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
@@ -92,8 +104,10 @@ export interface FileRoutesByFullPath {
   '/sales-report': typeof AppSalesReportRoute
   '/companies/$companyId': typeof AppCompaniesCompanyIdRoute
   '/leads/$leadId': typeof AppLeadsLeadIdRoute
+  '/projects/$projectId': typeof AppProjectsProjectIdRoute
   '/companies/': typeof AppCompaniesIndexRoute
   '/leads/': typeof AppLeadsIndexRoute
+  '/projects/': typeof AppProjectsIndexRoute
 }
 export interface FileRoutesByTo {
   '/change-password': typeof ChangePasswordRoute
@@ -105,8 +119,10 @@ export interface FileRoutesByTo {
   '/': typeof AppIndexRoute
   '/companies/$companyId': typeof AppCompaniesCompanyIdRoute
   '/leads/$leadId': typeof AppLeadsLeadIdRoute
+  '/projects/$projectId': typeof AppProjectsProjectIdRoute
   '/companies': typeof AppCompaniesIndexRoute
   '/leads': typeof AppLeadsIndexRoute
+  '/projects': typeof AppProjectsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -120,8 +136,10 @@ export interface FileRoutesById {
   '/_app/': typeof AppIndexRoute
   '/_app/companies/$companyId': typeof AppCompaniesCompanyIdRoute
   '/_app/leads/$leadId': typeof AppLeadsLeadIdRoute
+  '/_app/projects/$projectId': typeof AppProjectsProjectIdRoute
   '/_app/companies/': typeof AppCompaniesIndexRoute
   '/_app/leads/': typeof AppLeadsIndexRoute
+  '/_app/projects/': typeof AppProjectsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -135,8 +153,10 @@ export interface FileRouteTypes {
     | '/sales-report'
     | '/companies/$companyId'
     | '/leads/$leadId'
+    | '/projects/$projectId'
     | '/companies/'
     | '/leads/'
+    | '/projects/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/change-password'
@@ -148,8 +168,10 @@ export interface FileRouteTypes {
     | '/'
     | '/companies/$companyId'
     | '/leads/$leadId'
+    | '/projects/$projectId'
     | '/companies'
     | '/leads'
+    | '/projects'
   id:
     | '__root__'
     | '/_app'
@@ -162,8 +184,10 @@ export interface FileRouteTypes {
     | '/_app/'
     | '/_app/companies/$companyId'
     | '/_app/leads/$leadId'
+    | '/_app/projects/$projectId'
     | '/_app/companies/'
     | '/_app/leads/'
+    | '/_app/projects/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -259,6 +283,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppLeadsLeadIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/projects/': {
+      id: '/_app/projects/'
+      path: '/projects'
+      fullPath: '/projects/'
+      preLoaderRoute: typeof AppProjectsIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/projects/$projectId': {
+      id: '/_app/projects/$projectId'
+      path: '/projects/$projectId'
+      fullPath: '/projects/$projectId'
+      preLoaderRoute: typeof AppProjectsProjectIdRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
@@ -269,8 +307,10 @@ interface AppRouteChildren {
   AppIndexRoute: typeof AppIndexRoute
   AppCompaniesCompanyIdRoute: typeof AppCompaniesCompanyIdRoute
   AppLeadsLeadIdRoute: typeof AppLeadsLeadIdRoute
+  AppProjectsProjectIdRoute: typeof AppProjectsProjectIdRoute
   AppCompaniesIndexRoute: typeof AppCompaniesIndexRoute
   AppLeadsIndexRoute: typeof AppLeadsIndexRoute
+  AppProjectsIndexRoute: typeof AppProjectsIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
@@ -280,8 +320,10 @@ const AppRouteChildren: AppRouteChildren = {
   AppIndexRoute: AppIndexRoute,
   AppCompaniesCompanyIdRoute: AppCompaniesCompanyIdRoute,
   AppLeadsLeadIdRoute: AppLeadsLeadIdRoute,
+  AppProjectsProjectIdRoute: AppProjectsProjectIdRoute,
   AppCompaniesIndexRoute: AppCompaniesIndexRoute,
   AppLeadsIndexRoute: AppLeadsIndexRoute,
+  AppProjectsIndexRoute: AppProjectsIndexRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

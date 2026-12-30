@@ -3,6 +3,7 @@ import {
 	Building2,
 	CalendarDays,
 	ChartColumn,
+	FolderKanban,
 	Handshake,
 	House,
 	type LucideIcon,
@@ -17,6 +18,7 @@ const PAGES = [
 	{ to: "/leads", route: "/_app/leads/", icon: Handshake },
 	{ to: "/calendar", route: "/_app/calendar", icon: CalendarDays },
 	{ to: "/sales-report", route: "/_app/sales-report", icon: ChartColumn },
+	{ to: "/projects", route: "/_app/projects/", icon: FolderKanban },
 	{ to: "/accounts", route: "/_app/accounts", icon: UserCog },
 ] as const;
 

@@ -36,7 +36,8 @@ export function useLeadSteps() {
 				{step.error && !asked && <ErrorAlert error={step.error} />}
 				{done?.step === "won" && (
 					<SuccessAlert>
-						{done.lead.title} is won. {done.lead.companyName} is a client.
+						{done.lead.title} is won. {done.lead.companyName} is a client. It will appear in
+						projects shortly.
 					</SuccessAlert>
 				)}
 				<p role="status" className="sr-only">

@@ -1,8 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight } from "lucide-react";
 import type { CrmLeadsRow } from "#/api/generated/crm/models";
 import { DataState } from "#/components/data/DataState";
-import { dayAndTime } from "#/components/data/dates";
+import { StepHistory } from "#/components/history/StepHistory";
 import { Section } from "#/components/layout/Section";
 import { Button } from "#/components/ui/button";
 import { type Step, stageHistoryQuery } from "#/features/leads/leadQueries";
@@ -41,31 +40,15 @@ export function LeadStages({ lead, busy, onStep }: Props) {
 			)}
 			<DataState query={history}>
 				{({ items }) => (
-					<ol aria-label="History of stages" className="grid">
-						{items.map((change) => (
-							<li
-								key={change.id}
-								className="flex flex-wrap items-center gap-x-4 gap-y-0.5 border-b py-2 first:pt-0 last:border-b-0 last:pb-0"
-							>
-								<time
-									dateTime={change.changedAt}
-									className="font-mono text-xs text-muted-foreground"
-								>
-									{dayAndTime(change.changedAt)}
-								</time>
-								<span className="flex items-center gap-2 sm:min-w-56">
-									{change.fromStage && (
-										<>
-											<StageMark stage={change.fromStage} />
-											<ArrowRight className="size-3.5 text-muted-foreground" aria-label="to" />
-										</>
-									)}
-									<StageMark stage={change.toStage} />
-								</span>
-								<span>{change.actorName}</span>
-							</li>
-						))}
-					</ol>
+					<StepHistory
+						label="History of stages"
+						steps={items.map(({ fromStage, toStage, ...step }) => ({
+							...step,
+							from: fromStage,
+							to: toStage,
+						}))}
+						mark={(stage) => <StageMark stage={stage} />}
+					/>
 				)}
 			</DataState>
 		</Section>

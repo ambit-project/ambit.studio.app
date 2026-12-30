@@ -4,7 +4,7 @@ A small CRM and project delivery system that shows one way of building: **the ru
 the API is made from the catalog of the database.
 
 > **Status:** early. Accounts and the whole CRM work: companies, leads, the calendar, the sales report and the
-> history of changes. Projects and their services are ready in the database and in the API, and their pages come next.
+> history of changes. Projects and their services work too. The list of renewals comes next.
 
 ## Run it
 

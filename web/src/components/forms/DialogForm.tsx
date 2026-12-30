@@ -18,6 +18,8 @@ export type FormField<Name extends string> = Pick<ComponentProps<"input">, "type
 	render?: (control: FieldControl, otherValue: (name: Name) => string) => ReactNode;
 	/** What the database could not understand at all, so it is not sent. */
 	check?: (value: string) => string | undefined;
+	/** A field that only sometimes has a meaning. What was typed in it is kept, so the caller leaves it out of the request. */
+	when?: (values: Record<Name, string>) => boolean;
 };
 
 export type FieldControl = {
@@ -58,7 +60,10 @@ export function DialogForm<Name extends string>({
 	const form = useForm({
 		defaultValues: values as Record<string, string>,
 		onSubmit: async ({ value }) => {
-			const wrong = fields.find(({ name, check }) => check?.(value[name] ?? ""));
+			const wrong = fields.find(
+				({ name, check, when }) =>
+					when?.(value as Record<Name, string>) !== false && check?.(value[name] ?? ""),
+			);
 			setSent(true);
 			if (wrong) {
 				return focus(wrong.name);
@@ -82,30 +87,44 @@ export function DialogForm<Name extends string>({
 		>
 			<DialogBody>
 				{notice ?? (refused.rest != null && <ErrorAlert error={refused.rest} />)}
-				{fields.map(({ name, label, type, inputMode, options, none, render, check }) => (
-					<form.Field key={name} name={name as string}>
-						{(field) => {
-							const control = {
-								name,
-								label,
-								value: field.state.value,
-								error: (sent && check?.(field.state.value)) || refused.texts[name],
-								onChange: ({ target }: { target: { value: string } }) =>
-									field.handleChange(target.value),
-							};
-							if (render) {
-								return render(
-									{ ...control, onChange: (value) => field.handleChange(value) },
-									(other) => form.getFieldValue(other) ?? "",
-								);
-							}
-							return options ? (
-								<SelectField {...control} options={options} none={none} />
-							) : (
-								<TextField {...control} type={type} inputMode={inputMode} autoComplete="off" />
-							);
-						}}
-					</form.Field>
+				{fields.map(({ name, label, type, inputMode, options, none, render, check, when }) => (
+					<form.Subscribe
+						key={name}
+						selector={({ values }) => when?.(values as Record<Name, string>) !== false}
+					>
+						{(shown) =>
+							shown && (
+								<form.Field name={name as string}>
+									{(field) => {
+										const control = {
+											name,
+											label,
+											value: field.state.value,
+											error: (sent && check?.(field.state.value)) || refused.texts[name],
+											onChange: ({ target }: { target: { value: string } }) =>
+												field.handleChange(target.value),
+										};
+										if (render) {
+											return render(
+												{ ...control, onChange: (value) => field.handleChange(value) },
+												(other) => form.getFieldValue(other) ?? "",
+											);
+										}
+										return options ? (
+											<SelectField {...control} options={options} none={none} />
+										) : (
+											<TextField
+												{...control}
+												type={type}
+												inputMode={inputMode}
+												autoComplete="off"
+											/>
+										);
+									}}
+								</form.Field>
+							)
+						}
+					</form.Subscribe>
 				))}
 			</DialogBody>
 			<form.Subscribe selector={(state) => state.isSubmitting}>

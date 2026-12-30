@@ -9,7 +9,7 @@ import { TimeInput } from "#/components/moments/TimeInput";
 import { readTime } from "#/components/moments/times";
 import { Button } from "#/components/ui/button";
 
-const NO_DAY = "no day";
+export const NO_DAY = "no day";
 const NO_TIME = "no time";
 
 /** Says what is missing. An empty field is right here, and the database knows which ones are needed. */

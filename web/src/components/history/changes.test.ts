@@ -3,6 +3,7 @@ import { expect, test } from "vitest";
 import { isAdded, linesOf } from "#/components/history/changes";
 import { COMPANY_COLUMNS } from "#/features/companies/history/companyColumns";
 import { LEAD_COLUMNS } from "#/features/leads/history/leadColumns";
+import { PROJECT_COLUMNS } from "#/features/projects/history/projectColumns";
 
 const row = (before: object, after: object) => ({
 	id: 1,
@@ -30,6 +31,7 @@ test("lines are in the order of the columns, and what is empty on both sides is 
 test.each([
 	["crm.companies", COMPANY_COLUMNS],
 	["crm.leads", LEAD_COLUMNS],
+	["delivery.projects", PROJECT_COLUMNS],
 ])("each followed column of %s has a name for people", (table, columns) => {
 	const followed = JSON.parse(readFileSync("../db/followed-columns.json", "utf8"));
 	expect(Object.keys(columns).sort()).toEqual(followed[table]);
