@@ -16,7 +16,13 @@ import { contactsQuery, useDeleteContact } from "#/features/contacts/contactQuer
 
 type Chosen = { action: "change" | "delete"; contact: CrmContactsRow };
 
-export function CompanyContacts({ companyId }: { companyId: string }) {
+type Props = {
+	companyId: string;
+	/** Cards also on a wide screen, where there is no room for a table. */
+	narrow?: boolean;
+};
+
+export function CompanyContacts({ companyId, narrow }: Props) {
 	const canManage = useCan("companies.manage");
 	const contacts = useQuery(contactsQuery(companyId));
 	const remove = useDeleteContact();
@@ -58,8 +64,8 @@ export function CompanyContacts({ companyId }: { companyId: string }) {
 			>
 				{({ items }) => (
 					<div>
-						<ContactTable contacts={items} actions={actions} />
-						<ContactCards contacts={items} actions={actions} />
+						{!narrow && <ContactTable contacts={items} actions={actions} />}
+						<ContactCards narrow={narrow} contacts={items} actions={actions} />
 					</div>
 				)}
 			</DataState>
@@ -116,9 +122,9 @@ function ContactTable({ contacts, actions }: ListProps) {
 	);
 }
 
-function ContactCards({ contacts, actions }: ListProps) {
+function ContactCards({ contacts, actions, narrow }: ListProps & { narrow?: boolean }) {
 	return (
-		<ul aria-label="Contacts" className="md:hidden">
+		<ul aria-label="Contacts" className={narrow ? undefined : "md:hidden"}>
 			{contacts.map((contact) => (
 				<li key={contact.id} className="flex items-start gap-2 border-b py-2.5 last:border-b-0">
 					<div className="grid min-w-0 flex-1 justify-items-start gap-0.5">

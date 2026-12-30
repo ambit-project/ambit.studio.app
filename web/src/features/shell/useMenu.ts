@@ -9,6 +9,7 @@ import {
 	FileClock,
 	FolderKanban,
 	Handshake,
+	Headset,
 	House,
 	type LucideIcon,
 	ReceiptText,
@@ -20,6 +21,7 @@ import { useMe } from "#/features/auth/authQueries";
 /** The order of the menu. Titles, groups and permissions come from the routes. */
 const PAGES = [
 	{ to: "/", route: "/_app/", icon: House },
+	{ to: "/sales-desk", route: "/_app/sales-desk", icon: Headset },
 	{ to: "/companies", route: "/_app/companies/", icon: Building2 },
 	{ to: "/leads", route: "/_app/leads/", icon: Handshake },
 	{ to: "/calendar", route: "/_app/calendar", icon: CalendarDays },

@@ -19,6 +19,7 @@ import { Route as AppCalendarRouteImport } from './routes/_app/calendar'
 import { Route as AppClientsRouteImport } from './routes/_app/clients'
 import { Route as AppPaymentsRouteImport } from './routes/_app/payments'
 import { Route as AppRenewalsRouteImport } from './routes/_app/renewals'
+import { Route as AppSalesDeskRouteImport } from './routes/_app/sales-desk'
 import { Route as AppSalesReportRouteImport } from './routes/_app/sales-report'
 import { Route as AppToInvoiceRouteImport } from './routes/_app/to-invoice'
 import { Route as AppCompaniesIndexRouteImport } from './routes/_app/companies/index'
@@ -81,6 +82,11 @@ const AppPaymentsRoute = AppPaymentsRouteImport.update({
 const AppRenewalsRoute = AppRenewalsRouteImport.update({
   id: '/renewals',
   path: '/renewals',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSalesDeskRoute = AppSalesDeskRouteImport.update({
+  id: '/sales-desk',
+  path: '/sales-desk',
   getParentRoute: () => AppRoute,
 } as any)
 const AppSalesReportRoute = AppSalesReportRouteImport.update({
@@ -164,6 +170,7 @@ export interface FileRoutesByFullPath {
   '/clients': typeof AppClientsRoute
   '/payments': typeof AppPaymentsRoute
   '/renewals': typeof AppRenewalsRoute
+  '/sales-desk': typeof AppSalesDeskRoute
   '/sales-report': typeof AppSalesReportRoute
   '/to-invoice': typeof AppToInvoiceRoute
   '/companies/$companyId': typeof AppCompaniesCompanyIdRoute
@@ -188,6 +195,7 @@ export interface FileRoutesByTo {
   '/clients': typeof AppClientsRoute
   '/payments': typeof AppPaymentsRoute
   '/renewals': typeof AppRenewalsRoute
+  '/sales-desk': typeof AppSalesDeskRoute
   '/sales-report': typeof AppSalesReportRoute
   '/to-invoice': typeof AppToInvoiceRoute
   '/': typeof AppIndexRoute
@@ -215,6 +223,7 @@ export interface FileRoutesById {
   '/_app/clients': typeof AppClientsRoute
   '/_app/payments': typeof AppPaymentsRoute
   '/_app/renewals': typeof AppRenewalsRoute
+  '/_app/sales-desk': typeof AppSalesDeskRoute
   '/_app/sales-report': typeof AppSalesReportRoute
   '/_app/to-invoice': typeof AppToInvoiceRoute
   '/_app/': typeof AppIndexRoute
@@ -243,6 +252,7 @@ export interface FileRouteTypes {
     | '/clients'
     | '/payments'
     | '/renewals'
+    | '/sales-desk'
     | '/sales-report'
     | '/to-invoice'
     | '/companies/$companyId'
@@ -267,6 +277,7 @@ export interface FileRouteTypes {
     | '/clients'
     | '/payments'
     | '/renewals'
+    | '/sales-desk'
     | '/sales-report'
     | '/to-invoice'
     | '/'
@@ -293,6 +304,7 @@ export interface FileRouteTypes {
     | '/_app/clients'
     | '/_app/payments'
     | '/_app/renewals'
+    | '/_app/sales-desk'
     | '/_app/sales-report'
     | '/_app/to-invoice'
     | '/_app/'
@@ -387,6 +399,13 @@ declare module '@tanstack/react-router' {
       path: '/renewals'
       fullPath: '/renewals'
       preLoaderRoute: typeof AppRenewalsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/sales-desk': {
+      id: '/_app/sales-desk'
+      path: '/sales-desk'
+      fullPath: '/sales-desk'
+      preLoaderRoute: typeof AppSalesDeskRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/sales-report': {
@@ -496,6 +515,7 @@ interface AppRouteChildren {
   AppClientsRoute: typeof AppClientsRoute
   AppPaymentsRoute: typeof AppPaymentsRoute
   AppRenewalsRoute: typeof AppRenewalsRoute
+  AppSalesDeskRoute: typeof AppSalesDeskRoute
   AppSalesReportRoute: typeof AppSalesReportRoute
   AppToInvoiceRoute: typeof AppToInvoiceRoute
   AppIndexRoute: typeof AppIndexRoute
@@ -519,6 +539,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppClientsRoute: AppClientsRoute,
   AppPaymentsRoute: AppPaymentsRoute,
   AppRenewalsRoute: AppRenewalsRoute,
+  AppSalesDeskRoute: AppSalesDeskRoute,
   AppSalesReportRoute: AppSalesReportRoute,
   AppToInvoiceRoute: AppToInvoiceRoute,
   AppIndexRoute: AppIndexRoute,

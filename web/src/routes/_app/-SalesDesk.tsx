@@ -1,29 +1,33 @@
 import { useQuery } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { salesPeopleQuery } from "#/api/peopleQueries";
 import { ACTION_KINDS, ALL_KINDS } from "#/components/data/actionKinds";
+import { Page } from "#/components/layout/Page";
+import { Tabs } from "#/components/layout/Tabs";
 import { FilterSelect } from "#/components/lists/FilterSelect";
+import { ActionList } from "#/features/actions/ActionList";
 import { CompanyBar } from "#/features/actions/CompanyBar";
-import { CompanyPicker } from "#/features/actions/CompanyPicker";
+import { CompanyColumn } from "#/features/actions/CompanyColumn";
+import type { DeskFilters } from "#/features/actions/deskFilters";
+import { TodayCount } from "#/features/actions/TodayCount";
 import { useActionLog } from "#/features/actions/useActionLog";
 import { DueActivities } from "#/features/activities/lists/DueActivities";
 import { useActivityWindows } from "#/features/activities/windows/useActivityWindows";
 import { useCan } from "#/features/auth/authQueries";
-import type { HomeFilters } from "#/features/home/homeFilters";
-import { LeadBoard } from "#/features/leads/board/LeadBoard";
+import { CompanyContacts } from "#/features/contacts/CompanyContacts";
+import { OpenLeads } from "#/features/leads/list/OpenLeads";
 import { useLeadSteps } from "#/features/leads/steps/useLeadSteps";
+import { CompanyNotes } from "#/features/notes/CompanyNotes";
 
 type Props = {
-	filters: HomeFilters;
+	filters: DeskFilters;
 	/** Changes only what it gets. */
-	onFilter: (change: HomeFilters) => void;
+	onFilter: (change: DeskFilters) => void;
 };
 
-/** The whole day of a sales person on one page: with whom to work, the leads, and what is planned. */
+/** The whole day of a sales person on one page: with whom to work, what about, and what is planned. */
 export function SalesDesk({ filters, onFilter }: Props) {
-	const { company, owner, tasks } = filters;
-	const navigate = useNavigate();
+	const { company, owner, tab = "leads", tasks } = filters;
 	const seesAll = useCan("leads.all");
 	const owners = useQuery({ ...salesPeopleQuery, enabled: seesAll }).data ?? [];
 	const steps = useLeadSteps();
@@ -31,60 +35,81 @@ export function SalesDesk({ filters, onFilter }: Props) {
 	const actions = useActionLog(({ companyId, lead }) =>
 		windows.planFor(lead ? { leadId: lead.id } : { companyId }),
 	);
-	const picker = useRef<HTMLDivElement>(null);
 	const [chosenHere, setChosenHere] = useState(false);
+	const tabs = [
+		{
+			name: "Leads",
+			value: "leads" as const,
+			content: (
+				<OpenLeads
+					companyId={company}
+					owner={owner}
+					filter={
+						seesAll && (
+							<FilterSelect
+								label="Owner"
+								value={owner}
+								options={owners}
+								onChange={(next) => onFilter({ owner: next })}
+							/>
+						)
+					}
+					steps={steps}
+					moreActions={({ id, title, companyId, companyName }) =>
+						ALL_KINDS.map((kind) => ({
+							name: `Log ${ACTION_KINDS[kind].one}`,
+							icon: ACTION_KINDS[kind].icon,
+							onChoose: () => actions.log(kind, { companyId, companyName, lead: { id, title } }),
+						}))
+					}
+				/>
+			),
+		},
+		{
+			name: "Actions",
+			value: "actions" as const,
+			content: <ActionList key={company} companyId={company} />,
+		},
+		...(company
+			? [
+					{
+						name: "Contacts",
+						value: "contacts" as const,
+						content: <CompanyContacts key={company} companyId={company} narrow />,
+					},
+					{
+						name: "Notes",
+						value: "notes" as const,
+						content: <CompanyNotes key={company} companyId={company} />,
+					},
+				]
+			: []),
+	];
 	return (
-		<>
-			<div ref={picker}>
-				<CompanyPicker
+		<Page title="Sales desk" beside={<TodayCount />}>
+			{actions.message}
+			{steps.message}
+			<div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[13rem_minmax(0,1fr)] xl:grid-cols-[13rem_minmax(0,1fr)_18rem]">
+				<CompanyColumn
 					chosen={company}
 					onChoose={(next) => {
 						setChosenHere(true);
 						onFilter({ company: next });
 					}}
 				/>
-			</div>
-			{company && (
-				<CompanyBar
-					key={company}
-					companyId={company}
-					focus={chosenHere}
-					onLog={actions.log}
-					onClose={() => {
-						picker.current?.querySelector("input")?.focus();
-						onFilter({ company: undefined });
-					}}
-				/>
-			)}
-			{actions.message}
-			{steps.message}
-			{/* Next to each other only where a column of the board still has room for a card. */}
-			<div className="grid items-start gap-4 min-[1440px]:grid-cols-[1fr_23rem]">
-				<div className="grid min-w-0 gap-3">
-					{seesAll && (
-						<FilterSelect
-							label="Owner"
-							value={owner}
-							options={owners}
-							onChange={(next) => onFilter({ owner: next })}
-						/>
+				<div className="grid min-w-0 grid-cols-1 gap-4">
+					{company && (
+						<CompanyBar key={company} companyId={company} focus={chosenHere} onLog={actions.log} />
 					)}
-					<LeadBoard
-						filters={{ company, owner }}
-						steps={steps}
-						moreActions={({ id, title, companyId, companyName }) =>
-							ALL_KINDS.map((kind) => ({
-								name: `Log ${ACTION_KINDS[kind].one}`,
-								icon: ACTION_KINDS[kind].icon,
-								onChoose: () => actions.log(kind, { companyId, companyName, lead: { id, title } }),
-							}))
-						}
-						onShowAll={(stage) =>
-							navigate({ to: "/leads", search: { view: "list", stage, owner } })
-						}
+					<Tabs
+						label={company ? "About the company" : "About all companies"}
+						tabs={tabs}
+						// An address can have a tab that only one company has.
+						value={tabs.some(({ value }) => value === tab) ? tab : "leads"}
+						onChange={(next) => onFilter({ tab: next === "leads" ? undefined : next })}
 					/>
 				</div>
-				<div className="min-w-0 max-md:order-first">
+				<div className="min-w-0 lg:max-xl:col-start-2">
 					<DueActivities
 						week={tasks === "week"}
 						onWeek={(week) => onFilter({ tasks: week ? "week" : undefined })}
@@ -94,6 +119,6 @@ export function SalesDesk({ filters, onFilter }: Props) {
 			{steps.windows}
 			{windows.element}
 			{actions.window}
-		</>
+		</Page>
 	);
 }

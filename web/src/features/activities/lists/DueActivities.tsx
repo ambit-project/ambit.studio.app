@@ -11,27 +11,30 @@ import { useMe } from "#/features/auth/authQueries";
 
 type Props = {
 	/** Also the next six days. */
-	week: boolean;
-	onWeek: (week: boolean) => void;
+	week?: boolean;
+	/** Without it there is only today. */
+	onWeek?: (week: boolean) => void;
 };
 
 /** The plan of the person who looks. */
-export function DueActivities({ week, onWeek }: Props) {
+export function DueActivities({ week = false, onWeek }: Props) {
 	const activities = useInfiniteQuery(dueQuery(useMe().id, week));
 	const windows = useActivityWindows();
 	return (
 		<Section
 			title="My tasks"
 			action={
-				<ViewSwitch
-					label="Tasks of"
-					views={[
-						{ name: "Day", value: false },
-						{ name: "Week", value: true },
-					]}
-					value={week}
-					onChange={onWeek}
-				/>
+				onWeek && (
+					<ViewSwitch
+						label="Tasks of"
+						views={[
+							{ name: "Day", value: false },
+							{ name: "Week", value: true },
+						]}
+						value={week}
+						onChange={onWeek}
+					/>
+				)
 			}
 		>
 			<DataState

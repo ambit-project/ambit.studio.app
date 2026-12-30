@@ -3,26 +3,24 @@ import { cn } from "cn";
 import { type DragEvent, type ReactNode, useState } from "react";
 import type { CrmLeadsRow } from "#/api/generated/crm/models";
 import { DataState } from "#/components/data/DataState";
-import type { Action } from "#/components/layout/ActionsMenu";
 import { Button } from "#/components/ui/button";
 import { useCan } from "#/features/auth/authQueries";
 import { LeadCard } from "#/features/leads/board/LeadCard";
 import { sums } from "#/features/leads/board/sums";
-import { type BoardFilters, columnQuery } from "#/features/leads/leadQueries";
+import type { LeadFilters } from "#/features/leads/leadFilters";
+import { columnQuery } from "#/features/leads/leadQueries";
 import { OPEN_STAGES, STAGES, type Stage } from "#/features/leads/stages";
 import type { useLeadSteps } from "#/features/leads/steps/useLeadSteps";
 
 type Props = {
-	filters: BoardFilters;
-	/** What else can be done with a lead here. */
-	moreActions?: (lead: CrmLeadsRow) => Action[];
+	filters: LeadFilters;
 	steps: ReturnType<typeof useLeadSteps>;
 	/** The rest of a long column is on the list. */
 	onShowAll: (stage: Stage) => void;
 };
 
 /** Open leads in their stages. Dragging is only a shortcut: the menu of a card does the same. */
-export function LeadBoard({ filters, moreActions, steps, onShowAll }: Props) {
+export function LeadBoard({ filters, steps, onShowAll }: Props) {
 	const canManage = useCan("leads.manage");
 	const [dragged, setDragged] = useState<CrmLeadsRow>();
 
@@ -62,7 +60,6 @@ export function LeadBoard({ filters, moreActions, steps, onShowAll }: Props) {
 								busy={steps.moving === lead.id}
 								moved={steps.moved === lead.id}
 								onStep={canManage ? (step) => steps.take(lead, step) : undefined}
-								moreActions={moreActions?.(lead)}
 								onDrag={drag}
 							/>
 						)}
@@ -89,7 +86,7 @@ export function LeadBoard({ filters, moreActions, steps, onShowAll }: Props) {
 
 type ColumnProps = {
 	stage: Stage;
-	filters: BoardFilters;
+	filters: LeadFilters;
 	canDrop: boolean;
 	onDrop: () => void;
 	onShowAll: () => void;

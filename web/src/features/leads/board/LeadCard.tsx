@@ -1,13 +1,12 @@
 import { Link } from "@tanstack/react-router";
 import { cn } from "cn";
-import { ArrowRight, CircleCheck, CircleX } from "lucide-react";
 import { useEffect, useRef } from "react";
 import type { CrmLeadsRow } from "#/api/generated/crm/models";
 import { money } from "#/components/data/money";
-import { type Action, ActionsMenu } from "#/components/layout/ActionsMenu";
+import { ActionsMenu } from "#/components/layout/ActionsMenu";
 import type { Step } from "#/features/leads/leadQueries";
 import { NextStep } from "#/features/leads/NextStep";
-import { OPEN_STAGES, STAGES } from "#/features/leads/stages";
+import { stepActions } from "#/features/leads/steps/stepActions";
 
 type Props = {
 	lead: CrmLeadsRow;
@@ -16,11 +15,10 @@ type Props = {
 	moved: boolean;
 	/** Nothing for somebody who may only look. */
 	onStep: ((step: Step) => void) | undefined;
-	moreActions: Action[] | undefined;
 	onDrag: (lead: CrmLeadsRow | undefined) => void;
 };
 
-export function LeadCard({ lead, busy, moved, onStep, moreActions = [], onDrag }: Props) {
+export function LeadCard({ lead, busy, moved, onStep, onDrag }: Props) {
 	const card = useRef<HTMLLIElement>(null);
 	// The menu that moved it is gone together with the card in the other column.
 	useEffect(() => {
@@ -65,16 +63,7 @@ export function LeadCard({ lead, busy, moved, onStep, moreActions = [], onDrag }
 			{onStep && (
 				<ActionsMenu
 					label={`Actions for ${lead.title}, ${lead.companyName}`}
-					actions={[
-						...moreActions,
-						...OPEN_STAGES.filter((stage) => stage !== lead.stage).map((stage) => ({
-							name: `Move to ${STAGES[stage].name}`,
-							icon: ArrowRight,
-							onChoose: () => onStep(stage),
-						})),
-						{ name: "Won", icon: CircleCheck, onChoose: () => onStep("won") },
-						{ name: "Lost", icon: CircleX, onChoose: () => onStep("lost") },
-					]}
+					actions={stepActions(lead, onStep)}
 				/>
 			)}
 		</li>

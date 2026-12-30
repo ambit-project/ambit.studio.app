@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import { Search } from "lucide-react";
 import { useCallback, useEffect, useRef } from "react";
 import { Input } from "#/components/ui/input";
@@ -6,11 +7,13 @@ type Props = {
 	label: string;
 	value: string | undefined;
 	maxLength: number;
+	/** As wide as its place, e.g. a narrow column. */
+	full?: boolean;
 	onSearch: (text: string | undefined) => void;
 };
 
 /** Searches while the person types, after a short pause. */
-export function SearchField({ label, value = "", maxLength, onSearch }: Props) {
+export function SearchField({ label, value = "", maxLength, full, onSearch }: Props) {
 	const input = useRef<HTMLInputElement>(null);
 	const pause = useRef<ReturnType<typeof setTimeout>>(undefined);
 	const sent = useRef(value);
@@ -46,7 +49,7 @@ export function SearchField({ label, value = "", maxLength, onSearch }: Props) {
 	}, [value]);
 
 	return (
-		<div className="relative w-full sm:w-80">
+		<div className={cn("relative w-full", !full && "sm:w-80")}>
 			<Search
 				className="pointer-events-none absolute top-2 left-2.5 size-4 text-muted-foreground"
 				aria-hidden

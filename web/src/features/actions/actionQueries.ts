@@ -1,4 +1,10 @@
-import { queryOptions, useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+	infiniteQueryOptions,
+	keepPreviousData,
+	queryOptions,
+	useMutation,
+	useQueryClient,
+} from "@tanstack/react-query";
 import {
 	crmActionLog,
 	crmActionsByPerson,
@@ -6,33 +12,26 @@ import {
 	crmCompaniesRecent,
 	crmCompaniesSearch,
 	crmCompanyChoose,
-	crmContactsList,
 	crmLeadsList,
 	crmSalesActionsList,
 } from "#/api/generated/crm/endpoints";
 import type { CrmActionLogRequest } from "#/api/generated/crm/models";
-import { ACTIONS, COMPANIES, CONTACTS, LEADS } from "#/api/queryKeys";
+import { ACTIONS, COMPANIES, LEADS } from "#/api/queryKeys";
 import { dayInPoland } from "#/components/data/dates";
 
 export type FoundCompany = { id: string; name: string; taxId: string | null };
 
-/** With which companies this person has worked lately, the latest first. */
-export const recentCompaniesQuery = queryOptions({
-	queryKey: [...ACTIONS, "companies"],
-	queryFn: async ({ signal }) =>
-		(await crmCompaniesRecent(undefined, { signal })).items as FoundCompany[],
-});
-
-/** Without a text there are the recent ones, and for somebody new the first ones. */
-export const companyChoiceQuery = (text: string) => ({
-	queryKey: [...ACTIONS, "choice", text],
-	queryFn: async () => {
-		const recent = text ? [] : (await crmCompaniesRecent()).items;
-		return (
-			recent.length > 0 ? recent : (await crmCompaniesSearch({ text })).items
-		) as FoundCompany[];
-	},
-});
+/** Without a text: with which companies this person has worked lately, the latest first. */
+export const companiesQuery = (text: string | undefined) =>
+	queryOptions({
+		queryKey: [...ACTIONS, "companies", text],
+		queryFn: async ({ signal }) =>
+			(text
+				? await crmCompaniesSearch({ text }, { signal })
+				: await crmCompaniesRecent(undefined, { signal })
+			).items as FoundCompany[],
+		placeholderData: keepPreviousData,
+	});
 
 export const companyQuery = (id: string) =>
 	queryOptions({
@@ -40,18 +39,17 @@ export const companyQuery = (id: string) =>
 		queryFn: ({ signal }) => crmCompaniesGet(id, { signal }),
 	});
 
-/** Whom to call. The rest is on the page of the company. */
-export const firstContactsQuery = (companyId: string) =>
-	queryOptions({
-		queryKey: [...CONTACTS, companyId, "first"],
-		queryFn: ({ signal }) => crmContactsList({ companyId, sort: "name", pageSize: 3 }, { signal }),
-	});
-
-export const latestActionsQuery = (companyId: string) =>
-	queryOptions({
-		queryKey: [...ACTIONS, "latest", companyId],
-		queryFn: ({ signal }) =>
-			crmSalesActionsList({ companyId, sort: "happenedAt", desc: true, pageSize: 3 }, { signal }),
+/** What has been done, the latest first. */
+export const actionsQuery = (companyId: string | undefined) =>
+	infiniteQueryOptions({
+		queryKey: [...ACTIONS, "list", companyId],
+		queryFn: ({ pageParam, signal }) =>
+			crmSalesActionsList(
+				{ companyId, sort: "happenedAt", desc: true, pageSize: 20, page: pageParam },
+				{ signal },
+			),
+		initialPageParam: 1,
+		getNextPageParam: ({ hasMore }, _, page) => (hasMore ? page + 1 : undefined),
 	});
 
 /** About which an action can be. */
