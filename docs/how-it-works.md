@@ -11,6 +11,10 @@ The code is from this repository, with a link to each file. A line with `…` me
 - [When a request comes](#when-a-request-comes)
 - [When the database says no](#when-the-database-says-no)
 - [Reading](#reading)
+- [Add an operation yourself](#add-an-operation-yourself)
+- [Changing what exists](#changing-what-exists)
+- [What is still C#](#what-is-still-c)
+- [What it costs](#what-it-costs)
 
 This page is about the way from SQL to the button. How the SQL itself is written, with locks, policies and history, is in
 [Logic in PostgreSQL](logic-in-postgresql.md).
@@ -293,3 +297,188 @@ create policy leads_visible on crm.leads
 PostgreSQL adds it to every query of this table. Anna asks for the list and for the report and gets her leads. Her manager asks the same
 addresses and gets the leads of everybody. The person is the one set at the start of the transaction, and without a person there are no
 leads at all.
+
+## Add an operation yourself
+
+A new button on the page of a lead: **Call tomorrow**. It plans a call for the next day at nine. This operation is not in the repository.
+Do it in a fresh clone, because at the end all of it is removed, together with the data.
+
+You need Docker, the .NET SDK from [`global.json`](../global.json) and Node.js 24 or newer.
+
+**1. Write the procedure** in a new file, `db/changelog/crm/procedures/leads/crm_app.lead_call_tomorrow.sql`:
+
+```sql
+--liquibase formatted sql
+
+--changeset studio:procedure-crm-app-lead-call-tomorrow runOnChange:true splitStatements:false stripComments:false
+--comment: Plans a call about a lead for tomorrow at nine.
+set local role app_owner;
+
+create or replace procedure crm_app.lead_call_tomorrow(p_id uuid, out p_activity_id uuid)
+    language plpgsql
+    security definer
+    set search_path = pg_catalog, pg_temp
+as $$
+declare
+    v_title text;
+    v_tomorrow date := (now() at time zone 'Europe/Warsaw')::date + 1;
+begin
+    perform auth_internal.require_permission('leads.manage');
+    select l.title into v_title from crm.leads as l where l.id = p_id and l.closed_at is null;
+    if not found then
+        raise exception 'There is no such open lead.' using errcode = 'U1402';
+    end if;
+    call crm_app.activity_create(
+        p_kind => 'call',
+        p_title => left('Call about: ' || v_title, 200),
+        p_starts_at => (v_tomorrow + time '09:00') at time zone 'Europe/Warsaw',
+        p_id => p_activity_id,
+        p_lead_id => p_id);
+end
+$$;
+
+reset role;
+```
+
+The lines at the top and `reset role` at the end are the same in each file. `runOnChange` tells Liquibase to run the file again whenever it
+changes. The procedure uses another one, `activity_create`, so the rules of a planned call are not repeated.
+
+**2. Start the system.** This runs the migration and adds sample data:
+
+```bash
+./start.sh --seed
+```
+
+**3. Call it.** There is no button yet, but the address is already there. Sign in as Anna, take one of her leads, and plan the call:
+
+```bash
+api=http://localhost:7510/api
+send() { curl -s -b cookies.txt -c cookies.txt -H 'Origin: http://localhost:7510' -H 'Content-Type: application/json' "$@"; }
+send $api/auth/sign-in -d '{"login":"anna.nowak","password":"app512"}'
+id=$(send "$api/crm/leads?stage=new&pageSize=1" | grep -o '"id":"[^"]*"' | cut -d'"' -f4)
+send $api/crm/lead-call-tomorrow -d "{\"id\":\"$id\"}"
+```
+
+The answer is `{"activityId":"…"}`. With the id of a lead that is already won, it is `404` and "There is no such open lead."
+
+**4. Run the tests of the CRM.**
+
+```bash
+dotnet run --project src/App.Crm/Studio.Crm.Tests
+```
+
+Two of them fail, and both are meant to:
+
+- `TheDescriptionOfTheCrmIsUpToDate`: the API is different from its copy in the repository. The next step writes the copy again.
+- `WithoutThePermissionNothingIsWritten`: it calls every procedure as somebody who has no permission, and expects 21 of them. Now there are
+  22. Nothing is wrong with yours, but somebody has to confirm that it belongs here. Change the number in
+  [`PermissionsTests.cs`](../src/App.Crm/Studio.Crm.Tests/PermissionsTests.cs).
+
+**5. Generate the client.**
+
+```bash
+UPDATE_API=1 dotnet run --project src/App.Crm/Studio.Crm.Tests
+cd web
+corepack yarn install
+corepack yarn api:gen
+```
+
+**6. Add the button.** In [`leadQueries.ts`](../web/src/features/leads/leadQueries.ts) import `crmLeadCallTomorrow` next to the others, and
+add:
+
+```ts
+export function useCallTomorrow() {
+	return useMutation({
+		mutationFn: (id: string) => crmLeadCallTomorrow({ id }),
+		onSettled: useRefresh(),
+	});
+}
+```
+
+In [`LeadPage.tsx`](../web/src/features/leads/LeadPage.tsx) import `useCallTomorrow`. In `Actions` call it next to `useCan`, and put the
+button before `ChangeLeadDialog`:
+
+```tsx
+const callTomorrow = useCallTomorrow();
+…
+<Button variant="outline" onClick={() => callTomorrow.mutate(lead.id)}>
+	Call tomorrow
+</Button>
+```
+
+**7. Look at it.**
+
+```bash
+corepack yarn check
+cd ..
+./start.sh
+```
+
+Open <http://localhost:7510/quicklogin>, choose Anna, then one of her leads. After a click the call is on the list of tasks.
+
+You wrote one SQL file, one number in a test and a few lines of TypeScript. Nothing in the services. An operation that stays would also need
+its own test and would show a refusal on the page.
+
+**8. Remove it.** The second line deletes the database with **all** data:
+
+```bash
+git restore . && git clean -fd db web/src && rm cookies.txt
+./start.sh --clean
+```
+
+Deleting the file alone would not be enough. The procedure would stay in the database, and so would its address.
+
+## Changing what exists
+
+The names in SQL are the API, so some changes are safe and some break the front end.
+
+| Change | What happens |
+|---|---|
+| the body of a procedure | works from the next request |
+| a new column at the end of a view | safe; the list also gets a new filter |
+| a new parameter with a default, at the end | safe for those who call it, but the old version has to be dropped |
+| a new column in the middle of a view | PostgreSQL refuses: `create or replace` can only add at the end |
+| another name or type, or a removed column | PostgreSQL refuses, and the view has to be dropped first; the front end has to change too |
+
+The third one surprises people. For PostgreSQL a procedure with other parameters is another procedure, so after `create or replace` there
+are two. The service does not guess which one you mean. When it reads the catalog again, it answers:
+
+```
+The SQL contract is not valid:
+crm_app.lead_call_tomorrow: there are more objects with this name. Drop the old signature.
+```
+
+It keeps working with the previous API. The repair is one line above the new version, with the old parameters. This is a real one:
+
+Source: [`crm_app.leads_count.sql`](../db/changelog/crm/functions/leads/crm_app.leads_count.sql)
+
+```sql
+drop function if exists crm_app.leads_count(text, uuid, text);
+```
+
+A table is different. Its file has already run, on other computers too, so nobody changes it. A new column goes to a new file with
+`alter table`.
+
+## What is still C#
+
+Not everything belongs in the database. This is written by hand:
+
+- **Signing in**, in the [gateway](../src/App.Gateway/Studio.Gateway): passwords, the cookie, limits of attempts and of requests.
+- **Files**: a photo is checked and put in a storage of files, not in PostgreSQL.
+- **Copies between services**: billing needs the names of clients from the CRM. A
+  [loop in the background](../src/App.Billing/Studio.Billing.Api/Copies/ClientFeed.cs) takes the changes from one part and gives them to another.
+
+The rule: what needs only the data of this system is SQL. What touches the network, files or secrets is C#.
+
+## What it costs
+
+- **Mistakes are found late.** PostgreSQL checks the syntax of a PL/pgSQL procedure when it is created, but not the names of tables and
+  columns. A typo appears when the line runs, so every procedure needs a test, and the test needs a real database.
+- **The API depends on the names in SQL.** There is no layer between them where a name could be kept the same.
+- **One mistake at a time.** The first `raise exception` ends the call, so a long form is corrected in steps.
+- **The library is yours to keep.** `App.SqlContract` is about 2,500 lines of C#. When it lacks a type, somebody has to add it.
+- **It stays with PostgreSQL.** The rules use its features. Another database means writing them again.
+
+Do not choose this when the product has to run on several databases, when most of the work is calling other systems, or when the team does
+not want to write SQL. The longer list, and a comparison with an ORM, is in
+[Logic in PostgreSQL](logic-in-postgresql.md#what-it-costs).
