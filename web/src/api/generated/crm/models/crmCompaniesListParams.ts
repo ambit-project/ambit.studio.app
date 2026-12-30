@@ -61,6 +61,9 @@ export type CrmCompaniesListParams = {
   sizeName?: string;
   /** Any of the values, at most 100, with commas between. */
   sizeNameIn?: string;
+  logoKey?: string;
+  /** Any of the values, at most 100, with commas between. */
+  logoKeyIn?: string;
   /**
    * A part of: name, taxId.
    * @maxLength 100

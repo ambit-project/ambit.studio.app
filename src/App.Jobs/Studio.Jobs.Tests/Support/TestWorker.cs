@@ -16,6 +16,15 @@ public sealed class TestWorker : IAsyncDisposable
     private IServiceProvider _services = null!;
 
     public TestWorker(TestDatabase database, TestBroker broker, params TestHandler[] handlers)
+        : this(database, broker, [], _ => { }, handlers) { }
+
+    public TestWorker(
+        TestDatabase database,
+        TestBroker broker,
+        (string Name, string Value)[] settings,
+        Action<IServiceCollection> replace,
+        params TestHandler[] handlers
+    )
     {
         _service = Service.Start<Program>(
             database,
@@ -26,9 +35,10 @@ public sealed class TestWorker : IAsyncDisposable
                 {
                     services.AddSingleton<ITaskHandler>(handler);
                 }
+                replace(services);
                 services.AddSingleton<IHostedService>(provider => new Finder(this, provider));
             },
-            settings: broker.Settings
+            settings: [.. broker.Settings, .. settings]
         );
         // Starts it.
         _http = _service.CreateClient();

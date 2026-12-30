@@ -6,6 +6,7 @@ namespace Studio.Crm.Tests.Support;
 /// <summary>Somebody who works in the CRM through the role of its service, so with no rights to the tables.</summary>
 internal sealed class SalesPerson(Person person, NpgsqlConnection connection) : IAsyncDisposable
 {
+    public Person Person => person;
     public Guid Id => person.Id;
     public NpgsqlConnection Crm => connection;
 

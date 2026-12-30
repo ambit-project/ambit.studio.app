@@ -90,13 +90,14 @@ The service itself has no right to any table. It can only use what is in the pub
 | What | Why it is not in the database |
 |---|---|
 | signing in, passwords, cookies, limits of requests | this is HTTP and cryptography |
-| pictures | a file is kept outside of the database |
+| pictures, logos, offers as PDF | a file is kept outside of the database |
+| drawing a PDF | it takes time, so a worker does it after the commit |
 | copying data between services | work in the background, without a person |
 | [`App.SqlContract`](src/Shared/App.SqlContract/README.md) | the library that makes the API |
 
-The CRM, delivery and billing have **115 operations, and no endpoint of them is written by hand**. Their three services have 235 lines of C#
-together, besides the code they share for sessions, health checks and telemetry. The gateway has 16 operations of its own in C#, and the
-library is about 2,500 lines, the same for every module.
+The CRM, delivery and billing have **133 operations, and no endpoint of them is written by hand**. Their three services have 393 lines of C#
+together, 158 of them for logos and the PDF of offers, besides the code they share for sessions, health checks and telemetry. The gateway has
+16 operations of its own in C#, and the library is about 2,500 lines, the same for every module.
 
 ## Run it
 

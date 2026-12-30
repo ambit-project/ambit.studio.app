@@ -3,6 +3,9 @@
     <ItemGroup>
         <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
         <PackageReference Include="Testcontainers.RabbitMq" />
+        <ProjectReference Include="../../Shared/App.Files.Testing/App.Files.Testing.csproj" />
+        <!-- It has a class named Program too. -->
+        <ProjectReference Include="../../App.Pdf/Studio.Pdf/Studio.Pdf.csproj" Aliases="Pdf" />
         <ProjectReference Include="../Studio.Jobs.Worker/Studio.Jobs.Worker.csproj" />
     </ItemGroup>
     <ItemGroup>

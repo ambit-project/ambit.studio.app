@@ -13,7 +13,7 @@ as $$
 declare
     v_actor_id uuid := auth_internal.require_permission('leads.manage');
 begin
-    perform crm.open_offer_lock(p_id, p_row_version, 'approved');
+    perform crm.offer_document_forget(crm.open_offer_lock(p_id, p_row_version, 'approved'));
     p_row_version := crm.offer_move(p_id, 'draft');
 end
 $$;

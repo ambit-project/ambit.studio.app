@@ -1,26 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { check, DEVICES } from "./check";
 import { openAs, signIn } from "./people";
-
-/** A wide picture, red on the left and blue on the right, made by the browser. */
-async function pictureFile(page: import("@playwright/test").Page) {
-	const address = await page.evaluate(() => {
-		const canvas = document.createElement("canvas");
-		canvas.width = 600;
-		canvas.height = 300;
-		const context = canvas.getContext("2d") as CanvasRenderingContext2D;
-		context.fillStyle = "red";
-		context.fillRect(0, 0, 300, 300);
-		context.fillStyle = "blue";
-		context.fillRect(300, 0, 300, 300);
-		return canvas.toDataURL("image/png");
-	});
-	return {
-		name: "me.png",
-		mimeType: "image/png",
-		buffer: Buffer.from(address.split(",")[1] ?? "", "base64"),
-	};
-}
+import { pictureFile } from "./pictureFile";
 
 test("a person adds a picture, sees it before saving, and removes it", async ({ browser }) => {
 	const page = await openAs(browser, "Delivery", "/");

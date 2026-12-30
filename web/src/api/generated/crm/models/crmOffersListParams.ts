@@ -63,6 +63,10 @@ export type CrmOffersListParams = {
   createdAtFrom?: string;
   /** Before this. */
   createdAtTo?: string;
+  /** @maxLength 20 */
+  pdfStatus?: string;
+  /** Any of the values, at most 100, with commas between. */
+  pdfStatusIn?: string;
   /**
    * A part of: number, companyName.
    * @maxLength 100

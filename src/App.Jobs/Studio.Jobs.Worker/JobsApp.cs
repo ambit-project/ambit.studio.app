@@ -1,5 +1,7 @@
+using App.Files;
 using JasperFx;
 using Studio.Jobs.Worker.Messaging;
+using Studio.Jobs.Worker.Offers;
 using Studio.Jobs.Worker.Tasks;
 using Studio.Shared.Database;
 using Studio.Shared.Health;
@@ -35,7 +37,9 @@ internal static class JobsApp
         builder.AddDatabase("studio-jobs");
         builder.AddHealth();
         builder.AddHttp();
+        builder.Services.AddFiles();
         builder.AddTasks();
+        builder.AddOffers();
         builder.AddMessaging();
     }
 }

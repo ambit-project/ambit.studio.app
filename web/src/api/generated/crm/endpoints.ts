@@ -39,6 +39,7 @@ import type {
   CrmCompanyChooseRequest,
   CrmCompanyCreateRequest,
   CrmCompanyCreateResult,
+  CrmCompanyLogoRemoveRequest,
   CrmCompanySizesListParams,
   CrmCompanySizesPage,
   CrmCompanyUpdateRequest,
@@ -679,6 +680,28 @@ export const crmCompanyCreate = async (crmCompanyCreateRequest: CrmCompanyCreate
   {
     ...options,
     ...jsonRequestOptions('POST', crmCompanyCreateRequest, options?.headers)
+  }
+);}
+
+
+
+export const getCrmCompanyLogoRemoveUrl = () => {
+
+
+
+
+  return `/api/crm/company-logo-remove`
+}
+
+/**
+ * @summary Procedure crm_app.company_logo_remove
+ */
+export const crmCompanyLogoRemove = async (crmCompanyLogoRemoveRequest: CrmCompanyLogoRemoveRequest, options?: Parameters<typeof request>[1]): Promise<void> => {
+
+  return request<void>(getCrmCompanyLogoRemoveUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', crmCompanyLogoRemoveRequest, options?.headers)
   }
 );}
 

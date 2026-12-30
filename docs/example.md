@@ -19,6 +19,7 @@ It is at an early stage. How one operation goes from SQL to the screen is in [Ho
 | `src/App.Delivery` | `app` | projects and their services |
 | `src/App.Billing` | `app` | invoices, corrections and payments. Also who is late, on any day |
 | `src/App.Jobs` | `app` | the worker: does in the background what takes time or may fail |
+| `src/App.Pdf` | | draws PDF from HTML with [Fagus](https://github.com/nforst/fagus). It has no passwords and no way out to the internet |
 | `src/Shared/App.SqlContract` | | makes the API from the catalog of the database. [Its rules](../src/Shared/App.SqlContract/README.md) |
 | `src/Shared/App.Files` | | keeps files in any storage that speaks S3, here [RustFS](https://github.com/rustfs/rustfs) |
 | `src/Shared/Studio.Shared` | | the database, sessions, health checks, telemetry, and copying from one service to another |
@@ -53,7 +54,8 @@ sequenceDiagram
   the header and takes nothing but a JPEG of 256 × 256 pixels.
 - The file goes to RustFS under a new key, then the row changes, and the old file is deleted after the commit. A failure in between leaves a
   file that nobody uses, never a row without its file.
-- The bucket is closed, and only the gateway reads it. When RustFS is down, only the pictures are missing.
+- A logo of a company goes the same way through the CRM: a PNG or a JPEG of at most 800 × 400 pixels, no SVG, because it may have a script in it.
+- The bucket is closed, and only the services read it. When RustFS is down, only the files are missing.
 
 Look at the files on <http://localhost:7516/rustfs/console/>, as `studio` with the key `studio-app512`.
 
@@ -76,7 +78,7 @@ that service says `Degraded`.
 
 Work that takes time and talks to something outside of the database, such as mail, is a task. A procedure orders it with
 [`jobs.task_enqueue`](../db/changelog/jobs/functions/jobs.task_enqueue.sql) in its own transaction, so a task exists exactly when the change was
-saved. For now there are no tasks of this kind in the application, only the way for them.
+saved. The first ones draw the PDF of an offer and delete files that nobody needs.
 
 ```mermaid
 flowchart LR
@@ -94,6 +96,17 @@ flowchart LR
 - A task may start twice, so what it does outside of the database has to allow that.
 
 Look at the queues on <http://localhost:7518>, as `studio` with the password `app512`.
+
+## An offer as PDF
+
+- Approving an offer [freezes everything that is printed](../db/changelog/crm/functions/offers/crm.offer_content.sql), together with the logo
+  of the company, and orders the PDF. A later change of the company or of its logo does not change the offer.
+- The worker fills [a Liquid template](../src/App.Jobs/Studio.Jobs.Worker/Offers/Template/offer.liquid), and `App.Pdf` draws it. The page of
+  the offer asks until it is ready.
+- Back to a draft, the document is gone and its file is deleted, also when the worker was just drawing it.
+- What people typed is never HTML in the template. A character that the font does not have, such as an emoji, is not left out in silence:
+  the page says what to do.
+- The file is given only to who sees the offer, because the database is asked on behalf of that person.
 
 ## What a client has to pay for
 

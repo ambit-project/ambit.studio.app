@@ -9,12 +9,16 @@ import { DetailRow } from "#/components/data/DetailRow";
 import { day } from "#/components/data/dates";
 import { Page } from "#/components/layout/Page";
 import { Section } from "#/components/layout/Section";
+import { ErrorAlert } from "#/components/messages/ErrorAlert";
 import { buttonVariants } from "#/components/ui/button";
 import { useCan } from "#/features/auth/authQueries";
 import { ClientMark } from "#/features/companies/ClientMark";
 import { ChangeCompanyDialog } from "#/features/companies/CompanyDialogs";
 import { companyQuery } from "#/features/companies/companyQueries";
 import { CompanyHistory } from "#/features/companies/history/CompanyHistory";
+import { CompanyLogo, logoOf } from "#/features/companies/logo/CompanyLogo";
+import { LogoButtons } from "#/features/companies/logo/LogoButtons";
+import { useChangeLogo, useRemoveLogo } from "#/features/companies/logo/logoQueries";
 
 type Props = {
 	id: string;
@@ -25,6 +29,9 @@ type Props = {
 export function CompanyPage({ id, children }: Props) {
 	const company = useQuery(companyQuery(id));
 	const canManage = useCan("companies.manage");
+	const changeLogo = useChangeLogo(id);
+	const removeLogo = useRemoveLogo(id);
+	const logo = logoOf(company.data?.logoKey ?? null);
 	// An address cut in half is not an identifier, which is a different refusal of the API.
 	if (company.error instanceof ApiError && [400, 404].includes(company.error.status)) {
 		return <NoCompany />;
@@ -32,17 +39,24 @@ export function CompanyPage({ id, children }: Props) {
 	return (
 		<Page
 			title={company.data?.name ?? "Company"}
+			before={logo && <CompanyLogo picture={logo} />}
 			beside={company.data && <ClientMark since={company.data.clientSince} />}
 			actions={
 				company.data && (
 					<div className="flex flex-wrap gap-2">
 						<CompanyHistory company={company.data} />
-						{canManage && <ChangeCompanyDialog company={company.data} />}
+						{canManage && (
+							<>
+								<LogoButtons company={company.data} change={changeLogo} remove={removeLogo} />
+								<ChangeCompanyDialog company={company.data} />
+							</>
+						)}
 					</div>
 				)
 			}
 			card
 		>
+			{removeLogo.error && <ErrorAlert error={removeLogo.error} />}
 			<DataState query={company}>
 				{(loaded) => (
 					<div className="grid items-start gap-4 lg:grid-cols-[17.5rem_1fr]">

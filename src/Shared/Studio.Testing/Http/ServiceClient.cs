@@ -55,15 +55,21 @@ public sealed class ServiceClient(HttpClient client, string service, Person pers
         }
     }
 
+    /// <summary>For an answer that is not JSON.</summary>
+    public async Task<HttpResponseMessage> SendRawAsync(HttpMethod method, string path, object? body = null)
+    {
+        using var request = new HttpRequestMessage(method, $"/api/{service}/{path}");
+        request.Headers.Add(SessionHeader.Name, SessionHeader.Format(person.TokenHash));
+        request.Content = body is null ? null : JsonContent.Create(body);
+        return await client.SendAsync(request, TestContext.Current.CancellationToken);
+    }
+
     public static (int, string?) Refusal((int Status, JsonElement Body) answer) =>
         (answer.Status, answer.Body.GetProperty("dbError").GetString());
 
     private async Task<(int, JsonElement)> SendAsync(HttpMethod method, string path, object? body)
     {
-        using var request = new HttpRequestMessage(method, $"/api/{service}/{path}");
-        request.Headers.Add(SessionHeader.Name, SessionHeader.Format(person.TokenHash));
-        request.Content = body is null ? null : JsonContent.Create(body);
-        using var answer = await client.SendAsync(request, TestContext.Current.CancellationToken);
+        using var answer = await SendRawAsync(method, path, body);
         var text = await answer.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
         return ((int)answer.StatusCode, text == "" ? default : JsonElement.Parse(text));
     }

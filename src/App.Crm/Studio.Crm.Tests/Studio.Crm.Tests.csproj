@@ -2,6 +2,7 @@
     <!-- The rules of the CRM. -->
     <ItemGroup>
         <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+        <ProjectReference Include="../../Shared/App.Files.Testing/App.Files.Testing.csproj" />
         <ProjectReference Include="../Studio.Crm.Api/Studio.Crm.Api.csproj" />
     </ItemGroup>
     <ItemGroup>

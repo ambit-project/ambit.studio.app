@@ -1,7 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
     <!-- Does in the background what takes time or may fail: takes tasks from the database, sends them through RabbitMQ and does them. -->
     <ItemGroup>
+        <EmbeddedResource Include="Offers/Template/offer.liquid;Offers/Template/cover.jpg" />
+    </ItemGroup>
+    <ItemGroup>
+        <PackageReference Include="Fluid.Core" />
         <PackageReference Include="WolverineFx.RabbitMQ" />
+        <ProjectReference Include="../../Shared/App.Files/App.Files.csproj" />
         <ProjectReference Include="../../Shared/Studio.Shared/Studio.Shared.csproj" />
     </ItemGroup>
 </Project>

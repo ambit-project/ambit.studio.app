@@ -58,4 +58,6 @@ export interface CrmCompaniesRow {
   sizeName: string | null;
   /** @nullable */
   rowVersion: number | null;
+  /** @nullable */
+  logoKey: string | null;
 }

@@ -4,7 +4,7 @@ using Studio.Shared.Sessions;
 
 namespace Studio.Shared.Http;
 
-/// <summary>A service has no endpoints written by hand. Its API is what the database has in the schema of the service.</summary>
+/// <summary>A service writes no endpoints by hand, except for files. Its API is what the database has in the schema of the service.</summary>
 public static class ServiceApi
 {
     extension(WebApplicationBuilder builder)
