@@ -1,10 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
-import { cn } from "cn";
-import { type ReactNode, useState } from "react";
+import { useRef, useState } from "react";
 import { DataState } from "#/components/data/DataState";
+import { SearchChoice } from "#/components/fields/SearchChoice";
 import { Section } from "#/components/layout/Section";
-import { SearchField } from "#/components/lists/SearchField";
-import { companiesQuery, useRememberCompany } from "#/features/actions/actionQueries";
+import { Button } from "#/components/ui/button";
+import {
+	companyChoiceQuery,
+	companyQuery,
+	useRememberCompany,
+} from "#/features/actions/actionQueries";
 
 type Props = {
 	chosen: string | undefined;
@@ -12,77 +16,95 @@ type Props = {
 	onChoose: (companyId: string | undefined) => void;
 };
 
-/** With which company to work now. The recent ones need only one click. */
+/** With which company to work now. After a choice there is its name, and a button to choose another one. */
 export function CompanyColumn({ chosen, onChoose }: Props) {
-	const [text, setText] = useState<string>();
-	const companies = useQuery(companiesQuery(text));
+	const [changing, setChanging] = useState(false);
 	const remember = useRememberCompany();
+	const column = useRef<HTMLDivElement>(null);
+	const choose = (id: string | undefined) => {
+		setChanging(false);
+		onChoose(id);
+	};
 	return (
 		<Section title="Company">
-			<div className="grid gap-3">
-				<SearchField label="Name or tax no." value={text} maxLength={200} full onSearch={setText} />
-				<div className="-mx-2 grid">
-					{!text && (
-						<Choice chosen={!chosen} onChoose={() => onChoose(undefined)}>
-							All companies
-						</Choice>
-					)}
-					<DataState
-						query={companies}
-						isEmpty={(items) => items.length === 0}
-						empty={
-							<p className="px-2 pt-2 text-muted-foreground">
-								{text ? "Nothing was found." : "Companies you work with will be here."}
-							</p>
-						}
-					>
-						{(items) => (
-							<>
-								<h3 className="px-2 pt-3 pb-1 text-xs text-muted-foreground">
-									{text ? "Found" : "Recent"}
-								</h3>
-								<ul aria-label={text ? "Found companies" : "Recent companies"} className="grid">
-									{items.map(({ id, name, taxId }) => (
-										<li key={id}>
-											<Choice
-												chosen={id === chosen}
-												onChoose={() => {
-													remember.mutate(id);
-													setText(undefined);
-													onChoose(id);
-												}}
-											>
-												{name}
-												{text && taxId && (
-													<span className="block font-mono text-xs opacity-80">{taxId}</span>
-												)}
-											</Choice>
-										</li>
-									))}
-								</ul>
-							</>
+			<div ref={column} tabIndex={-1} className="grid gap-3 outline-none">
+				{chosen && !changing ? (
+					<>
+						<Chosen companyId={chosen} />
+						<div className="flex flex-wrap gap-2">
+							<Button className="max-md:h-10" onClick={() => setChanging(true)}>
+								Change
+							</Button>
+							<Button
+								variant="outline"
+								className="max-md:h-10"
+								onClick={() => {
+									choose(undefined);
+									// The button goes away together with the company.
+									column.current?.focus();
+								}}
+							>
+								Show all
+							</Button>
+						</div>
+					</>
+				) : (
+					<>
+						<SearchChoice
+							name="company"
+							label="Find a company"
+							placeholder="Name or tax no."
+							query={companyChoiceQuery}
+							nameOf={({ name }) => name}
+							suggests="Your last ones, then the newest"
+							startOpen={changing}
+							onChoose={(company) => {
+								if (company) {
+									remember.mutate(company.id);
+									choose(company.id);
+								}
+							}}
+						>
+							{({ name, taxId }) => (
+								<span className="grid">
+									<span className="font-semibold wrap-anywhere">{name}</span>
+									{taxId && (
+										<span className="font-mono text-xs text-muted-foreground">{taxId}</span>
+									)}
+								</span>
+							)}
+						</SearchChoice>
+						{changing ? (
+							<Button
+								variant="outline"
+								className="justify-self-start max-md:h-10"
+								onClick={() => {
+									setChanging(false);
+									column.current?.focus();
+								}}
+							>
+								Cancel
+							</Button>
+						) : (
+							<p className="text-muted-foreground">Now you see all companies.</p>
 						)}
-					</DataState>
-				</div>
+					</>
+				)}
 			</div>
 		</Section>
 	);
 }
 
-type ChoiceProps = { chosen: boolean; onChoose: () => void; children: ReactNode };
-
-function Choice({ chosen, onChoose, children }: ChoiceProps) {
+function Chosen({ companyId }: { companyId: string }) {
+	const company = useQuery(companyQuery(companyId));
 	return (
-		<button
-			type="button"
-			aria-pressed={chosen}
-			onClick={onChoose}
-			className={cn(
-				"w-full rounded-md px-2 py-1.5 text-left wrap-anywhere max-md:py-2.5",
-				chosen ? "bg-primary font-semibold text-primary-foreground" : "hover:bg-accent",
+		<DataState query={company}>
+			{({ name, taxId }) => (
+				<p className="grid">
+					<strong className="wrap-anywhere">{name}</strong>
+					{taxId && <span className="font-mono text-xs text-muted-foreground">{taxId}</span>}
+				</p>
 			)}
-		>
-			{children}
-		</button>
+		</DataState>
 	);
 }

@@ -94,7 +94,9 @@ export function SalesDesk({ filters, onFilter }: Props) {
 					chosen={company}
 					onChoose={(next) => {
 						setChosenHere(true);
-						onFilter({ company: next });
+						// Contacts and notes go away with the company, so the next one does not open on them.
+						const isOfCompany = tab === "contacts" || tab === "notes";
+						onFilter({ company: next, ...(!next && isOfCompany && { tab: undefined }) });
 					}}
 				/>
 				<div className="grid min-w-0 grid-cols-1 gap-4">

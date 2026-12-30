@@ -1,6 +1,5 @@
 import {
 	infiniteQueryOptions,
-	keepPreviousData,
 	queryOptions,
 	useMutation,
 	useQueryClient,
@@ -21,17 +20,18 @@ import { dayInPoland } from "#/components/data/dates";
 
 export type FoundCompany = { id: string; name: string; taxId: string | null };
 
-/** Without a text: with which companies this person has worked lately, the latest first. */
-export const companiesQuery = (text: string | undefined) =>
-	queryOptions({
-		queryKey: [...ACTIONS, "companies", text],
-		queryFn: async ({ signal }) =>
-			(text
-				? await crmCompaniesSearch({ text }, { signal })
-				: await crmCompaniesRecent(undefined, { signal })
-			).items as FoundCompany[],
-		placeholderData: keepPreviousData,
-	});
+/** The most companies on the list of choices. */
+const CHOICES = 25;
+
+/** Without a text: with which companies this person has worked lately, and then the newest ones. */
+export const companyChoiceQuery = (text: string) => ({
+	queryKey: [...ACTIONS, "companies", text],
+	queryFn: async () =>
+		(text
+			? await crmCompaniesSearch({ text, limit: CHOICES })
+			: await crmCompaniesRecent({ limit: CHOICES })
+		).items as FoundCompany[],
+});
 
 export const companyQuery = (id: string) =>
 	queryOptions({
@@ -79,7 +79,7 @@ export function useRefresh() {
 	return () => queryClient.invalidateQueries({ queryKey: ACTIONS });
 }
 
-/** Without waiting for it and without an error: only the list of recent companies depends on it. */
+/** Without waiting for it and without an error: only the order of suggestions depends on it. */
 export function useRememberCompany() {
 	return useMutation({
 		mutationFn: (companyId: string) => crmCompanyChoose({ companyId }),

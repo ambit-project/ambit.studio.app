@@ -116,8 +116,9 @@ public sealed class ActionsTests(TestDatabase database) : IAsyncLifetime
     }
 
     [Fact]
-    public async Task RecentCompaniesAreThoseChosenOrWorkedWith()
+    public async Task SuggestedCompaniesAreThoseWorkedWithAndThenTheNewest()
     {
+        await using var admin = await database.OpenAsync("postgres");
         await using var piotr = await SalesPerson.StartAsync(database);
         var companies = new List<Guid>();
         for (var i = 0; i < 6; i++)
@@ -130,9 +131,17 @@ public sealed class ActionsTests(TestDatabase database) : IAsyncLifetime
         int[] latest = [1, 5, 4, 3, 2];
         Assert.Equal(
             latest.Select(i => $"{companies[i]}"),
-            await _anna.Crm.RowsAsync("select id::text from crm_app.companies_recent()")
+            await _anna.Crm.RowsAsync("select id::text from crm_app.companies_recent(5)")
         );
-        Assert.Empty(await piotr.Crm.RowsAsync("select id::text from crm_app.companies_recent()"));
+        // Nobody has worked with these. The newest is first for somebody who has not worked with any.
+        var newest = await _anna.AddCompanyAsync();
+        await admin.ExecuteAsync(
+            $"update crm.companies set created_at = now() + interval '1 day' where id = '{newest}'"
+        );
+        Assert.Equal($"{newest}", await piotr.Crm.OneAsync("select id::text from crm_app.companies_recent(1)"));
+        var anna = await _anna.Crm.RowsAsync("select id::text from crm_app.companies_recent(7)");
+        Assert.Equal($"{newest}", anna[6]);
+        Assert.InRange((await piotr.Crm.RowsAsync("select id::text from crm_app.companies_recent()")).Count, 7, 25);
         await _anna.Crm.AssertCallRefusedAsync(
             "U1026",
             "company_id",

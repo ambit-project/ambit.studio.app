@@ -74,6 +74,7 @@ public sealed class CompletedActivitiesTests(TestDatabase database) : IAsyncLife
     [Fact]
     public async Task TheActionBelongsToWhoHadItToDo()
     {
+        await using var admin = await database.OpenAsync("postgres");
         await using var ewa = await SalesPerson.StartAsync(database, "sales_manager");
         var company = await _anna.AddCompanyAsync();
         var activity = await _anna.PlanAsync(LongAgo, ("company_id", company));
@@ -86,8 +87,8 @@ public sealed class CompletedActivitiesTests(TestDatabase database) : IAsyncLife
                 $"select user_id || ' ' || comment from crm_app.sales_actions where activity_id = '{activity}'"
             )
         );
-        Assert.Equal($"{company}", await _anna.Crm.OneAsync("select id::text from crm_app.companies_recent()"));
-        Assert.Empty(await ewa.Crm.RowsAsync("select id::text from crm_app.companies_recent()"));
+        Assert.Equal($"{company}", await _anna.Crm.OneAsync("select id::text from crm_app.companies_recent(1)"));
+        Assert.Empty(await admin.RowsAsync($"select 1::text from crm.recent_companies where user_id = '{ewa.Id}'"));
     }
 
     [Fact]

@@ -1,7 +1,7 @@
 import { Combobox } from "@base-ui/react/combobox";
 import { type QueryKey, useQuery } from "@tanstack/react-query";
 import { ChevronDown } from "lucide-react";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { errorText } from "#/api/ApiError";
 import { Field, type FieldTexts } from "#/components/fields/Field";
 import { usePaused } from "#/components/fields/usePaused";
@@ -18,6 +18,10 @@ type Props<T> = FieldTexts & {
 	/** Without a text it finds the first ones. */
 	query: (text: string) => { queryKey: QueryKey; queryFn: () => Promise<T[]> };
 	nameOf: (item: T) => string;
+	/** What the list is before anything is typed, when it is not simply the first ones. */
+	suggests?: string;
+	/** The person has just asked for the choices, e.g. with a button in this place. */
+	startOpen?: boolean;
 	/** One item on the list. */
 	children: (item: T) => ReactNode;
 };
@@ -29,13 +33,21 @@ export function SearchChoice<T extends { id: string }>({
 	onChoose,
 	query,
 	nameOf,
+	suggests,
+	startOpen = false,
 	children,
 	...texts
 }: Props<T>) {
-	const [open, setOpen] = useState(false);
+	const [open, setOpen] = useState(startOpen);
 	const [chosen, setChosen] = useState<T | null>(null);
 	const [typed, setTyped] = useState("");
 	const markTyped = useMarkTyped();
+	const input = useRef<HTMLInputElement>(null);
+	useEffect(() => {
+		if (startOpen) {
+			input.current?.focus();
+		}
+	}, [startOpen]);
 	// The name of the chosen one is not something to look for.
 	const wanted = chosen && typed === nameOf(chosen) ? "" : typed.trim();
 	const searched = usePaused(wanted);
@@ -73,6 +85,7 @@ export function SearchChoice<T extends { id: string }>({
 					<div className="relative w-full">
 						<Combobox.Input
 							{...control}
+							ref={input}
 							name={name}
 							placeholder={placeholder}
 							maxLength={100}
@@ -102,7 +115,9 @@ export function SearchChoice<T extends { id: string }>({
 					>
 						{/* Always there, so a screen reader hears each change. */}
 						<Combobox.Status className="px-2.5 text-muted-foreground">
-							{found.error ? errorText(found.error) : statusOf(items)}
+							{found.error
+								? errorText(found.error)
+								: statusOf(items, wanted === "" ? suggests : undefined)}
 						</Combobox.Status>
 						<Combobox.List>
 							{(item: T) => (
@@ -122,5 +137,5 @@ export function SearchChoice<T extends { id: string }>({
 	);
 }
 
-const statusOf = (items: unknown[] | undefined) =>
-	!items ? "Searching…" : items.length === 0 ? "Nothing found." : null;
+const statusOf = (items: unknown[] | undefined, suggests: string | undefined) =>
+	!items ? "Searching…" : items.length === 0 ? "Nothing found." : suggests;
