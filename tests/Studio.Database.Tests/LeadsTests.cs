@@ -1,5 +1,3 @@
-using Npgsql;
-
 namespace Studio.Database.Tests;
 
 public sealed class LeadsTests(TestDatabase database) : IAsyncLifetime
@@ -121,7 +119,7 @@ public sealed class LeadsTests(TestDatabase database) : IAsyncLifetime
         await using var transaction = await _anna.Crm.BeginTransactionAsync(TestContext.Current.CancellationToken);
         await _anna.WinAsync(first);
         var waiting = _piotr.WinAsync(second);
-        await WaitUntilBlockedAsync(_piotr.Crm);
+        await database.WaitUntilBlockedAsync(_piotr.Crm);
         await transaction.CommitAsync(TestContext.Current.CancellationToken);
         await waiting;
 
@@ -130,16 +128,6 @@ public sealed class LeadsTests(TestDatabase database) : IAsyncLifetime
             "1",
             await admin.OneAsync($"select count(*)::text from crm.client_changes where client_id = '{company}'")
         );
-    }
-
-    /// <summary>The database says when somebody waits, so the test does not guess the time.</summary>
-    private async Task WaitUntilBlockedAsync(NpgsqlConnection connection)
-    {
-        await using var admin = await database.OpenAsync("postgres");
-        while (await admin.OneAsync($"select cardinality(pg_blocking_pids({connection.ProcessID}))::text") == "0")
-        {
-            await Task.Delay(10, TestContext.Current.CancellationToken);
-        }
     }
 
     [Fact]

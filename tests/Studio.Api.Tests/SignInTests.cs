@@ -87,6 +87,92 @@ public sealed class SignInTests(TestDatabase database) : IAsyncLifetime
         Assert.Equal(TimeSpan.FromMinutes(1), answer.Headers.RetryAfter!.Delta);
     }
 
+    [Fact]
+    public async Task WrongPasswordsInAPasswordChangeCountToo()
+    {
+        var person = await _system.AddPersonAsync("sales");
+        var browser = await _system.SignInAsync(person);
+        for (var i = 0; i < 5; i++)
+        {
+            using var answer = await browser.SendAsync(
+                HttpMethod.Put,
+                "/api/auth/password",
+                new { currentPassword = "wrong", newPassword = "another long password" }
+            );
+            Assert.Equal(HttpStatusCode.BadRequest, answer.StatusCode);
+        }
+
+        Assert.Equal(HttpStatusCode.Unauthorized, (await TryAsync(person.Login, StudioSystem.Password)).Status);
+    }
+
+    [Fact]
+    public async Task AnotherPageCannotSignAnybodyIn()
+    {
+        var person = await _system.AddPersonAsync("sales");
+        using var answer = await _system
+            .OpenBrowser()
+            .SendAsync(
+                HttpMethod.Post,
+                Path,
+                new { person.Login, StudioSystem.Password },
+                ("Sec-Fetch-Site", "cross-site"),
+                ("Origin", "https://elsewhere.example")
+            );
+
+        Assert.Equal(HttpStatusCode.Forbidden, answer.StatusCode);
+    }
+
+    /// <summary>One slow request, with one place for each address.</summary>
+    [Fact]
+    public async Task OneAddressGetsOnlyItsPlaces()
+    {
+        await using var system = new StudioSystem(database, ("REQUESTS_AT_ONCE_PER_ADDRESS", "1"));
+        var slow = new SlowBody();
+        var waiting = system.OpenBrowser().SendContentAsync(HttpMethod.Post, Path, slow);
+        await slow.Started;
+
+        // The body is sent before the server gets to the request, so the place may still be free for a moment.
+        var status = HttpStatusCode.Unauthorized;
+        for (var i = 0; i < 100 && status == HttpStatusCode.Unauthorized; i++)
+        {
+            await Task.Delay(20, TestContext.Current.CancellationToken);
+            status = await system.OpenBrowser().StatusOfAsync("/api/auth/me");
+        }
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, status);
+        Assert.Equal(HttpStatusCode.OK, await system.OpenBrowser().StatusOfAsync("/health/live"));
+
+        slow.Finish();
+        (await waiting).Dispose();
+        Assert.Equal(HttpStatusCode.Unauthorized, await system.OpenBrowser().StatusOfAsync("/api/auth/me"));
+    }
+
+    private sealed class SlowBody : HttpContent
+    {
+        private readonly TaskCompletionSource _started = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        private readonly TaskCompletionSource _finished = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public SlowBody() => Headers.ContentType = new("application/json");
+
+        public Task Started => _started.Task;
+
+        public void Finish() => _finished.SetResult();
+
+        protected override async Task SerializeToStreamAsync(Stream stream, TransportContext? context)
+        {
+            await stream.WriteAsync("{"u8.ToArray());
+            await stream.FlushAsync();
+            _started.SetResult();
+            await _finished.Task;
+            await stream.WriteAsync("}"u8.ToArray());
+        }
+
+        protected override bool TryComputeLength(out long length)
+        {
+            length = 0;
+            return false;
+        }
+    }
+
     [Theory]
     [InlineData("{}")]
     [InlineData("""{"login":null,"password":"x"}""")]

@@ -12,19 +12,22 @@ create or replace procedure auth_internal.own_password_change(
 as $$
 declare
     v_actor_id uuid := auth_internal.actor_id();
+    v_login text;
 begin
     if v_actor_id is null then
         raise exception 'No actor in this transaction.' using errcode = 'U0001';
     end if;
 
-    update auth.users
-    set password_hash = p_new_hash, must_change_password = false
-    where id = v_actor_id
-      and is_active
-      and password_hash = p_old_hash;  -- not changed while the password was being compared
-    p_changed := found;
+    -- As when signing in: time has passed since the password was compared, so the account is checked again. Many guesses sent
+    -- at once all passed the first check of the pause.
+    select u.login into v_login
+    from auth.users as u
+    where u.id = v_actor_id and u.password_hash = p_old_hash and u.is_active
+    for update;
+    p_changed := found and not auth_internal.login_is_paused(v_login);
 
     if p_changed then
+        update auth.users set password_hash = p_new_hash, must_change_password = false where id = v_actor_id;
         update auth.sessions
         set ended_at = now()
         where user_id = v_actor_id and token_hash <> p_token_hash and ended_at is null;

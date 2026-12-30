@@ -14,7 +14,7 @@ declare
     v_user auth.users;
     v_roles text[] := array(select distinct r from unnest(p_roles) as r order by 1);
 begin
-    perform auth_internal.require_permission('accounts.manage');
+    perform auth_internal.accounts_lock();
     v_user := auth_internal.account_lock(p_id, p_row_version);
     perform auth_internal.account_check(p_id, p_login, p_name, p_roles);
     if v_user.login = btrim(p_login) and v_user.name = btrim(p_name)

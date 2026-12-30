@@ -78,6 +78,16 @@ public sealed class TestDatabase : IAsyncLifetime
         return connection;
     }
 
+    /// <summary>Until it waits for a lock of another one. The database says so, and the test does not guess the time.</summary>
+    public async Task WaitUntilBlockedAsync(NpgsqlConnection connection)
+    {
+        await using var admin = await OpenAsync("postgres");
+        while (await admin.OneAsync($"select cardinality(pg_blocking_pids({connection.ProcessID}))::text") == "0")
+        {
+            await Task.Delay(10, TestContext.Current.CancellationToken);
+        }
+    }
+
     /// <summary>The same script as in the compose file. Safe to run again.</summary>
     public async Task CreateRolesAsync()
     {

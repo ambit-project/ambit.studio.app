@@ -1,6 +1,6 @@
 using System.Net;
-using System.Net.Sockets;
 using System.Threading.RateLimiting;
+using Studio.Gateway.Http;
 
 namespace Studio.Gateway.Features.Accounts;
 
@@ -32,31 +32,11 @@ internal sealed class SignInLimit : IDisposable
     /// </summary>
     public bool IsReached(IPAddress? client)
     {
-        using var lease = _failures.AttemptAcquire(Counted(client), 0);
+        using var lease = _failures.AttemptAcquire(ClientAddress.Counted(client), 0);
         return !lease.IsAcquired;
     }
 
-    public void Failed(IPAddress? client) => _failures.AttemptAcquire(Counted(client)).Dispose();
+    public void Failed(IPAddress? client) => _failures.AttemptAcquire(ClientAddress.Counted(client)).Dispose();
 
     public void Dispose() => _failures.Dispose();
-
-    /// <summary>One computer usually has a whole /64 network of IPv6 addresses, so they count together.</summary>
-    private static IPAddress Counted(IPAddress? client)
-    {
-        if (client is null)
-        {
-            return IPAddress.None;
-        }
-        if (client.IsIPv4MappedToIPv6)
-        {
-            return client.MapToIPv4();
-        }
-        if (client.AddressFamily != AddressFamily.InterNetworkV6)
-        {
-            return client;
-        }
-        var network = client.GetAddressBytes();
-        network.AsSpan(8).Clear();
-        return new IPAddress(network);
-    }
 }

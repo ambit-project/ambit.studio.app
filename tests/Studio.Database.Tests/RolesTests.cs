@@ -67,6 +67,24 @@ public sealed class RolesTests(TestDatabase database)
     }
 
     [Fact]
+    public async Task ServicesEnterOnlyOurDatabase()
+    {
+        await using var admin = await database.OpenAsync("postgres");
+
+        Assert.Equal(
+            ["studio studio_crm", "studio studio_delivery", "studio studio_gateway"],
+            await admin.RowsAsync(
+                """
+                select concat_ws(' ', d.datname, r.name,
+                                 case when has_database_privilege(r.name, d.oid, 'temporary') then 'temporary' end)
+                from pg_database d, unnest(array['studio_gateway', 'studio_crm', 'studio_delivery']) r (name)
+                where d.datallowconn and has_database_privilege(r.name, d.oid, 'connect') order by 1
+                """
+            )
+        );
+    }
+
+    [Fact]
     public async Task EachServiceEntersOnlyItsSchemas()
     {
         await using var admin = await database.OpenAsync("postgres");

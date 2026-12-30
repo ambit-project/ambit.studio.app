@@ -1,6 +1,8 @@
 using System.ComponentModel.DataAnnotations;
+using System.Net;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.AspNetCore.Server.Kestrel.Core;
 using Microsoft.Extensions.Options;
 
 namespace Studio.Gateway.Http;
@@ -11,17 +13,26 @@ internal sealed class RequestLimitOptions
     [Range(1, 100_000)]
     // ReSharper disable once AutoPropertyCanBeMadeGetOnly.Global - filled from the configuration.
     public int RequestsAtOnce { get; init; } = 200;
+
+    /// <summary>Far more than one browser needs, but many people may share the address of their company.</summary>
+    [ConfigurationKeyName("REQUESTS_AT_ONCE_PER_ADDRESS")]
+    [Range(1, 100_000)]
+    // ReSharper disable once AutoPropertyCanBeMadeGetOnly.Global - filled from the configuration.
+    public int RequestsAtOncePerAddress { get; init; } = 40;
 }
 
 /// <summary>
 /// Refuses requests above the limit at once. Without it everybody in a crowd would wait for a connection to the database for
-/// seconds, only to be refused.
+/// seconds, only to be refused. One address gets only a part of the places, so it cannot take them all from the others.
 /// </summary>
 internal sealed class RequestLimit(IOptions<RequestLimitOptions> options) : IConfigureOptions<RateLimiterOptions>
 {
     public void Configure(RateLimiterOptions limiter)
     {
-        limiter.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, bool>(PlacesFor);
+        limiter.GlobalLimiter = PartitionedRateLimiter.CreateChained(
+            PartitionedRateLimiter.Create<HttpContext, IPAddress>(PlacesForAddress),
+            PartitionedRateLimiter.Create<HttpContext, bool>(PlacesForAll)
+        );
         limiter.OnRejected = async (rejected, _) =>
         {
             rejected.HttpContext.Response.Headers.RetryAfter = "1";
@@ -34,15 +45,23 @@ internal sealed class RequestLimit(IOptions<RequestLimitOptions> options) : ICon
         };
     }
 
-    /// <summary>Health checks always get an answer, or a busy program would look like a broken one.</summary>
-    private RateLimitPartition<bool> PlacesFor(HttpContext context) =>
-        context.Request.Path.StartsWithSegments("/api")
-            ? RateLimitPartition.GetConcurrencyLimiter(true, _ => new ConcurrencyLimiterOptions
-            {
-                PermitLimit = options.Value.RequestsAtOnce,
-                QueueLimit = 0,
-            })
+    private RateLimitPartition<IPAddress> PlacesForAddress(HttpContext context) =>
+        IsLimited(context)
+            ? RateLimitPartition.GetConcurrencyLimiter(ClientAddress.Counted(context.Connection.RemoteIpAddress), _ =>
+                Places(options.Value.RequestsAtOncePerAddress)
+            )
+            // Not None, which is the key of clients without an address: a key keeps the limiter that it got first.
+            : RateLimitPartition.GetNoLimiter(IPAddress.Any);
+
+    private RateLimitPartition<bool> PlacesForAll(HttpContext context) =>
+        IsLimited(context)
+            ? RateLimitPartition.GetConcurrencyLimiter(true, _ => Places(options.Value.RequestsAtOnce))
             : RateLimitPartition.GetNoLimiter(false);
+
+    private static ConcurrencyLimiterOptions Places(int count) => new() { PermitLimit = count, QueueLimit = 0 };
+
+    /// <summary>Health checks always get an answer, or a busy program would look like a broken one.</summary>
+    private static bool IsLimited(HttpContext context) => context.Request.Path.StartsWithSegments("/api");
 }
 
 internal static class RequestLimitSetup
@@ -57,6 +76,10 @@ internal static class RequestLimitSetup
                 .Bind(builder.Configuration)
                 .ValidateDataAnnotations()
                 .ValidateOnStart();
+            // A body that comes slower than this ends with an error, so a slow client does not keep its place for long.
+            builder.WebHost.ConfigureKestrel(server =>
+                server.Limits.MinRequestBodyDataRate = new MinDataRate(1024, TimeSpan.FromSeconds(5))
+            );
             builder.Services.AddRateLimiter();
             builder.Services.AddSingleton<IConfigureOptions<RateLimiterOptions>, RequestLimit>();
         }

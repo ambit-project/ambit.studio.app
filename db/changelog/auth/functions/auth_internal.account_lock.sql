@@ -12,10 +12,6 @@ declare
     v_user auth.users;
     v_row_version bigint;
 begin
-    -- Two administrators could take the role from each other at the same moment. They change different rows, so this lock
-    -- lets in one change of accounts at a time.
-    perform pg_advisory_xact_lock(hashtext('studio.administrators'));
-
     select u.xmin::text::bigint into v_row_version from auth.users as u where u.id = p_id for update;
     if not found then
         raise exception 'This account does not exist.' using errcode = 'U1401';

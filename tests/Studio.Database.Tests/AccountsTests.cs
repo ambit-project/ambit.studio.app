@@ -66,6 +66,8 @@ public sealed class AccountsTests(TestDatabase database)
 
         await RefusedAsync("U1010", "login", "'  ', 'X', array['sales']");
         await RefusedAsync("U1011", "login", "'a b', 'X', array['sales']");
+        await RefusedAsync("U1011", "login", "'zz' || chr(160), 'X', array['sales']");
+        await RefusedAsync("U1011", "login", "'żaba', 'X', array['sales']");
         await RefusedAsync("U1011", "login", "repeat('a', 101), 'X', array['sales']");
         await RefusedAsync("U1012", "name", "'free', null, array['sales']");
         await RefusedAsync("U1013", "name", "'free', repeat('a', 201), array['sales']");
@@ -147,6 +149,91 @@ public sealed class AccountsTests(TestDatabase database)
             $"call auth_internal.account_set_active('{anna.Id}', {await VersionOfAsync(gateway, anna.Id)}, true)"
         );
         Assert.Empty(await PermissionsAsync(gateway, anna));
+    }
+
+    /// <summary>Both have passed the first check, and then the first one takes the right away from the second.</summary>
+    [Fact]
+    public async Task ABlockedAdministratorWhoWaitsIsRefused()
+    {
+        var first = await database.AddPersonAsync(["admin"]);
+        var second = await database.AddPersonAsync(["admin"]);
+        await using var gateway = await GatewayAsync(first);
+        await using var waiting = await GatewayAsync(second);
+        string[] calls =
+        [
+            $"account_set_active('{first.Id}', {await VersionOfAsync(gateway, first.Id)}, false)",
+            $"account_change('{first.Id}', {await VersionOfAsync(gateway, first.Id)}, 'x', 'X', array['sales'])",
+            $"account_set_temporary_password('{first.Id}', {await VersionOfAsync(gateway, first.Id)}, 'h')",
+            $"account_create('{Guid.NewGuid()}', 'X', array['admin'], 'h', null)",
+        ];
+
+        foreach (var call in calls)
+        {
+            var version = await VersionOfAsync(gateway, second.Id);
+            await using var transaction = await gateway.BeginTransactionAsync(TestContext.Current.CancellationToken);
+            await gateway.ExecuteAsync($"call auth_internal.account_set_active('{second.Id}', {version}, false)");
+            var refused = waiting.AssertRefusedAsync("U1300", $"call auth_internal.{call}");
+            await database.WaitUntilBlockedAsync(waiting);
+            await transaction.CommitAsync(TestContext.Current.CancellationToken);
+            await refused;
+
+            version = await VersionOfAsync(gateway, second.Id);
+            await gateway.ExecuteAsync($"call auth_internal.account_set_active('{second.Id}', {version}, true)");
+        }
+    }
+
+    [Fact]
+    public async Task APauseStopsAlsoAPasswordThatWasAlreadyCompared()
+    {
+        var anna = await database.AddPersonAsync(["sales"]);
+        await using var admin = await database.OpenAsync("postgres");
+        await using var gateway = await GatewayAsync(anna);
+        var hash = await admin.OneAsync($"select password_hash from auth.users where id = '{anna.Id}'");
+        (string Name, object? Value)[] open =
+        [
+            ("user_id", anna.Id),
+            ("password_hash", hash),
+            ("token_hash", Guid.NewGuid().ToByteArray()),
+            ("address", null),
+            ("opened", null),
+        ];
+        Assert.False(await ChangeAsync("not the hash"));
+        for (var i = 0; i < 5; i++)
+        {
+            await gateway.ExecuteAsync($"call auth_internal.sign_in_failed('{anna.Login}', null)");
+        }
+
+        Assert.False(await ChangeAsync(hash));
+        Assert.Equal(false, (await gateway.CallAsync("auth_internal.session_open", open))["p_opened"]);
+        await admin.ExecuteAsync($"delete from auth.sign_in_attempts where login = '{anna.Login}'");
+        Assert.True(await ChangeAsync(hash));
+
+        async Task<bool> ChangeAsync(string old) =>
+            (bool)
+                (
+                    await gateway.CallAsync(
+                        "auth_internal.own_password_change",
+                        ("old_hash", old),
+                        ("new_hash", "new"),
+                        ("token_hash", anna.TokenHash),
+                        ("changed", null)
+                    )
+                )["p_changed"]!;
+    }
+
+    [Fact]
+    public async Task ATemporaryPasswordEndsSessionsAndHasToBeChanged()
+    {
+        var admin = await database.AddPersonAsync(["admin"]);
+        var anna = await database.AddPersonAsync(["sales"]);
+        await using var gateway = await GatewayAsync(admin);
+
+        await gateway.ExecuteAsync(
+            $"call auth_internal.account_set_temporary_password('{anna.Id}', {await VersionOfAsync(gateway, anna.Id)}, 'h')"
+        );
+
+        Assert.Empty(await PermissionsAsync(gateway, anna));
+        Assert.EndsWith("| t | t", await StateOfAsync(gateway, anna.Id), StringComparison.Ordinal);
     }
 
     [Theory]

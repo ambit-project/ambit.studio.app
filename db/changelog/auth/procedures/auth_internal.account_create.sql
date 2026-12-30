@@ -11,7 +11,7 @@ create or replace procedure auth_internal.account_create(
     set search_path = pg_catalog, pg_temp
 as $$
 begin
-    perform auth_internal.require_permission('accounts.manage');
+    perform auth_internal.accounts_lock();
     perform auth_internal.account_check(null, p_login, p_name, p_roles);
 
     insert into auth.users (login, name, password_hash, must_change_password)

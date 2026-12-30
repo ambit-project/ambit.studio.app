@@ -42,6 +42,8 @@ select format('create database %I owner studio_migrator', :'db_name')
 where not exists (select from pg_database where datname = :'db_name')
 \gexec
 
+-- Without this every role could also connect to the databases of the server and create temporary tables there.
+revoke all on database postgres, template1 from public;
 revoke all on database :"db_name" from public;
 grant connect on database :"db_name" to studio_gateway, studio_crm, studio_delivery;
 

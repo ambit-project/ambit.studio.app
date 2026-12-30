@@ -12,7 +12,7 @@ as $$
 declare
     v_user auth.users;
 begin
-    perform auth_internal.require_permission('accounts.manage');
+    perform auth_internal.accounts_lock();
     v_user := auth_internal.account_lock(p_id, p_row_version);
     if v_user.is_active = p_is_active then
         return;

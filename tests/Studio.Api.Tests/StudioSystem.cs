@@ -128,18 +128,22 @@ internal sealed class Browser(HttpClient client)
 
     public string? Token { get; private set; }
 
-    public async Task<HttpResponseMessage> SendAsync(
+    public Task<HttpResponseMessage> SendAsync(
         HttpMethod method,
         string path,
         object? body = null,
         params (string Name, string? Value)[] headers
+    ) => SendContentAsync(method, path, body is null ? null : JsonContent.Create(body), headers);
+
+    public async Task<HttpResponseMessage> SendContentAsync(
+        HttpMethod method,
+        string path,
+        HttpContent? content,
+        params (string Name, string? Value)[] headers
     )
     {
         using var request = new HttpRequestMessage(method, path);
-        if (body is not null)
-        {
-            request.Content = JsonContent.Create(body);
-        }
+        request.Content = content;
         request.Headers.Add("Sec-Fetch-Site", "same-origin");
         if (Token is not null)
         {

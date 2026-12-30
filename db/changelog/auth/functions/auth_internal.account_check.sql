@@ -13,8 +13,9 @@ begin
     if coalesce(btrim(p_login), '') = '' then
         raise exception 'Enter a login.' using errcode = 'U1010', column = 'login';
     end if;
-    if btrim(p_login) ~ '\s' or length(btrim(p_login)) > 100 then
-        raise exception 'A login has at most 100 characters and no spaces.' using errcode = 'U1011', column = 'login';
+    -- Only what looks the same to everybody. An invisible character would make a login that nobody can type.
+    if btrim(p_login) !~ '^[A-Za-z0-9._@+-]{1,100}$' then
+        raise exception 'A login has at most 100 characters: letters without accents, digits and . _ - @ +' using errcode = 'U1011', column = 'login';
     end if;
     if coalesce(btrim(p_name), '') = '' then
         raise exception 'Enter a name.' using errcode = 'U1012', column = 'name';
