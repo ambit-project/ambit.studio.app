@@ -5,8 +5,9 @@
 set local role crm_owner;
 
 create or replace procedure crm_app.company_update(
-    p_id uuid, p_name text, inout p_row_version bigint, p_tax_id text default null, p_phone text default null,
-    p_email text default null, p_address text default null)
+    p_id uuid, p_name text, p_country_code text, inout p_row_version bigint, p_tax_id text default null, p_phone text default null,
+    p_email text default null, p_address text default null, p_industry_code text default null,
+    p_size_code text default null)
     language plpgsql
     security definer
     set search_path = pg_catalog, pg_temp
@@ -14,22 +15,25 @@ as $$
 declare
     v_actor_id uuid := auth_internal.require_permission('companies.manage');
     v_name text := crm.clean_text(p_name, 'name', 200, 'Enter the name of the company.');
-    v_tax_id text := crm.clean_tax_id(p_tax_id);
+    v_tax_id text := crm.clean_tax_id(p_tax_id, p_country_code);
     v_phone text := crm.clean_text(p_phone, 'phone', 50);
     v_email text := crm.clean_email(p_email);
     v_address text := crm.clean_text(p_address, 'address', 300);
     v_company crm.companies := crm.company_lock(p_id, p_row_version);
 begin
-    if exists (select 1 from crm.companies as c where c.tax_id = v_tax_id and c.id <> p_id) then
+    perform crm.check_company_codes(p_country_code, p_industry_code, p_size_code, v_company);
+    if exists (select 1 from crm.companies as c where c.tax_id = v_tax_id and c.country_code = p_country_code and c.id <> p_id) then
         raise exception 'A company with this tax number already exists.' using errcode = 'U1902', column = 'tax_id';
     end if;
-    if (v_company.name, v_company.tax_id, v_company.phone, v_company.email, v_company.address)
-        is not distinct from (v_name, v_tax_id, v_phone, v_email, v_address) then
+    if (v_company.name, v_company.tax_id, v_company.phone, v_company.email, v_company.address,
+        v_company.country_code, v_company.industry_code, v_company.size_code)
+        is not distinct from (v_name, v_tax_id, v_phone, v_email, v_address, p_country_code, p_industry_code, p_size_code) then
         return;
     end if;
 
     update crm.companies
     set name = v_name, tax_id = v_tax_id, phone = v_phone, email = v_email, address = v_address,
+        country_code = p_country_code, industry_code = p_industry_code, size_code = p_size_code,
         client_version = client_version + case when client_since is not null and name <> v_name then 1 else 0 end
     where id = p_id;
     insert into crm.client_changes (client_id, version, name, is_active)

@@ -76,6 +76,7 @@ public sealed class CompaniesTests(TestDatabase database) : IAsyncLifetime
             "crm_app.company_update",
             ("id", company),
             ("name", "Second"),
+            ("country_code", "PL"),
             ("row_version", version)
         );
 
@@ -86,6 +87,7 @@ public sealed class CompaniesTests(TestDatabase database) : IAsyncLifetime
             "crm_app.company_update",
             ("id", company),
             ("name", "Third"),
+            ("country_code", "PL"),
             ("row_version", version)
         );
         await _anna.Crm.AssertCallRefusedAsync(
@@ -94,6 +96,7 @@ public sealed class CompaniesTests(TestDatabase database) : IAsyncLifetime
             "crm_app.company_update",
             ("id", Guid.NewGuid()),
             ("name", "Third"),
+            ("country_code", "PL"),
             ("row_version", version)
         );
         Assert.Equal("Second", await _anna.Crm.OneAsync($"select name from crm_app.companies where id = '{company}'"));
@@ -109,12 +112,13 @@ public sealed class CompaniesTests(TestDatabase database) : IAsyncLifetime
             "crm_app.company_update",
             ("id", company),
             ("name", " Same "),
+            ("country_code", "PL"),
             ("row_version", version)
         );
 
         Assert.Equal(version, await _anna.VersionAsync("companies", company));
         Assert.Equal(
-            """Test Person {} -> {"name": "Same", "email": null, "phone": null, "tax_id": null, "address": null, "client_since": null}""",
+            """Test Person {} -> {"name": "Same", "email": null, "phone": null, "tax_id": null, "address": null, "size_code": null, "client_since": null, "country_code": "PL", "industry_code": null}""",
             await _anna.Crm.OneAsync(
                 $"""
                 select format('%s %s -> %s', actor_name, before, after) from crm_app.company_changes
@@ -146,6 +150,7 @@ public sealed class CompaniesTests(TestDatabase database) : IAsyncLifetime
                 "crm_app.company_update",
                 ("id", company),
                 ("name", name),
+                ("country_code", "PL"),
                 ("row_version", await _anna.VersionAsync("companies", company)),
                 ("phone", phone)
             );

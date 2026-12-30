@@ -58,7 +58,7 @@ internal sealed class CompaniesSeed(DateTime now) : ISeedStep
     {
         if (
             await database.OneAsync<bool>(
-                "select exists (select from crm_app.companies where tax_id = @TaxId)",
+                "select exists (select from crm_app.companies where tax_id = @TaxId and country_code = @Country)",
                 company
             )
         )
@@ -70,13 +70,17 @@ internal sealed class CompaniesSeed(DateTime now) : ISeedStep
         var id = await database.CallAsync<Guid>(
             """
             call crm_app.company_create(p_name => @Name, p_id => null, p_tax_id => @TaxId, p_phone => @phone,
-                                        p_email => @email, p_address => @City)
+                                        p_email => @email, p_address => @City, p_country_code => @Country,
+                                        p_industry_code => @Industry, p_size_code => @Size)
             """,
             new
             {
                 company.Name,
                 company.TaxId,
                 company.City,
+                company.Country,
+                company.Industry,
+                company.Size,
                 phone = $"+48 22 555 01 {index:D2}",
                 email = $"office@{company.Domain}",
             }

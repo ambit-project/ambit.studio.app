@@ -16,12 +16,12 @@ public sealed class SeedTests(SeededDatabase database)
         var second = await database.SeedAsync();
 
         Assert.Equal(
-            "Accounts: 6 added, 0 already there\nCompanies with leads: 60 added, 0 already there\n"
+            "Accounts: 6 added, 0 already there\nCompanies with leads: 64 added, 0 already there\n"
                 + "Meetings of the team: 4 added, 0 already there\n",
             database.FirstOutput
         );
         Assert.Equal(
-            "Accounts: 0 added, 6 already there\nCompanies with leads: 0 added, 60 already there\n"
+            "Accounts: 0 added, 6 already there\nCompanies with leads: 0 added, 64 already there\n"
                 + "Meetings of the team: 0 added, 4 already there\n",
             second
         );
