@@ -495,6 +495,29 @@ Source: [`delivery.next_project_code.sql`](../db/changelog/delivery/functions/pr
 A sequence would be faster, but it does not give a number back when a transaction fails. Here the row stays locked until the end of the
 transaction, so the next project waits a moment and no number is missing.
 
+Invoices use the same idea, with one more condition: a date earlier than the last one updates no row, and the procedure refuses.
+Source: [`billing.next_invoice_number.sql`](../db/changelog/billing/functions/invoices/billing.next_invoice_number.sql)
+
+## Payments without saved balances
+
+Which invoices are paid follows from invoices and payments, so it is not written anywhere. A payment that was a mistake or a correction of an
+old invoice needs no repair of other rows.
+
+Source: [`billing.invoice_balances.sql`](../db/changelog/billing/functions/reports/billing.invoice_balances.sql)
+
+```sql
+    ), queue as (
+        -- How much has to be paid before this invoice gets anything.
+        select y.*, sum(y.gross) over (partition by y.client_id, y.currency_code order by y.due_on, y.id) - y.gross as earlier
+        from payable as y
+    )
+    select q.id, q.client_id, q.currency_code::text, q.due_on, q.gross,
+           least(q.gross, greatest(0, coalesce(r.total, 0) - q.earlier))
+```
+
+A client has invoices for 100 and 50 and has paid 120. The first gets `least(100, 120 - 0)`, so 100. The second gets
+`least(50, 120 - 100)`, so 20. The price of this: nobody can say that a payment was for the second one.
+
 ## Errors that reach the form
 
 Source: [`crm.clean_text.sql`](../db/changelog/crm/functions/crm.clean_text.sql)

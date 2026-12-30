@@ -30,7 +30,7 @@ change it, or the ports, copy `infrastructure/.env.example` to `infrastructure/.
 | `src/App.Gateway` | `studio_gateway` | the only way in from outside: pages, signing in, accounts, YARP |
 | `src/App.Crm` | `studio_crm` | companies, leads, activities |
 | `src/App.Delivery` | `studio_delivery` | projects and their services |
-| `src/App.Billing` | `studio_billing` | what clients have to pay for. Invoices come next, so it has no pages yet |
+| `src/App.Billing` | `studio_billing` | invoices, corrections and payments. Only the API for now, the pages come next |
 | `src/Shared/App.SqlContract` | | makes the API from the catalog of the database. [How it works](src/Shared/App.SqlContract/README.md) |
 | `src/Shared/App.Files` | | keeps files in any storage that speaks S3, here [RustFS](https://github.com/rustfs/rustfs) |
 | `src/Shared/Studio.Shared` | | the database, sessions, health checks, telemetry, and copying from one service to another |
@@ -97,7 +97,17 @@ that service says `Degraded`.
 Finishing work and renewing a service write a row to `delivery.charges` in the same transaction. The same time of a service cannot be
 charged twice: the table has an [exclusion constraint](db/changelog/delivery/tables/20261230-02-create-charges.sql) on the range of days.
 All monthly services of a month are renewed and charged by
-[one statement](db/changelog/delivery/procedures/services/delivery_app.services_renew_monthly.sql). Invoices will be made from these charges.
+[one statement](db/changelog/delivery/procedures/services/delivery_app.services_renew_monthly.sql).
+
+## Invoices and payments
+
+- A draft is made from everything that waits, one for each client and currency. Two people doing it at once do not make it twice.
+- Issuing gives a number without gaps and writes down who sells and who buys. After that a trigger refuses every change, also from the owner
+  of the tables. A mistake is put right with a correction.
+- Payments cover the invoices that are due first. This is [counted by a query](db/changelog/billing/functions/reports/billing.invoice_balances.sql)
+  and never saved, so it cannot be out of date, and it also answers for any day in the past.
+
+This is an example, not a program for real invoices: it does not send them to KSeF.
 
 ## Who may do what in the database
 

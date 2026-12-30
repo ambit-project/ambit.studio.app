@@ -53,4 +53,15 @@ export type BillingChargesListParams = {
   chargedAtFrom?: string;
   /** Before this. */
   chargedAtTo?: string;
+  /** @maxLength 20 */
+  status?: string;
+  /** Any of the values, at most 100, with commas between. */
+  statusIn?: string;
+  invoiceId?: string;
+  /** Any of the values, at most 100, with commas between. */
+  invoiceIdIn?: string;
+  /** @maxLength 20 */
+  invoiceNumber?: string;
+  /** Any of the values, at most 100, with commas between. */
+  invoiceNumberIn?: string;
 };

@@ -38,6 +38,6 @@ begin
 end
 $$;
 
-grant execute on function audit.log_change to auth_owner, crm_owner, delivery_owner;
+grant execute on function audit.log_change to auth_owner, crm_owner, delivery_owner, billing_owner;
 
 reset role;

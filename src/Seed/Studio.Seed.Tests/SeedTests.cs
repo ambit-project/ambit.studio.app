@@ -9,7 +9,8 @@ public sealed class SeedTests(SeededDatabase database)
             select concat_ws(' ', (select count(*) from auth.users), (select count(*) from crm.companies),
                              (select count(*) from crm.leads), (select count(*) from crm.notes), (select count(*) from crm.activities),
                              (select count(*) from audit.change_log), (select count(*) from crm.client_changes), (select count(*) from delivery.clients),
-                             (select count(*) from delivery.projects), (select count(*) from delivery.project_services))
+                             (select count(*) from delivery.projects), (select count(*) from delivery.project_services),
+                             (select count(*) from billing.charges), (select count(*) from billing.invoices), (select count(*) from billing.payments))
             """;
         await using var admin = await database.OpenAsync("postgres");
         var before = await admin.OneAsync(state);
@@ -19,13 +20,15 @@ public sealed class SeedTests(SeededDatabase database)
         Assert.Equal(
             "Accounts: 7 added, 0 already there\nCompanies with leads: 64 added, 0 already there\n"
                 + "Meetings of the team: 4 added, 0 already there\nClients in delivery: 60 added, 0 already there\n"
-                + "Projects with services: 29 added, 0 already there\n",
+                + "Projects with services: 29 added, 0 already there\nCharges in billing: 52 added, 0 already there\n"
+                + "Invoices: 32 added, 0 already there\n",
             database.FirstOutput
         );
         Assert.Equal(
             "Accounts: 0 added, 7 already there\nCompanies with leads: 0 added, 64 already there\n"
                 + "Meetings of the team: 0 added, 4 already there\nClients in delivery: 0 added, 60 already there\n"
-                + "Projects with services: 0 added, 29 already there\n",
+                + "Projects with services: 0 added, 29 already there\nCharges in billing: 0 added, 52 already there\n"
+                + "Invoices: 0 added, 33 already there\n",
             second
         );
         Assert.Equal(before, await admin.OneAsync(state));
@@ -115,11 +118,35 @@ public sealed class SeedTests(SeededDatabase database)
         """
     )]
     [InlineData(
+        "billing has the charges of delivery",
+        """
+        select coalesce(d.id, b.id)::text from delivery.charges d full join billing.charges b on b.id = d.id
+        where (d.net_price, d.period, d.created_at) is distinct from (b.net_price, b.period, b.charged_at)
+        """
+    )]
+    [InlineData(
+        "invoices have numbers one after another, in the order of dates",
+        """
+        select i.number from (
+            select number, issued_on, lag(issued_on) over w as previous, row_number() over w as n
+            from billing.invoices window w as (partition by kind, extract(year from issued_on) order by number)) i
+        where i.issued_on < i.previous or right(i.number, 4)::integer <> i.n
+        """
+    )]
+    [InlineData(
+        "an invoice has charges only from before it",
+        """
+        select i.id::text from billing.invoices i join billing.invoice_lines l on l.invoice_id = i.id
+        join billing.charges c on c.id = l.charge_id where c.charged_at > i.created_at + interval '12 hours'
+        """
+    )]
+    [InlineData(
         "nothing done is in the future",
         """
         select id::text from crm.activities where done_at > '2026-12-15 11:00+00'
         union all select id::text from crm.notes where created_at > '2026-12-15 11:00+00'
         union all select project_id::text from delivery.project_status_history where changed_at > '2026-12-15 11:00+00'
+        union all select id::text from billing.payments where greatest(created_at, received_on) > '2026-12-15 11:00+00'
         union all select id::text from crm.leads where greatest(created_at, closed_at) > '2026-12-15 11:00+00'
         """
     )]
@@ -127,7 +154,7 @@ public sealed class SeedTests(SeededDatabase database)
         "the backdating itself left no entry",
         """
         select h.id::text from audit.change_log h
-        where h.table_schema in ('crm', 'delivery') and h.table_name <> 'activities' and h.changed_at > '2026-12-15 11:00+00'
+        where (h.table_schema in ('crm', 'delivery') and h.table_name <> 'activities' or h.table_name in ('invoices', 'payments')) and h.changed_at > '2026-12-15 11:00+00'
         """
     )]
     public async Task TheStoryIsConsistent(string rule, string wrong)
@@ -192,6 +219,18 @@ public sealed class SeedTests(SeededDatabase database)
                 """
             )
         );
+    }
+
+    [Fact]
+    public async Task BillingHasSomethingToShow()
+    {
+        await using var admin = await database.OpenAsync("postgres");
+
+        Assert.Equal(
+            ["correction issued", "invoice issued", "invoice overdue", "invoice settled"],
+            await admin.RowsAsync("select distinct kind || ' ' || status from billing_app.invoices order by 1")
+        );
+        Assert.NotEmpty(await admin.RowsAsync("select client_name::text from billing_app.waiting_clients"));
     }
 
     [Fact]

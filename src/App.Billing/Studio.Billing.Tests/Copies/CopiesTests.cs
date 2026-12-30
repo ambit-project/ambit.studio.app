@@ -2,8 +2,8 @@ using Npgsql;
 
 namespace Studio.Billing.Tests.Copies;
 
-/// <summary>One after another with the other tests that run the service, because each of them copies.</summary>
-[Collection("service")]
+/// <summary>All tests of billing go one after another: there is one counter of invoices, and each service copies.</summary>
+[Collection("billing")]
 public sealed class CopiesTests(TestDatabase database) : IAsyncLifetime
 {
     private NpgsqlConnection _billing = null!;

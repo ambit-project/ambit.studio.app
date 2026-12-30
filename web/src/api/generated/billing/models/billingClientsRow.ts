@@ -27,4 +27,6 @@ export interface BillingClientsRow {
      */
   email: string | null;
   isActive: boolean;
+  /** @nullable */
+  paymentDays: number | null;
 }

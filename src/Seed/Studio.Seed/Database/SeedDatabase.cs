@@ -14,6 +14,7 @@ internal sealed class SeedDatabase : IAsyncDisposable
     public const string Audit = "audit_owner";
     public const string Crm = "crm_owner";
     public const string Delivery = "delivery_owner";
+    public const string Billing = "billing_owner";
 
     private readonly NpgsqlConnection _connection;
 

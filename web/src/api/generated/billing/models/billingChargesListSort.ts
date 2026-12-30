@@ -21,4 +21,8 @@ export const BillingChargesListSort = {
   periodFrom: 'periodFrom',
   periodTo: 'periodTo',
   chargedAt: 'chargedAt',
+  status: 'status',
+  invoiceId: 'invoiceId',
+  invoiceNumber: 'invoiceNumber',
+  skipReason: 'skipReason',
 } as const;

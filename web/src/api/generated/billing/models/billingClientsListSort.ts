@@ -16,4 +16,5 @@ export const BillingClientsListSort = {
   countryCode: 'countryCode',
   email: 'email',
   isActive: 'isActive',
+  paymentDays: 'paymentDays',
 } as const;

@@ -8,6 +8,6 @@ create or replace view auth_internal.people as
 select u.id, u.name, u.is_active
 from auth.users as u;
 
-grant select on auth_internal.people to crm_owner, delivery_owner;
+grant select on auth_internal.people to crm_owner, delivery_owner, billing_owner;
 
 reset role;

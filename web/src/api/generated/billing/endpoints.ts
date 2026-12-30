@@ -5,15 +5,133 @@
  * OpenAPI spec version: 1
  */
 import type {
+  BillingChargeRestoreRequest,
+  BillingChargeSkipRequest,
   BillingChargesListParams,
   BillingChargesPage,
   BillingChargesRow,
+  BillingClientPaymentDaysSetRequest,
+  BillingClientStatementParams,
+  BillingClientStatementResult,
   BillingClientsListParams,
   BillingClientsPage,
-  BillingClientsRow
+  BillingClientsRow,
+  BillingDashboardResult,
+  BillingDraftDeleteRequest,
+  BillingDraftLineAddRequest,
+  BillingDraftLineAddResult,
+  BillingDraftLineChangeRequest,
+  BillingDraftLineChangeResult,
+  BillingDraftLineRemoveRequest,
+  BillingDraftLineRemoveResult,
+  BillingDraftsPrepareRequest,
+  BillingDraftsPrepareResult,
+  BillingInvoiceCorrectRequest,
+  BillingInvoiceCorrectResult,
+  BillingInvoiceIssueRequest,
+  BillingInvoiceIssueResult,
+  BillingInvoiceLinesListParams,
+  BillingInvoiceLinesPage,
+  BillingInvoiceLinesRow,
+  BillingInvoicePartiesListParams,
+  BillingInvoicePartiesPage,
+  BillingInvoicePartiesRow,
+  BillingInvoiceVatListParams,
+  BillingInvoiceVatPage,
+  BillingInvoicesListParams,
+  BillingInvoicesPage,
+  BillingInvoicesRow,
+  BillingPaymentAddRequest,
+  BillingPaymentAddResult,
+  BillingPaymentWithdrawRequest,
+  BillingPaymentWithdrawResult,
+  BillingPaymentsListParams,
+  BillingPaymentsPage,
+  BillingPaymentsRow,
+  BillingReceivablesParams,
+  BillingReceivablesResult,
+  BillingSellerChangeRequest,
+  BillingSellerChangeResult,
+  BillingSellersListParams,
+  BillingSellersPage,
+  BillingSellersRow,
+  BillingVatRatesListParams,
+  BillingVatRatesPage,
+  BillingWaitingClientsListParams,
+  BillingWaitingClientsPage
 } from './models';
 
 import { request } from '../../client.ts';
+
+const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
+  const seen = new Set<string>();
+  const layers: [string, string | readonly string[]][][] = [];
+  for (const source of sources.reverse()) {
+    if (!source) continue;
+    const entries = source instanceof Headers
+      ? source.entries()
+      : Symbol.iterator in source
+        ? Array.from(source as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
+        : Object.entries<string | number | boolean | bigint | readonly string[] | undefined>(source);
+    const layer: [string, string | readonly string[]][] = [];
+    for (const [name, value] of entries) {
+      if (value !== undefined && !seen.has(name.toLowerCase())) layer.push([name, typeof value === 'object' ? value : String(value)]);
+    }
+    for (const [name] of layer) seen.add(name.toLowerCase());
+    layers.push(layer);
+  }
+  return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
+};
+
+const jsonRequestOptions = <Method extends string>(method: Method, body: unknown, headers: globalThis.Parameters<typeof getHeaders>[number]) => ({
+  method,
+  headers: getHeaders({ 'Content-Type': 'application/json' }, headers),
+  body: JSON.stringify(body),
+});
+
+export const getBillingChargeRestoreUrl = () => {
+
+
+
+
+  return `/api/billing/charge-restore`
+}
+
+/**
+ * @summary Procedure billing_app.charge_restore
+ */
+export const billingChargeRestore = async (billingChargeRestoreRequest: BillingChargeRestoreRequest, options?: Parameters<typeof request>[1]): Promise<void> => {
+
+  return request<void>(getBillingChargeRestoreUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', billingChargeRestoreRequest, options?.headers)
+  }
+);}
+
+
+
+export const getBillingChargeSkipUrl = () => {
+
+
+
+
+  return `/api/billing/charge-skip`
+}
+
+/**
+ * @summary Procedure billing_app.charge_skip
+ */
+export const billingChargeSkip = async (billingChargeSkipRequest: BillingChargeSkipRequest, options?: Parameters<typeof request>[1]): Promise<void> => {
+
+  return request<void>(getBillingChargeSkipUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', billingChargeSkipRequest, options?.headers)
+  }
+);}
+
+
 
 export const getBillingChargesListUrl = (params?: BillingChargesListParams,) => {
   const normalizedParams = new URLSearchParams();
@@ -70,6 +188,59 @@ export const billingChargesGet = async (id: string, options?: Parameters<typeof 
 
 
 
+export const getBillingClientPaymentDaysSetUrl = () => {
+
+
+
+
+  return `/api/billing/client-payment-days-set`
+}
+
+/**
+ * @summary Procedure billing_app.client_payment_days_set
+ */
+export const billingClientPaymentDaysSet = async (billingClientPaymentDaysSetRequest: BillingClientPaymentDaysSetRequest, options?: Parameters<typeof request>[1]): Promise<void> => {
+
+  return request<void>(getBillingClientPaymentDaysSetUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', billingClientPaymentDaysSetRequest, options?.headers)
+  }
+);}
+
+
+
+export const getBillingClientStatementUrl = (params: BillingClientStatementParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/billing/client-statement?${stringifiedParams}` : `/api/billing/client-statement`
+}
+
+/**
+ * @summary Function billing_app.client_statement
+ */
+export const billingClientStatement = async (params: BillingClientStatementParams, options?: Parameters<typeof request>[1]): Promise<BillingClientStatementResult> => {
+
+  return request<BillingClientStatementResult>(getBillingClientStatementUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
 export const getBillingClientsListUrl = (params?: BillingClientsListParams,) => {
   const normalizedParams = new URLSearchParams();
 
@@ -115,6 +286,649 @@ export const getBillingClientsGetUrl = (id: string,) => {
 export const billingClientsGet = async (id: string, options?: Parameters<typeof request>[1]): Promise<BillingClientsRow> => {
 
   return request<BillingClientsRow>(getBillingClientsGetUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getBillingDashboardUrl = () => {
+
+
+
+
+  return `/api/billing/dashboard`
+}
+
+/**
+ * @summary Function billing_app.dashboard
+ */
+export const billingDashboard = async ( options?: Parameters<typeof request>[1]): Promise<BillingDashboardResult> => {
+
+  return request<BillingDashboardResult>(getBillingDashboardUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getBillingDraftDeleteUrl = () => {
+
+
+
+
+  return `/api/billing/draft-delete`
+}
+
+/**
+ * @summary Procedure billing_app.draft_delete
+ */
+export const billingDraftDelete = async (billingDraftDeleteRequest: BillingDraftDeleteRequest, options?: Parameters<typeof request>[1]): Promise<void> => {
+
+  return request<void>(getBillingDraftDeleteUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', billingDraftDeleteRequest, options?.headers)
+  }
+);}
+
+
+
+export const getBillingDraftLineAddUrl = () => {
+
+
+
+
+  return `/api/billing/draft-line-add`
+}
+
+/**
+ * @summary Procedure billing_app.draft_line_add
+ */
+export const billingDraftLineAdd = async (billingDraftLineAddRequest: BillingDraftLineAddRequest, options?: Parameters<typeof request>[1]): Promise<BillingDraftLineAddResult> => {
+
+  return request<BillingDraftLineAddResult>(getBillingDraftLineAddUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', billingDraftLineAddRequest, options?.headers)
+  }
+);}
+
+
+
+export const getBillingDraftLineChangeUrl = () => {
+
+
+
+
+  return `/api/billing/draft-line-change`
+}
+
+/**
+ * @summary Procedure billing_app.draft_line_change
+ */
+export const billingDraftLineChange = async (billingDraftLineChangeRequest: BillingDraftLineChangeRequest, options?: Parameters<typeof request>[1]): Promise<BillingDraftLineChangeResult> => {
+
+  return request<BillingDraftLineChangeResult>(getBillingDraftLineChangeUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', billingDraftLineChangeRequest, options?.headers)
+  }
+);}
+
+
+
+export const getBillingDraftLineRemoveUrl = () => {
+
+
+
+
+  return `/api/billing/draft-line-remove`
+}
+
+/**
+ * @summary Procedure billing_app.draft_line_remove
+ */
+export const billingDraftLineRemove = async (billingDraftLineRemoveRequest: BillingDraftLineRemoveRequest, options?: Parameters<typeof request>[1]): Promise<BillingDraftLineRemoveResult> => {
+
+  return request<BillingDraftLineRemoveResult>(getBillingDraftLineRemoveUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', billingDraftLineRemoveRequest, options?.headers)
+  }
+);}
+
+
+
+export const getBillingDraftsPrepareUrl = () => {
+
+
+
+
+  return `/api/billing/drafts-prepare`
+}
+
+/**
+ * @summary Procedure billing_app.drafts_prepare
+ */
+export const billingDraftsPrepare = async (billingDraftsPrepareRequest: BillingDraftsPrepareRequest, options?: Parameters<typeof request>[1]): Promise<BillingDraftsPrepareResult> => {
+
+  return request<BillingDraftsPrepareResult>(getBillingDraftsPrepareUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', billingDraftsPrepareRequest, options?.headers)
+  }
+);}
+
+
+
+export const getBillingInvoiceCorrectUrl = () => {
+
+
+
+
+  return `/api/billing/invoice-correct`
+}
+
+/**
+ * @summary Procedure billing_app.invoice_correct
+ */
+export const billingInvoiceCorrect = async (billingInvoiceCorrectRequest: BillingInvoiceCorrectRequest, options?: Parameters<typeof request>[1]): Promise<BillingInvoiceCorrectResult> => {
+
+  return request<BillingInvoiceCorrectResult>(getBillingInvoiceCorrectUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', billingInvoiceCorrectRequest, options?.headers)
+  }
+);}
+
+
+
+export const getBillingInvoiceIssueUrl = () => {
+
+
+
+
+  return `/api/billing/invoice-issue`
+}
+
+/**
+ * @summary Procedure billing_app.invoice_issue
+ */
+export const billingInvoiceIssue = async (billingInvoiceIssueRequest: BillingInvoiceIssueRequest, options?: Parameters<typeof request>[1]): Promise<BillingInvoiceIssueResult> => {
+
+  return request<BillingInvoiceIssueResult>(getBillingInvoiceIssueUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', billingInvoiceIssueRequest, options?.headers)
+  }
+);}
+
+
+
+export const getBillingInvoiceLinesListUrl = (params?: BillingInvoiceLinesListParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/billing/invoice-lines?${stringifiedParams}` : `/api/billing/invoice-lines`
+}
+
+/**
+ * @summary View billing_app.invoice_lines
+ */
+export const billingInvoiceLinesList = async (params?: BillingInvoiceLinesListParams, options?: Parameters<typeof request>[1]): Promise<BillingInvoiceLinesPage> => {
+
+  return request<BillingInvoiceLinesPage>(getBillingInvoiceLinesListUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getBillingInvoiceLinesGetUrl = (id: string,) => {
+
+
+
+
+  return `/api/billing/invoice-lines/${id}`
+}
+
+/**
+ * @summary View billing_app.invoice_lines
+ */
+export const billingInvoiceLinesGet = async (id: string, options?: Parameters<typeof request>[1]): Promise<BillingInvoiceLinesRow> => {
+
+  return request<BillingInvoiceLinesRow>(getBillingInvoiceLinesGetUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getBillingInvoicePartiesListUrl = (params?: BillingInvoicePartiesListParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/billing/invoice-parties?${stringifiedParams}` : `/api/billing/invoice-parties`
+}
+
+/**
+ * @summary View billing_app.invoice_parties
+ */
+export const billingInvoicePartiesList = async (params?: BillingInvoicePartiesListParams, options?: Parameters<typeof request>[1]): Promise<BillingInvoicePartiesPage> => {
+
+  return request<BillingInvoicePartiesPage>(getBillingInvoicePartiesListUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getBillingInvoicePartiesGetUrl = (id: string,) => {
+
+
+
+
+  return `/api/billing/invoice-parties/${id}`
+}
+
+/**
+ * @summary View billing_app.invoice_parties
+ */
+export const billingInvoicePartiesGet = async (id: string, options?: Parameters<typeof request>[1]): Promise<BillingInvoicePartiesRow> => {
+
+  return request<BillingInvoicePartiesRow>(getBillingInvoicePartiesGetUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getBillingInvoiceVatListUrl = (params?: BillingInvoiceVatListParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/billing/invoice-vat?${stringifiedParams}` : `/api/billing/invoice-vat`
+}
+
+/**
+ * @summary View billing_app.invoice_vat
+ */
+export const billingInvoiceVatList = async (params?: BillingInvoiceVatListParams, options?: Parameters<typeof request>[1]): Promise<BillingInvoiceVatPage> => {
+
+  return request<BillingInvoiceVatPage>(getBillingInvoiceVatListUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getBillingInvoicesListUrl = (params?: BillingInvoicesListParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/billing/invoices?${stringifiedParams}` : `/api/billing/invoices`
+}
+
+/**
+ * @summary View billing_app.invoices
+ */
+export const billingInvoicesList = async (params?: BillingInvoicesListParams, options?: Parameters<typeof request>[1]): Promise<BillingInvoicesPage> => {
+
+  return request<BillingInvoicesPage>(getBillingInvoicesListUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getBillingInvoicesGetUrl = (id: string,) => {
+
+
+
+
+  return `/api/billing/invoices/${id}`
+}
+
+/**
+ * @summary View billing_app.invoices
+ */
+export const billingInvoicesGet = async (id: string, options?: Parameters<typeof request>[1]): Promise<BillingInvoicesRow> => {
+
+  return request<BillingInvoicesRow>(getBillingInvoicesGetUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getBillingPaymentAddUrl = () => {
+
+
+
+
+  return `/api/billing/payment-add`
+}
+
+/**
+ * @summary Procedure billing_app.payment_add
+ */
+export const billingPaymentAdd = async (billingPaymentAddRequest: BillingPaymentAddRequest, options?: Parameters<typeof request>[1]): Promise<BillingPaymentAddResult> => {
+
+  return request<BillingPaymentAddResult>(getBillingPaymentAddUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', billingPaymentAddRequest, options?.headers)
+  }
+);}
+
+
+
+export const getBillingPaymentWithdrawUrl = () => {
+
+
+
+
+  return `/api/billing/payment-withdraw`
+}
+
+/**
+ * @summary Procedure billing_app.payment_withdraw
+ */
+export const billingPaymentWithdraw = async (billingPaymentWithdrawRequest: BillingPaymentWithdrawRequest, options?: Parameters<typeof request>[1]): Promise<BillingPaymentWithdrawResult> => {
+
+  return request<BillingPaymentWithdrawResult>(getBillingPaymentWithdrawUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', billingPaymentWithdrawRequest, options?.headers)
+  }
+);}
+
+
+
+export const getBillingPaymentsListUrl = (params?: BillingPaymentsListParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/billing/payments?${stringifiedParams}` : `/api/billing/payments`
+}
+
+/**
+ * @summary View billing_app.payments
+ */
+export const billingPaymentsList = async (params?: BillingPaymentsListParams, options?: Parameters<typeof request>[1]): Promise<BillingPaymentsPage> => {
+
+  return request<BillingPaymentsPage>(getBillingPaymentsListUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getBillingPaymentsGetUrl = (id: string,) => {
+
+
+
+
+  return `/api/billing/payments/${id}`
+}
+
+/**
+ * @summary View billing_app.payments
+ */
+export const billingPaymentsGet = async (id: string, options?: Parameters<typeof request>[1]): Promise<BillingPaymentsRow> => {
+
+  return request<BillingPaymentsRow>(getBillingPaymentsGetUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getBillingReceivablesUrl = (params?: BillingReceivablesParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/billing/receivables?${stringifiedParams}` : `/api/billing/receivables`
+}
+
+/**
+ * @summary Function billing_app.receivables
+ */
+export const billingReceivables = async (params?: BillingReceivablesParams, options?: Parameters<typeof request>[1]): Promise<BillingReceivablesResult> => {
+
+  return request<BillingReceivablesResult>(getBillingReceivablesUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getBillingSellerChangeUrl = () => {
+
+
+
+
+  return `/api/billing/seller-change`
+}
+
+/**
+ * @summary Procedure billing_app.seller_change
+ */
+export const billingSellerChange = async (billingSellerChangeRequest: BillingSellerChangeRequest, options?: Parameters<typeof request>[1]): Promise<BillingSellerChangeResult> => {
+
+  return request<BillingSellerChangeResult>(getBillingSellerChangeUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', billingSellerChangeRequest, options?.headers)
+  }
+);}
+
+
+
+export const getBillingSellersListUrl = (params?: BillingSellersListParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/billing/sellers?${stringifiedParams}` : `/api/billing/sellers`
+}
+
+/**
+ * @summary View billing_app.sellers
+ */
+export const billingSellersList = async (params?: BillingSellersListParams, options?: Parameters<typeof request>[1]): Promise<BillingSellersPage> => {
+
+  return request<BillingSellersPage>(getBillingSellersListUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getBillingSellersGetUrl = (id: string,) => {
+
+
+
+
+  return `/api/billing/sellers/${id}`
+}
+
+/**
+ * @summary View billing_app.sellers
+ */
+export const billingSellersGet = async (id: string, options?: Parameters<typeof request>[1]): Promise<BillingSellersRow> => {
+
+  return request<BillingSellersRow>(getBillingSellersGetUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getBillingVatRatesListUrl = (params?: BillingVatRatesListParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/billing/vat-rates?${stringifiedParams}` : `/api/billing/vat-rates`
+}
+
+/**
+ * @summary View billing_app.vat_rates
+ */
+export const billingVatRatesList = async (params?: BillingVatRatesListParams, options?: Parameters<typeof request>[1]): Promise<BillingVatRatesPage> => {
+
+  return request<BillingVatRatesPage>(getBillingVatRatesListUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getBillingWaitingClientsListUrl = (params?: BillingWaitingClientsListParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/billing/waiting-clients?${stringifiedParams}` : `/api/billing/waiting-clients`
+}
+
+/**
+ * @summary View billing_app.waiting_clients
+ */
+export const billingWaitingClientsList = async (params?: BillingWaitingClientsListParams, options?: Parameters<typeof request>[1]): Promise<BillingWaitingClientsPage> => {
+
+  return request<BillingWaitingClientsPage>(getBillingWaitingClientsListUrl(params),
   {
     ...options,
     method: 'GET'

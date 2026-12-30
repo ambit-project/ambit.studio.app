@@ -40,6 +40,8 @@ internal static class SeedApp
             new MeetingsSeed(settings.Now),
             new ClientsSeed(),
             new ProjectsSeed(settings.Now),
+            new BillingCopiesSeed(),
+            new InvoicesSeed(settings.Now),
         ];
 }
 

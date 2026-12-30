@@ -28,4 +28,21 @@ export interface BillingChargesRow {
   /** @nullable */
   periodTo: string | null;
   chargedAt: string;
+  /**
+     * @maxLength 20
+     * @nullable
+     */
+  status: string | null;
+  /** @nullable */
+  invoiceId: string | null;
+  /**
+     * @maxLength 20
+     * @nullable
+     */
+  invoiceNumber: string | null;
+  /**
+     * @maxLength 300
+     * @nullable
+     */
+  skipReason: string | null;
 }

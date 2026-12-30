@@ -96,12 +96,22 @@ databaseChangeLog:
       endsWithFilter: .sql
       errorIfMissingOrEmpty: true
   - includeAll:
-      path: changelog/billing/procedures/
+      path: changelog/billing/functions/
       relativeToChangelogFile: true
       endsWithFilter: .sql
       errorIfMissingOrEmpty: true
   - includeAll:
       path: changelog/billing/views/
+      relativeToChangelogFile: true
+      endsWithFilter: .sql
+      errorIfMissingOrEmpty: true
+  - includeAll:
+      path: changelog/billing/procedures/
+      relativeToChangelogFile: true
+      endsWithFilter: .sql
+      errorIfMissingOrEmpty: true
+  - includeAll:
+      path: changelog/billing/triggers/
       relativeToChangelogFile: true
       endsWithFilter: .sql
       errorIfMissingOrEmpty: true

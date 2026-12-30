@@ -5,6 +5,7 @@
         <ProjectReference Include="../Studio.Billing.Api/Studio.Billing.Api.csproj" />
     </ItemGroup>
     <ItemGroup>
+        <Using Include="Studio.Billing.Tests.Support" />
         <Using Include="Studio.Testing.Http" />
     </ItemGroup>
 </Project>

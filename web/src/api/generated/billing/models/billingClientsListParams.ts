@@ -30,6 +30,13 @@ export type BillingClientsListParams = {
   /** Any of the values, at most 100, with commas between. */
   countryCodeIn?: string;
   isActive?: boolean;
+  paymentDays?: number;
+  /** Any of the values, at most 100, with commas between. */
+  paymentDaysIn?: string;
+  /** This or later. */
+  paymentDaysFrom?: number;
+  /** Before this. */
+  paymentDaysTo?: number;
   /**
    * A part of: name, taxId.
    * @maxLength 100
