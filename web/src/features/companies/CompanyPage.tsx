@@ -1,0 +1,80 @@
+import { useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
+import { ApiError } from "#/api/ApiError";
+import type { CrmCompaniesRow } from "#/api/generated/crm/models";
+import { emailLink, phoneLink } from "#/components/data/ContactLinks";
+import { DataState } from "#/components/data/DataState";
+import { DetailRow } from "#/components/data/DetailRow";
+import { day } from "#/components/data/dates";
+import { Page } from "#/components/layout/Page";
+import { Section } from "#/components/layout/Section";
+import { buttonVariants } from "#/components/ui/button";
+import { useCan } from "#/features/auth/authQueries";
+import { ClientMark } from "#/features/companies/ClientMark";
+import { CompanyContacts } from "#/features/companies/CompanyContacts";
+import { ChangeCompanyDialog } from "#/features/companies/CompanyDialogs";
+import { companyQuery } from "#/features/companies/companyQueries";
+
+export function CompanyPage({ id }: { id: string }) {
+	const company = useQuery(companyQuery(id));
+	const canManage = useCan("companies.manage");
+	// An address cut in half is not an identifier, which is a different refusal of the API.
+	if (company.error instanceof ApiError && [400, 404].includes(company.error.status)) {
+		return <NoCompany />;
+	}
+	return (
+		<Page
+			title={company.data?.name ?? "Company"}
+			beside={company.data && <ClientMark since={company.data.clientSince} />}
+			actions={canManage && company.data && <ChangeCompanyDialog company={company.data} />}
+			card
+		>
+			<DataState query={company}>
+				{(loaded) => (
+					<div className="grid items-start gap-4 lg:grid-cols-[17.5rem_1fr]">
+						<Details company={loaded} />
+						<CompanyContacts companyId={loaded.id} canManage={canManage} />
+					</div>
+				)}
+			</DataState>
+		</Page>
+	);
+}
+
+function Details({ company }: { company: CrmCompaniesRow }) {
+	return (
+		<Section title="Details">
+			<dl className="grid gap-2">
+				<DetailRow name="Tax number">
+					{company.taxId && <span className="font-mono text-xs">{company.taxId}</span>}
+				</DetailRow>
+				<DetailRow name="Country">{company.countryName}</DetailRow>
+				<DetailRow name="Industry">{company.industryName}</DetailRow>
+				<DetailRow name="Employees">
+					{company.sizeName && <span className="font-mono text-xs">{company.sizeName}</span>}
+				</DetailRow>
+				<DetailRow name="Phone">{phoneLink(company.phone)}</DetailRow>
+				<DetailRow name="Email">{emailLink(company.email)}</DetailRow>
+				<DetailRow name="Address">{company.address}</DetailRow>
+				<DetailRow name="Added">
+					<time dateTime={company.createdAt} className="font-mono text-xs">
+						{day(company.createdAt)}
+					</time>
+				</DetailRow>
+			</dl>
+		</Section>
+	);
+}
+
+function NoCompany() {
+	return (
+		<Page title="There is no such company" card>
+			<Link
+				to="/companies"
+				className={buttonVariants({ variant: "outline", className: "justify-self-start" })}
+			>
+				Go to companies
+			</Link>
+		</Page>
+	);
+}

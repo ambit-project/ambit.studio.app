@@ -23,6 +23,22 @@ public sealed class CompanySearchTests(TestDatabase database) : IAsyncLifetime
         Assert.Equal("2", await _anna.Crm.OneAsync($"select total::text from crm_app.companies_count('{mark}')"));
     }
 
+    [Theory]
+    [InlineData("p_country_code => 'PL'", "1")]
+    [InlineData("p_country_code => 'DE'", "0")]
+    [InlineData("p_industry_code => 'none'", "0")]
+    [InlineData("p_size_code => 'none'", "0")]
+    public async Task TheCountHasTheFiltersOfTheList(string filter, string expected)
+    {
+        var mark = Guid.NewGuid().ToString("N");
+        await _anna.AddCompanyAsync(mark);
+
+        Assert.Equal(
+            expected,
+            await _anna.Crm.OneAsync($"select total::text from crm_app.companies_count('{mark}', {filter})")
+        );
+    }
+
     /// <summary>As the service asks, through the view. The rows are never committed.</summary>
     [Theory]
     [InlineData("select id from crm_app.companies where name ilike '%zażółć%' or tax_id ilike '%zażółć%'")]

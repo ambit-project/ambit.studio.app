@@ -7,4 +7,7 @@
 
 export type CrmCompaniesCountParams = {
   q?: string;
+  countryCode?: string;
+  industryCode?: string;
+  sizeCode?: string;
 };

@@ -1,0 +1,67 @@
+import { keepPreviousData, queryOptions, useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+	crmCompaniesCount,
+	crmCompaniesGet,
+	crmCompaniesList,
+	crmCompanyCreate,
+	crmCompanyUpdate,
+} from "#/api/generated/crm/endpoints";
+import type { CrmCompanyCreateRequest, CrmCompanyUpdateRequest } from "#/api/generated/crm/models";
+import { newId } from "#/api/newId";
+import { PAGE_SIZE } from "#/components/lists/Paging";
+import type { TotalQuery } from "#/components/lists/useTotal";
+import type { CompanyFilters } from "#/features/companies/companyFilters";
+
+/** Everything about companies begins with it. */
+const COMPANIES = ["companies"] as const;
+
+const toParams = ({ search, country, industry, size }: CompanyFilters) => ({
+	q: search,
+	countryCode: country,
+	industryCode: industry,
+	sizeCode: size,
+});
+
+export const companiesQuery = ({ sort = "name", desc, page, ...filters }: CompanyFilters) =>
+	queryOptions({
+		queryKey: [...COMPANIES, "list", { sort, desc, page, ...filters }],
+		queryFn: ({ signal }) =>
+			crmCompaniesList({ ...toParams(filters), sort, desc, page, pageSize: PAGE_SIZE }, { signal }),
+		placeholderData: keepPreviousData,
+	});
+
+export const companiesTotal = (filters: CompanyFilters): TotalQuery => ({
+	queryKey: [...COMPANIES, "count", toParams(filters)],
+	queryFn: async () => (await crmCompaniesCount(toParams(filters))).items[0]?.total ?? 0,
+});
+
+export const companyQuery = (id: string) =>
+	queryOptions({
+		queryKey: [...COMPANIES, "one", id],
+		queryFn: ({ signal }) => crmCompaniesGet(id, { signal }),
+	});
+
+/** The newest version, also when an older one is in memory. */
+export function useReadCompany(id: string) {
+	const queryClient = useQueryClient();
+	return () => queryClient.query({ ...companyQuery(id), staleTime: 0 });
+}
+
+function useRefresh() {
+	const queryClient = useQueryClient();
+	return () => queryClient.invalidateQueries({ queryKey: COMPANIES });
+}
+
+export function useCreateCompany() {
+	return useMutation({
+		mutationFn: async (data: CrmCompanyCreateRequest) => newId(await crmCompanyCreate(data)),
+		onSuccess: useRefresh(),
+	});
+}
+
+export function useChangeCompany() {
+	return useMutation({
+		mutationFn: (data: CrmCompanyUpdateRequest) => crmCompanyUpdate(data),
+		onSuccess: useRefresh(),
+	});
+}

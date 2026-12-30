@@ -1,0 +1,90 @@
+import { useForm } from "@tanstack/react-form";
+import { type ComponentProps, type ReactNode, useRef } from "react";
+import { placeErrors } from "#/api/placeErrors";
+import { DialogBody, DialogButtons } from "#/components/forms/FormDialog";
+import { type Option, SelectField } from "#/components/forms/SelectField";
+import { TextField } from "#/components/forms/TextField";
+import { ErrorAlert } from "#/components/messages/ErrorAlert";
+
+export type FormField<Name extends string> = Pick<ComponentProps<"input">, "type"> & {
+	/** As in the API, so a refusal finds its field. */
+	name: Name;
+	label: string;
+	/** Something to choose from, instead of a text. */
+	options?: Option[];
+	/** The name of the choice that means nothing. */
+	none?: string;
+};
+
+type Props<Name extends string> = {
+	fields: FormField<Name>[];
+	values: Record<Name, string>;
+	submit: string;
+	error: unknown;
+	/** Something more important than the error, in its place. */
+	notice?: ReactNode;
+	/** Rejects when the API refuses. */
+	onSave: (values: Record<Name, string>) => Promise<unknown>;
+};
+
+/** A form of texts and choices in a window. The database checks the values, so its rules are not repeated here. */
+export function DialogForm<Name extends string>({
+	fields,
+	values,
+	submit,
+	error,
+	notice,
+	onSave,
+}: Props<Name>) {
+	const element = useRef<HTMLFormElement>(null);
+	const names = fields.map(({ name }) => name);
+	const refused = placeErrors(error, names);
+	const form = useForm({
+		defaultValues: values as Record<string, string>,
+		onSubmit: async ({ value }) => {
+			try {
+				await onSave(value as Record<Name, string>);
+			} catch (error) {
+				const { first } = placeErrors(error, names);
+				element.current?.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
+			}
+		},
+	});
+	return (
+		<form
+			ref={element}
+			noValidate
+			className="flex min-h-0 flex-col"
+			onSubmit={(event) => {
+				event.preventDefault();
+				form.handleSubmit();
+			}}
+		>
+			<DialogBody>
+				{notice ?? (refused.rest != null && <ErrorAlert error={refused.rest} />)}
+				{fields.map(({ name, label, type, options, none }) => (
+					<form.Field key={name} name={name as string}>
+						{(field) => {
+							const control = {
+								name,
+								label,
+								value: field.state.value,
+								error: refused.texts[name],
+								onChange: ({ target }: { target: { value: string } }) =>
+									field.handleChange(target.value),
+							};
+							return options ? (
+								<SelectField {...control} options={options} none={none} />
+							) : (
+								<TextField {...control} type={type} autoComplete="off" />
+							);
+						}}
+					</form.Field>
+				))}
+			</DialogBody>
+			<form.Subscribe selector={(state) => state.isSubmitting}>
+				{(saving) => <DialogButtons saving={saving} submit={submit} />}
+			</form.Subscribe>
+		</form>
+	);
+}

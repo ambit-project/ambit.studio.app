@@ -1,4 +1,4 @@
-import { expect, type Page } from "@playwright/test";
+import { type Browser, expect, type Page } from "@playwright/test";
 
 /** As in infrastructure/.env.example. */
 const ADMINISTRATOR = {
@@ -26,4 +26,23 @@ export async function addPerson(page: Page, role: string) {
 	await shown.getByRole("button", { name: "Done" }).click();
 	await expect(page.getByRole("row", { name: login })).toBeVisible();
 	return { login, password };
+}
+
+/** A new person with this role, already with a password of their own, on the page at this address. */
+export async function openAs(browser: Browser, role: string, address: string) {
+	const administrator = await (await browser.newContext()).newPage();
+	await administrator.goto("/accounts");
+	await signIn(administrator);
+	const person = await addPerson(administrator, role);
+	await administrator.context().close();
+
+	const page = await (await browser.newContext()).newPage();
+	await page.goto(address);
+	await signIn(page, person);
+	await page.getByLabel("Current password").fill(person.password);
+	await page.getByLabel("New password", { exact: true }).fill("my own long password");
+	await page.getByLabel("Repeat new password").fill("my own long password");
+	await page.getByRole("button", { name: "Change password" }).click();
+	await expect(page.getByRole("heading", { name: "Choose your own password" })).toHaveCount(0);
+	return page;
 }

@@ -1510,6 +1510,27 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "countryCode",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "industryCode",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sizeCode",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ]
       }

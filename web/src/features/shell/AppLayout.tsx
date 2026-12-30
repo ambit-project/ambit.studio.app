@@ -1,5 +1,5 @@
 import { Dialog } from "@base-ui/react/dialog";
-import { useMatches } from "@tanstack/react-router";
+import { Link, useMatches } from "@tanstack/react-router";
 import { ChevronRight, Menu, X } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { BrandMark } from "#/components/layout/BrandMark";
@@ -31,6 +31,14 @@ export function AppLayout({ children }: { children: ReactNode }) {
 						{allowed && page?.group && (
 							<li className="flex items-center gap-1.5 text-muted-foreground">
 								{page.group}
+								<ChevronRight className="size-3.5" aria-hidden />
+							</li>
+						)}
+						{allowed && page?.parent && (
+							<li className="flex items-center gap-1.5 text-muted-foreground">
+								<Link to={page.parent.to} className="underline-offset-4 hover:underline">
+									{page.parent.title}
+								</Link>
 								<ChevronRight className="size-3.5" aria-hidden />
 							</li>
 						)}

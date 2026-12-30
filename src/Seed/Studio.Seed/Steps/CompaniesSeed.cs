@@ -9,7 +9,13 @@ namespace Studio.Seed.Steps;
 /// </summary>
 internal sealed class CompaniesSeed(DateTime now) : ISeedStep
 {
-    private static readonly string[] Contacts = ["Jan Kowalczyk", "Zofia Mazur", "Paweł Górski", "Łucja Pawlak"];
+    private static readonly (string Name, string Position)[] Contacts =
+    [
+        ("Jan Kowalczyk", "Owner"),
+        ("Zofia Mazur", "Office manager"),
+        ("Paweł Górski", "Head of IT"),
+        ("Łucja Pawlak", "Accountant"),
+    ];
 
     private static readonly string[] Reasons =
     [
@@ -85,14 +91,19 @@ internal sealed class CompaniesSeed(DateTime now) : ISeedStep
                 email = $"office@{company.Domain}",
             }
         );
-        foreach (var name in Contacts.Skip(index % 3).Take(1 + index % 2))
+        foreach (var (person, (name, position)) in Contacts.Index().Skip(index % 3).Take(1 + index % 2))
         {
             var contact = await database.CallAsync<Guid>(
-                "call crm_app.contact_create(p_company_id => @id, p_name => @name, p_id => null, p_email => @email)",
+                """
+                call crm_app.contact_create(p_company_id => @id, p_name => @name, p_id => null, p_position => @position,
+                                            p_phone => @phone, p_email => @email)
+                """,
                 new
                 {
                     id,
                     name,
+                    position,
+                    phone = $"+48 60{person} 555 {index:D3}",
                     email = $"{name[0]}.{name.Split(' ')[1]}@{company.Domain}".ToLowerInvariant(),
                 }
             );

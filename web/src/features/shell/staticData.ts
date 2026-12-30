@@ -6,6 +6,8 @@ declare module "@tanstack/react-router" {
 		title?: string;
 		/** Group of the menu. */
 		group?: string;
+		/** The list to which a page of one thing belongs. */
+		parent?: { to: "/companies"; title: string };
 		/** Without it every signed-in person may open the page. */
 		permission?: Permission;
 	}

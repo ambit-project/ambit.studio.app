@@ -9,6 +9,7 @@ import { Table } from "#/components/data/Table";
 import { ConfirmDialog } from "#/components/forms/ConfirmDialog";
 import { Page } from "#/components/layout/Page";
 import { Panel } from "#/components/layout/Panel";
+import { FilterSelect } from "#/components/lists/FilterSelect";
 import { ErrorAlert } from "#/components/messages/ErrorAlert";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
@@ -60,20 +61,15 @@ export function AccountsPage({ filters, onFilter }: Props) {
 					value={filters.search ?? ""}
 					onChange={(event) => onFilter({ search: event.target.value || undefined })}
 				/>
-				<label className="flex items-center gap-2">
-					<span className="text-muted-foreground">Status</span>
-					<select
-						value={filters.status ?? ""}
-						onChange={({ target }) =>
-							onFilter({ status: (target.value || undefined) as AccountFilters["status"] })
-						}
-						className="h-8 min-w-28 rounded-lg border border-input bg-card px-2 text-base md:text-sm"
-					>
-						<option value="">All</option>
-						<option value="active">Active</option>
-						<option value="blocked">Blocked</option>
-					</select>
-				</label>
+				<FilterSelect
+					label="Status"
+					value={filters.status}
+					options={[
+						{ value: "active", name: "Active" },
+						{ value: "blocked", name: "Blocked" },
+					]}
+					onChange={(status) => onFilter({ status: status as AccountFilters["status"] })}
+				/>
 			</search>
 			<Panel>
 				<DataState

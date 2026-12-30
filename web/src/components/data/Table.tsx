@@ -1,17 +1,21 @@
 import { cn } from "cn";
+import { ArrowDown, ArrowUp, ChevronsUpDown } from "lucide-react";
 import type { ReactNode } from "react";
 
+export type Sorted = "ascending" | "descending" | "none";
+
+type Column = {
+	name: string;
+	/** Puts the header where its cells are, e.g. to the right. */
+	className?: string;
+	/** The column can sort the list. */
+	sort?: { sorted: Sorted; onSort: () => void };
+};
+
+type Props = { label: string; head: (string | Column)[]; children: ReactNode };
+
 /** A dense table with a head in the colour of the theme. On a phone the screen shows cards instead. */
-export function Table({
-	label,
-	head,
-	children,
-}: {
-	label: string;
-	/** A class name puts the header where its cells are, e.g. to the right. */
-	head: (string | { name: string; className: string })[];
-	children: ReactNode;
-}) {
+export function Table({ label, head, children }: Props) {
 	return (
 		<table
 			aria-label={label}
@@ -20,24 +24,39 @@ export function Table({
 			<thead>
 				<tr>
 					{head
-						.map((column) =>
-							typeof column === "string" ? { name: column, className: "" } : column,
-						)
-						.map(({ name, className }) => (
+						.map((column): Column => (typeof column === "string" ? { name: column } : column))
+						.map(({ name, className, sort }) => (
 							<th
 								key={name}
 								scope="col"
+								aria-sort={sort?.sorted}
 								className={cn(
 									"h-7.5 bg-table-head px-3 text-left font-semibold text-table-head-foreground",
 									className,
 								)}
 							>
-								{name}
+								{sort ? <SortButton name={name} {...sort} /> : name}
 							</th>
 						))}
 				</tr>
 			</thead>
 			<tbody>{children}</tbody>
 		</table>
+	);
+}
+
+const ICONS = { ascending: ArrowUp, descending: ArrowDown, none: ChevronsUpDown };
+
+function SortButton({ name, sorted, onSort }: { name: string } & NonNullable<Column["sort"]>) {
+	const Icon = ICONS[sorted];
+	return (
+		<button
+			type="button"
+			onClick={onSort}
+			className="-mx-1 inline-flex items-center gap-1 rounded-sm px-1 hover:underline"
+		>
+			{name}
+			<Icon className={cn("size-3.5", sorted === "none" && "opacity-60")} aria-hidden />
+		</button>
 	);
 }
