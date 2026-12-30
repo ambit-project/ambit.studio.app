@@ -11,9 +11,9 @@ public sealed class SessionRulesTests(TestDatabase database)
         await using var gateway = await database.OpenGatewayAsync(admin);
         var seen = await gateway.VersionOfAsync(anna.Id);
 
-        await gateway.ExecuteAsync($"call auth_internal.sign_in_failed('{anna.Login}', null)");
+        await gateway.ExecuteAsync($"call auth_internal.sign_in_failed('{anna.Login}', null, null)");
         await gateway.ExecuteAsync(
-            $"call auth_internal.session_open('{anna.Id}', 'not a hash', sha256('{anna.Id}'), null, null)"
+            $"call auth_internal.session_open('{anna.Id}', 'not a hash', sha256('{anna.Id}'), null, null, null)"
         );
 
         Assert.Equal(seen, await gateway.VersionOfAsync(anna.Id));
@@ -32,12 +32,13 @@ public sealed class SessionRulesTests(TestDatabase database)
             ("password_hash", hash),
             ("token_hash", Guid.NewGuid().ToByteArray()),
             ("address", null),
+            ("browser", null),
             ("opened", null),
         ];
         Assert.False(await ChangeAsync("not the hash"));
         for (var i = 0; i < 5; i++)
         {
-            await gateway.ExecuteAsync($"call auth_internal.sign_in_failed('{anna.Login}', null)");
+            await gateway.ExecuteAsync($"call auth_internal.sign_in_failed('{anna.Login}', null, null)");
         }
 
         Assert.False(await ChangeAsync(hash));

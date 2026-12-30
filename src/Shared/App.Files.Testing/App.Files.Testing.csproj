@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <!-- A storage for the tests of every project that keeps files. -->
+    <ItemGroup>
+        <PackageReference Include="Testcontainers" />
+        <PackageReference Include="xunit.v3.extensibility.core" />
+    </ItemGroup>
+</Project>

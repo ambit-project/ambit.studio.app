@@ -2,6 +2,7 @@
     <!-- Accounts and signing in: over HTTP, and the rules in the database. -->
     <ItemGroup>
         <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+        <ProjectReference Include="../../Shared/App.Files.Testing/App.Files.Testing.csproj" />
         <ProjectReference Include="../Studio.Gateway/Studio.Gateway.csproj" />
     </ItemGroup>
     <ItemGroup>

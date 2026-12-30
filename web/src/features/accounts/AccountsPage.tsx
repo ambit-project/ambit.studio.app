@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { KeyRound } from "lucide-react";
 import { useState } from "react";
 import type { AccountResponse } from "#/api/generated/gateway/models";
@@ -11,6 +12,7 @@ import { Page } from "#/components/layout/Page";
 import { Panel } from "#/components/layout/Panel";
 import { FilterSelect } from "#/components/lists/FilterSelect";
 import { ErrorAlert } from "#/components/messages/ErrorAlert";
+import { Avatar, pictureOf } from "#/components/people/Avatar";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { type AccountAction, AccountActions } from "#/features/accounts/AccountActions";
@@ -157,7 +159,9 @@ function AccountTable({ accounts, onAction }: ListProps) {
 		>
 			{accounts.map((account) => (
 				<tr key={account.id}>
-					<td className="font-semibold wrap-anywhere">{account.name}</td>
+					<td className="font-semibold wrap-anywhere">
+						<PersonLink account={account} />
+					</td>
 					<td className="wrap-anywhere">{account.login}</td>
 					<td>{roleNames(account.roles)}</td>
 					<td>
@@ -181,7 +185,9 @@ function AccountCards({ accounts, onAction }: ListProps) {
 			{accounts.map((account) => (
 				<li key={account.id} className="flex items-start gap-2 border-b py-2.5 last:border-b-0">
 					<div className="grid min-w-0 flex-1 gap-0.5">
-						<span className="font-semibold wrap-anywhere">{account.name}</span>
+						<span className="font-semibold wrap-anywhere">
+							<PersonLink account={account} />
+						</span>
 						<span className="wrap-anywhere text-muted-foreground">{account.login}</span>
 						<span>{roleNames(account.roles)}</span>
 						<AccountStatus account={account} />
@@ -190,6 +196,19 @@ function AccountCards({ accounts, onAction }: ListProps) {
 				</li>
 			))}
 		</ul>
+	);
+}
+
+function PersonLink({ account: { id, name, avatar } }: { account: AccountResponse }) {
+	return (
+		<Link
+			to="/profile/$personId"
+			params={{ personId: id }}
+			className="inline-flex items-center gap-2 underline-offset-4 hover:underline"
+		>
+			<Avatar name={name} size="small" picture={pictureOf(avatar)} />
+			{name}
+		</Link>
 	);
 }
 

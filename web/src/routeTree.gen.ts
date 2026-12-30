@@ -23,6 +23,8 @@ import { Route as AppCompaniesIndexRouteImport } from './routes/_app/companies/i
 import { Route as AppCompaniesCompanyIdRouteImport } from './routes/_app/companies/$companyId'
 import { Route as AppLeadsIndexRouteImport } from './routes/_app/leads/index'
 import { Route as AppLeadsLeadIdRouteImport } from './routes/_app/leads/$leadId'
+import { Route as AppProfileIndexRouteImport } from './routes/_app/profile/index'
+import { Route as AppProfilePersonIdRouteImport } from './routes/_app/profile/$personId'
 import { Route as AppProjectsIndexRouteImport } from './routes/_app/projects/index'
 import { Route as AppProjectsProjectIdRouteImport } from './routes/_app/projects/$projectId'
 
@@ -95,6 +97,16 @@ const AppLeadsLeadIdRoute = AppLeadsLeadIdRouteImport.update({
   path: '/leads/$leadId',
   getParentRoute: () => AppRoute,
 } as any)
+const AppProfileIndexRoute = AppProfileIndexRouteImport.update({
+  id: '/profile/',
+  path: '/profile/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppProfilePersonIdRoute = AppProfilePersonIdRouteImport.update({
+  id: '/profile/$personId',
+  path: '/profile/$personId',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppProjectsIndexRoute = AppProjectsIndexRouteImport.update({
   id: '/projects/',
   path: '/projects/',
@@ -118,9 +130,11 @@ export interface FileRoutesByFullPath {
   '/sales-report': typeof AppSalesReportRoute
   '/companies/$companyId': typeof AppCompaniesCompanyIdRoute
   '/leads/$leadId': typeof AppLeadsLeadIdRoute
+  '/profile/$personId': typeof AppProfilePersonIdRoute
   '/projects/$projectId': typeof AppProjectsProjectIdRoute
   '/companies/': typeof AppCompaniesIndexRoute
   '/leads/': typeof AppLeadsIndexRoute
+  '/profile/': typeof AppProfileIndexRoute
   '/projects/': typeof AppProjectsIndexRoute
 }
 export interface FileRoutesByTo {
@@ -135,9 +149,11 @@ export interface FileRoutesByTo {
   '/': typeof AppIndexRoute
   '/companies/$companyId': typeof AppCompaniesCompanyIdRoute
   '/leads/$leadId': typeof AppLeadsLeadIdRoute
+  '/profile/$personId': typeof AppProfilePersonIdRoute
   '/projects/$projectId': typeof AppProjectsProjectIdRoute
   '/companies': typeof AppCompaniesIndexRoute
   '/leads': typeof AppLeadsIndexRoute
+  '/profile': typeof AppProfileIndexRoute
   '/projects': typeof AppProjectsIndexRoute
 }
 export interface FileRoutesById {
@@ -154,9 +170,11 @@ export interface FileRoutesById {
   '/_app/': typeof AppIndexRoute
   '/_app/companies/$companyId': typeof AppCompaniesCompanyIdRoute
   '/_app/leads/$leadId': typeof AppLeadsLeadIdRoute
+  '/_app/profile/$personId': typeof AppProfilePersonIdRoute
   '/_app/projects/$projectId': typeof AppProjectsProjectIdRoute
   '/_app/companies/': typeof AppCompaniesIndexRoute
   '/_app/leads/': typeof AppLeadsIndexRoute
+  '/_app/profile/': typeof AppProfileIndexRoute
   '/_app/projects/': typeof AppProjectsIndexRoute
 }
 export interface FileRouteTypes {
@@ -173,9 +191,11 @@ export interface FileRouteTypes {
     | '/sales-report'
     | '/companies/$companyId'
     | '/leads/$leadId'
+    | '/profile/$personId'
     | '/projects/$projectId'
     | '/companies/'
     | '/leads/'
+    | '/profile/'
     | '/projects/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -190,9 +210,11 @@ export interface FileRouteTypes {
     | '/'
     | '/companies/$companyId'
     | '/leads/$leadId'
+    | '/profile/$personId'
     | '/projects/$projectId'
     | '/companies'
     | '/leads'
+    | '/profile'
     | '/projects'
   id:
     | '__root__'
@@ -208,9 +230,11 @@ export interface FileRouteTypes {
     | '/_app/'
     | '/_app/companies/$companyId'
     | '/_app/leads/$leadId'
+    | '/_app/profile/$personId'
     | '/_app/projects/$projectId'
     | '/_app/companies/'
     | '/_app/leads/'
+    | '/_app/profile/'
     | '/_app/projects/'
   fileRoutesById: FileRoutesById
 }
@@ -321,6 +345,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppLeadsLeadIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/profile/': {
+      id: '/_app/profile/'
+      path: '/profile'
+      fullPath: '/profile/'
+      preLoaderRoute: typeof AppProfileIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/profile/$personId': {
+      id: '/_app/profile/$personId'
+      path: '/profile/$personId'
+      fullPath: '/profile/$personId'
+      preLoaderRoute: typeof AppProfilePersonIdRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/projects/': {
       id: '/_app/projects/'
       path: '/projects'
@@ -347,9 +385,11 @@ interface AppRouteChildren {
   AppIndexRoute: typeof AppIndexRoute
   AppCompaniesCompanyIdRoute: typeof AppCompaniesCompanyIdRoute
   AppLeadsLeadIdRoute: typeof AppLeadsLeadIdRoute
+  AppProfilePersonIdRoute: typeof AppProfilePersonIdRoute
   AppProjectsProjectIdRoute: typeof AppProjectsProjectIdRoute
   AppCompaniesIndexRoute: typeof AppCompaniesIndexRoute
   AppLeadsIndexRoute: typeof AppLeadsIndexRoute
+  AppProfileIndexRoute: typeof AppProfileIndexRoute
   AppProjectsIndexRoute: typeof AppProjectsIndexRoute
 }
 
@@ -362,9 +402,11 @@ const AppRouteChildren: AppRouteChildren = {
   AppIndexRoute: AppIndexRoute,
   AppCompaniesCompanyIdRoute: AppCompaniesCompanyIdRoute,
   AppLeadsLeadIdRoute: AppLeadsLeadIdRoute,
+  AppProfilePersonIdRoute: AppProfilePersonIdRoute,
   AppProjectsProjectIdRoute: AppProjectsProjectIdRoute,
   AppCompaniesIndexRoute: AppCompaniesIndexRoute,
   AppLeadsIndexRoute: AppLeadsIndexRoute,
+  AppProfileIndexRoute: AppProfileIndexRoute,
   AppProjectsIndexRoute: AppProjectsIndexRoute,
 }
 

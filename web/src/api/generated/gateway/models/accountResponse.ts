@@ -22,4 +22,9 @@ export interface AccountResponse {
   lastSignInAt: string | null;
   /** Send it back with a change. Compare only for equality, it does not count anything */
   rowVersion: number;
+  /**
+     * Key of the picture, or null without one
+     * @nullable
+     */
+  avatar: string | null;
 }

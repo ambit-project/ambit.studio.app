@@ -12,7 +12,8 @@ internal sealed record AccountResponse(
         bool MustChangePassword,
     [property: Description("Null when the person has never signed in")] DateTime? LastSignInAt,
     [property: Description("Send it back with a change. Compare only for equality, it does not count anything")]
-        long RowVersion
+        long RowVersion,
+    [property: Description("Key of the picture, or null without one")] Guid? Avatar
 );
 
 /// <summary>Which version of the account the person was looking at.</summary>

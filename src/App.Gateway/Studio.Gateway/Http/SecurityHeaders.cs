@@ -22,7 +22,8 @@ internal static class SecurityHeaders
                             headers.ContentSecurityPolicy = OnlyOurOwn;
                             headers.XContentTypeOptions = "nosniff";
                             headers["Referrer-Policy"] = "same-origin";
-                            if (context.Request.Path.StartsWithSegments("/api"))
+                            // An endpoint says it by itself only for a file that never changes.
+                            if (context.Request.Path.StartsWithSegments("/api") && headers.CacheControl.Count == 0)
                             {
                                 headers.CacheControl = "no-store";
                             }

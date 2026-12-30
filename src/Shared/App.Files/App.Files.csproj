@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <!-- Files in any storage that speaks S3. It knows nothing about this system, so another one can take it as it is. -->
+    <ItemGroup>
+        <FrameworkReference Include="Microsoft.AspNetCore.App" />
+        <PackageReference Include="AWSSDK.S3" />
+    </ItemGroup>
+</Project>

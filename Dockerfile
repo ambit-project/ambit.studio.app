@@ -3,6 +3,7 @@
 FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 WORKDIR /src
 COPY global.json Directory.Build.props Directory.Packages.props ./
+COPY src/Shared/App.Files/App.Files.csproj src/Shared/App.Files/
 COPY src/Shared/App.SqlContract/App.SqlContract.csproj src/Shared/App.SqlContract/
 COPY src/Shared/Studio.Shared/Studio.Shared.csproj src/Shared/Studio.Shared/
 COPY src/App.Gateway/Studio.Gateway/Studio.Gateway.csproj src/App.Gateway/Studio.Gateway/

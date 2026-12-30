@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using Microsoft.AspNetCore.Http.HttpResults;
+using Studio.Gateway.Features.Profiles;
 using Studio.Shared.Sessions;
 
 namespace Studio.Gateway.Features.SigningIn;
@@ -13,12 +14,26 @@ internal static class ShowMe
         [property: Description("Until it changes, only this answer, the change of the password and signing out work")]
             bool MustChangePassword,
         [property: Description("What the person may do. Screens depend on these, not on roles")]
-            IReadOnlyList<string> Permissions
+            IReadOnlyList<string> Permissions,
+        [property: Description("Key of the picture, or null without one")] Guid? Avatar
     );
 
     public static void Map(IEndpointRouteBuilder auth) =>
-        auth.MapGet("/me", Handle).WithName("me").WithSummary("Get the signed-in person");
+        auth.MapGet("/me", HandleAsync).WithName("me").WithSummary("Get the signed-in person");
 
-    private static Ok<MeResponse> Handle(CurrentUser user) =>
-        TypedResults.Ok(new MeResponse(user.Id, user.Login, user.Name, user.MustChangePassword, user.Permissions));
+    private static async Task<Ok<MeResponse>> HandleAsync(
+        CurrentUser user,
+        ProfileStore profiles,
+        CancellationToken cancellationToken
+    ) =>
+        TypedResults.Ok(
+            new MeResponse(
+                user.Id,
+                user.Login,
+                user.Name,
+                user.MustChangePassword,
+                user.Permissions,
+                await profiles.OwnAvatarAsync(user.Id, cancellationToken)
+            )
+        );
 }

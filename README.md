@@ -4,7 +4,7 @@ A small CRM and project delivery system that shows one way of building: **the ru
 the API is made from the catalog of the database.
 
 > **Status:** early. Accounts and the whole CRM work: companies, leads, the calendar, the sales report and the
-> history of changes. Projects, their services, renewals and clients work too.
+> history of changes. Projects, their services, renewals and clients work too, and so do profiles with pictures.
 
 ## Run it
 
@@ -31,6 +31,7 @@ change it, or the ports, copy `infrastructure/.env.example` to `infrastructure/.
 | `src/App.Crm` | `studio_crm` | companies, leads, activities |
 | `src/App.Delivery` | `studio_delivery` | projects and their services |
 | `src/Shared/App.SqlContract` | | makes the API from the catalog of the database. [How it works](src/Shared/App.SqlContract/README.md) |
+| `src/Shared/App.Files` | | keeps files in any storage that speaks S3, here [RustFS](https://github.com/rustfs/rustfs) |
 | `src/Shared/Studio.Shared` | | the database, sessions, health checks and telemetry for all three |
 | `src/Seed` | `studio_migrator` | sample data, added with the same procedures as in the application |
 | `web` | | the front end in React, which the gateway serves |
@@ -53,7 +54,19 @@ sequenceDiagram
 
 - The browser has a random token in a cookie that scripts cannot read. The database has only its SHA-256.
 - Each service asks the database by itself, so signing out or blocking a person works from the next request, everywhere.
+- A profile shows where the person is signed in, the last sign-ins with the address and the browser, also the failed ones, and can end any
+  of the sessions. Started with Docker on one computer, everybody has the address of the Docker network, because Docker hides the real one.
 - The gateway throws away a hash that comes from outside, and accepts changes only from its own pages.
+
+## Pictures
+
+- The browser cuts a square out of the chosen file and makes it small, which also removes where the photo was taken. The gateway reads only
+  the header and takes nothing but a JPEG of 256 × 256 pixels.
+- The file goes to RustFS under a new key, then the row changes, and the old file is deleted after the commit. A failure in between leaves a
+  file that nobody uses, never a row without its file.
+- The bucket is closed, and only the gateway reads it. When RustFS is down, only the pictures are missing.
+
+Look at the files on <http://localhost:7516/rustfs/console/>, as `studio` with the key `studio-app512`.
 
 ## An API without endpoints
 
@@ -77,7 +90,7 @@ The roles are made by [`roles.sh`](infrastructure/postgres/roles.sh), and [`Role
 
 ## Develop
 
-Needs the .NET SDK from [`global.json`](global.json), and Docker for the tests, which start their own PostgreSQL.
+Needs the .NET SDK from [`global.json`](global.json), and Docker for the tests, which start their own PostgreSQL and RustFS.
 
 ```bash
 dotnet tool restore

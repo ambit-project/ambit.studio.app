@@ -8,9 +8,11 @@ import type {
   AccountResponse,
   AccountVersionRequest,
   ChangeAccountRequest,
+  ChangeAvatarRequest,
   ChangePasswordRequest,
   CreateAccountRequest,
   MeResponse,
+  ProfileResponse,
   SignInRequest,
   TemporaryPasswordResponse
 } from './models';
@@ -42,6 +44,31 @@ const jsonRequestOptions = <Method extends string>(method: Method, body: unknown
   headers: getHeaders({ 'Content-Type': 'application/json' }, headers),
   body: JSON.stringify(body),
 });
+
+export const getReadAvatarUrl = (key: string,) => {
+
+
+
+
+  return `/api/avatars/${key}`
+}
+
+/**
+ * For every signed-in person, because pictures are shown next to names.
+ * @summary Get a picture
+ */
+export const readAvatar = async (key: string, options?: Parameters<typeof request>[1]): Promise<Blob> => {
+
+  return request<Blob>(getReadAvatarUrl(key),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
 
 export const getSignInUrl = () => {
 
@@ -274,6 +301,130 @@ export const giveTemporaryPassword = async (id: string,
   {
     ...options,
     ...jsonRequestOptions('POST', accountVersionRequest, options?.headers)
+  }
+);}
+
+
+
+export const getShowProfileUrl = (id: string,) => {
+
+
+
+
+  return `/api/profiles/${id}`
+}
+
+/**
+ * Everybody sees their own profile. Whoever manages accounts sees all of them.
+ * @summary Get a person with their sessions and last sign-ins
+ */
+export const showProfile = async (id: string, options?: Parameters<typeof request>[1]): Promise<ProfileResponse> => {
+
+  return request<ProfileResponse>(getShowProfileUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getChangeAvatarUrl = () => {
+
+
+
+
+  return `/api/profiles/own/avatar`
+}
+
+/**
+ * @summary Change the own picture
+ */
+export const changeAvatar = async (changeAvatarRequest: ChangeAvatarRequest, options?: Parameters<typeof request>[1]): Promise<void> => {
+
+  return request<void>(getChangeAvatarUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('PUT', changeAvatarRequest, options?.headers)
+  }
+);}
+
+
+
+export const getRemoveAvatarUrl = (id: string,) => {
+
+
+
+
+  return `/api/profiles/${id}/avatar`
+}
+
+/**
+ * The own one, or of anybody for whoever manages accounts.
+ * @summary Remove a picture
+ */
+export const removeAvatar = async (id: string, options?: Parameters<typeof request>[1]): Promise<void> => {
+
+  return request<void>(getRemoveAvatarUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+export const getEndSessionUrl = (id: string,
+    sessionId: string,) => {
+
+
+
+
+  return `/api/profiles/${id}/sessions/${sessionId}`
+}
+
+/**
+ * A session that has already ended is a success.
+ * @summary Sign out in one place
+ */
+export const endSession = async (id: string,
+    sessionId: string, options?: Parameters<typeof request>[1]): Promise<void> => {
+
+  return request<void>(getEndSessionUrl(id,sessionId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+export const getEndOtherSessionsUrl = (id: string,) => {
+
+
+
+
+  return `/api/profiles/${id}/sessions`
+}
+
+/**
+ * The session that asks stays.
+ * @summary Sign out everywhere else
+ */
+export const endOtherSessions = async (id: string, options?: Parameters<typeof request>[1]): Promise<void> => {
+
+  return request<void>(getEndOtherSessionsUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
   }
 );}
 

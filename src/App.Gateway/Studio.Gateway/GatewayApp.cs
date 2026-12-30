@@ -1,4 +1,6 @@
+using App.Files;
 using Studio.Gateway.Features.Accounts;
+using Studio.Gateway.Features.Profiles;
 using Studio.Gateway.Features.SigningIn;
 using Studio.Gateway.Http;
 using Studio.Gateway.Limits;
@@ -33,6 +35,8 @@ internal static class GatewayApp
         builder.AddTelemetry("studio-gateway");
         builder.AddDatabase("studio_gateway");
         builder.AddHealth();
+        // Before the errors of the database, which would take a storage that is down for a database that is down.
+        builder.Services.AddFiles();
         builder.AddHttp();
         builder.AddApiDescription();
         builder.AddTrustedProxies();
@@ -41,6 +45,7 @@ internal static class GatewayApp
         builder.AddBrowserSessions();
         builder.AddSigningIn();
         builder.AddAccounts();
+        builder.AddProfiles();
         builder.AddServiceProxy();
     }
 
@@ -64,6 +69,7 @@ internal static class GatewayApp
         app.MapApiDescription();
         app.MapSigningIn();
         app.MapAccounts();
+        app.MapProfiles();
         app.MapServiceProxy();
         app.MapUnknownApi();
         app.MapWebPages();

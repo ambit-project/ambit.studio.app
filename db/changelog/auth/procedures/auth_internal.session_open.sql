@@ -4,8 +4,12 @@
 --comment: Opens a session after the password was compared. Checks the account again, because time has passed.
 set local role auth_owner;
 
+-- Before the browser was remembered.
+drop procedure if exists auth_internal.session_open(uuid, text, bytea, inet, out boolean);
+
 create or replace procedure auth_internal.session_open(
-    p_user_id uuid, p_password_hash text, p_token_hash bytea, p_address inet, out p_opened boolean)
+    p_user_id uuid, p_password_hash text, p_token_hash bytea, p_address inet, p_browser text,
+    out p_opened boolean)
     language plpgsql
     security definer
     set search_path = pg_catalog, pg_temp
@@ -21,8 +25,10 @@ begin
 
     p_opened := found and not auth_internal.login_is_paused(v_login);
     if p_opened then
-        insert into auth.sessions (token_hash, user_id) values (p_token_hash, p_user_id);
-        insert into auth.sign_in_attempts (login, address, succeeded) values (v_login, p_address, true);
+        insert into auth.sessions (token_hash, user_id, address, browser)
+        values (p_token_hash, p_user_id, p_address, left(p_browser, 400));
+        insert into auth.sign_in_attempts (login, user_id, address, browser, succeeded)
+        values (v_login, p_user_id, p_address, left(p_browser, 400), true);
     end if;
 end
 $$;

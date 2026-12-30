@@ -13,4 +13,9 @@ export interface MeResponse {
   mustChangePassword: boolean;
   /** What the person may do. Screens depend on these, not on roles */
   permissions: string[];
+  /**
+     * Key of the picture, or null without one
+     * @nullable
+     */
+  avatar: string | null;
 }

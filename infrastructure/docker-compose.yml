@@ -5,6 +5,9 @@ name: ambit-studio
 # One password for everything: the database, its roles, the administrator and the sample people.
 x-password: &password ${APP_PASSWORD:-app512}
 
+# The storage of files wants at least 8 characters, so its key is longer than the password.
+x-files-key: &files-key studio-${APP_PASSWORD:-app512}
+
 x-service: &service
   depends_on:
     liquibase:
@@ -70,9 +73,50 @@ services:
     command: ["update"]
     restart: "no"
 
+  # Keeps files, for now the pictures of people. Speaks S3.
+  rustfs:
+    image: rustfs/rustfs:1.1.0
+    environment:
+      RUSTFS_ACCESS_KEY: studio
+      RUSTFS_SECRET_KEY: *files-key
+      # Its pages, for looking at the files. The login is studio.
+      RUSTFS_CONSOLE_ENABLE: "true"
+    ports:
+      - "127.0.0.1:${FILES_PORT:-7515}:9000"
+      - "127.0.0.1:${FILES_CONSOLE_PORT:-7516}:9001"
+    volumes:
+      - files_data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:9000/health/ready"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  # Creates the bucket, then exits. Safe to run again on existing data. The image is here only for its curl.
+  files-bucket:
+    image: rustfs/rustfs:1.1.0
+    depends_on:
+      rustfs:
+        condition: service_healthy
+    environment: &files-environment
+      FILES_URL: http://rustfs:9000
+      FILES_BUCKET: studio
+      FILES_ACCESS_KEY: studio
+      FILES_SECRET_KEY: *files-key
+    volumes:
+      - ./rustfs/create-bucket.sh:/create-bucket.sh:ro
+    entrypoint: ["sh", "/create-bucket.sh"]
+    restart: "no"
+
   # The only service that can be reached from outside.
   gateway:
     <<: *service
+    depends_on:
+      liquibase:
+        condition: service_completed_successfully
+      files-bucket:
+        condition: service_completed_successfully
     build:
       context: ..
       target: gateway
@@ -81,7 +125,7 @@ services:
         VITE_SIGN_IN_LOGIN: ${WEB_LOGIN:-admin}
         VITE_SIGN_IN_PASSWORD: ${WEB_PASSWORD-${APP_PASSWORD:-app512}}
     environment:
-      <<: *service-environment
+      <<: [*service-environment, *files-environment]
       DB_PASSWORD: *password
       CRM_URL: http://crm:8080
       DELIVERY_URL: http://delivery:8080
@@ -139,4 +183,5 @@ services:
     restart: unless-stopped
 
 volumes:
+  files_data:
   postgres_data:

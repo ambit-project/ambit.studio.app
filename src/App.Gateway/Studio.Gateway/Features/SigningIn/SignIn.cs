@@ -43,6 +43,7 @@ internal static class SignIn
             );
         }
 
+        var origin = BrowserOrigin.Of(context);
         var login = request.Login.Trim();
         var candidate = await store.FindAsync(login, cancellationToken);
         // Compared also without a candidate, so the time of the answer does not tell whether the account exists. No
@@ -50,12 +51,12 @@ internal static class SignIn
         if (!passwords.Matches(request.Password, candidate?.PasswordHash))
         {
             limit.Failed(address);
-            await store.FailedAsync(login, address);
+            await store.FailedAsync(login, origin);
             return Refused();
         }
 
         var token = SessionToken.New();
-        if (!await store.OpenAsync(candidate!, SessionToken.Hash(token), address, cancellationToken))
+        if (!await store.OpenAsync(candidate!, SessionToken.Hash(token), origin, cancellationToken))
         {
             return Refused();
         }

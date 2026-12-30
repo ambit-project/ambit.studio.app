@@ -156,6 +156,7 @@ internal sealed class AccountStore(NpgsqlDataSource db)
         public bool MustChangePassword { get; init; }
         public DateTime? LastSignInAt { get; init; }
         public long RowVersion { get; init; }
+        public Guid? Avatar { get; init; }
 
         public AccountResponse ToResponse() =>
             new(
@@ -166,7 +167,8 @@ internal sealed class AccountStore(NpgsqlDataSource db)
                 IsActive,
                 MustChangePassword,
                 LastSignInAt,
-                RowVersion
+                RowVersion,
+                Avatar
             );
     }
 }

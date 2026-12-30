@@ -22,9 +22,7 @@ as $$
     from auth.sessions as s
     join auth.users as u on u.id = s.user_id
     where s.token_hash = p_token_hash
-      and s.ended_at is null
-      and s.last_used_at > now() - interval '8 hours'
-      and s.created_at > now() - interval '7 days'
+      and auth_internal.is_open_session(s)
       and u.is_active
 $$;
 

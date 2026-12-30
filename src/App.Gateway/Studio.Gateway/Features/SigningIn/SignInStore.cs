@@ -1,6 +1,6 @@
-using System.Net;
 using Dapper;
 using Npgsql;
+using Studio.Gateway.Sessions;
 using Studio.Shared.Database;
 
 namespace Studio.Gateway.Features.SigningIn;
@@ -28,12 +28,17 @@ internal sealed class SignInStore(NpgsqlDataSource db)
     }
 
     /// <summary>Counted also when the caller has already gone, so without a token.</summary>
-    public async Task FailedAsync(string login, IPAddress? address)
+    public async Task FailedAsync(string login, BrowserOrigin origin)
     {
         await using var connection = await db.OpenConnectionAsync();
         await connection.ExecuteAsync(
-            "call auth_internal.sign_in_failed(@login, @address::inet)",
-            new { login, address = address?.ToString() }
+            "call auth_internal.sign_in_failed(@login, @address::inet, @Browser)",
+            new
+            {
+                login,
+                address = origin.Address?.ToString(),
+                origin.Browser,
+            }
         );
     }
 
@@ -41,20 +46,21 @@ internal sealed class SignInStore(NpgsqlDataSource db)
     public async Task<bool> OpenAsync(
         SignInCandidate candidate,
         byte[] tokenHash,
-        IPAddress? address,
+        BrowserOrigin origin,
         CancellationToken cancellationToken
     )
     {
         await using var connection = await db.OpenConnectionAsync(cancellationToken);
         return await connection.ExecuteScalarAsync<bool>(
             new CommandDefinition(
-                "call auth_internal.session_open(@UserId, @PasswordHash, @tokenHash, @address::inet, null)",
+                "call auth_internal.session_open(@UserId, @PasswordHash, @tokenHash, @address::inet, @Browser, null)",
                 new
                 {
                     candidate.UserId,
                     candidate.PasswordHash,
                     tokenHash,
-                    address = address?.ToString(),
+                    address = origin.Address?.ToString(),
+                    origin.Browser,
                 },
                 cancellationToken: cancellationToken
             )

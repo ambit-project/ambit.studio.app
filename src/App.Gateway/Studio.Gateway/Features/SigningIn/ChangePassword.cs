@@ -41,7 +41,7 @@ internal static class ChangePassword
         var candidate = await store.FindAsync(user.Login, cancellationToken);
         if (!passwords.Matches(request.CurrentPassword, candidate?.PasswordHash))
         {
-            await store.FailedAsync(user.Login, context.Connection.RemoteIpAddress);
+            await store.FailedAsync(user.Login, BrowserOrigin.Of(context));
             return WrongCurrent();
         }
         var changed = await store.ChangeOwnPasswordAsync(

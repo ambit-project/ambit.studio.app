@@ -2,6 +2,7 @@ import { Menu } from "@base-ui/react/menu";
 import { Link } from "@tanstack/react-router";
 import { ChevronsUpDown, CircleUser, KeyRound, LogOut, UsersRound } from "lucide-react";
 import { errorText } from "#/api/ApiError";
+import { Avatar, pictureOf } from "#/components/people/Avatar";
 import { useMe, useSignOut } from "#/features/auth/authQueries";
 import { DEMO } from "#/features/auth/demo";
 
@@ -20,7 +21,7 @@ export function UserMenu({ onNavigate }: { onNavigate?: () => void }) {
 			)}
 			<Menu.Root>
 				<Menu.Trigger className="flex min-h-12 w-full items-center gap-2.5 px-4 py-2 text-left hover:bg-ink-active/60">
-					<CircleUser className="size-4 shrink-0" aria-hidden />
+					<Avatar name={me.name} picture={pictureOf(me.avatar)} />
 					<span className="min-w-0 flex-1 leading-tight">
 						<span className="block truncate font-semibold">{me.name}</span>
 						<span className="block truncate text-xs text-ink-muted">{me.login}</span>
@@ -31,6 +32,15 @@ export function UserMenu({ onNavigate }: { onNavigate?: () => void }) {
 				<Menu.Portal>
 					<Menu.Positioner side="top" align="start" sideOffset={6} collisionPadding={8}>
 						<Menu.Popup className="min-w-52 rounded-md border bg-popover py-1 text-popover-foreground shadow-dialog outline-none">
+							<Menu.LinkItem
+								closeOnClick
+								className={ITEM}
+								onClick={onNavigate}
+								render={<Link to="/profile" />}
+							>
+								<CircleUser aria-hidden />
+								Your profile
+							</Menu.LinkItem>
 							<Menu.LinkItem
 								closeOnClick
 								className={ITEM}

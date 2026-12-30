@@ -28,6 +28,11 @@ public sealed class Service(
             ("DB_PASSWORD", password),
             // Tests check that passwords are compared, not that it is slow.
             ("PASSWORD_ITERATIONS", "1"),
+            // Nobody answers there. A test that needs files gives the address of its own storage.
+            ("FILES_URL", "http://127.0.0.1:1"),
+            ("FILES_BUCKET", "none"),
+            ("FILES_ACCESS_KEY", "none"),
+            ("FILES_SECRET_KEY", "none"),
             .. settings,
         ];
         var factory = new WebApplicationFactory<TProgram>().WithWebHostBuilder(host =>

@@ -1,4 +1,5 @@
 import { queryOptions } from "@tanstack/react-query";
+import { allPages } from "#/api/allPages";
 import { crmPeopleList } from "#/api/generated/crm/endpoints";
 import { deliveryPeopleList } from "#/api/generated/delivery/endpoints";
 
@@ -6,9 +7,8 @@ import { deliveryPeopleList } from "#/api/generated/delivery/endpoints";
 export const salesPeopleQuery = queryOptions({
 	queryKey: ["people", "sales"],
 	queryFn: async ({ signal }) => {
-		const { items } = await crmPeopleList(
-			{ canOwnLeads: true, sort: "name", pageSize: 200 },
-			{ signal },
+		const items = await allPages((after) =>
+			crmPeopleList({ canOwnLeads: true, sort: "name", pageSize: 200, after }, { signal }),
 		);
 		return items.map(({ id, name }) => ({ value: id ?? "", name: name ?? "" }));
 	},
@@ -19,7 +19,9 @@ export const salesPeopleQuery = queryOptions({
 export const namesQuery = queryOptions({
 	queryKey: ["people", "names"],
 	queryFn: async ({ signal }) => {
-		const { items } = await crmPeopleList({ sort: "name", pageSize: 200 }, { signal });
+		const items = await allPages((after) =>
+			crmPeopleList({ sort: "name", pageSize: 200, after }, { signal }),
+		);
 		return new Map(items.map(({ id, name }) => [id ?? "", name ?? ""]));
 	},
 	staleTime: 5 * 60_000,
@@ -29,9 +31,8 @@ export const namesQuery = queryOptions({
 export const projectPeopleQuery = queryOptions({
 	queryKey: ["people", "projects"],
 	queryFn: async ({ signal }) => {
-		const { items } = await deliveryPeopleList(
-			{ canLeadProjects: true, sort: "name", pageSize: 200 },
-			{ signal },
+		const items = await allPages((after) =>
+			deliveryPeopleList({ canLeadProjects: true, sort: "name", pageSize: 200, after }, { signal }),
 		);
 		return items.map(({ id, name }) => ({ value: id ?? "", name: name ?? "" }));
 	},
@@ -42,7 +43,9 @@ export const projectPeopleQuery = queryOptions({
 export const deliveryNamesQuery = queryOptions({
 	queryKey: ["people", "delivery-names"],
 	queryFn: async ({ signal }) => {
-		const { items } = await deliveryPeopleList({ sort: "name", pageSize: 200 }, { signal });
+		const items = await allPages((after) =>
+			deliveryPeopleList({ sort: "name", pageSize: 200, after }, { signal }),
+		);
 		return new Map(items.map(({ id, name }) => [id ?? "", name ?? ""]));
 	},
 	staleTime: 5 * 60_000,
