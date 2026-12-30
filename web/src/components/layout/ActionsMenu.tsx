@@ -2,7 +2,7 @@ import { Menu } from "@base-ui/react/menu";
 import { Ellipsis, type LucideIcon } from "lucide-react";
 import { Button } from "#/components/ui/button";
 
-type Action = { name: string; icon: LucideIcon; onChoose: () => void };
+export type Action = { name: string; icon: LucideIcon; onChoose: () => void };
 
 /** What can be done with one row. */
 export function ActionsMenu({ label, actions }: { label: string; actions: Action[] }) {

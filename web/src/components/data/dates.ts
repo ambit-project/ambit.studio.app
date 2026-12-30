@@ -26,6 +26,11 @@ export function dayKey(moment: Date | string) {
 	return `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}`;
 }
 
+const DAY_IN_POLAND = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Warsaw" });
+
+/** The same in Poland, where the reports of the database count days. */
+export const dayInPoland = (moment: Date) => DAY_IN_POLAND.format(moment);
+
 /** What a field with a day and a time holds, e.g. 2026-12-30T09:00. It knows nothing about time zones. */
 export function toMomentField(value: string | null) {
 	if (!value) {

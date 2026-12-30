@@ -1,13 +1,14 @@
 import { cn } from "cn";
 import { Check, TriangleAlert } from "lucide-react";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import type { CrmActivitiesRow } from "#/api/generated/crm/models";
 import { dayAndTime } from "#/components/data/dates";
 import { ErrorAlert } from "#/components/messages/ErrorAlert";
 import { Button } from "#/components/ui/button";
-import { type Activity, useCompleteActivity } from "#/features/activities/activityQueries";
+import { type Activity, asksHow, useCompleteActivity } from "#/features/activities/activityQueries";
 import { isOverdue } from "#/features/activities/isOverdue";
 import { kindOf } from "#/features/activities/kinds";
+import { DoneWindow } from "#/features/activities/windows/DoneWindow";
 import { useCan } from "#/features/auth/authQueries";
 
 type Props = {
@@ -16,18 +17,22 @@ type Props = {
 	onOpen: (activity: Activity) => void;
 	/** Not on the page of the company or of its lead. */
 	withCompany?: boolean;
+	/** All are of the person who looks, so the name would only take room. */
+	mine?: boolean;
 };
 
 /** What is open can be marked as done at once. The rest is in the window of the activity. */
-export function ActivityList({ label, activities, onOpen, withCompany }: Props) {
+export function ActivityList({ label, activities, onOpen, withCompany, mine }: Props) {
 	const complete = useCompleteActivity();
 	const canManage = useCan("leads.manage");
 	const list = useRef<HTMLUListElement>(null);
+	const [asked, setAsked] = useState<CrmActivitiesRow>();
+	const [done, setDone] = useState<string>();
 	return (
 		<>
 			{complete.error && <ErrorAlert error={complete.error} />}
 			<p role="status" className="sr-only">
-				{complete.isSuccess && `${complete.variables.title} is done.`}
+				{done && `${done} is done.`}
 			</p>
 			<ul ref={list} aria-label={label} tabIndex={-1} className="grid outline-none">
 				{activities.map((activity) => {
@@ -52,7 +57,7 @@ export function ActivityList({ label, activities, onOpen, withCompany }: Props) 
 									{title}
 								</button>
 								{withCompany && companyName && <span className="wrap-anywhere">{companyName}</span>}
-								<span className="text-muted-foreground">{assigneeName}</span>
+								{!mine && <span className="text-muted-foreground">{assigneeName}</span>}
 								<span
 									className={cn(
 										"flex items-center gap-1 sm:ml-auto",
@@ -73,12 +78,19 @@ export function ActivityList({ label, activities, onOpen, withCompany }: Props) 
 									aria-label={`Done: ${title}`}
 									disabled={complete.isPending}
 									focusableWhenDisabled
-									onClick={() =>
-										complete.mutate(activity, {
-											// The button goes away together with the row.
-											onSuccess: () => list.current?.focus(),
-										})
-									}
+									onClick={() => {
+										if (asksHow(activity)) {
+											setAsked(activity);
+										} else {
+											complete.mutate(activity, {
+												onSuccess: () => {
+													setDone(title);
+													// The button goes away together with the row.
+													list.current?.focus();
+												},
+											});
+										}
+									}}
 								>
 									<Check aria-hidden />
 									Done
@@ -88,6 +100,14 @@ export function ActivityList({ label, activities, onOpen, withCompany }: Props) 
 					);
 				})}
 			</ul>
+			{asked && (
+				<DoneWindow
+					activity={asked}
+					onDone={() => setDone(asked.title)}
+					onClose={() => setAsked(undefined)}
+					finalFocus={() => list.current ?? true}
+				/>
+			)}
 		</>
 	);
 }

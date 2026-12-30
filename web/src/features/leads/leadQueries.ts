@@ -1,10 +1,4 @@
-import {
-	infiniteQueryOptions,
-	keepPreviousData,
-	queryOptions,
-	useMutation,
-	useQueryClient,
-} from "@tanstack/react-query";
+import { keepPreviousData, queryOptions, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
 	crmCompaniesSearch,
 	crmLeadAssign,
@@ -17,7 +11,6 @@ import {
 	crmLeadsCount,
 	crmLeadsGet,
 	crmLeadsList,
-	crmLeadsWithoutNextStepList,
 	crmLeadUpdate,
 	crmLeadWin,
 } from "#/api/generated/crm/endpoints";
@@ -62,9 +55,12 @@ export const leadsTotal = (filters: LeadFilters): TotalQuery => ({
 	queryFn: async () => (await crmLeadsCount(toParams(filters))).items[0]?.total ?? 0,
 });
 
+/** The company is for the desk of a sales person. On the page of leads there is a search. */
+export type BoardFilters = Pick<LeadFilters, "search" | "owner"> & { company?: string };
+
 /** One column of the board. What has to be done first is at the top, and what nobody plans to do at the bottom. */
-export function columnQuery({ search, owner }: LeadFilters, stage: Stage) {
-	const params = { q: search, ownerId: owner, stage };
+export function columnQuery({ search, owner, company }: BoardFilters, stage: Stage) {
+	const params = { q: search, ownerId: owner, companyId: company, stage };
 	return queryOptions({
 		queryKey: [...LEADS, "column", params],
 		queryFn: ({ signal }) =>
@@ -98,15 +94,6 @@ export const leadChangesQuery = (leadId: string) =>
 	historyOptions([...LEADS, leadId], (paging, signal) =>
 		crmLeadChangesList({ leadId, ...paging }, { signal }),
 	);
-
-/** Open leads that nobody plans to do anything about. Those that wait the longest are first. */
-export const waitingLeadsQuery = infiniteQueryOptions({
-	queryKey: [...LEADS, "waiting"],
-	queryFn: ({ pageParam, signal }) =>
-		crmLeadsWithoutNextStepList({ sort: "createdAt", pageSize: 8, page: pageParam }, { signal }),
-	initialPageParam: 1,
-	getNextPageParam: ({ hasMore }, _, page) => (hasMore ? page + 1 : undefined),
-});
 
 export type FoundCompany = { id: string; name: string; taxId: string | null };
 

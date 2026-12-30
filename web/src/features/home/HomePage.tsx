@@ -11,7 +11,9 @@ import { Numbers } from "#/features/home/Numbers";
 type Props = {
 	/** Where the person may go. */
 	pages: { to: string; title: string; icon: LucideIcon }[];
-	/** What waits for somebody who works in sales. */
+	/** What somebody who works in sales has done today. */
+	today: ReactNode;
+	/** The desk of somebody who works in sales. */
 	sales: ReactNode;
 	/** What waits for somebody who works on projects. */
 	delivery: ReactNode;
@@ -19,13 +21,13 @@ type Props = {
 	billing: ReactNode;
 };
 
-export function HomePage({ pages, sales, delivery, billing }: Props) {
+export function HomePage({ pages, today, sales, delivery, billing }: Props) {
 	const { name } = useMe();
 	const sells = useCan("leads.manage");
 	const delivers = useCan("projects.manage");
 	const invoices = useCan("billing.manage");
 	return (
-		<Page title={`Hello, ${name}`} card>
+		<Page title={`Hello, ${name}`} beside={sells && today} card={!sells}>
 			{sells && (
 				<>
 					<Numbers />

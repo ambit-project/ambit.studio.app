@@ -1,4 +1,6 @@
 /** The beginnings of the keys. A change in one area often makes the data of another one old. */
+/** What people in sales have done, and with which companies. */
+export const ACTIONS = ["actions"] as const;
 export const ACTIVITIES = ["activities"] as const;
 /** Charges, invoices and our own company. */
 export const BILLING = ["billing"] as const;

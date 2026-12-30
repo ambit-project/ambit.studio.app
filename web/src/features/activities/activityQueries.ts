@@ -1,4 +1,10 @@
-import { keepPreviousData, queryOptions, useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+	infiniteQueryOptions,
+	keepPreviousData,
+	queryOptions,
+	useMutation,
+	useQueryClient,
+} from "@tanstack/react-query";
 import {
 	crmActivitiesGet,
 	crmActivitiesList,
@@ -14,7 +20,8 @@ import type {
 	CrmActivityCreateRequest,
 	CrmActivityUpdateRequest,
 } from "#/api/generated/crm/models";
-import { ACTIVITIES, LEADS } from "#/api/queryKeys";
+import { ACTIONS, ACTIVITIES, LEADS } from "#/api/queryKeys";
+import type { ActionKind } from "#/components/data/actionKinds";
 import { addDays } from "#/components/moments/days";
 import { OPEN_STAGES } from "#/features/activities/openStages";
 
@@ -68,13 +75,16 @@ export const overdueQuery = (person: string | undefined) =>
 		placeholderData: keepPreviousData,
 	});
 
-/** What a person should do before the end of this day, with what is overdue. */
-export const dueQuery = (person: string) =>
-	queryOptions({
-		queryKey: [...ACTIVITIES, "due", person],
-		queryFn: ({ signal }) => {
+/** What a person should do today, or also in the next six days. What is overdue is always here, at the top. */
+export const dueQuery = (person: string, week: boolean) =>
+	infiniteQueryOptions({
+		queryKey: [...ACTIVITIES, "due", person, week],
+		queryFn: ({ pageParam, signal }) => {
 			const midnight = new Date();
 			midnight.setHours(24, 0, 0, 0);
+			if (week) {
+				midnight.setDate(midnight.getDate() + 6);
+			}
 			return crmActivitiesList(
 				{
 					isOpen: true,
@@ -82,10 +92,14 @@ export const dueQuery = (person: string) =>
 					assigneeId: person,
 					sort: "startsAt",
 					pageSize: 8,
+					page: pageParam,
 				},
 				{ signal },
 			);
 		},
+		initialPageParam: 1,
+		getNextPageParam: ({ hasMore }, _, page) => (hasMore ? page + 1 : undefined),
+		placeholderData: keepPreviousData,
 	});
 
 export type About = { leadId: string } | { companyId: string };
@@ -135,6 +149,8 @@ function useRefresh() {
 			queryClient.invalidateQueries({ queryKey: ACTIVITIES }),
 			// The next step of a lead is its first open activity.
 			queryClient.invalidateQueries({ queryKey: LEADS }),
+			// A completed call or meeting is also something done.
+			queryClient.invalidateQueries({ queryKey: ACTIONS }),
 		]);
 }
 
@@ -154,9 +170,16 @@ export function useChangeActivity() {
 
 type Version = Pick<CrmActivitiesRow, "id" | "rowVersion" | "title">;
 
+type How = { action?: ActionKind | null; comment?: string | null };
+
+/** A call and a meeting say by themselves what was done. A follow-up with a company does not. */
+export const asksHow = ({ kind, companyId }: Pick<CrmActivitiesRow, "kind" | "companyId">) =>
+	kind === "follow_up" && companyId !== null;
+
 export function useCompleteActivity() {
 	return useMutation({
-		mutationFn: ({ id, rowVersion }: Version) => crmActivityComplete({ id, rowVersion }),
+		mutationFn: ({ id, rowVersion, action, comment }: Version & How) =>
+			crmActivityComplete({ id, rowVersion, action, comment }),
 		onSettled: useRefresh(),
 	});
 }

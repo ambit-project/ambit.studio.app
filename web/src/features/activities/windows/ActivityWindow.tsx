@@ -13,11 +13,13 @@ import { Button } from "#/components/ui/button";
 import {
 	type Activity,
 	activityQuery,
+	asksHow,
 	useCompleteActivity,
 	useDeleteActivity,
 } from "#/features/activities/activityQueries";
 import { kindOf } from "#/features/activities/kinds";
 import { ChangeActivityWindow } from "#/features/activities/windows/ChangeActivityWindow";
+import { DoneWindow } from "#/features/activities/windows/DoneWindow";
 import type { WindowProps } from "#/features/activities/windows/useActivityWindows";
 import { useCan } from "#/features/auth/authQueries";
 
@@ -33,12 +35,17 @@ export function ActivityWindow({
 	const complete = useCompleteActivity();
 	const remove = useDeleteActivity();
 	const canManage = useCan("leads.manage");
-	const [step, setStep] = useState<"look" | "change" | "delete">("look");
+	const [step, setStep] = useState<"look" | "change" | "delete" | "done">("look");
 	const busy = !data || complete.isPending || remove.isPending;
 	const refused = complete.error ?? remove.error ?? error;
 
 	if (step === "change" && data) {
 		return <ChangeActivityWindow activity={data} onClose={onClose} finalFocus={finalFocus} />;
+	}
+	if (step === "done" && data) {
+		return (
+			<DoneWindow activity={data} onDone={() => {}} onClose={onClose} finalFocus={finalFocus} />
+		);
 	}
 	const shown = data ?? activity;
 	return (
@@ -78,7 +85,13 @@ export function ActivityWindow({
 							<Button
 								disabled={busy}
 								focusableWhenDisabled
-								onClick={() => data && complete.mutate(data, { onSuccess: onClose })}
+								onClick={() => {
+									if (data && asksHow(data)) {
+										setStep("done");
+									} else if (data) {
+										complete.mutate(data, { onSuccess: onClose });
+									}
+								}}
 							>
 								<Check aria-hidden />
 								Done

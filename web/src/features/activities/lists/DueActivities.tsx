@@ -1,40 +1,72 @@
-import { useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { DataState } from "#/components/data/DataState";
 import { Section } from "#/components/layout/Section";
-import { buttonVariants } from "#/components/ui/button";
+import { ViewSwitch } from "#/components/lists/ViewSwitch";
+import { Button } from "#/components/ui/button";
 import { dueQuery } from "#/features/activities/activityQueries";
 import { ActivityList } from "#/features/activities/lists/ActivityList";
 import { useActivityWindows } from "#/features/activities/windows/useActivityWindows";
 import { useMe } from "#/features/auth/authQueries";
 
-/** The first tasks of the person who looks, for the home page. */
-export function DueActivities() {
-	const activities = useQuery(dueQuery(useMe().id));
+type Props = {
+	/** Also the next six days. */
+	week: boolean;
+	onWeek: (week: boolean) => void;
+};
+
+/** The plan of the person who looks. */
+export function DueActivities({ week, onWeek }: Props) {
+	const activities = useInfiniteQuery(dueQuery(useMe().id, week));
 	const windows = useActivityWindows();
 	return (
 		<Section
-			title="My tasks until the end of today"
+			title="My tasks"
 			action={
-				<Link to="/calendar" className={buttonVariants({ variant: "outline" })}>
-					Calendar
-				</Link>
+				<ViewSwitch
+					label="Tasks of"
+					views={[
+						{ name: "Day", value: false },
+						{ name: "Week", value: true },
+					]}
+					value={week}
+					onChange={onWeek}
+				/>
 			}
 		>
-			<DataState query={activities}>
-				{({ items, hasMore }) => (
-					<>
-						{items.length === 0 ? (
-							<p>Everything is done.</p>
-						) : (
-							<ActivityList label="My tasks" activities={items} onOpen={windows.open} withCompany />
-						)}
-						{hasMore && (
-							<p className="text-muted-foreground">There are more of them in the calendar.</p>
-						)}
-					</>
+			<DataState
+				query={activities}
+				isEmpty={({ pages }) => pages[0]?.items.length === 0}
+				empty={<p>Everything is done.</p>}
+			>
+				{({ pages }) => (
+					<ActivityList
+						label="My tasks"
+						activities={pages.flatMap(({ items }) => items)}
+						onOpen={windows.open}
+						withCompany
+						mine
+					/>
 				)}
 			</DataState>
+			<div className="flex flex-wrap items-center justify-between gap-2">
+				{activities.hasNextPage && (
+					<Button
+						variant="outline"
+						disabled={activities.isFetchingNextPage}
+						focusableWhenDisabled
+						onClick={() => activities.fetchNextPage()}
+					>
+						Show more
+					</Button>
+				)}
+				<Link
+					to="/calendar"
+					className="ml-auto font-semibold text-primary underline-offset-4 hover:underline"
+				>
+					Calendar
+				</Link>
+			</div>
 			{windows.element}
 		</Section>
 	);
