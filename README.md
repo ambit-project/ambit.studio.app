@@ -21,7 +21,7 @@ Then open <http://localhost:7510> and sign in as `admin` with the password `app5
 <http://localhost:7510/quicklogin> signs in as any of the sample people with one click.
 
 This is a demonstration, so it starts without any settings and everybody has the same password, which is also built into the page. To
-change it, or the ports, copy `infrastructure/.env.example` to `infrastructure/.env`. For `yarn dev` set `VITE_SIGN_IN_PASSWORD=app512`.
+change it, or the ports, copy `infrastructure/.env.example` to `infrastructure/.env`. In `web/`, `yarn q` is `yarn dev` with this password already set, so `/quicklogin` works.
 
 ## Parts
 

@@ -11,6 +11,7 @@
 	},
 	"scripts": {
 		"dev": "vite --port 5173 --strictPort",
+		"q": "VITE_SIGN_IN_LOGIN=admin VITE_SIGN_IN_PASSWORD=app512 yarn dev",
 		"build": "vite build",
 		"check": "biome check . && tsc --noEmit && node scripts/check-deprecated.ts && node scripts/check-api.ts",
 		"format": "biome check --write .",
