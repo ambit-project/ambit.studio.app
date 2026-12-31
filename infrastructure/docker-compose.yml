@@ -121,7 +121,9 @@ services:
     volumes:
       - rabbitmq_data:/var/lib/rabbitmq
     healthcheck:
-      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_port_connectivity"]
+      # Not rabbitmq-diagnostics: at the first start it can make the file .erlang.cookie as root before the server does,
+      # and then the server cannot read it and stops.
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/5672"]
       interval: 5s
       timeout: 10s
       start_period: 60s
