@@ -56,7 +56,7 @@ export function ActivityPage({ filters, onFilter }: Props) {
 					>
 						<ChevronLeft aria-hidden />
 					</Button>
-					<p role="status" className="px-2 text-lg font-bold">
+					<p role="status" className="px-2 text-lg font-semibold">
 						{period.name}
 						{!period.isFinished && (
 							<span className="text-sm font-normal text-muted-foreground"> so far</span>

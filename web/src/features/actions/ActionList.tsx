@@ -31,7 +31,7 @@ export function ActionList({ companyId }: { companyId: string | undefined }) {
 										<Icon className="mt-1 size-4 shrink-0 text-muted-foreground" aria-hidden />
 										<div className="min-w-0 flex-1">
 											<div className="flex flex-wrap items-baseline justify-between gap-x-3">
-												<span className="font-semibold">{name}</span>
+												<span className="font-medium">{name}</span>
 												<time
 													dateTime={happenedAt}
 													className="font-mono text-xs whitespace-nowrap text-muted-foreground"

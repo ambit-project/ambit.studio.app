@@ -47,7 +47,7 @@ export function LeadCard({ lead, busy, moved, onStep, onDrag }: Props) {
 					to="/leads/$leadId"
 					params={{ leadId: lead.id }}
 					draggable={false}
-					className="font-semibold wrap-anywhere text-primary underline-offset-4 hover:underline"
+					className="font-medium wrap-anywhere text-foreground underline-offset-4 hover:underline"
 				>
 					{lead.title}
 				</Link>

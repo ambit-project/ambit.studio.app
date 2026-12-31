@@ -16,7 +16,7 @@ export function LateClients() {
 		<Section
 			title="Late with payment"
 			action={
-				<Link to="/receivables" className="text-primary underline-offset-4 hover:underline">
+				<Link to="/receivables" className="text-foreground underline-offset-4 hover:underline">
 					All receivables
 				</Link>
 			}

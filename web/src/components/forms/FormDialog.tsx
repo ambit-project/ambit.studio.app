@@ -79,7 +79,7 @@ export function FormDialog({
 		<Dialog.Root open={open} onOpenChange={change} disablePointerDismissal>
 			{trigger && <Dialog.Trigger render={trigger} />}
 			<Dialog.Portal>
-				<Dialog.Backdrop className="fixed inset-0 bg-ink/45" />
+				<Dialog.Backdrop className="fixed inset-0 z-20 bg-overlay" />
 				<Dialog.Popup
 					ref={popup}
 					// The first field, not the close button. After a touch it would cover the window with a keyboard.
@@ -89,7 +89,7 @@ export function FormDialog({
 							: (popup.current?.querySelector("input") ?? popup.current?.querySelector("select"))
 					}
 					finalFocus={finalFocus}
-					className="fixed top-1/2 left-1/2 flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-160 -translate-1/2 flex-col rounded-xl bg-card shadow-dialog outline-none"
+					className="fixed top-1/2 left-1/2 z-20 flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-160 -translate-1/2 flex-col rounded-xl border bg-popover shadow-dialog outline-none"
 					onChange={markTyped}
 				>
 					<DialogHeader title={title} />
@@ -117,8 +117,8 @@ export function FormDialog({
 
 export function DialogHeader({ title }: { title: string }) {
 	return (
-		<div className="flex items-center justify-between border-b border-line py-2 pr-2 pl-4">
-			<Dialog.Title className="text-lg">{title}</Dialog.Title>
+		<div className="flex items-center justify-between border-b py-2 pr-2 pl-4">
+			<Dialog.Title className="text-base font-semibold">{title}</Dialog.Title>
 			<Dialog.Close render={<Button variant="ghost" size="icon" aria-label="Close" />}>
 				<X aria-hidden />
 			</Dialog.Close>
@@ -140,7 +140,7 @@ export function DialogButtons({ saving, submit }: { saving: boolean; submit: str
 		};
 	}, [shared, saving]);
 	return (
-		<div className="flex justify-end gap-2 rounded-b-xl border-t bg-muted px-4 py-2.5">
+		<div className="flex justify-end gap-2 rounded-b-xl border-t px-4 py-2.5">
 			<Dialog.Close disabled={saving} render={<Button variant="outline" />}>
 				Cancel
 			</Dialog.Close>

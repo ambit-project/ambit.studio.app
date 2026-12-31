@@ -1,37 +1,60 @@
 @import "tailwindcss";
 @import "tw-animate-css";
-@import "@fontsource-variable/urbanist/wght.css";
-@import "@fontsource-variable/jetbrains-mono/wght.css";
+@import "@fontsource-variable/geist/wght.css";
+@import "@fontsource-variable/geist-mono/wght.css";
 @import "./theme.css";
 
-/* There is only a light theme. Without this line dark: classes would follow the system setting. */
+/* The class is set before the first paint, in public/theme.js. */
 @custom-variant dark (&:is(.dark *));
 
 /* Names that the theme already has. */
 @theme reference inline {
 	--color-primary: var(--color-primary);
 	--color-border: var(--color-border);
+	--color-primary-hover: var(--color-primary-hover);
+	--color-brand: var(--color-brand);
+	--color-brand-soft: var(--color-brand-soft);
+	--color-brand-strong: var(--color-brand-strong);
+	--color-overlay: var(--color-overlay);
+	--color-elevated: var(--color-elevated);
+	--color-well: var(--color-well);
+	--color-chart: var(--color-chart);
 	--color-success: var(--color-success);
+	--color-success-soft: var(--color-success-soft);
+	--color-success-line: var(--color-success-line);
+	--color-success-strong: var(--color-success-strong);
 	--color-warning: var(--color-warning);
+	--color-warning-soft: var(--color-warning-soft);
+	--color-warning-line: var(--color-warning-line);
+	--color-warning-strong: var(--color-warning-strong);
 	--color-danger: var(--color-danger);
+	--color-danger-soft: var(--color-danger-soft);
+	--color-danger-line: var(--color-danger-line);
+	--color-danger-strong: var(--color-danger-strong);
 	--color-info: var(--color-info);
+	--color-info-soft: var(--color-info-soft);
+	--color-info-line: var(--color-info-line);
+	--color-info-strong: var(--color-info-strong);
 	--color-neutral: var(--color-neutral);
+	--color-neutral-soft: var(--color-neutral-soft);
+	--color-neutral-line: var(--color-neutral-line);
+	--color-neutral-strong: var(--color-neutral-strong);
 }
 
 /* Names of shadcn/ui on the left, the theme on the right. */
 @theme inline {
 	--font-sans: var(--font-family);
-	--font-heading: var(--font-family-display);
 	--font-mono: var(--font-family-mono);
 
-	--text-xs: 0.8125rem;
-	--text-sm: 0.9375rem;
+	--text-xs: 0.75rem;
+	--text-sm: 0.8125rem;
+	--text-base: 0.875rem;
 
 	--color-background: var(--color-bg);
 	--color-foreground: var(--color-text);
 	--color-card: var(--color-surface);
 	--color-card-foreground: var(--color-text);
-	--color-popover: var(--color-surface);
+	--color-popover: var(--color-elevated);
 	--color-popover-foreground: var(--color-text);
 	--color-primary-foreground: var(--color-on-primary);
 	--color-secondary: var(--color-surface-subtle);
@@ -41,24 +64,24 @@
 	--color-accent: var(--color-surface-hover);
 	--color-accent-foreground: var(--color-text);
 	--color-selected: var(--color-surface-selected);
-	--color-destructive: var(--color-danger);
+	--color-destructive: var(--color-danger-strong);
+	--color-destructive-foreground: var(--color-on-danger);
+	--color-destructive-line: var(--color-danger-line);
 	--color-destructive-soft: var(--color-danger-soft);
 	--color-line: var(--color-border-strong);
 	--color-input: var(--field-border);
-	--color-ring: var(--color-focus);
-	--color-ink: var(--sidebar-bg);
-	--color-ink-foreground: var(--sidebar-text-strong);
-	--color-ink-muted: var(--sidebar-text);
-	--color-ink-active: var(--sidebar-active);
-	--color-signal: var(--sidebar-line);
+	--color-ring: var(--color-brand);
+	--color-sidebar: var(--sidebar-bg);
+	--color-sidebar-foreground: var(--sidebar-text-strong);
+	--color-sidebar-muted: var(--sidebar-text);
+	--color-sidebar-accent: var(--sidebar-active);
+	--color-sidebar-border: var(--sidebar-border);
 	--color-call: var(--color-chart-call);
 	--color-email: var(--color-chart-email);
 	--color-meeting: var(--color-chart-meeting);
-	--color-table-head: var(--table-head-bg);
-	--color-table-head-foreground: var(--table-head-text);
 
 	--radius-xl: calc(var(--radius-lg) * 1.5);
-	--shadow-dialog: 0 0.75rem 2.5rem oklch(0.235 0.055 258 / 0.3);
+	--shadow-dialog: var(--shadow-popup);
 }
 
 @layer base {
@@ -71,12 +94,12 @@
 	h1,
 	h2,
 	h3 {
-		@apply font-bold text-balance;
+		@apply font-semibold text-balance;
 	}
 	h1 {
 		font-size: var(--font-size-page-title);
-		letter-spacing: -0.02em;
-		line-height: 1.2;
+		letter-spacing: -0.015em;
+		line-height: 1.3;
 	}
 	p {
 		text-wrap: pretty;
@@ -84,14 +107,8 @@
 }
 
 :focus-visible {
-	outline: 2px solid var(--color-focus);
+	outline: 2px solid var(--color-brand);
 	outline-offset: 2px;
-}
-
-/* The usual colour of focus cannot be seen on navy. */
-:is(.bg-ink, .bg-table-head) :focus-visible {
-	outline-color: var(--sidebar-line);
-	outline-offset: -2px;
 }
 
 @media (prefers-reduced-motion: reduce) {

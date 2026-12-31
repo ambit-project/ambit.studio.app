@@ -23,7 +23,7 @@ export function SalesReportPage({ filters, onFilter }: Props) {
 	const seesAll = useCan("leads.all");
 	const go = (to: number) => onFilter({ year: to === present ? undefined : to });
 	return (
-		<Page title="Sales report" narrow>
+		<Page title="Sales report" description="Won leads by month." narrow>
 			<div className="flex flex-wrap items-center gap-x-4 gap-y-3">
 				<div className="flex items-center gap-1">
 					<Button
@@ -36,7 +36,7 @@ export function SalesReportPage({ filters, onFilter }: Props) {
 					>
 						<ChevronLeft aria-hidden />
 					</Button>
-					<p role="status" className="px-2 text-lg font-bold">
+					<p role="status" className="px-2 text-lg font-semibold">
 						{year}
 					</p>
 					<Button

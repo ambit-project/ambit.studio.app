@@ -81,7 +81,7 @@ function LeadChoice({ name, label, error, onChange }: FieldControl) {
 		>
 			{({ title, companyName }) => (
 				<span className="grid">
-					<span className="font-semibold wrap-anywhere">{title}</span>
+					<span className="font-medium wrap-anywhere">{title}</span>
 					<span className="wrap-anywhere text-muted-foreground">{companyName}</span>
 				</span>
 			)}

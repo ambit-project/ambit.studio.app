@@ -20,7 +20,7 @@ export function NextStep({ lead: { closedAt, nextStepAt } }: Props) {
 
 function Warning({ children }: { children: React.ReactNode }) {
 	return (
-		<span className="inline-flex items-center gap-1 text-warning">
+		<span className="inline-flex items-center gap-1 text-warning-strong">
 			<TriangleAlert className="size-3.5 shrink-0" aria-hidden />
 			<span>{children}</span>
 		</span>

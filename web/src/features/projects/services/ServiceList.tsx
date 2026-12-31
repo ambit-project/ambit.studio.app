@@ -70,7 +70,7 @@ export function ServiceCards({ services, actions }: Props) {
 function ServiceName({ service: { name, domainName } }: { service: DeliveryProjectServicesRow }) {
 	return (
 		<span className="grid py-0.5">
-			<span className="font-semibold">{name}</span>
+			<span className="font-medium">{name}</span>
 			{domainName && domainName !== name && (
 				<span className="font-mono text-xs text-muted-foreground">{domainName}</span>
 			)}

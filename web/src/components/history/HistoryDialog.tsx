@@ -27,8 +27,8 @@ export function HistoryDialog(props: Props) {
 				History
 			</Dialog.Trigger>
 			<Dialog.Portal>
-				<Dialog.Backdrop className="fixed inset-0 bg-ink/45" />
-				<Dialog.Popup className="fixed top-1/2 left-1/2 flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-160 -translate-1/2 flex-col rounded-xl bg-card shadow-dialog outline-none">
+				<Dialog.Backdrop className="fixed inset-0 z-20 bg-overlay" />
+				<Dialog.Popup className="fixed top-1/2 left-1/2 z-20 flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-160 -translate-1/2 flex-col rounded-xl border bg-popover shadow-dialog outline-none">
 					<DialogHeader title={`History of ${props.name}`} />
 					<Changes {...props} />
 				</Dialog.Popup>
@@ -57,7 +57,7 @@ function Changes({ query, columns, show }: Props) {
 									className="grid gap-1.5 border-b py-3 first:pt-0 last:border-b-0 last:pb-0"
 								>
 									<p className="flex flex-wrap items-baseline gap-x-2">
-										<span className="font-semibold">{row.actorName}</span>
+										<span className="font-medium">{row.actorName}</span>
 										{isAdded(row) && <span>added it</span>}
 										<time
 											dateTime={row.changedAt}

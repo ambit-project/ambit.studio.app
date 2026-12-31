@@ -100,8 +100,8 @@ function Change({ person: { totalCount, previousCount }, isFinished }: ChangePro
 		<p className="flex items-center gap-1 whitespace-nowrap">
 			<span
 				className={cn(
-					"inline-flex items-center gap-0.5 font-semibold",
-					isFinished && change > 0 && "text-success",
+					"inline-flex items-center gap-0.5 font-medium",
+					isFinished && change > 0 && "text-success-strong",
 					isFinished && change < 0 && "text-destructive",
 				)}
 			>

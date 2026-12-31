@@ -40,7 +40,7 @@ const BUTTONS: Record<Step, { name: string; icon: LucideIcon }> = {
 	win: { name: "Won", icon: CircleCheck },
 };
 
-const LINK = "font-semibold text-primary underline-offset-4 hover:underline";
+const LINK = "font-medium text-foreground underline-offset-4 hover:underline";
 
 export function OfferPage({ id }: { id: string }) {
 	const offer = useQuery(offerQuery(id));

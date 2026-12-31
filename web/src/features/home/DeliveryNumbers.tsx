@@ -1,8 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
+import { deliveryDashboardQuery } from "#/api/dashboardQueries";
 import { DataState } from "#/components/data/DataState";
 import { useMe } from "#/features/auth/authQueries";
-import { deliveryDashboardQuery } from "#/features/home/homeQueries";
-import { Tile } from "#/features/home/Tile";
+import { Tile, Tiles } from "#/features/home/Tile";
 
 /** Projects are of this person, and renewals of everybody. */
 export function DeliveryNumbers() {
@@ -11,7 +11,7 @@ export function DeliveryNumbers() {
 	return (
 		<DataState query={numbers}>
 			{(row) => (
-				<ul aria-label="Projects and renewals" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+				<Tiles label="Projects and renewals">
 					<Tile
 						name="My open projects"
 						value={row?.openProjectsCount}
@@ -38,7 +38,7 @@ export function DeliveryNumbers() {
 						to="/renewals"
 						search={{ days: 14 }}
 					/>
-				</ul>
+				</Tiles>
 			)}
 		</DataState>
 	);

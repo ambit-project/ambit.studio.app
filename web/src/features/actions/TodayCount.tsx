@@ -23,7 +23,7 @@ export function TodayCount() {
 			<Link
 				to="/sales-activity"
 				search={{ period: "day", person: seesAll ? me : undefined }}
-				className="font-semibold text-foreground underline-offset-4 hover:underline"
+				className="font-medium text-foreground underline-offset-4 hover:underline"
 			>
 				{ALL_KINDS.map((kind) => `${counts[kind]} ${kindFor(kind, counts[kind])}`).join(" · ")}
 			</Link>

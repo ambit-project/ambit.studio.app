@@ -82,7 +82,7 @@ function Details({ project }: { project: DeliveryProjectsRow }) {
 							to="/companies/$companyId"
 							// A client has the same identifier in both services.
 							params={{ companyId: project.clientId }}
-							className="font-semibold text-primary underline-offset-4 hover:underline"
+							className="font-medium text-foreground underline-offset-4 hover:underline"
 						>
 							{project.clientName}
 						</Link>

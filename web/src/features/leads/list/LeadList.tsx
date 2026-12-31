@@ -2,10 +2,12 @@ import { Link } from "@tanstack/react-router";
 import type { CrmLeadsRow } from "#/api/generated/crm/models";
 import { day } from "#/components/data/dates";
 import { money } from "#/components/data/money";
-import { Table } from "#/components/data/Table";
+import { DataTable } from "#/components/lists/DataTable";
+import { Avatar } from "#/components/people/Avatar";
 import { type LeadFilters, sortChange, sortedBy } from "#/features/leads/leadFilters";
 import { NextStep } from "#/features/leads/NextStep";
 import { StageMark } from "#/features/leads/StageMark";
+import { stageOf } from "#/features/leads/stages";
 
 type Props = { leads: CrmLeadsRow[] };
 
@@ -14,7 +16,7 @@ type TableProps = Props & { filters: LeadFilters; onSort: (change: LeadFilters) 
 /** Columns that are only on a wide screen. */
 const WIDE = "max-xl:hidden";
 
-const LINK = "text-primary underline-offset-4 hover:underline";
+const LINK = "text-foreground underline-offset-4 hover:underline";
 
 export function LeadTable({ leads, filters, onSort }: TableProps) {
 	const sort = (column: Parameters<typeof sortedBy>[1]) => ({
@@ -22,48 +24,70 @@ export function LeadTable({ leads, filters, onSort }: TableProps) {
 		onSort: () => onSort(sortChange(filters, column)),
 	});
 	return (
-		<Table
+		<DataTable
 			label="Leads"
-			head={[
-				{ name: "Title", sort: sort("title") },
-				{ name: "Company", sort: sort("companyName") },
-				"Stage",
-				{ name: "Net value", className: "text-right" },
-				{ name: "Next step", sort: sort("nextStepAt") },
-				{ name: "Owner", className: WIDE, sort: sort("ownerName") },
-				{ name: "Created", className: WIDE, sort: sort("createdAt") },
+			rows={leads}
+			nameOf={({ title, companyName }) => `${title}, ${companyName}`}
+			addressOf={({ id }) => `/leads/${id}`}
+			columns={[
+				{
+					name: "Title",
+					sort: sort("title"),
+					cellClass: "wrap-anywhere",
+					cell: (lead) => <LeadLink lead={lead} />,
+					text: ({ title }) => title,
+				},
+				{
+					name: "Company",
+					sort: sort("companyName"),
+					cellClass: "wrap-anywhere",
+					cell: ({ companyId, companyName }) => (
+						<span className="flex items-center gap-2.5">
+							<Avatar name={companyName} size="small" square />
+							<Link to="/companies/$companyId" params={{ companyId }} className={LINK}>
+								{companyName}
+							</Link>
+						</span>
+					),
+					text: ({ companyName }) => companyName,
+				},
+				{
+					name: "Stage",
+					cell: ({ stage }) => <StageMark stage={stage} />,
+					text: ({ stage }) => stageOf(stage).name,
+				},
+				{
+					name: "Net value",
+					className: "text-right",
+					cellClass: "font-mono text-xs whitespace-nowrap",
+					cell: ({ estimatedValue, currencyCode }) => money(estimatedValue, currencyCode),
+					text: ({ estimatedValue, currencyCode }) => `${estimatedValue} ${currencyCode}`,
+				},
+				{
+					name: "Next step",
+					sort: sort("nextStepAt"),
+					cellClass: "whitespace-nowrap",
+					cell: (lead) => <NextStep lead={lead} />,
+					text: ({ nextStepAt }) => nextStepAt && day(nextStepAt),
+				},
+				{
+					name: "Owner",
+					className: WIDE,
+					sort: sort("ownerName"),
+					cellClass: "whitespace-nowrap",
+					cell: ({ ownerName }) => ownerName,
+					text: ({ ownerName }) => ownerName,
+				},
+				{
+					name: "Created",
+					className: WIDE,
+					sort: sort("createdAt"),
+					cellClass: "font-mono text-xs",
+					cell: ({ createdAt }) => <time dateTime={createdAt}>{day(createdAt)}</time>,
+					text: ({ createdAt }) => day(createdAt),
+				},
 			]}
-		>
-			{leads.map((lead) => (
-				<tr key={lead.id}>
-					<td className="wrap-anywhere">
-						<LeadLink lead={lead} />
-					</td>
-					<td className="wrap-anywhere">
-						<Link
-							to="/companies/$companyId"
-							params={{ companyId: lead.companyId }}
-							className={LINK}
-						>
-							{lead.companyName}
-						</Link>
-					</td>
-					<td>
-						<StageMark stage={lead.stage} />
-					</td>
-					<td className="text-right font-mono text-xs whitespace-nowrap">
-						{money(lead.estimatedValue, lead.currencyCode)}
-					</td>
-					<td className="whitespace-nowrap">
-						<NextStep lead={lead} />
-					</td>
-					<td className={`${WIDE} whitespace-nowrap`}>{lead.ownerName}</td>
-					<td className={`${WIDE} font-mono text-xs`}>
-						<time dateTime={lead.createdAt}>{day(lead.createdAt)}</time>
-					</td>
-				</tr>
-			))}
-		</Table>
+		/>
 	);
 }
 
@@ -92,7 +116,7 @@ export function LeadLink({ lead: { id, title } }: { lead: CrmLeadsRow }) {
 		<Link
 			to="/leads/$leadId"
 			params={{ leadId: id }}
-			className={`${LINK} font-semibold max-md:py-1.5`}
+			className={`${LINK} font-medium max-md:py-1.5`}
 		>
 			{title}
 		</Link>

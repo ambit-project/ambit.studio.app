@@ -20,8 +20,8 @@ export function Overdue({ person, onOpen }: Props) {
 	return (
 		<Panel className="py-2.5">
 			<details>
-				<summary className="cursor-pointer font-semibold">
-					<span className="ml-1 inline-flex items-center gap-1.5 text-warning">
+				<summary className="cursor-pointer font-medium">
+					<span className="ml-1 inline-flex items-center gap-1.5 text-warning-strong">
 						<TriangleAlert className="size-4" aria-hidden />
 						Overdue ({items.length}
 						{hasMore && "+"})

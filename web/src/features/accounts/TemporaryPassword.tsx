@@ -19,8 +19,8 @@ export function TemporaryPassword({
 			disablePointerDismissal
 		>
 			<Dialog.Portal>
-				<Dialog.Backdrop className="fixed inset-0 bg-ink/45" />
-				<Dialog.Popup className="fixed top-1/2 left-1/2 w-[calc(100%-2rem)] max-w-120 -translate-1/2 rounded-xl bg-card shadow-dialog outline-none">
+				<Dialog.Backdrop className="fixed inset-0 z-20 bg-overlay" />
+				<Dialog.Popup className="fixed top-1/2 left-1/2 z-20 w-[calc(100%-2rem)] max-w-120 -translate-1/2 rounded-xl border bg-popover shadow-dialog outline-none">
 					<DialogHeader title="Temporary password" />
 					<DialogBody>
 						<p>

@@ -1,10 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
+import { billingDashboardQuery } from "#/api/dashboardQueries";
 import type { BillingDashboardRow } from "#/api/generated/billing/models";
 import { DataState } from "#/components/data/DataState";
 import { cents } from "#/components/data/numbers";
 import { Section } from "#/components/layout/Section";
-import { billingDashboardQuery } from "#/features/home/homeQueries";
-import { Tile } from "#/features/home/Tile";
+import { Tile, Tiles } from "#/features/home/Tile";
 
 type Count = "waitingCount" | "draftsCount" | "overdueCount";
 
@@ -21,7 +21,7 @@ export function BillingNumbers() {
 		<DataState query={numbers}>
 			{(rows) => (
 				<>
-					<ul aria-label="Invoices" className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+					<Tiles label="Invoices">
 						<Tile
 							name="Charges to invoice"
 							value={countOf(rows, "waitingCount")}
@@ -40,7 +40,7 @@ export function BillingNumbers() {
 							to="/invoices"
 							search={{ status: "overdue", sort: "dueOn" }}
 						/>
-					</ul>
+					</Tiles>
 					{rows.length > 0 && (
 						<Section title="Money">
 							<ul aria-label="Money" className="grid">

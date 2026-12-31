@@ -90,7 +90,7 @@ export function SalesCards({ months, currency }: Props) {
 					</span>
 				</li>
 			))}
-			<li className="flex flex-wrap justify-between gap-x-3 pt-2.5 font-semibold">
+			<li className="flex flex-wrap justify-between gap-x-3 pt-2.5 font-medium">
 				<span>Total, won leads: {countOf(months)}</span>
 				<span className="font-mono text-xs leading-5">{money(totalOf(months), currency)}</span>
 			</li>
@@ -103,7 +103,7 @@ function Bar({ value, highest }: { value: number; highest: number }) {
 	return (
 		<span className="h-3 min-w-0 flex-1" aria-hidden>
 			<span
-				className="block h-full rounded-r-sm bg-primary"
+				className="block h-full rounded-r-sm bg-chart"
 				style={{ width: highest > 0 ? `${(value / highest) * 100}%` : 0 }}
 			/>
 		</span>
@@ -123,7 +123,7 @@ function MonthLink({
 			<Link
 				to="/leads"
 				search={{ view: "list", stage: "won", closed, currency }}
-				className="font-semibold text-primary underline-offset-4 hover:underline max-md:py-1.5"
+				className="font-medium text-foreground underline-offset-4 hover:underline max-md:py-1.5"
 			>
 				{monthName(closed)}
 			</Link>

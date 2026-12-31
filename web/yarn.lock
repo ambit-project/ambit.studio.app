@@ -611,17 +611,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@fontsource-variable/jetbrains-mono@npm:^5.2.0":
-  version: 5.3.1
-  resolution: "@fontsource-variable/jetbrains-mono@npm:5.3.1"
-  checksum: 10c0/e313eeae23b6d27a61305ed928c425e2d359517f73c2d2a8e391accc6d26b9a8ea29bdec69bebe1157ba7eba52e94bb71aac8f7dce620cde3eba059177a85bec
+"@fontsource-variable/geist-mono@npm:^6.0.1":
+  version: 6.0.1
+  resolution: "@fontsource-variable/geist-mono@npm:6.0.1"
+  checksum: 10c0/cbda6c21e8de0bb48c5e12cea800b86c9dfeeb7159b1d4998f2b5792e00b97b456607891bdb4ebb14e3dc3ac1ac6af015b9c30b9ede604d06b3c99968450c736
   languageName: node
   linkType: hard
 
-"@fontsource-variable/urbanist@npm:^5.2.0":
-  version: 5.3.1
-  resolution: "@fontsource-variable/urbanist@npm:5.3.1"
-  checksum: 10c0/1a8407569364a5b15751200832731c9c8e10d7f2bc3e9ed3c0b5929a4fa390ce6b18d00dc4803f457631dfdedc5121cfaf772198d74274bd7849806fcbb5a5e0
+"@fontsource-variable/geist@npm:^6.0.1":
+  version: 6.0.1
+  resolution: "@fontsource-variable/geist@npm:6.0.1"
+  checksum: 10c0/9015feec1cb0a43df71f6f3e1081aef360daffb1cdc4262eafe7445d8645e54d4798b84452be227a46b6f7420385b40373766971cbfd9975d9cffb9be1e66378
   languageName: node
   linkType: hard
 
@@ -3203,8 +3203,8 @@ __metadata:
     "@axe-core/playwright": "npm:^4.14.1"
     "@base-ui/react": "npm:^1.10.0"
     "@biomejs/biome": "npm:^2.6.11"
-    "@fontsource-variable/jetbrains-mono": "npm:^5.2.0"
-    "@fontsource-variable/urbanist": "npm:^5.2.0"
+    "@fontsource-variable/geist": "npm:^6.0.1"
+    "@fontsource-variable/geist-mono": "npm:^6.0.1"
     "@playwright/test": "npm:^1.66.1"
     "@tailwindcss/vite": "npm:^4.3.5"
     "@tanstack/react-form": "npm:^1.33.6"

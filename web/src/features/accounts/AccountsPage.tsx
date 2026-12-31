@@ -159,7 +159,7 @@ function AccountTable({ accounts, onAction }: ListProps) {
 		>
 			{accounts.map((account) => (
 				<tr key={account.id}>
-					<td className="font-semibold wrap-anywhere">
+					<td className="font-medium wrap-anywhere">
 						<PersonLink account={account} />
 					</td>
 					<td className="wrap-anywhere">{account.login}</td>
@@ -185,7 +185,7 @@ function AccountCards({ accounts, onAction }: ListProps) {
 			{accounts.map((account) => (
 				<li key={account.id} className="flex items-start gap-2 border-b py-2.5 last:border-b-0">
 					<div className="grid min-w-0 flex-1 gap-0.5">
-						<span className="font-semibold wrap-anywhere">
+						<span className="font-medium wrap-anywhere">
 							<PersonLink account={account} />
 						</span>
 						<span className="wrap-anywhere text-muted-foreground">{account.login}</span>
@@ -223,7 +223,7 @@ function AccountStatus({
 				{isActive ? "Active" : "Blocked"}
 			</StatusMark>
 			{mustChangePassword && (
-				<span className="inline-flex items-center gap-1 text-warning">
+				<span className="inline-flex items-center gap-1 text-warning-strong">
 					<KeyRound className="size-3.5" aria-hidden />
 					Temporary password
 				</span>

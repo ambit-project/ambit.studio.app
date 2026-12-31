@@ -31,7 +31,11 @@ export function CompaniesPage({ filters, onFilter }: Props) {
 	const { countries, industries, sizes } = useDictionaries();
 	const canManage = useCan("companies.manage");
 	return (
-		<Page title="Companies" actions={canManage && <NewCompanyDialog />}>
+		<Page
+			title="Companies"
+			description="Everybody you sell to, or would like to."
+			actions={canManage && <NewCompanyDialog />}
+		>
 			<search className="flex flex-wrap items-center gap-x-4 gap-y-3">
 				<SearchField
 					label="Name or tax number"

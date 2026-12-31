@@ -38,7 +38,7 @@ export function CompanyNotes({ companyId }: { companyId: string }) {
 								<li key={note.id} className="border-b py-3 first:pt-0 last:border-b-0 last:pb-0">
 									<div className="flex min-h-7 items-center gap-2">
 										<p className="mr-auto flex flex-wrap items-baseline gap-x-2">
-											<span className="font-semibold">{note.authorName}</span>
+											<span className="font-medium">{note.authorName}</span>
 											<time
 												dateTime={note.createdAt}
 												className="font-mono text-xs text-muted-foreground"

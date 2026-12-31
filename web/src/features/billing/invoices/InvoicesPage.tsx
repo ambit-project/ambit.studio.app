@@ -26,7 +26,11 @@ export function InvoicesPage({ filters, onFilter }: Props) {
 	const invoices = useQuery(invoicesQuery(filters));
 	const canManage = useCan("billing.manage");
 	return (
-		<Page title="Invoices" actions={canManage && <SellerDialog />}>
+		<Page
+			title="Invoices"
+			description="Drafts, issued invoices and their corrections."
+			actions={canManage && <SellerDialog />}
+		>
 			<search className="flex flex-wrap items-center gap-x-4 gap-y-3">
 				<SearchField
 					label="Number or client"

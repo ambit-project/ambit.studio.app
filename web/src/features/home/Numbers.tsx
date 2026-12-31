@@ -1,8 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
+import { dashboardQuery } from "#/api/dashboardQueries";
 import { DataState } from "#/components/data/DataState";
 import { useCan, useMe } from "#/features/auth/authQueries";
-import { dashboardQuery } from "#/features/home/homeQueries";
-import { Tile } from "#/features/home/Tile";
+import { Tile, Tiles } from "#/features/home/Tile";
 
 /** How much waits. Each number leads to where it can be dealt with. */
 export function Numbers() {
@@ -14,7 +14,7 @@ export function Numbers() {
 	return (
 		<DataState query={numbers}>
 			{(row) => (
-				<ul aria-label="What waits" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+				<Tiles label="What waits">
 					<Tile
 						name="Overdue tasks"
 						value={row?.overdueCount}
@@ -31,7 +31,7 @@ export function Numbers() {
 						to="/leads"
 						search={{ view: "list", sort: "nextStepAt", desc: true }}
 					/>
-				</ul>
+				</Tiles>
 			)}
 		</DataState>
 	);

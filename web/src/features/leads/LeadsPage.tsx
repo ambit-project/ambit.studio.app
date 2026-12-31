@@ -35,7 +35,11 @@ export function LeadsPage({ filters, onFilter }: Props) {
 	const owners = useQuery({ ...salesPeopleQuery, enabled: seesAll }).data ?? [];
 	const isList = filters.view === "list";
 	return (
-		<Page title="Leads" actions={canManage && <NewLeadDialog />}>
+		<Page
+			title="Leads"
+			description="What may become a sale, from the first talk to an answer."
+			actions={canManage && <NewLeadDialog />}
+		>
 			<div className="flex flex-wrap items-center gap-x-4 gap-y-3">
 				<search className="flex flex-wrap items-center gap-x-4 gap-y-3 max-sm:w-full">
 					<SearchField

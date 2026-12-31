@@ -31,12 +31,12 @@ export function ConfirmDialog({
 	return (
 		<AlertDialog.Root open={open} onOpenChange={(next) => next || onKeep()}>
 			<AlertDialog.Portal>
-				<AlertDialog.Backdrop forceRender className="fixed inset-0 bg-ink/45" />
+				<AlertDialog.Backdrop forceRender className="fixed inset-0 z-20 bg-overlay" />
 				<AlertDialog.Popup
 					initialFocus={safe}
-					className="fixed top-1/2 left-1/2 w-[calc(100%-2rem)] max-w-105 -translate-1/2 rounded-xl bg-card shadow-dialog outline-none"
+					className="fixed top-1/2 left-1/2 z-20 w-[calc(100%-2rem)] max-w-105 -translate-1/2 rounded-xl border bg-popover shadow-dialog outline-none"
 				>
-					<AlertDialog.Title className="border-b border-line px-4 py-3 text-lg">
+					<AlertDialog.Title className="border-b px-4 py-3 text-base font-semibold">
 						{title}
 					</AlertDialog.Title>
 					<AlertDialog.Description render={<div />} className="p-4">

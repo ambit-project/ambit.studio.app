@@ -27,7 +27,7 @@ export function TaskKinds({ kinds }: { kinds: JobsTaskKindsRow[] }) {
 			>
 				{kinds.map((kind) => (
 					<tr key={kind.code}>
-						<td className="font-semibold">{kind.name}</td>
+						<td className="font-medium">{kind.name}</td>
 						<td className={NUMBER}>{kind.doneCount}</td>
 						<td className={NUMBER}>
 							<Failed kind={kind} />
@@ -53,7 +53,7 @@ export function TaskKinds({ kinds }: { kinds: JobsTaskKindsRow[] }) {
 			<ul aria-label="Kinds of tasks" className="md:hidden">
 				{kinds.map((kind) => (
 					<li key={kind.code} className="grid gap-1 border-b py-2.5 last:border-b-0">
-						<span className="font-semibold">{kind.name}</span>
+						<span className="font-medium">{kind.name}</span>
 						<dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-0.5">
 							<Detail name="Done">{kind.doneCount}</Detail>
 							<Detail name="Failed">

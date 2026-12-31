@@ -39,7 +39,7 @@ export function CompanyBar({ companyId, focus, onLog }: Props) {
 									<Link
 										to="/companies/$companyId"
 										params={{ companyId }}
-										className="wrap-anywhere text-primary underline-offset-4 hover:underline"
+										className="wrap-anywhere text-foreground underline-offset-4 hover:underline"
 									>
 										{name}
 									</Link>

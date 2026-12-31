@@ -52,7 +52,7 @@ export function ActivityList({ label, activities, onOpen, withCompany, mine }: P
 								<button
 									type="button"
 									onClick={() => onOpen(activity)}
-									className="text-left font-semibold wrap-anywhere text-primary underline-offset-4 hover:underline"
+									className="text-left font-medium wrap-anywhere text-foreground underline-offset-4 hover:underline"
 								>
 									{title}
 								</button>
@@ -61,7 +61,7 @@ export function ActivityList({ label, activities, onOpen, withCompany, mine }: P
 								<span
 									className={cn(
 										"flex items-center gap-1 sm:ml-auto",
-										late ? "text-warning" : "text-muted-foreground",
+										late ? "text-warning-strong" : "text-muted-foreground",
 									)}
 								>
 									{late && <TriangleAlert className="size-3.5" aria-label="Overdue" />}

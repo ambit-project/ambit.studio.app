@@ -24,7 +24,7 @@ export function CalendarEntry({ activity, full, onOpen }: Props) {
 			onClick={() => onOpen(activity)}
 			className={cn(
 				"grid w-full rounded-md border bg-card px-1.5 py-0.5 text-left text-xs hover:border-line hover:bg-accent",
-				late && "text-warning",
+				late && "text-warning-strong",
 				doneAt && "border-transparent bg-transparent text-muted-foreground",
 			)}
 		>
@@ -38,7 +38,7 @@ export function CalendarEntry({ activity, full, onOpen }: Props) {
 			</span>
 			{full && (
 				<>
-					<span className="font-semibold wrap-anywhere">{title}</span>
+					<span className="font-medium wrap-anywhere">{title}</span>
 					{companyName && <span className="wrap-anywhere">{companyName}</span>}
 					<span className="wrap-anywhere text-muted-foreground">{assigneeName}</span>
 				</>

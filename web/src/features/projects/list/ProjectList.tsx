@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import type { DeliveryProjectsRow } from "#/api/generated/delivery/models";
 import { None } from "#/components/data/None";
-import { Table } from "#/components/data/Table";
+import { DataTable } from "#/components/lists/DataTable";
 import { DueDay } from "#/features/projects/DueDay";
 import { EndDay } from "#/features/projects/EndDay";
 import { ProjectMark } from "#/features/projects/ProjectMark";
@@ -20,43 +20,65 @@ export function ProjectTable({ projects, filters, onSort }: TableProps) {
 		onSort: () => onSort(sortChange(filters, column)),
 	});
 	return (
-		<Table
+		<DataTable
 			label="Projects"
-			head={[
-				// Codes are given one after another, also after the thousandth, which a text would put too early.
-				{ name: "Code", sort: sort("createdAt") },
-				{ name: "Name", sort: sort("name") },
-				{ name: "Client", sort: sort("clientName") },
-				"Status",
-				{ name: "Ends", sort: sort("endsOn") },
-				{ name: "Next renewal", className: WIDE, sort: sort("nextRenewalOn") },
-				{ name: "Leader", className: WIDE, sort: sort("managerName") },
+			rows={projects}
+			nameOf={({ name }) => name}
+			addressOf={({ id }) => `/projects/${id}`}
+			columns={[
+				{
+					name: "Name",
+					sort: sort("name"),
+					cellClass: "wrap-anywhere",
+					cell: (project) => <ProjectLink project={project} />,
+					text: ({ name }) => name,
+				},
+				{
+					// Codes are given one after another, also after the thousandth, which a text would put too early.
+					name: "Code",
+					sort: sort("createdAt"),
+					cellClass: "font-mono text-xs whitespace-nowrap",
+					cell: ({ code }) => code,
+					text: ({ code }) => code,
+				},
+				{
+					name: "Client",
+					sort: sort("clientName"),
+					cellClass: "wrap-anywhere",
+					cell: ({ clientName }) => clientName,
+					text: ({ clientName }) => clientName,
+				},
+				{
+					name: "Status",
+					cell: ({ status }) => <ProjectMark status={status} />,
+					text: ({ status }) => status,
+				},
+				{
+					name: "Ends",
+					sort: sort("endsOn"),
+					cellClass: "whitespace-nowrap",
+					cell: (project) => <EndDay project={project} />,
+					text: ({ endsOn }) => endsOn,
+				},
+				{
+					name: "Next renewal",
+					className: WIDE,
+					sort: sort("nextRenewalOn"),
+					cellClass: "whitespace-nowrap",
+					cell: ({ nextRenewalOn }) =>
+						nextRenewalOn ? <DueDay day={nextRenewalOn} late="overdue" /> : <None />,
+					text: ({ nextRenewalOn }) => nextRenewalOn,
+				},
+				{
+					name: "Leader",
+					className: WIDE,
+					sort: sort("managerName"),
+					cellClass: "whitespace-nowrap",
+					cell: ({ managerName }) => managerName,
+					text: ({ managerName }) => managerName,
+				},
 			]}
-		>
-			{projects.map((project) => (
-				<tr key={project.id}>
-					<td className="font-mono text-xs whitespace-nowrap">{project.code}</td>
-					<td className="wrap-anywhere">
-						<ProjectLink project={project} />
-					</td>
-					<td className="wrap-anywhere">{project.clientName}</td>
-					<td>
-						<ProjectMark status={project.status} />
-					</td>
-					<td className="whitespace-nowrap">
-						<EndDay project={project} />
-					</td>
-					<td className={`${WIDE} whitespace-nowrap`}>
-						{project.nextRenewalOn ? (
-							<DueDay day={project.nextRenewalOn} late="overdue" />
-						) : (
-							<None />
-						)}
-					</td>
-					<td className={`${WIDE} whitespace-nowrap`}>{project.managerName}</td>
-				</tr>
-			))}
-		</Table>
+		/>
 	);
 }
 
@@ -88,7 +110,7 @@ export function ProjectLink({ project: { id, name } }: { project: DeliveryProjec
 		<Link
 			to="/projects/$projectId"
 			params={{ projectId: id }}
-			className="font-semibold text-primary underline-offset-4 hover:underline max-md:py-1.5"
+			className="font-medium text-foreground underline-offset-4 hover:underline max-md:py-1.5"
 		>
 			{name}
 		</Link>

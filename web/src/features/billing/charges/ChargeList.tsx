@@ -27,7 +27,7 @@ export function ChargeList({ label, charges, button }: Props) {
 						{dayText(dayKey(charge.chargedAt))}
 					</time>
 					<span className="min-w-0 wrap-anywhere">
-						<span className="font-semibold">{charge.name}</span>
+						<span className="font-medium">{charge.name}</span>
 						{charge.domainName && charge.domainName !== charge.name && (
 							<span className="ml-2 font-mono text-xs">{charge.domainName}</span>
 						)}{" "}

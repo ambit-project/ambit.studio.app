@@ -42,7 +42,7 @@ export function OfferContent({ offer, editable }: { offer: CrmOffersRow; editabl
 				{(items) => (
 					<div className="grid gap-4 md:py-4">
 						<OfferLines lines={items} actions={actions} />
-						<p className="text-right text-base font-bold">
+						<p className="text-right text-base font-semibold">
 							Net total{" "}
 							<span className="font-mono">
 								{cents(offer.net)} {offer.currencyCode}

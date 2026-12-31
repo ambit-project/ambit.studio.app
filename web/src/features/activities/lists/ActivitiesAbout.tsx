@@ -37,7 +37,7 @@ export function ActivitiesAbout({ about }: { about: About }) {
 							<ActivityList label="To do" activities={open} onOpen={windows.open} />
 							{done.length > 0 && (
 								<details>
-									<summary className="w-fit cursor-pointer font-semibold">
+									<summary className="w-fit cursor-pointer font-medium">
 										Done ({done.length})
 									</summary>
 									<div className="pt-3">

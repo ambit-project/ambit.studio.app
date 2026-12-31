@@ -27,7 +27,7 @@ export function PaymentPreview({ clientId, currency, amount }: Props) {
 					{rows.map(({ invoiceId, number, dueOn, unpaid, covers }) => (
 						<li key={invoiceId} className="flex flex-wrap justify-between gap-x-3">
 							<span>
-								<span className="font-semibold">{number}</span>, due {dueOn && dayText(dueOn)}
+								<span className="font-medium">{number}</span>, due {dueOn && dayText(dueOn)}
 							</span>
 							<span>
 								<span className="font-mono text-xs">{cents(covers)}</span>

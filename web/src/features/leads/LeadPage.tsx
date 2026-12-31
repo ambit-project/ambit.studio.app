@@ -102,7 +102,7 @@ function Details({ lead }: { lead: CrmLeadsRow }) {
 					<Link
 						to="/companies/$companyId"
 						params={{ companyId: lead.companyId }}
-						className="font-semibold text-primary underline-offset-4 hover:underline"
+						className="font-medium text-foreground underline-offset-4 hover:underline"
 					>
 						{lead.companyName}
 					</Link>

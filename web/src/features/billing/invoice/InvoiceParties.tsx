@@ -45,7 +45,7 @@ type LinesProps = Record<"name" | "address" | "taxId", string | null>;
 
 const Lines = ({ name, address, taxId }: LinesProps) => (
 	<>
-		<span className="font-semibold">{name}</span>
+		<span className="font-medium">{name}</span>
 		{address && <span>{address}</span>}
 		{taxId && (
 			<span>

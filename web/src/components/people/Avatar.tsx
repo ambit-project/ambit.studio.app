@@ -11,18 +11,23 @@ const SIZES = {
 type Props = {
 	name: string;
 	size?: keyof typeof SIZES;
+	/** For a company. People are round. */
+	square?: boolean;
 	/** The address of the picture, if there is one. */
 	picture?: string;
 };
 
 /** Decoration next to the name, so a screen reader does not read it. */
-export function Avatar({ name, size = "medium", picture }: Props) {
+export function Avatar({ name, size = "medium", square, picture }: Props) {
 	return (
 		<span
 			aria-hidden
 			className={cn(
-				"relative grid shrink-0 place-items-center overflow-hidden rounded-full border bg-accent font-semibold text-primary select-none",
+				"relative grid shrink-0 place-items-center overflow-hidden rounded-full border font-medium select-none",
 				SIZES[size],
+				square
+					? "rounded-md border-success-line bg-success-soft text-success-strong"
+					: "border-warning-line bg-brand-soft text-brand-strong",
 			)}
 		>
 			{initialsOf(name)}

@@ -56,7 +56,7 @@ export function PickerInput({
 					align="end"
 					sideOffset={4}
 					collisionPadding={8}
-					className="z-10"
+					className="z-30"
 				>
 					<Popover.Popup
 						ref={popup}

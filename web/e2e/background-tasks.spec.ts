@@ -70,6 +70,7 @@ test("a failed task can be tried again after a question", async ({ page }) => {
 	await page.getByRole("button", { name: /^Retry/ }).click();
 	const question = page.getByRole("alertdialog");
 	await question.getByRole("button", { name: "Leave it" }).click();
+	await expect(question).toHaveCount(0);
 	expect(asked).toEqual([]);
 
 	await page.getByRole("button", { name: /^Retry/ }).click();

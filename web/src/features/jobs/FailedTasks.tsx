@@ -50,7 +50,7 @@ export function FailedTasks({ tasks, hasMore }: { tasks: JobsFailedTasksRow[]; h
 			>
 				{tasks.map((task) => (
 					<tr key={task.id}>
-						<td className="font-semibold">{task.kindName}</td>
+						<td className="font-medium">{task.kindName}</td>
 						<td>{task.error}</td>
 						<td>{task.actorName ?? <None />}</td>
 						<td className="font-mono text-xs whitespace-nowrap">
@@ -68,7 +68,7 @@ export function FailedTasks({ tasks, hasMore }: { tasks: JobsFailedTasksRow[]; h
 				{tasks.map((task) => (
 					<li key={task.id} className="flex items-start gap-2 border-b py-2.5 last:border-b-0">
 						<div className="grid min-w-0 flex-1 gap-0.5 wrap-anywhere">
-							<span className="font-semibold">{task.kindName}</span>
+							<span className="font-medium">{task.kindName}</span>
 							<span>{task.error}</span>
 							<span className="text-muted-foreground">
 								{task.actorName && `${task.actorName}, `}

@@ -108,7 +108,7 @@ export function SearchChoice<T extends { id: string }>({
 				)}
 			</Field>
 			<Combobox.Portal>
-				<Combobox.Positioner sideOffset={4} className="z-10">
+				<Combobox.Positioner sideOffset={4} className="z-30">
 					<Combobox.Popup
 						aria-busy={!items && !found.error}
 						className="max-h-[min(var(--available-height),20rem)] w-(--anchor-width) overflow-y-auto overscroll-contain rounded-md border bg-popover py-1 shadow-dialog outline-none"

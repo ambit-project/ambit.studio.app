@@ -22,7 +22,7 @@ const STATUS_OPTIONS = Object.entries(STATUSES).map(([value, { name }]) => ({ va
 export function OffersPage({ filters, onFilter }: Props) {
 	const offers = useQuery(offersQuery(filters));
 	return (
-		<Page title="Offers">
+		<Page title="Offers" description="Prices given to clients, and what they said.">
 			<search className="flex flex-wrap items-center gap-x-4 gap-y-3">
 				<SearchField
 					label="Number or company"

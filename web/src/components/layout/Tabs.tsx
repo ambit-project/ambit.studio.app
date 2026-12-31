@@ -15,13 +15,13 @@ export function Tabs<Value extends string>({ label, tabs, value, onChange }: Pro
 			<Base.List
 				aria-label={label}
 				activateOnFocus={false}
-				className="mb-3 flex gap-1 overflow-x-auto border-b border-line"
+				className="mb-3 flex gap-1 overflow-x-auto border-b border-border"
 			>
 				{tabs.map(({ name, value }) => (
 					<Base.Tab
 						key={value}
 						value={value}
-						className="h-9 border-b-3 border-transparent px-3.5 font-semibold text-muted-foreground outline-offset-[-3px] hover:text-foreground data-active:border-primary data-active:text-primary max-md:h-11"
+						className="h-9 border-b-2 border-transparent px-3.5 font-medium text-muted-foreground outline-offset-[-3px] hover:text-foreground data-active:border-brand data-active:text-foreground max-md:h-11"
 					>
 						{name}
 					</Base.Tab>
