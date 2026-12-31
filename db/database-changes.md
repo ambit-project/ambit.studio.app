@@ -6,6 +6,21 @@ files came with it.
 **Every change of the database adds its entry here, at the top, together with its files.** What runs in which order is in
 [`changelog.yaml`](changelog.yaml). A file is listed where it was created, and may have changed since then.
 
+## Finding a lead by its title
+
+A search on the list of leads looks into the title and the name of the company. It stays fast when there are many leads, and so does the
+list of somebody who has few of them. Everybody still finds only the leads they may see. Why it is made like this is in
+[Searching with row-level security](../docs/search-with-rls.md).
+
+**Added files:**
+
+- Tables:
+  - [`20261231-04-add-lead-search.sql`](changelog/crm/tables/20261231-04-add-lead-search.sql): the text to find a lead by, and an index of leads by their owner
+- Functions: [`crm.lead_search_keep.sql`](changelog/crm/functions/leads/crm.lead_search_keep.sql), [`crm.lead_search_rename.sql`](changelog/crm/functions/companies/crm.lead_search_rename.sql)
+- Triggers: [`crm.companies_search.sql`](changelog/crm/triggers/crm.companies_search.sql), [`crm.leads_search.sql`](changelog/crm/triggers/crm.leads_search.sql)
+
+**Changed:** the list of leads and its count.
+
 ## Files and links in requests for marketing
 
 The person who works on a request adds files and links to it, and can delete them until the work is handed in. A link can also come

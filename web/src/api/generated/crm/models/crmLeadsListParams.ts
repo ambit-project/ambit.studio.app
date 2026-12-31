@@ -52,7 +52,7 @@ export type CrmLeadsListParams = {
   /** Before this. */
   nextStepAtTo?: string;
   /**
-   * A part of: companyName.
+   * A part of: searchText.
    * @maxLength 100
    */
   q?: string;

@@ -22,11 +22,16 @@ declare
     -- Null without a phrase, because joining a text with null gives null. A backslash before % and _ makes them ordinary characters.
     v_pattern text := '%' || regexp_replace(btrim(p_q), '([\\%_])', '\\\1', 'g') || '%';
 begin
+    -- Shows nobody more, because the policy still applies. It only tells the planner how few leads there are.
+    if not auth_internal.has_permission('leads.all') then
+        p_owner_id := coalesce(p_owner_id, auth_internal.actor_id());
+    end if;
+
     return query
     select count(*)
     from crm.leads as l
-    join crm.companies as c on c.id = l.company_id
-    where (v_pattern is null or c.name ilike v_pattern)
+    left join crm.lead_search as s on s.lead_id = l.id
+    where (v_pattern is null or s.search_text ilike v_pattern)
       and (p_owner_id is null or l.owner_id = p_owner_id)
       and (p_stage is null or l.stage = p_stage)
       and (p_currency_code is null or l.currency_code = p_currency_code)
