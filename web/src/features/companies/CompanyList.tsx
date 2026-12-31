@@ -66,6 +66,12 @@ export function CompanyTable({ companies, filters, onSort }: TableProps) {
 					text: ({ countryName }) => countryName,
 				},
 				{
+					name: "Responsible",
+					sort: sort("responsibleName"),
+					cell: ({ responsibleName }) => responsibleName ?? <None />,
+					text: ({ responsibleName }) => responsibleName,
+				},
+				{
 					name: "Client",
 					sort: sort("clientSince"),
 					cell: ({ clientSince }) => <ClientMark since={clientSince} />,
@@ -86,6 +92,9 @@ export function CompanyCards({ companies }: Props) {
 						{[company.industryName, company.countryName].filter(Boolean).join(", ")}
 					</span>
 					{company.taxId && <span className="font-mono text-xs">{company.taxId}</span>}
+					<span className="text-muted-foreground">
+						Responsible: {company.responsibleName ?? <None />}
+					</span>
 					<ClientMark since={company.clientSince} />
 				</li>
 			))}

@@ -3,37 +3,42 @@ import {
 	crmCompaniesCount,
 	crmCompaniesGet,
 	crmCompaniesList,
+	crmCompanyAssign,
 	crmCompanyChangesList,
 	crmCompanyCreate,
 	crmCompanyUpdate,
 } from "#/api/generated/crm/endpoints";
-import type { CrmCompanyCreateRequest, CrmCompanyUpdateRequest } from "#/api/generated/crm/models";
+import type {
+	CrmCompanyAssignRequest,
+	CrmCompanyCreateRequest,
+	CrmCompanyUpdateRequest,
+} from "#/api/generated/crm/models";
 import { newId } from "#/api/newId";
 import { COMPANIES, LEADS } from "#/api/queryKeys";
 import { historyOptions } from "#/components/history/historyOptions";
 import { PAGE_SIZE } from "#/components/lists/Paging";
 import type { TotalQuery } from "#/components/lists/useTotal";
-import type { CompanyFilters } from "#/features/companies/companyFilters";
+import { type CompanyFilters, toParams } from "#/features/companies/companyFilters";
 
-const toParams = ({ search, country, industry, size }: CompanyFilters) => ({
-	q: search,
-	countryCode: country,
-	industryCode: industry,
-	sizeCode: size,
-});
-
-export const companiesQuery = ({ sort = "name", desc, page, ...filters }: CompanyFilters) =>
-	queryOptions({
-		queryKey: [...COMPANIES, "list", { sort, desc, page, ...filters }],
-		queryFn: ({ signal }) =>
-			crmCompaniesList({ ...toParams(filters), sort, desc, page, pageSize: PAGE_SIZE }, { signal }),
+export const companiesQuery = (
+	{ sort = "name", desc, page, ...filters }: CompanyFilters,
+	myId: string,
+) => {
+	const params = { ...toParams(filters, myId), sort, desc, page, pageSize: PAGE_SIZE };
+	return queryOptions({
+		queryKey: [...COMPANIES, "list", params],
+		queryFn: ({ signal }) => crmCompaniesList(params, { signal }),
 		placeholderData: keepPreviousData,
 	});
+};
 
-export const companiesTotal = (filters: CompanyFilters): TotalQuery => ({
-	queryKey: [...COMPANIES, "count", toParams(filters)],
-	queryFn: async () => (await crmCompaniesCount(toParams(filters))).items[0]?.total ?? 0,
-});
+export const companiesTotal = (filters: CompanyFilters, myId: string): TotalQuery => {
+	const params = toParams(filters, myId);
+	return {
+		queryKey: [...COMPANIES, "count", params],
+		queryFn: async () => (await crmCompaniesCount(params)).items[0]?.total ?? 0,
+	};
+};
 
 export const companyQuery = (id: string) =>
 	queryOptions({
@@ -74,5 +79,13 @@ export function useChangeCompany() {
 	return useMutation({
 		mutationFn: (data: CrmCompanyUpdateRequest) => crmCompanyUpdate(data),
 		onSuccess: useRefresh(),
+	});
+}
+
+export function useAssignCompany() {
+	return useMutation({
+		mutationFn: (data: CrmCompanyAssignRequest) => crmCompanyAssign(data),
+		// Also after a refusal, because somebody else may have been first.
+		onSettled: useRefresh(),
 	});
 }

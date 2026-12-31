@@ -9,7 +9,15 @@ export const companyFilters = z.object({
 	country: text,
 	industry: text,
 	size: text,
-	sort: z.enum(["name", "countryName", "industryName", "clientSince"]).optional().catch(undefined),
+	/** Me, nobody, or the id of a person. */
+	responsible: z
+		.union([z.enum(["me", "none"]), z.uuid()])
+		.optional()
+		.catch(undefined),
+	sort: z
+		.enum(["name", "countryName", "industryName", "responsibleName", "clientSince"])
+		.optional()
+		.catch(undefined),
 	desc: z.literal(true).optional().catch(undefined),
 	page: z.int().min(2).optional().catch(undefined),
 });
@@ -28,5 +36,18 @@ export const sortChange = (filters: CompanyFilters, column: Sort): CompanyFilter
 	desc: sortedBy(filters, column) === "ascending" ? true : undefined,
 });
 
-export const isFiltered = ({ search, country, industry, size }: CompanyFilters) =>
-	Boolean(search || country || industry || size);
+export const isFiltered = ({ search, country, industry, size, responsible }: CompanyFilters) =>
+	Boolean(search || country || industry || size || responsible);
+
+/** What the API gets. The same address shows each person their own companies. */
+export const toParams = (
+	{ search, country, industry, size, responsible }: CompanyFilters,
+	myId: string,
+) => ({
+	q: search,
+	countryCode: country,
+	industryCode: industry,
+	sizeCode: size,
+	responsibleId: responsible === "me" ? myId : responsible === "none" ? undefined : responsible,
+	hasResponsible: responsible === "none" ? false : undefined,
+});
