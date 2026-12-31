@@ -59,6 +59,28 @@ raise exception 'A company with this tax number already exists.' using errcode =
 - `U0001` is only for a program that forgot to set the person. The API does not translate it, so it is a `500`.
 - One `raise` ends the call. There is no list of errors.
 
+## The description
+
+`comment on` under the definition is what the API says about the operation. Read the body again and write what a person cannot see in the
+names:
+
+```sql
+-- Bad: the name already says it.
+comment on procedure crm_app.lead_win is 'Procedure that wins a lead.';
+
+-- Good.
+comment on procedure crm_app.lead_reopen is 'Opens a won or lost lead again, in the stage from which it was closed. The reason of
+    losing is cleared, and a sale leaves the sales report. The company stays a client.';
+```
+
+- What changes, also in other areas, and whether it can be undone.
+- In which state it is allowed, and who may do it when the permission alone is not enough.
+- What a field that is left out means, and whose `rowVersion` it is when it is not of the row itself.
+- One to three plain sentences are usually enough. Longer only for codes and rules that nobody could guess.
+- Names as in the API: `rowVersion`, not `p_row_version`. There are no comments on parameters, so an important one is described here.
+- No names of tables or helpers, and nothing about how the data is protected. The document is public.
+- When you change the body, read the description again. One that is not true is worse than none.
+
 ## Shared steps
 
 A step used by several procedures is a **function in the schema with the tables**, such as

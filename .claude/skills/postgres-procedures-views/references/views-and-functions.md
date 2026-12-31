@@ -50,6 +50,23 @@ Pattern with a phrase: [`crm_app.companies_search`](https://github.com/ambit-pro
 - **Views are made after functions.** A `language sql` function is checked when it is created, so on an empty database it cannot use a
   view of its own area. Read the tables.
 
+## The description
+
+The rules are [the same as for a procedure](procedures.md#the-description). Here say:
+
+- **A view:** whose rows come back, the values of each code, what an empty field means, by what to filter, and what must not be added
+  together, such as different currencies.
+- **A function:** which question it answers, what happens without a parameter, whether the last day is included, and whose data it counts.
+
+```sql
+-- Bad.
+comment on view crm_app.lead_stage_history is 'View with the history of stages.';
+
+-- Good.
+comment on view crm_app.lead_stage_history is 'How the leads that the person may see went through their stages, one row for each step.
+    Filter by leadId. fromStage is empty in the first step, when the lead was added.';
+```
+
 ## Days and time zones
 
 A day is a day in Poland, whatever the time zone of the server. Turn the limits into moments and leave the column alone, so its index works:

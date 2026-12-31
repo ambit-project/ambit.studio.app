@@ -30,5 +30,7 @@ begin
     values (p_id, v_customer_name, v_actor_id, p_net_price, p_currency_code);
 end
 $$;
+comment on procedure shop_app.order_create is 'Adds an order that belongs to the person who sends it. netPrice is without VAT and above
+    zero, in PLN, EUR or USD.';
 
 reset role;

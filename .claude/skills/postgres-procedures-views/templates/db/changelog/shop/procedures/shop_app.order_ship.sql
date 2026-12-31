@@ -22,5 +22,6 @@ begin
     select o.xmin::text::bigint into p_row_version from shop.orders as o where o.id = p_id;
 end
 $$;
+comment on procedure shop_app.order_ship is 'Marks a new order as shipped now. This happens once and cannot be undone.';
 
 reset role;

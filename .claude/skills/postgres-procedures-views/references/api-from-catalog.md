@@ -9,6 +9,7 @@ this system, so another project can copy the folder.
 | function `crm_app.sales_by_month(p_year)` | `GET /api/crm/sales-by-month?year=2026` | `crmSalesByMonth` |
 | procedure `crm_app.lead_win(p_id, inout p_row_version)` | `POST /api/crm/lead-win` with `id`, `rowVersion` | `crmLeadWin` |
 
+- The text of `comment on` is the `description` of the operation. `@tool` in it becomes `x-tool`.
 - `inout` and `out` parameters come back. Without them the answer is `204`.
 - A view and a function always give `{ "items": [ … ] }`. A list also has `hasMore` and `next`. There is no total.
 - A column of a view may be null in the client, unless it comes straight from a `not null` column. The columns of a function may always be
@@ -34,7 +35,7 @@ A running service keeps the previous API. One that is just starting stops.
 ## After a change
 
 1. The body of a procedure: only the migration.
-2. Anything else in an `_app` schema: the service reads the catalog again. `./start.sh` does it.
+2. Anything else in an `_app` schema, also only a comment: the service reads the catalog again. `./start.sh` does it.
 3. The description, which is in the repository, so a review shows what became public:
 
    ```bash

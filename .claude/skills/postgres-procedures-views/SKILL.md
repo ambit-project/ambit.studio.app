@@ -56,26 +56,29 @@ Those marked with a test fail in `Studio.Database.Tests` when broken. The others
    not delete the object, which needs a `drop` in a new file.
 3. **Each file starts with `set local role app_owner;` and ends with `reset role;`.** Otherwise the object belongs to the migrations.
    *(test: `EverythingBelongsToTheOwner`)*
-4. **Say why in `--comment:`.** What it does is visible in the code.
+4. **Say why in `--comment:`, for those who read the file.** What the code does is visible in it.
+5. **Say what it does in `comment on`, for those who use the API.** Each view, function and procedure in an `_app` schema has one, under
+   its definition. It is the description in OpenAPI, so it is public.
+   [How to write it](references/procedures.md#the-description). *(test: `EveryOperationSaysWhatItDoes`)*
 
 **Writing**
 
-5. **Services write only through a procedure in `<area>_app`,** named `<thing>_<verb>`: `lead_win`, not `lead_save` with flags. The name
+6. **Services write only through a procedure in `<area>_app`,** named `<thing>_<verb>`: `lead_win`, not `lead_save` with flags. The name
    is also the address.
-6. **`security definer` and `set search_path = pg_catalog, pg_temp`,** and every name with its schema. Without the path, somebody could
+7. **`security definer` and `set search_path = pg_catalog, pg_temp`,** and every name with its schema. Without the path, somebody could
    put their own object in front of yours. *(test: `RoutinesOfServicesRunAsTheOwnerWithAFixedPath`)*
-7. **The permission comes first:** `auth_internal.require_permission('leads.manage')`. It returns the person. Never take the person from
+8. **The permission comes first:** `auth_internal.require_permission('leads.manage')`. It returns the person. Never take the person from
    a parameter, because the browser sends parameters. *(test: `WithoutThePermissionNothingIsWritten` in each service calls every
    procedure and counts them, so change the number)*
-8. **Lock the row and compare its version** before a change, with a helper such as [`crm.lead_lock`](https://github.com/ambit-project/ambit.studio.app/blob/main/db/changelog/crm/functions/leads/crm.lead_lock.sql). The version is `xmin`, comes in
+9. **Lock the row and compare its version** before a change, with a helper such as [`crm.lead_lock`](https://github.com/ambit-project/ambit.studio.app/blob/main/db/changelog/crm/functions/leads/crm.lead_lock.sql). The version is `xmin`, comes in
    as `inout p_row_version` and goes back with the new value. When two rows are locked, always in the same order.
-9. **No `commit`, no `rollback`, no `exception` block.** One request is one transaction, and the service ends it. A caught error would
-   hide a half-done operation.
-10. **No SQL put together from texts.** *(test: `NoRoutineRunsSqlMadeOfTexts`)*
+10. **No `commit`, no `rollback`, no `exception` block.** One request is one transaction, and the service ends it. A caught error would
+    hide a half-done operation.
+11. **No SQL put together from texts.** *(test: `NoRoutineRunsSqlMadeOfTexts`)*
 
 **Refusing**
 
-11. **`raise exception '<text for the person>' using errcode = 'U1…', column = '<field>'`.** The text is shown as it is, so write what
+12. **`raise exception '<text for the person>' using errcode = 'U1…', column = '<field>'`.** The text is shown as it is, so write what
     to do. `column` is the parameter without `p_`, and marks the field in the form. Leave it out when no single field is wrong.
 
     | Code | HTTP | When |
@@ -87,32 +90,31 @@ Those marked with a test fail in `Studio.Database.Tests` when broken. The others
 
     Look for an existing code with `grep -rhoE "errcode = 'U[0-9]+'" db/changelog | sort -u`. The same rule has the same code
     everywhere.
-12. **The table defends itself too,** with `not null`, `check`, `unique`, foreign keys and `exclude`. The procedure gives the good text,
+13. **The table defends itself too,** with `not null`, `check`, `unique`, foreign keys and `exclude`. The procedure gives the good text,
     the constraint catches what the procedure forgot and what two people do at once.
 
 **Reading**
 
-13. **A list is a view. A question that needs a parameter is a function** with `returns table (…)` and `stable`. A `GET` runs in a
+14. **A list is a view. A question that needs a parameter is a function** with `returns table (…)` and `stable`. A `GET` runs in a
     read-only transaction, so a function that writes fails.
-14. **Raw values.** No formatting, no `select *`. When a list shows the name of another thing, give both: `company_id` and
+15. **Raw values.** No formatting, no `select *`. When a list shows the name of another thing, give both: `company_id` and
     `company_name`. A row that can be edited has `id` and `row_version`.
-15. **Filters, sorting and pages of a view come by themselves.** Do not write them. `comment on column … is '@search'` adds a column to
+16. **Filters, sorting and pages of a view come by themselves.** Do not write them. `comment on column … is '@search'` adds a column to
     `?q=`.
 
-    **`comment on view … is '…'` is the description in OpenAPI,** the same for a function and a procedure. Start it with `@tool` only when
-    an agent should use the operation, and say what the names do not: the values of a code, what an empty field means, whose rows come back.
-    Never mark a change of accounts, invoices or payments, sending to a client, or deleting.
+    **Start the description with `@tool` only when an agent should use the operation.** Never mark a change of accounts, invoices or
+    payments, sending to a client, or deleting.
 
 **Who sees what**
 
-16. **Which rows a person sees is a policy on the table,** never a `where` in each view. Use `enable` and also `force row level
+17. **Which rows a person sees is a policy on the table,** never a `where` in each view. Use `enable` and also `force row level
     security`, because views and procedures run as the owner. Put the functions of a policy in `(select …)`, so they run once for a
     query. [Example](https://github.com/ambit-project/ambit.studio.app/blob/main/db/changelog/crm/tables/20261230-02-create-leads.sql).
-17. **On such a table do not use `insert … returning`.** It also asks whether the new row is visible. Take the id from `uuidv7()` first,
+18. **On such a table do not use `insert … returning`.** It also asks whether the new row is visible. Take the id from `uuidv7()` first,
     as [`lead_create`](https://github.com/ambit-project/ambit.studio.app/blob/main/db/changelog/crm/procedures/leads/crm_app.lead_create.sql) does.
-18. **An area uses only its own tables.** From others it gets what they put in `…_internal` or `…_feed`. *(test:
+19. **An area uses only its own tables.** From others it gets what they put in `…_internal` or `…_feed`. *(test:
     `AnAreaUsesOnlyItsOwnTables`)*
-19. **Each table whose rows people update has a trigger with `audit.log_change`.** A table where rows were only added and deleted may
+20. **Each table whose rows people update has a trigger with `audit.log_change`.** A table where rows were only added and deleted may
     be without one, so its first `update` comes together with the trigger. Its arguments are the columns to leave out: ids,
     `created_at`, secrets. A new column gets a history by itself, so add it to `db/followed-columns.json`, or leave it out in the
     trigger. *(test: `OnlyTheseColumnsHaveAHistory`, which does not notice a missing trigger)*
@@ -151,6 +153,7 @@ Those marked with a test fail in `Studio.Database.Tests` when broken. The others
 
 - [ ] No file in `tables/` that was already on the main branch is different.
 - [ ] Nothing in an `_app` schema that should not be public. A helper goes to the schema with the tables.
+- [ ] Each new or changed object in an `_app` schema has a `comment on` that is true.
 - [ ] The procedure asks for a permission, locks, checks the version, and refuses with a code from the right group.
 - [ ] The front end gets a new column at the end, and nothing it uses has disappeared.
 - [ ] Every table that a procedure updates has a trigger of history, and `db/followed-columns.json` knows the new columns.
