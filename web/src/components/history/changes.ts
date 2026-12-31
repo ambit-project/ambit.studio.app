@@ -34,8 +34,13 @@ export function linesOf(row: ChangeRow, columns: Columns): Line[] {
 		.filter((line) => !isEmpty(line.before) || !isEmpty(line.after));
 }
 
-export const isAdded = ({ before }: ChangeRow) =>
-	Object.keys((before ?? {}) as Values).length === 0;
+const hasNone = (values: unknown) => Object.keys((values ?? {}) as Values).length === 0;
+
+/** As in audit_app.changes. */
+export type ChangeKind = "added" | "changed" | "removed";
+
+export const kindOfChange = ({ before, after }: Pick<ChangeRow, "before" | "after">): ChangeKind =>
+	hasNone(before) ? "added" : hasNone(after) ? "removed" : "changed";
 
 /** Text of a value, or nothing when it is empty. */
 export const textOf = (value: unknown, show: (value: unknown) => string) =>

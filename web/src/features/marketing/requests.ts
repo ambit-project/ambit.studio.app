@@ -17,7 +17,7 @@ export const KINDS = { social_post: "Post", campaign: "Campaign" } as const;
 export type Kind = keyof typeof KINDS;
 
 /** Only a post has one. */
-const CHANNELS = {
+export const CHANNELS = {
 	linkedin: "LinkedIn",
 	facebook: "Facebook",
 	instagram: "Instagram",

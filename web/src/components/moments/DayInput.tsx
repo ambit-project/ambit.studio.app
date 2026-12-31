@@ -14,7 +14,7 @@ type Props = Omit<ComponentProps<"input">, "value" | "onChange"> & {
 };
 
 /** A day to type, or to choose from a calendar. */
-export function DayInput({ label, value, onChange, ...input }: Props) {
+export function DayInput({ label, value, onChange, placeholder = "30 Dec 2026", ...input }: Props) {
 	const [open, setOpen] = useState(false);
 	const [active, setActive] = useState("");
 	const markTyped = useMarkTyped();
@@ -28,7 +28,7 @@ export function DayInput({ label, value, onChange, ...input }: Props) {
 	return (
 		<PickerInput
 			{...input}
-			placeholder="30 Dec 2026"
+			placeholder={placeholder}
 			icon={CalendarDays}
 			opens={`Open calendar: ${label}`}
 			popupName="Calendar"
