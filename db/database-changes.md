@@ -6,6 +6,19 @@ files came with it.
 **Every change of the database adds its entry here, at the top, together with its files.** What runs in which order is in
 [`changelog.yaml`](changelog.yaml). A file is listed where it was created, and may have changed since then.
 
+## Keys for programs
+
+An administrator makes a key, and a program uses it to load the API again after a migration. It can do nothing else. It ends after 30, 90 or
+365 days, when it is revoked, and when the person who made it is blocked or no longer an administrator. The database knows only its hash.
+
+**Added files:**
+
+- Tables:
+  - [`20261231-04-create-api-keys.sql`](changelog/auth/tables/20261231-04-create-api-keys.sql): the keys, and the permission `api_keys.manage`
+- Functions: [`auth.api_key_creator_allowed.sql`](changelog/auth/functions/auth.api_key_creator_allowed.sql), [`auth_internal.api_key_list.sql`](changelog/auth/functions/auth_internal.api_key_list.sql), [`auth_internal.api_key_use.sql`](changelog/auth/functions/auth_internal.api_key_use.sql)
+- Procedures: [`auth_internal.api_key_create.sql`](changelog/auth/procedures/auth_internal.api_key_create.sql), [`auth_internal.api_key_revoke.sql`](changelog/auth/procedures/auth_internal.api_key_revoke.sql)
+- Triggers: [`auth.api_keys_log.sql`](changelog/auth/triggers/auth.api_keys_log.sql)
+
 ## Finding a lead by its title
 
 A search on the list of leads looks into the title and the name of the company. It stays fast when there are many leads, and so does the
