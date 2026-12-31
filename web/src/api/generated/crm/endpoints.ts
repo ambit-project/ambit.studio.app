@@ -194,6 +194,7 @@ export const getCrmActionLogUrl = () => {
 }
 
 /**
+ * Writes down a call, an e-mail or a meeting that has already taken place, as done by the person on whose behalf you work. kind is call, email or meeting. Give companyId or leadId. happenedAt is from the last 7 days, and without it the present moment. Sent twice, it counts twice.
  * @summary Procedure crm_app.action_log
  */
 export const crmActionLog = async (crmActionLogRequest: CrmActionLogRequest, options?: Parameters<typeof request>[1]): Promise<CrmActionLogResult> => {
@@ -254,7 +255,7 @@ export const getCrmActivitiesListUrl = (params?: CrmActivitiesListParams,) => {
 }
 
 /**
- * Planned and finished work of people. kind is task, call, meeting or follow_up. What is overdue has isOpen=true and startsAt before the present moment, so also earlier today.
+ * Planned and finished work of people. kind is task, call, meeting or follow_up. isOpen is true for what is not done yet. isOverdue is true when it should have started before the present moment, so also earlier today.
  * @summary View crm_app.activities
  */
 export const crmActivitiesList = async (params?: CrmActivitiesListParams, options?: Parameters<typeof request>[1]): Promise<CrmActivitiesPage> => {
@@ -279,7 +280,7 @@ export const getCrmActivitiesGetUrl = (id: string,) => {
 }
 
 /**
- * Planned and finished work of people. kind is task, call, meeting or follow_up. What is overdue has isOpen=true and startsAt before the present moment, so also earlier today.
+ * Planned and finished work of people. kind is task, call, meeting or follow_up. isOpen is true for what is not done yet. isOverdue is true when it should have started before the present moment, so also earlier today.
  * @summary View crm_app.activities
  */
 export const crmActivitiesGet = async (id: string, options?: Parameters<typeof request>[1]): Promise<CrmActivitiesRow> => {
@@ -304,6 +305,7 @@ export const getCrmActivityCompleteUrl = () => {
 }
 
 /**
+ * Marks an activity as done now. Read it in activities first and send its rowVersion. A call and a meeting with a company are also written down as an action. For a follow_up say in action what it was: call, email or meeting. comment is only for what becomes an action.
  * @summary Procedure crm_app.activity_complete
  */
 export const crmActivityComplete = async (crmActivityCompleteRequest: CrmActivityCompleteRequest, options?: Parameters<typeof request>[1]): Promise<CrmActivityCompleteResult> => {
@@ -326,6 +328,7 @@ export const getCrmActivityCreateUrl = () => {
 }
 
 /**
+ * Plans something to do. kind is task, call, meeting or follow_up. startsAt and endsAt need a time zone. Without assigneeId it is for the person on whose behalf you work. Sent twice, it is there twice.
  * @summary Procedure crm_app.activity_create
  */
 export const crmActivityCreate = async (crmActivityCreateRequest: CrmActivityCreateRequest, options?: Parameters<typeof request>[1]): Promise<CrmActivityCreateResult> => {
@@ -904,6 +907,7 @@ export const getCrmContactsListUrl = (params?: CrmContactsListParams,) => {
 }
 
 /**
+ * People who work in companies, with their phones and e-mails. Filter by companyId.
  * @summary View crm_app.contacts
  */
 export const crmContactsList = async (params?: CrmContactsListParams, options?: Parameters<typeof request>[1]): Promise<CrmContactsPage> => {
@@ -928,6 +932,7 @@ export const getCrmContactsGetUrl = (id: string,) => {
 }
 
 /**
+ * People who work in companies, with their phones and e-mails. Filter by companyId.
  * @summary View crm_app.contacts
  */
 export const crmContactsGet = async (id: string, options?: Parameters<typeof request>[1]): Promise<CrmContactsRow> => {
@@ -1060,6 +1065,7 @@ export const getCrmLeadChangeStageUrl = () => {
 }
 
 /**
+ * Moves an open lead to the stage new, contacted or offer, in any direction. Winning and losing are for a person to do. Read the lead first and send its rowVersion.
  * @summary Procedure crm_app.lead_change_stage
  */
 export const crmLeadChangeStage = async (crmLeadChangeStageRequest: CrmLeadChangeStageRequest, options?: Parameters<typeof request>[1]): Promise<CrmLeadChangeStageResult> => {
@@ -1399,6 +1405,7 @@ export const getCrmNoteCreateUrl = () => {
 }
 
 /**
+ * Adds a note about a company, signed by the person on whose behalf you work. Sent twice, it is there twice.
  * @summary Procedure crm_app.note_create
  */
 export const crmNoteCreate = async (crmNoteCreateRequest: CrmNoteCreateRequest, options?: Parameters<typeof request>[1]): Promise<CrmNoteCreateResult> => {
@@ -1450,6 +1457,7 @@ export const getCrmNotesListUrl = (params?: CrmNotesListParams,) => {
 }
 
 /**
+ * Notes about companies, written by people of our company. Filter by companyId and take the newest first with sort=createdAt and desc=true.
  * @summary View crm_app.notes
  */
 export const crmNotesList = async (params?: CrmNotesListParams, options?: Parameters<typeof request>[1]): Promise<CrmNotesPage> => {
@@ -1474,6 +1482,7 @@ export const getCrmNotesGetUrl = (id: string,) => {
 }
 
 /**
+ * Notes about companies, written by people of our company. Filter by companyId and take the newest first with sort=createdAt and desc=true.
  * @summary View crm_app.notes
  */
 export const crmNotesGet = async (id: string, options?: Parameters<typeof request>[1]): Promise<CrmNotesRow> => {
@@ -1855,6 +1864,7 @@ export const getCrmOffersListUrl = (params?: CrmOffersListParams,) => {
 }
 
 /**
+ * Offers of the leads that the person may see. status is draft, approved, sending, sent, expired, won or lost. net is without VAT. Do not add values in different currencies.
  * @summary View crm_app.offers
  */
 export const crmOffersList = async (params?: CrmOffersListParams, options?: Parameters<typeof request>[1]): Promise<CrmOffersPage> => {
@@ -1879,6 +1889,7 @@ export const getCrmOffersGetUrl = (id: string,) => {
 }
 
 /**
+ * Offers of the leads that the person may see. status is draft, approved, sending, sent, expired, won or lost. net is without VAT. Do not add values in different currencies.
  * @summary View crm_app.offers
  */
 export const crmOffersGet = async (id: string, options?: Parameters<typeof request>[1]): Promise<CrmOffersRow> => {
@@ -1941,6 +1952,7 @@ export const getCrmPeopleListUrl = (params?: CrmPeopleListParams,) => {
 }
 
 /**
+ * People of our company with their ids, for filters such as ownerId and assigneeId. canOwnLeads is true for those who sell.
  * @summary View crm_app.people
  */
 export const crmPeopleList = async (params?: CrmPeopleListParams, options?: Parameters<typeof request>[1]): Promise<CrmPeoplePage> => {
@@ -1965,6 +1977,7 @@ export const getCrmPeopleGetUrl = (id: string,) => {
 }
 
 /**
+ * People of our company with their ids, for filters such as ownerId and assigneeId. canOwnLeads is true for those who sell.
  * @summary View crm_app.people
  */
 export const crmPeopleGet = async (id: string, options?: Parameters<typeof request>[1]): Promise<CrmPeopleRow> => {
@@ -1996,6 +2009,7 @@ export const getCrmSalesActionsListUrl = (params?: CrmSalesActionsListParams,) =
 }
 
 /**
+ * Calls, e-mails and meetings that people have already made. kind is call, email or meeting. What is only planned is in activities.
  * @summary View crm_app.sales_actions
  */
 export const crmSalesActionsList = async (params?: CrmSalesActionsListParams, options?: Parameters<typeof request>[1]): Promise<CrmSalesActionsPage> => {
@@ -2020,6 +2034,7 @@ export const getCrmSalesActionsGetUrl = (id: string,) => {
 }
 
 /**
+ * Calls, e-mails and meetings that people have already made. kind is call, email or meeting. What is only planned is in activities.
  * @summary View crm_app.sales_actions
  */
 export const crmSalesActionsGet = async (id: string, options?: Parameters<typeof request>[1]): Promise<CrmSalesActionsRow> => {

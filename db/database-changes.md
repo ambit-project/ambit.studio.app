@@ -6,6 +6,17 @@ files came with it.
 **Every change of the database adds its entry here, at the top, together with its files.** What runs in which order is in
 [`changelog.yaml`](changelog.yaml). A file is listed where it was created, and may have changed since then.
 
+## What an agent may use
+
+Fourteen things to read and five to change are marked with `@tool`, each with a sentence that says what it is. An agent can log an action,
+plan an activity and finish it, add a note, and move a lead between the open stages. It cannot win or lose a lead, delete anything, send an
+offer, or change an invoice, a payment or an account. The list of activities says by itself what is overdue.
+
+**Changed files:**
+
+- Reading: [`crm_app.activities.sql`](changelog/crm/views/activities/crm_app.activities.sql) has a new column `is_overdue`, and there is a comment in [`crm_app.contacts.sql`](changelog/crm/views/companies/crm_app.contacts.sql), [`crm_app.notes.sql`](changelog/crm/views/companies/crm_app.notes.sql), [`crm_app.sales_actions.sql`](changelog/crm/views/actions/crm_app.sales_actions.sql), [`crm_app.offers.sql`](changelog/crm/views/offers/crm_app.offers.sql), [`crm_app.people.sql`](changelog/crm/views/crm_app.people.sql), [`presales_app.prospects.sql`](changelog/crm/views/prospects/presales_app.prospects.sql), [`delivery_app.projects.sql`](changelog/delivery/views/projects/delivery_app.projects.sql), [`delivery_app.project_services.sql`](changelog/delivery/views/services/delivery_app.project_services.sql) and [`billing_app.invoices.sql`](changelog/billing/views/invoices/billing_app.invoices.sql)
+- Changing: a comment in [`crm_app.action_log.sql`](changelog/crm/procedures/actions/crm_app.action_log.sql), [`crm_app.activity_create.sql`](changelog/crm/procedures/activities/crm_app.activity_create.sql), [`crm_app.activity_complete.sql`](changelog/crm/procedures/activities/crm_app.activity_complete.sql), [`crm_app.note_create.sql`](changelog/crm/procedures/companies/crm_app.note_create.sql) and [`crm_app.lead_change_stage.sql`](changelog/crm/procedures/leads/crm_app.lead_change_stage.sql)
+
 ## Keys for agents, and who did it in the history
 
 A person can make a key for an agent such as Claude Code. The agent then sees and may do what the person may, and nothing more. The key is

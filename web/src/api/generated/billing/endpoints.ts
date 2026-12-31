@@ -637,6 +637,7 @@ export const getBillingInvoicesListUrl = (params?: BillingInvoicesListParams,) =
 }
 
 /**
+ * Invoices and corrections. status is draft, issued, overdue or settled. unpaid is what is still to be paid today. Amounts of a correction are only the difference. Do not add values in different currencies.
  * @summary View billing_app.invoices
  */
 export const billingInvoicesList = async (params?: BillingInvoicesListParams, options?: Parameters<typeof request>[1]): Promise<BillingInvoicesPage> => {
@@ -661,6 +662,7 @@ export const getBillingInvoicesGetUrl = (id: string,) => {
 }
 
 /**
+ * Invoices and corrections. status is draft, issued, overdue or settled. unpaid is what is still to be paid today. Amounts of a correction are only the difference. Do not add values in different currencies.
  * @summary View billing_app.invoices
  */
 export const billingInvoicesGet = async (id: string, options?: Parameters<typeof request>[1]): Promise<BillingInvoicesRow> => {

@@ -1446,6 +1446,8 @@
           "delivery"
         ],
         "summary": "View delivery_app.project_services",
+        "description": "What is delivered in projects. billing is one_time, monthly or yearly. renewsOn is the day of the next renewal, and is empty when there is none.",
+        "x-tool": true,
         "responses": {
           "200": {
             "description": "OK",
@@ -1721,6 +1723,7 @@
           "delivery"
         ],
         "summary": "View delivery_app.project_services",
+        "description": "What is delivered in projects. billing is one_time, monthly or yearly. renewsOn is the day of the next renewal, and is empty when there is none.",
         "responses": {
           "200": {
             "description": "OK",
@@ -2115,6 +2118,8 @@
           "delivery"
         ],
         "summary": "View delivery_app.projects",
+        "description": "Projects for clients. status is planned, active, on_hold, done or cancelled. nextRenewalOn is the nearest day when a service of the project has to be renewed.",
+        "x-tool": true,
         "responses": {
           "200": {
             "description": "OK",
@@ -2461,6 +2466,7 @@
           "delivery"
         ],
         "summary": "View delivery_app.projects",
+        "description": "Projects for clients. status is planned, active, on_hold, done or cancelled. nextRenewalOn is the nearest day when a service of the project has to be renewed.",
         "responses": {
           "200": {
             "description": "OK",

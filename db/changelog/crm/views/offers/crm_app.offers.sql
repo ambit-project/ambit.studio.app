@@ -30,5 +30,7 @@ left join lateral (
 left join lateral (select jobs.task_error('offer_mail', m.id) as error where m.sent_at is null and m.id is not null) as w on true;
 comment on column crm_app.offers.number is '@search';
 comment on column crm_app.offers.company_name is '@search';
+comment on view crm_app.offers is '@tool Offers of the leads that the person may see. status is draft, approved, sending, sent, expired,
+    won or lost. net is without VAT. Do not add values in different currencies.';
 
 reset role;

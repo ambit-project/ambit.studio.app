@@ -19,5 +19,7 @@ left join billing.invoices as f on f.id = i.corrected_invoice_id
 left join billing.invoice_balances(billing.today()) as b on b.invoice_id = i.id;
 comment on column billing_app.invoices.number is '@search';
 comment on column billing_app.invoices.client_name is '@search';
+comment on view billing_app.invoices is '@tool Invoices and corrections. status is draft, issued, overdue or settled. unpaid is what is
+    still to be paid today. Amounts of a correction are only the difference. Do not add values in different currencies.';
 
 reset role;

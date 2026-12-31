@@ -22,5 +22,7 @@ begin
     end if;
 end
 $$;
+comment on procedure crm_app.lead_change_stage is '@tool Moves an open lead to the stage new, contacted or offer, in any direction.
+    Winning and losing are for a person to do. Read the lead first and send its rowVersion.';
 
 reset role;

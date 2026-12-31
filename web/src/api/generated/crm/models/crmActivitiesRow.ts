@@ -40,4 +40,6 @@ export interface CrmActivitiesRow {
   rowVersion: number | null;
   /** @nullable */
   isOpen: boolean | null;
+  /** @nullable */
+  isOverdue: boolean | null;
 }

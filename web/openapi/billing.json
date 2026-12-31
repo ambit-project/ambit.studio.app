@@ -2634,6 +2634,8 @@
           "billing"
         ],
         "summary": "View billing_app.invoices",
+        "description": "Invoices and corrections. status is draft, issued, overdue or settled. unpaid is what is still to be paid today. Amounts of a correction are only the difference. Do not add values in different currencies.",
+        "x-tool": true,
         "responses": {
           "200": {
             "description": "OK",
@@ -3074,6 +3076,7 @@
           "billing"
         ],
         "summary": "View billing_app.invoices",
+        "description": "Invoices and corrections. status is draft, issued, overdue or settled. unpaid is what is still to be paid today. Amounts of a correction are only the difference. Do not add values in different currencies.",
         "responses": {
           "200": {
             "description": "OK",

@@ -96,6 +96,8 @@
           "crm"
         ],
         "summary": "Procedure crm_app.action_log",
+        "description": "Writes down a call, an e-mail or a meeting that has already taken place, as done by the person on whose behalf you work. kind is call, email or meeting. Give companyId or leadId. happenedAt is from the last 7 days, and without it the present moment. Sent twice, it counts twice.",
+        "x-tool": true,
         "responses": {
           "200": {
             "description": "OK",
@@ -268,7 +270,7 @@
           "crm"
         ],
         "summary": "View crm_app.activities",
-        "description": "Planned and finished work of people. kind is task, call, meeting or follow_up. What is overdue has isOpen=true and startsAt before the present moment, so also earlier today.",
+        "description": "Planned and finished work of people. kind is task, call, meeting or follow_up. isOpen is true for what is not done yet. isOverdue is true when it should have started before the present moment, so also earlier today.",
         "x-tool": true,
         "responses": {
           "200": {
@@ -368,7 +370,8 @@
                 "startsAt",
                 "endsAt",
                 "doneAt",
-                "isOpen"
+                "isOpen",
+                "isOverdue"
               ]
             }
           },
@@ -519,6 +522,13 @@
             "schema": {
               "type": "boolean"
             }
+          },
+          {
+            "name": "isOverdue",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
           }
         ]
       }
@@ -530,7 +540,7 @@
           "crm"
         ],
         "summary": "View crm_app.activities",
-        "description": "Planned and finished work of people. kind is task, call, meeting or follow_up. What is overdue has isOpen=true and startsAt before the present moment, so also earlier today.",
+        "description": "Planned and finished work of people. kind is task, call, meeting or follow_up. isOpen is true for what is not done yet. isOverdue is true when it should have started before the present moment, so also earlier today.",
         "responses": {
           "200": {
             "description": "OK",
@@ -613,6 +623,8 @@
           "crm"
         ],
         "summary": "Procedure crm_app.activity_complete",
+        "description": "Marks an activity as done now. Read it in activities first and send its rowVersion. A call and a meeting with a company are also written down as an action. For a follow_up say in action what it was: call, email or meeting. comment is only for what becomes an action.",
+        "x-tool": true,
         "responses": {
           "200": {
             "description": "OK",
@@ -704,6 +716,8 @@
           "crm"
         ],
         "summary": "Procedure crm_app.activity_create",
+        "description": "Plans something to do. kind is task, call, meeting or follow_up. startsAt and endsAt need a time zone. Without assigneeId it is for the person on whose behalf you work. Sent twice, it is there twice.",
+        "x-tool": true,
         "responses": {
           "200": {
             "description": "OK",
@@ -3179,6 +3193,8 @@
           "crm"
         ],
         "summary": "View crm_app.contacts",
+        "description": "People who work in companies, with their phones and e-mails. Filter by companyId.",
+        "x-tool": true,
         "responses": {
           "200": {
             "description": "OK",
@@ -3355,6 +3371,7 @@
           "crm"
         ],
         "summary": "View crm_app.contacts",
+        "description": "People who work in companies, with their phones and e-mails. Filter by companyId.",
         "responses": {
           "200": {
             "description": "OK",
@@ -3940,6 +3957,8 @@
           "crm"
         ],
         "summary": "Procedure crm_app.lead_change_stage",
+        "description": "Moves an open lead to the stage new, contacted or offer, in any direction. Winning and losing are for a person to do. Read the lead first and send its rowVersion.",
+        "x-tool": true,
         "responses": {
           "200": {
             "description": "OK",
@@ -5665,6 +5684,8 @@
           "crm"
         ],
         "summary": "Procedure crm_app.note_create",
+        "description": "Adds a note about a company, signed by the person on whose behalf you work. Sent twice, it is there twice.",
+        "x-tool": true,
         "responses": {
           "200": {
             "description": "OK",
@@ -5840,6 +5861,8 @@
           "crm"
         ],
         "summary": "View crm_app.notes",
+        "description": "Notes about companies, written by people of our company. Filter by companyId and take the newest first with sort=createdAt and desc=true.",
+        "x-tool": true,
         "responses": {
           "200": {
             "description": "OK",
@@ -6018,6 +6041,7 @@
           "crm"
         ],
         "summary": "View crm_app.notes",
+        "description": "Notes about companies, written by people of our company. Filter by companyId and take the newest first with sort=createdAt and desc=true.",
         "responses": {
           "200": {
             "description": "OK",
@@ -7697,6 +7721,8 @@
           "crm"
         ],
         "summary": "View crm_app.offers",
+        "description": "Offers of the leads that the person may see. status is draft, approved, sending, sent, expired, won or lost. net is without VAT. Do not add values in different currencies.",
+        "x-tool": true,
         "responses": {
           "200": {
             "description": "OK",
@@ -8054,6 +8080,7 @@
           "crm"
         ],
         "summary": "View crm_app.offers",
+        "description": "Offers of the leads that the person may see. status is draft, approved, sending, sent, expired, won or lost. net is without VAT. Do not add values in different currencies.",
         "responses": {
           "200": {
             "description": "OK",
@@ -8213,6 +8240,8 @@
           "crm"
         ],
         "summary": "View crm_app.people",
+        "description": "People of our company with their ids, for filters such as ownerId and assigneeId. canOwnLeads is true for those who sell.",
+        "x-tool": true,
         "responses": {
           "200": {
             "description": "OK",
@@ -8353,6 +8382,7 @@
           "crm"
         ],
         "summary": "View crm_app.people",
+        "description": "People of our company with their ids, for filters such as ownerId and assigneeId. canOwnLeads is true for those who sell.",
         "responses": {
           "200": {
             "description": "OK",
@@ -8435,6 +8465,8 @@
           "crm"
         ],
         "summary": "View crm_app.sales_actions",
+        "description": "Calls, e-mails and meetings that people have already made. kind is call, email or meeting. What is only planned is in activities.",
+        "x-tool": true,
         "responses": {
           "200": {
             "description": "OK",
@@ -8693,6 +8725,7 @@
           "crm"
         ],
         "summary": "View crm_app.sales_actions",
+        "description": "Calls, e-mails and meetings that people have already made. kind is call, email or meeting. What is only planned is in activities.",
         "responses": {
           "200": {
             "description": "OK",
@@ -9136,6 +9169,12 @@
               "boolean",
               "null"
             ]
+          },
+          "isOverdue": {
+            "type": [
+              "boolean",
+              "null"
+            ]
           }
         },
         "additionalProperties": false,
@@ -9153,7 +9192,8 @@
           "endsAt",
           "doneAt",
           "rowVersion",
-          "isOpen"
+          "isOpen",
+          "isOverdue"
         ]
       },
       "CrmActivitiesPage": {

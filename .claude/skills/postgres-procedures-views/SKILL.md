@@ -101,7 +101,7 @@ Those marked with a test fail in `Studio.Database.Tests` when broken. The others
 
     **`comment on view … is '…'` is the description in OpenAPI,** the same for a function and a procedure. Start it with `@tool` only when
     an agent should use the operation, and say what the names do not: the values of a code, what an empty field means, whose rows come back.
-    Never mark accounts, invoices, payments, sending to a client or deleting.
+    Never mark a change of accounts, invoices or payments, sending to a client, or deleting.
 
 **Who sees what**
 

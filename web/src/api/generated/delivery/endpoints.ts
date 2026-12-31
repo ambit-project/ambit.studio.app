@@ -423,6 +423,7 @@ export const getDeliveryProjectServicesListUrl = (params?: DeliveryProjectServic
 }
 
 /**
+ * What is delivered in projects. billing is one_time, monthly or yearly. renewsOn is the day of the next renewal, and is empty when there is none.
  * @summary View delivery_app.project_services
  */
 export const deliveryProjectServicesList = async (params?: DeliveryProjectServicesListParams, options?: Parameters<typeof request>[1]): Promise<DeliveryProjectServicesPage> => {
@@ -447,6 +448,7 @@ export const getDeliveryProjectServicesGetUrl = (id: string,) => {
 }
 
 /**
+ * What is delivered in projects. billing is one_time, monthly or yearly. renewsOn is the day of the next renewal, and is empty when there is none.
  * @summary View delivery_app.project_services
  */
 export const deliveryProjectServicesGet = async (id: string, options?: Parameters<typeof request>[1]): Promise<DeliveryProjectServicesRow> => {
@@ -531,6 +533,7 @@ export const getDeliveryProjectsListUrl = (params?: DeliveryProjectsListParams,)
 }
 
 /**
+ * Projects for clients. status is planned, active, on_hold, done or cancelled. nextRenewalOn is the nearest day when a service of the project has to be renewed.
  * @summary View delivery_app.projects
  */
 export const deliveryProjectsList = async (params?: DeliveryProjectsListParams, options?: Parameters<typeof request>[1]): Promise<DeliveryProjectsPage> => {
@@ -555,6 +558,7 @@ export const getDeliveryProjectsGetUrl = (id: string,) => {
 }
 
 /**
+ * Projects for clients. status is planned, active, on_hold, done or cancelled. nextRenewalOn is the nearest day when a service of the project has to be renewed.
  * @summary View delivery_app.projects
  */
 export const deliveryProjectsGet = async (id: string, options?: Parameters<typeof request>[1]): Promise<DeliveryProjectsRow> => {

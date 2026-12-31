@@ -25,5 +25,7 @@ begin
     values (p_id, p_kind, v_title, v_assignee_id, v_company_id, p_lead_id, p_starts_at, p_ends_at);
 end
 $$;
+comment on procedure crm_app.activity_create is '@tool Plans something to do. kind is task, call, meeting or follow_up. startsAt and
+    endsAt need a time zone. Without assigneeId it is for the person on whose behalf you work. Sent twice, it is there twice.';
 
 reset role;

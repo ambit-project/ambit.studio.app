@@ -14,5 +14,7 @@ left join auth_internal.people as a on a.id = p.created_by;
 comment on column presales_app.prospects.name is '@search';
 comment on column presales_app.prospects.tax_id is '@search';
 comment on column presales_app.prospects.is_open is 'New or taken, so there is still something to do.';
+comment on view presales_app.prospects is '@tool Companies found by pre-sales, before they are in the CRM. temperature is hot or cold.
+    status is new, taken, converted or rejected. isOpen is true for new and taken ones.';
 
 reset role;

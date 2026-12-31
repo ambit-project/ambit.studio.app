@@ -24,5 +24,8 @@ begin
     p_id := crm.action_add(p_kind, v_actor_id, v_company_id, p_lead_id, null, p_comment, coalesce(p_happened_at, now()));
 end
 $$;
+comment on procedure crm_app.action_log is '@tool Writes down a call, an e-mail or a meeting that has already taken place, as done by
+    the person on whose behalf you work. kind is call, email or meeting. Give companyId or leadId. happenedAt is from the last 7 days,
+    and without it the present moment. Sent twice, it counts twice.';
 
 reset role;
