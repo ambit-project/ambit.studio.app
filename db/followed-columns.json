@@ -14,5 +14,7 @@
   "crm.sales_actions": ["activity_id", "comment", "company_id", "happened_at", "kind", "lead_id", "user_id"],
   "delivery.project_services": ["billing", "currency_code", "domain_name", "kind", "name", "net_price", "project_id", "renews_on", "status"],
   "delivery.projects": ["client_id", "code", "ends_on", "manager_id", "name", "starts_on", "status"],
+  "marketing.request_files": ["content_type", "name", "request_id", "size"],
+  "marketing.request_links": ["address", "label", "request_id"],
   "marketing.requests": ["assignee_id", "channel", "closed_at", "description", "due_on", "kind", "ordered_by", "result", "status", "title"]
 }

@@ -14,7 +14,11 @@ internal sealed record SampleRequest(
     int DueIn,
     int DaysAgo,
     RequestStep[] Steps
-);
+)
+{
+    /// <summary>Where it was published. Added on the day when it was accepted.</summary>
+    public (string Address, string Label)? Link { get; init; }
+}
 
 /// <summary>
 /// Requests in every state, and one that is late. There are at least three days between the steps, because a step from a
@@ -42,7 +46,10 @@ internal static class SampleRequests
                 ),
                 new("accept", 20),
             ]
-        ),
+        )
+        {
+            Link = ("https://example.com/posts/shop-in-the-cloud", "Post on LinkedIn"),
+        },
         new(
             AccountsSeed.Manager,
             null,

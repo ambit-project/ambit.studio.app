@@ -188,6 +188,9 @@ public sealed class RolesTests(TestDatabase database)
                 "jobs_internal.tasks_take",
                 "jobs_internal.tasks_waiting",
                 "marketing.today",
+                "marketing_internal.request_file",
+                "marketing_internal.request_file_add",
+                "marketing_internal.request_file_check",
             ],
             await admin.RowsAsync<string>(
                 $"""

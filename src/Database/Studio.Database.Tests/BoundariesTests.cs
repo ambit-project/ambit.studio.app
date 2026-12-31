@@ -44,7 +44,7 @@ public sealed partial class BoundariesTests
         Assert.Empty(SqlFiles().Where(file => DynamicSql().IsMatch(file.Sql)).Select(file => file.Path));
 
     [Theory]
-    [InlineData("App.Gateway", "auth_internal")]
+    [InlineData("App.Gateway", "auth_internal", "marketing_internal")]
     [InlineData("Shared/Studio.Shared", "auth_internal")]
     [InlineData("App.Crm", "crm_app", "crm_internal")]
     [InlineData("App.Delivery", "delivery_app", "delivery_internal", "crm_feed")]

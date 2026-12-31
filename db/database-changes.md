@@ -1,10 +1,29 @@
 # Database changes
 
 What has changed in the database of [Ambit Studio](../docs/example.md), the newest first. Each change says what people can do after it, which
-files came with it, and its commit.
+files came with it.
 
 **Every change of the database adds its entry here, at the top, together with its files.** What runs in which order is in
 [`changelog.yaml`](changelog.yaml). A file is listed where it was created, and may have changed since then.
+
+## Files and links in requests for marketing
+
+The person who works on a request adds files and links to it, and can delete them until the work is handed in. A link can also come
+after the work was accepted. The history shows both, without the key of a file in the storage.
+
+**Added files:**
+
+- Schemas:
+  - [`20261231-04-create-marketing-internal.sql`](changelog/schemas/20261231-04-create-marketing-internal.sql): what only the code of the gateway uses
+- Tables:
+  - [`20261231-02-add-request-results.sql`](changelog/marketing/tables/20261231-02-add-request-results.sql): files and links of requests
+  - [`20261231-03-add-marketing-file-task.sql`](changelog/jobs/tables/20261231-03-add-marketing-file-task.sql): a task that deletes a file from the storage
+- Views: [`marketing_app.request_files.sql`](changelog/marketing/views/marketing_app.request_files.sql), [`marketing_app.request_links.sql`](changelog/marketing/views/marketing_app.request_links.sql)
+- Functions: [`marketing.check_file_count.sql`](changelog/marketing/functions/marketing.check_file_count.sql), [`marketing.clean_address.sql`](changelog/marketing/functions/marketing.clean_address.sql), [`marketing.clean_file_name.sql`](changelog/marketing/functions/marketing.clean_file_name.sql), [`marketing.work_lock.sql`](changelog/marketing/functions/marketing.work_lock.sql), [`marketing_internal.request_file.sql`](changelog/marketing/functions/marketing_internal.request_file.sql)
+- Procedures: [`marketing_app.request_file_delete.sql`](changelog/marketing/procedures/marketing_app.request_file_delete.sql), [`marketing_app.request_link_add.sql`](changelog/marketing/procedures/marketing_app.request_link_add.sql), [`marketing_app.request_link_delete.sql`](changelog/marketing/procedures/marketing_app.request_link_delete.sql), [`marketing_internal.request_file_add.sql`](changelog/marketing/procedures/marketing_internal.request_file_add.sql), [`marketing_internal.request_file_check.sql`](changelog/marketing/procedures/marketing_internal.request_file_check.sql)
+- Triggers: [`marketing.request_files_log.sql`](changelog/marketing/triggers/marketing.request_files_log.sql), [`marketing.request_links_log.sql`](changelog/marketing/triggers/marketing.request_links_log.sql)
+
+**Changed:** the history of a request also has its files and links.
 
 ## The history of everything for the administrator
 

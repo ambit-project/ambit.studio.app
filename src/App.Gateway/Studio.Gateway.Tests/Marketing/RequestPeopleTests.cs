@@ -27,24 +27,25 @@ public sealed class RequestPeopleTests(TestDatabase database) : IAsyncLifetime
     }
 
     [Theory]
-    [InlineData("admin", 7)]
-    [InlineData("delivery", 7)]
-    [InlineData("accountant", 7)]
+    [InlineData("admin", 12)]
+    [InlineData("delivery", 12)]
+    [InlineData("accountant", 12)]
     [InlineData("marketing", 5)]
-    [InlineData("sales", 2)]
+    [InlineData("sales", 7)]
     public async Task WithoutThePermissionNothingIsWritten(string role, int closed)
     {
         await using var person = await MarketingPerson.StartAsync(database, role);
         // Every procedure, so a new one cannot forget the question.
         var procedures = await person.Db.RowsAsync<string>(
             """
-            select format('call marketing_app.%I(%s)', p.proname,
+            select format('call %s.%I(%s)', p.pronamespace::regnamespace, p.proname,
                           (select string_agg('null::' || format_type(t, null), ', ')
                            from unnest(coalesce(p.proallargtypes, p.proargtypes::oid[])) t))
-            from pg_proc p where p.pronamespace = 'marketing_app'::regnamespace and p.prokind = 'p' order by p.proname
+            from pg_proc p where p.pronamespace::regnamespace::text in ('marketing_app', 'marketing_internal') and p.prokind = 'p'
+            order by p.proname
             """
         );
-        string[] ofMarketing = ["request_take(", "request_submit("];
+        string[] ofMarketing = ["request_take(", "request_submit(", "request_link_", "request_file_"];
         var refused = procedures.FindAll(procedure =>
             role switch
             {
@@ -54,7 +55,7 @@ public sealed class RequestPeopleTests(TestDatabase database) : IAsyncLifetime
             }
         );
 
-        Assert.Equal(7, procedures.Count);
+        Assert.Equal(12, procedures.Count);
         Assert.Equal(closed, refused.Count);
         foreach (var procedure in refused)
         {

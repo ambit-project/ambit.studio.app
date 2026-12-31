@@ -86,6 +86,21 @@ internal sealed class MarketingSeed(DateTime now) : ISeedStep
         var isClosed = request.Steps is [.., { Name: "accept" or "cancel" }];
         await database.MoveToPastAsync("marketing.requests", id, times, isClosed ? "closed_at" : null);
         await database.MoveStagesToPastAsync("marketing.request_status_history", "request_id", id, times);
+
+        if (request.Link is var (address, label))
+        {
+            await ActAsync(database, AccountsSeed.Marketing);
+            var link = await database.CallAsync<Guid>(
+                "call marketing_app.request_link_add(@id, @address, @label, null)",
+                new
+                {
+                    id,
+                    address,
+                    label,
+                }
+            );
+            await database.MoveToPastAsync("marketing.request_links", link, [times[^1]]);
+        }
     }
 
     private DateTime At(int daysAgo, int half) => SampleLeads.AtWork(now.AddDays(-daysAgo), half);
