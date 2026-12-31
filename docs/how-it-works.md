@@ -384,6 +384,8 @@ begin
         p_lead_id => p_id);
 end
 $$;
+comment on procedure crm_app.lead_call_tomorrow is 'Plans a call about an open lead for tomorrow at 9:00 in Poland, for the person who
+    sends it.';
 
 reset role;
 ```
@@ -395,6 +397,7 @@ What is around the procedure:
 - `runOnChange` means: run the file again whenever it changes.
 - `set local role app_owner` makes the procedure belong to the owner of the tables, and `security definer` lets it work with the rights of
   that owner. The service itself has no rights to the tables.
+- `comment on` says in the description of the API what the operation does. Without it a test fails.
 
 The two refusals use codes from the table [above](#when-the-database-says-no). The procedure calls another one, `activity_create`, so the
 rules of a planned call are not repeated.
