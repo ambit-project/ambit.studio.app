@@ -1,0 +1,51 @@
+using Npgsql;
+
+namespace Studio.Crm.Tests.Support;
+
+/// <summary>What the worker says about offers. It is not in these tests, so they say it instead.</summary>
+internal static class WorkerSteps
+{
+    extension(NpgsqlConnection app)
+    {
+        public Task DrawnAsync(Guid document) =>
+            app.ExecuteAsync($"call crm_internal.offer_document_drawn('{document}', 10, sha256('x'))");
+
+        /// <summary>The mail server took it.</summary>
+        public Task AcceptedAsync(Guid mail) => app.ExecuteAsync($"call crm_internal.offer_mail_accepted('{mail}')");
+
+        /// <summary>The end of the task, on behalf of whoever this connection belongs to.</summary>
+        public Task SentAsync(Guid mail) => app.ExecuteAsync($"call crm_internal.offer_mail_sent('{mail}')");
+    }
+
+    extension(NpgsqlConnection admin)
+    {
+        public async Task<Guid> DocumentAsync(Guid offer) =>
+            Guid.Parse(await admin.OneAsync($"select id::text from crm.offer_documents where offer_id = '{offer}'"));
+
+        /// <summary>The last one.</summary>
+        public async Task<Guid> MailAsync(Guid offer) =>
+            Guid.Parse(
+                await admin.OneAsync(
+                    $"""
+                    select m.id::text from crm.offer_mails m join crm.offer_documents d on d.id = m.document_id
+                    where d.offer_id = '{offer}' order by m.id desc limit 1
+                    """
+                )
+            );
+
+        /// <summary>One attempt at the only task about this thing.</summary>
+        public async Task FailAsync(Guid subject, bool isFinal)
+        {
+            await admin.ExecuteAsync(
+                $"update jobs.tasks set due_at = now(), status = 'published' where subject_id = '{subject}'"
+            );
+            var run = await admin.OneAsync(
+                $"""
+                select r.run_id::text from jobs.tasks t, jobs_internal.task_start(t.id, t.attempts) r
+                where t.subject_id = '{subject}'
+                """
+            );
+            await admin.ExecuteAsync($"call jobs_internal.task_fail('{run}', 'code', 'Why', {isFinal})");
+        }
+    }
+}

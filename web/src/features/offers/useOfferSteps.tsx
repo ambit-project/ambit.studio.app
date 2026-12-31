@@ -8,7 +8,8 @@ import { DialogForm } from "#/components/forms/DialogForm";
 import { FormDialog } from "#/components/forms/FormDialog";
 import { ErrorAlert } from "#/components/messages/ErrorAlert";
 import { SuccessAlert } from "#/components/messages/SuccessAlert";
-import { useReadOffer, useTakeStep } from "#/features/offers/offerQueries";
+import { type OfferMail, useReadOffer, useTakeStep } from "#/features/offers/offerQueries";
+import { SendOffer } from "#/features/offers/SendOffer";
 import type { Step } from "#/features/offers/statuses";
 
 type Asked = { offer: CrmOffersRow; step: Step };
@@ -53,11 +54,24 @@ export function useOfferSteps() {
 	const question =
 		asked && asked.step in QUESTIONS && QUESTIONS[asked.step as keyof typeof QUESTIONS];
 
+	/** For a step with a form, which stays open after a refusal. */
+	const takeAsked = async (to: Asked, more: { reason?: string; mail?: OfferMail }) => {
+		try {
+			await step.mutateAsync({ ...to, ...more });
+		} catch (error) {
+			if (isStale(error)) {
+				// The person has been told. The next try is about the newest version.
+				setAsked({ ...to, offer: await read(to.offer.id) });
+			}
+			throw error;
+		}
+	};
+
 	return {
 		busy: step.isPending,
 		take: (offer: CrmOffersRow, to: Step) => {
 			step.reset();
-			if (to === "lose" || to in QUESTIONS) {
+			if (to === "lose" || to === "send" || to in QUESTIONS) {
 				setAsked({ offer, step: to });
 			} else {
 				step.mutate({ offer, step: to });
@@ -91,6 +105,25 @@ export function useOfferSteps() {
 						{explain(asked)}
 					</ConfirmDialog>
 				)}
+				{asked?.step === "send" && (
+					<FormDialog
+						title={`Send ${asked.offer.number}`}
+						discardTitle="Discard this mail?"
+						onOpen={() => {}}
+						onClose={close}
+					>
+						{(closeWindow) => (
+							<SendOffer
+								offer={asked.offer}
+								error={step.error}
+								onSend={async (mail) => {
+									await takeAsked(asked, { mail });
+									closeWindow();
+								}}
+							/>
+						)}
+					</FormDialog>
+				)}
 				{asked?.step === "lose" && (
 					<FormDialog
 						title={`${asked.offer.number} is lost`}
@@ -117,15 +150,7 @@ export function useOfferSteps() {
 								submit="Close as lost"
 								error={step.error}
 								onSave={async ({ reason }) => {
-									try {
-										await step.mutateAsync({ ...asked, reason });
-									} catch (error) {
-										if (isStale(error)) {
-											// The person has been told. The next try is about the newest version.
-											setAsked({ ...asked, offer: await read(asked.offer.id) });
-										}
-										throw error;
-									}
+									await takeAsked(asked, { reason });
 									closeWindow();
 								}}
 							/>

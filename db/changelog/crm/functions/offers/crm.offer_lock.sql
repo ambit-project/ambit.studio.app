@@ -12,6 +12,7 @@ as $$
 declare
     v_offer crm.offers;
     v_row_version bigint;
+    v_mailed_at timestamptz;
 begin
     perform from crm.leads as l where l.id = (select o.lead_id from crm.offers as o where o.id = p_id) for update;
     select o.xmin::text::bigint into v_row_version from crm.offers as o where o.id = p_id for update;
@@ -23,6 +24,18 @@ begin
     end if;
     -- A new statement, so it sees what somebody has saved while this one was waiting.
     select o.* into v_offer from crm.offers as o where o.id = p_id;
+
+    -- The mail has gone, but the worker could not say it here, e.g. because the lead has got another owner since the click.
+    if v_offer.status = 'approved' then
+        select m.sent_at into v_mailed_at
+        from crm.offer_mails as m
+        join crm.offer_documents as d on d.id = m.document_id
+        where d.offer_id = p_id and m.sent_at is not null;
+        if found then
+            perform crm.offer_sent(v_offer, v_mailed_at);
+            select o.* into v_offer from crm.offers as o where o.id = p_id;
+        end if;
+    end if;
     return v_offer;
 end
 $$;

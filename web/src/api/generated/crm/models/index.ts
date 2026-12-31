@@ -145,6 +145,7 @@ export * from './crmOfferReopenResult.ts';
 export * from './crmOffersCountParams.ts';
 export * from './crmOffersCountResult.ts';
 export * from './crmOffersCountRow.ts';
+export * from './crmOfferSendRequest.ts';
 export * from './crmOffersListParams.ts';
 export * from './crmOffersListSort.ts';
 export * from './crmOffersPage.ts';

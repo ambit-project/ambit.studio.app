@@ -50,7 +50,7 @@ public sealed class OfferDocumentTests(TestDatabase database) : IAsyncLifetime
                 """.Replace("[[", "{", StringComparison.Ordinal).Replace("]]", "}", StringComparison.Ordinal)
             )
         );
-        Assert.Equal(["offer_pdf"], await TasksAsync(await DocumentAsync(offer)));
+        Assert.Equal(["offer_pdf"], await TasksAsync(await _admin.DocumentAsync(offer)));
         // The offer is still printed with it.
         Assert.Empty(await TasksAsync(logo));
     }
@@ -61,7 +61,7 @@ public sealed class OfferDocumentTests(TestDatabase database) : IAsyncLifetime
         var company = await _anna.AddCompanyAsync();
         var logo = await AddLogoAsync(company);
         var offer = await _anna.AddOfferAsync(await _anna.AddLeadAsync(company), "approved");
-        var document = await DocumentAsync(offer);
+        var document = await _admin.DocumentAsync(offer);
         await _anna.Crm.CallAsync("crm_app.company_logo_remove", ("company_id", company));
         Assert.Empty(await TasksAsync(logo));
 
@@ -72,11 +72,11 @@ public sealed class OfferDocumentTests(TestDatabase database) : IAsyncLifetime
         Assert.Equal(["company_logo_delete"], await TasksAsync(logo));
 
         // The worker was drawing it all the time.
-        await DrawnAsync(document);
+        await _anna.Crm.DrawnAsync(document);
         Assert.Equal(["offer_pdf", "offer_file_delete", "offer_file_delete"], await TasksAsync(document));
 
         await _anna.OfferAsync("offer_approve", offer);
-        Assert.NotEqual(document, await DocumentAsync(offer));
+        Assert.NotEqual(document, await _admin.DocumentAsync(offer));
         Assert.Equal("preparing", await PdfAsync(offer));
     }
 
@@ -97,10 +97,10 @@ public sealed class OfferDocumentTests(TestDatabase database) : IAsyncLifetime
     {
         await using var piotr = await SalesPerson.StartAsync(database);
         var offer = await _anna.AddOfferAsync(await _anna.AddLeadAsync(), "approved");
-        var document = await DocumentAsync(offer);
+        var document = await _admin.DocumentAsync(offer);
         Assert.Empty(await FilesAsync(_anna));
 
-        await DrawnAsync(document);
+        await _anna.Crm.DrawnAsync(document);
 
         Assert.Equal("ready", await PdfAsync(offer));
         Assert.Equal([document.ToString()], await FilesAsync(_anna));
@@ -114,26 +114,12 @@ public sealed class OfferDocumentTests(TestDatabase database) : IAsyncLifetime
     public async Task WhenTheWorkerGivesUpThePersonLearnsWhy()
     {
         var offer = await _anna.AddOfferAsync(await _anna.AddLeadAsync(), "approved");
-        var task = await _admin.OneAsync(
-            $"select id::text from jobs.tasks where subject_id = '{await DocumentAsync(offer)}'"
-        );
+        var document = await _admin.DocumentAsync(offer);
 
-        var attempt = 0;
-        await FailAsync(isFinal: false);
+        await _admin.FailAsync(document, isFinal: false);
         Assert.Equal("preparing", await PdfAsync(offer));
-        await FailAsync(isFinal: true);
+        await _admin.FailAsync(document, isFinal: true);
         Assert.Equal("failed Why", await PdfAsync(offer));
-
-        async Task FailAsync(bool isFinal)
-        {
-            await _admin.ExecuteAsync(
-                $"update jobs.tasks set due_at = now(), status = 'published' where id = '{task}'"
-            );
-            var run = await _admin.OneAsync(
-                $"select run_id::text from jobs_internal.task_start('{task}', {attempt++})"
-            );
-            await _admin.ExecuteAsync($"call jobs_internal.task_fail('{run}', 'code', 'Why', {isFinal})");
-        }
     }
 
     [Fact]
@@ -159,15 +145,8 @@ public sealed class OfferDocumentTests(TestDatabase database) : IAsyncLifetime
         return key;
     }
 
-    /// <summary>As the worker says it.</summary>
-    private Task DrawnAsync(Guid document) =>
-        _anna.Crm.ExecuteAsync($"call crm_internal.offer_document_drawn('{document}', 10, sha256('x'))");
-
     private Task<string> PdfAsync(Guid offer) =>
         _anna.Crm.OneAsync($"select concat_ws(' ', pdf_status, pdf_error) from crm_app.offers where id = '{offer}'");
-
-    private async Task<Guid> DocumentAsync(Guid offer) =>
-        Guid.Parse(await _admin.OneAsync($"select id::text from crm.offer_documents where offer_id = '{offer}'"));
 
     private Task<List<string>> TasksAsync(Guid subject) =>
         _admin.RowsAsync($"select kind from jobs.tasks where subject_id = '{subject}' order by id");

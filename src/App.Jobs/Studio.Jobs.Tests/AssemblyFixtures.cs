@@ -5,3 +5,4 @@ using App.Files.Testing;
 [assembly: AssemblyFixture(typeof(TestBroker))]
 [assembly: AssemblyFixture(typeof(TestStorage))]
 [assembly: AssemblyFixture(typeof(TestPdf))]
+[assembly: AssemblyFixture(typeof(TestMail))]

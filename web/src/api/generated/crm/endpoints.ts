@@ -113,6 +113,7 @@ import type {
   CrmOfferMarkSentResult,
   CrmOfferReopenRequest,
   CrmOfferReopenResult,
+  CrmOfferSendRequest,
   CrmOfferWinRequest,
   CrmOfferWinResult,
   CrmOffersCountParams,
@@ -1724,6 +1725,28 @@ export const crmOfferReopen = async (crmOfferReopenRequest: CrmOfferReopenReques
   {
     ...options,
     ...jsonRequestOptions('POST', crmOfferReopenRequest, options?.headers)
+  }
+);}
+
+
+
+export const getCrmOfferSendUrl = () => {
+
+
+
+
+  return `/api/crm/offer-send`
+}
+
+/**
+ * @summary Procedure crm_app.offer_send
+ */
+export const crmOfferSend = async (crmOfferSendRequest: CrmOfferSendRequest, options?: Parameters<typeof request>[1]): Promise<void> => {
+
+  return request<void>(getCrmOfferSendUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', crmOfferSendRequest, options?.headers)
   }
 );}
 

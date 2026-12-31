@@ -78,7 +78,7 @@ that service says `Degraded`.
 
 Work that takes time and talks to something outside of the database, such as mail, is a task. A procedure orders it with
 [`jobs.task_enqueue`](../db/changelog/jobs/functions/jobs.task_enqueue.sql) in its own transaction, so a task exists exactly when the change was
-saved. The first ones draw the PDF of an offer and delete files that nobody needs.
+saved. They draw the PDF of an offer, send it by mail, and delete files that nobody needs.
 
 ```mermaid
 flowchart LR
@@ -107,6 +107,21 @@ Look at the queues on <http://localhost:7518>, as `studio` with the password `ap
 - What people typed is never HTML in the template. A character that the font does not have, such as an emoji, is not left out in silence:
   the page says what to do.
 - The file is given only to who sees the offer, because the database is asked on behalf of that person.
+
+## An offer by mail
+
+- Approving sends nothing. A person clicks "Send", and may first change the address, the subject and the text. The mail is a task, ordered in
+  [the same transaction](../db/changelog/crm/procedures/offers/crm_app.offer_send.sql), so two clicks give one mail.
+- The offer is sent when the mail server has taken the mail. Until then it is "Sending", and nothing else can be done with it.
+- A server that does not answer is tried again. A wrong address is told at once, and the offer can be sent to another one.
+- That the server took the mail is saved [alone and first](../db/changelog/crm/procedures/offers/crm_internal.offer_mail_accepted.sql). A
+  failure after that completes the offer later, without a second mail. Only a worker that dies between the two sends it again, because
+  SMTP gives no way to ask.
+- When the lead gets another owner in the meantime, the one who clicked does not see the offer any more, and cannot change it. The view shows
+  it as sent anyway, and [the next change](../db/changelog/crm/functions/offers/crm.offer_lock.sql) writes the status down.
+
+Here all mail goes to [Mailpit](https://github.com/axllent/mailpit), and no further. Read it on <http://localhost:7519>. For a real mail
+server change the `MAIL_…` settings of `jobs` in [the compose file](../infrastructure/docker-compose.yml).
 
 ## What a client has to pay for
 
