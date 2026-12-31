@@ -67,6 +67,8 @@ public sealed class ContractTests(Shop shop)
             create view wrong_app.closed as select 1 as one;
             create view wrong_app.clash as select current_date as valid, current_date as valid_to;
             create view wrong_app.searched as select 1 as one;
+            create view wrong_app.silent as select 1 as one;
+            comment on view wrong_app.silent is '@tool';
             comment on column wrong_app.searched.one is '@search';
             create function wrong_app.one(p_x int) returns int language sql stable as 'select 1';
             create function wrong_app.writes() returns table (x int) language sql volatile as 'select 1';
@@ -87,6 +89,7 @@ public sealed class ContractTests(Shop shop)
                     "wrong_app.closed: this service has no right",
                     "wrong_app.clash: two filters would have the name validTo",
                     "wrong_app.searched: one is not a text",
+                    "wrong_app.silent: a tool needs a sentence",
                     "wrong_app.one: a function has to return a table",
                     "wrong_app.writes: a function only reads",
                     "wrong_app.unnamed: the parameter 'x' has to start with p_",
@@ -162,6 +165,32 @@ public sealed class ContractTests(Shop shop)
 
         string Property(string schema, string name) =>
             Compact(schemas.GetProperty(schema).GetProperty("properties").GetProperty(name));
+    }
+
+    [Fact]
+    public async Task ACommentDescribesTheOperationAndMayMakeItATool()
+    {
+        await using var service = await shop.StartAsync();
+        var (_, document) = await service.GetAsync("/openapi.json");
+
+        Assert.Equal(("Everything that the shop sells. Find one by its code.", true), Read("products", "get"));
+        // The list finds one row too, so its own address is not another tool.
+        Assert.Equal(("Everything that the shop sells. Find one by its code.", false), Read("products/{id}", "get"));
+        Assert.Equal(
+            ("Changes the price. Send the rowVersion that you have read.", true),
+            Read("product-change-price", "post")
+        );
+        Assert.Equal(("Only for people.", false), Read("cheaper-than", "get"));
+        Assert.Equal((null, false), Read("product-create", "post"));
+
+        (string? Description, bool IsTool) Read(string address, string method)
+        {
+            var operation = document.GetProperty("paths").GetProperty($"/api/shop/{address}").GetProperty(method);
+            return (
+                operation.TryGetProperty("description", out var description) ? description.GetString() : null,
+                operation.TryGetProperty("x-tool", out var isTool) && isTool.GetBoolean()
+            );
+        }
     }
 
     private static string Compact(JsonElement json) => JsonSerializer.Serialize(json);

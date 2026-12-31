@@ -11,6 +11,8 @@ namespace App.SqlContract.OpenApi;
 /// </summary>
 internal static class ContractDescription
 {
+    private const string OneRow = "_get";
+
     private static readonly JsonSerializerOptions Format = new()
     {
         WriteIndented = true,
@@ -34,7 +36,7 @@ internal static class ContractDescription
                     if (found.Id is { } id)
                     {
                         var address = Parameter("id", JsonSchemas.Of(id.Type, false), isRequired: true, place: "path");
-                        paths[$"{found.Path}/{{id}}"] = Get(found, "_get", [address], $"{name}Row", 404);
+                        paths[$"{found.Path}/{{id}}"] = Get(found, OneRow, [address], $"{name}Row", 404);
                     }
                     break;
                 case ContractKind.Function:
@@ -130,13 +132,23 @@ internal static class ContractDescription
                 ["content"] = Content("application/problem+json", "Problem"),
             };
         }
-        return new()
+        var operation = new JsonObject
         {
             ["operationId"] = found.OperationId + suffix,
             ["tags"] = new JsonArray(found.Module.Name),
             ["summary"] = $"{found.Kind} {found.Module.Schema}.{found.Name}",
-            ["responses"] = responses,
         };
+        if (found.Description is not null)
+        {
+            operation["description"] = found.Description;
+        }
+        // The list can find one row by its id, so the address of the row would be a second tool for the same thing.
+        if (found.IsTool && suffix != OneRow)
+        {
+            operation["x-tool"] = true;
+        }
+        operation["responses"] = responses;
+        return operation;
     }
 
     private static string Describe(int status) =>
