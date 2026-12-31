@@ -27,6 +27,11 @@ for (const [device, size] of DEVICES) {
 		await expect(page.getByRole("dialog")).toBeVisible();
 		await check(page, `${device}-change`);
 
+		await page.goto("/background-tasks");
+		await expect(page.getByText("Draw an offer as PDF").first()).toBeAttached();
+		await expect(page.getByText("Loading")).toHaveCount(0);
+		await check(page, `${device}-background-tasks`);
+
 		await page.goto("/change-password");
 		await expect(page.getByRole("heading", { name: "Change password" })).toBeVisible();
 		await check(page, `${device}-password`);

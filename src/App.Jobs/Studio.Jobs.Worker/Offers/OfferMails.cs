@@ -14,13 +14,15 @@ internal sealed class OfferMails(NpgsqlDataSource db)
     /// <param name="Subject">As the person has written it.</param>
     /// <param name="Body">As the person has written it.</param>
     /// <param name="IsSent">The mail server already has it.</param>
+    /// <param name="Obstacle">Why it should not go any more, or null.</param>
     public sealed record OfferMail(
         Guid DocumentId,
         string Number,
         string Recipient,
         string Subject,
         string Body,
-        bool IsSent
+        bool IsSent,
+        string? Obstacle
     );
 
     /// <summary>Null when it is not needed any more.</summary>
@@ -30,7 +32,7 @@ internal sealed class OfferMails(NpgsqlDataSource db)
         return await connection.QuerySingleOrDefaultAsync<OfferMail>(
             new CommandDefinition(
                 """
-                select document_id, number, recipient, subject, body, is_sent
+                select document_id, number, recipient, subject, body, is_sent, obstacle
                 from crm_internal.offer_mail_read(@id)
                 """,
                 new { id },

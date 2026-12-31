@@ -23,4 +23,5 @@ export default defineConfig({
 	crm: clientOf("crm"),
 	delivery: clientOf("delivery"),
 	billing: clientOf("billing"),
+	jobs: clientOf("jobs"),
 });

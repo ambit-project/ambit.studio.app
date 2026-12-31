@@ -37,6 +37,7 @@ start() {
     reload_api crm
     reload_api delivery
     reload_api billing
+    reload_api jobs
     echo "Ready: http://localhost:$(compose port gateway 8080 | sed 's/.*://')/health/ready"
 }
 

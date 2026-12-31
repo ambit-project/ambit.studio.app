@@ -6,6 +6,7 @@ import {
 	CalendarClock,
 	CalendarDays,
 	ChartColumn,
+	Cog,
 	Contact,
 	FileClock,
 	FileText,
@@ -38,6 +39,7 @@ const PAGES = [
 	{ to: "/payments", route: "/_app/payments", icon: Banknote },
 	{ to: "/receivables", route: "/_app/receivables/", icon: Scale },
 	{ to: "/accounts", route: "/_app/accounts", icon: UserCog },
+	{ to: "/background-tasks", route: "/_app/background-tasks", icon: Cog },
 ] as const;
 
 export type MenuPage = {

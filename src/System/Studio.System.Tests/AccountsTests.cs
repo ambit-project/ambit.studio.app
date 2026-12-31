@@ -87,7 +87,13 @@ public sealed class AccountsTests(TestDatabase database) : IAsyncLifetime
         Assert.Equal(HttpStatusCode.NoContent, blocked.StatusCode);
         foreach (
             var path in (string[])
-                ["/api/auth/me", "/api/crm/anything", "/api/delivery/anything", "/api/billing/anything"]
+                [
+                    "/api/auth/me",
+                    "/api/crm/anything",
+                    "/api/delivery/anything",
+                    "/api/billing/anything",
+                    "/api/jobs/anything",
+                ]
         )
         {
             Assert.Equal(HttpStatusCode.Unauthorized, await browser.StatusOfAsync(path));

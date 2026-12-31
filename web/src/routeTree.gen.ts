@@ -15,6 +15,7 @@ import { Route as QuickloginRouteImport } from './routes/quicklogin'
 import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppAccountsRouteImport } from './routes/_app/accounts'
+import { Route as AppBackgroundTasksRouteImport } from './routes/_app/background-tasks'
 import { Route as AppCalendarRouteImport } from './routes/_app/calendar'
 import { Route as AppClientsRouteImport } from './routes/_app/clients'
 import { Route as AppPaymentsRouteImport } from './routes/_app/payments'
@@ -65,6 +66,11 @@ const AppIndexRoute = AppIndexRouteImport.update({
 const AppAccountsRoute = AppAccountsRouteImport.update({
   id: '/accounts',
   path: '/accounts',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppBackgroundTasksRoute = AppBackgroundTasksRouteImport.update({
+  id: '/background-tasks',
+  path: '/background-tasks',
   getParentRoute: () => AppRoute,
 } as any)
 const AppCalendarRoute = AppCalendarRouteImport.update({
@@ -184,6 +190,7 @@ export interface FileRoutesByFullPath {
   '/quicklogin': typeof QuickloginRoute
   '/sign-in': typeof SignInRoute
   '/accounts': typeof AppAccountsRoute
+  '/background-tasks': typeof AppBackgroundTasksRoute
   '/calendar': typeof AppCalendarRoute
   '/clients': typeof AppClientsRoute
   '/payments': typeof AppPaymentsRoute
@@ -212,6 +219,7 @@ export interface FileRoutesByTo {
   '/quicklogin': typeof QuickloginRoute
   '/sign-in': typeof SignInRoute
   '/accounts': typeof AppAccountsRoute
+  '/background-tasks': typeof AppBackgroundTasksRoute
   '/calendar': typeof AppCalendarRoute
   '/clients': typeof AppClientsRoute
   '/payments': typeof AppPaymentsRoute
@@ -243,6 +251,7 @@ export interface FileRoutesById {
   '/quicklogin': typeof QuickloginRoute
   '/sign-in': typeof SignInRoute
   '/_app/accounts': typeof AppAccountsRoute
+  '/_app/background-tasks': typeof AppBackgroundTasksRoute
   '/_app/calendar': typeof AppCalendarRoute
   '/_app/clients': typeof AppClientsRoute
   '/_app/payments': typeof AppPaymentsRoute
@@ -275,6 +284,7 @@ export interface FileRouteTypes {
     | '/quicklogin'
     | '/sign-in'
     | '/accounts'
+    | '/background-tasks'
     | '/calendar'
     | '/clients'
     | '/payments'
@@ -303,6 +313,7 @@ export interface FileRouteTypes {
     | '/quicklogin'
     | '/sign-in'
     | '/accounts'
+    | '/background-tasks'
     | '/calendar'
     | '/clients'
     | '/payments'
@@ -333,6 +344,7 @@ export interface FileRouteTypes {
     | '/quicklogin'
     | '/sign-in'
     | '/_app/accounts'
+    | '/_app/background-tasks'
     | '/_app/calendar'
     | '/_app/clients'
     | '/_app/payments'
@@ -407,6 +419,13 @@ declare module '@tanstack/react-router' {
       path: '/accounts'
       fullPath: '/accounts'
       preLoaderRoute: typeof AppAccountsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/background-tasks': {
+      id: '/_app/background-tasks'
+      path: '/background-tasks'
+      fullPath: '/background-tasks'
+      preLoaderRoute: typeof AppBackgroundTasksRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/calendar': {
@@ -568,6 +587,7 @@ declare module '@tanstack/react-router' {
 
 interface AppRouteChildren {
   AppAccountsRoute: typeof AppAccountsRoute
+  AppBackgroundTasksRoute: typeof AppBackgroundTasksRoute
   AppCalendarRoute: typeof AppCalendarRoute
   AppClientsRoute: typeof AppClientsRoute
   AppPaymentsRoute: typeof AppPaymentsRoute
@@ -595,6 +615,7 @@ interface AppRouteChildren {
 
 const AppRouteChildren: AppRouteChildren = {
   AppAccountsRoute: AppAccountsRoute,
+  AppBackgroundTasksRoute: AppBackgroundTasksRoute,
   AppCalendarRoute: AppCalendarRoute,
   AppClientsRoute: AppClientsRoute,
   AppPaymentsRoute: AppPaymentsRoute,

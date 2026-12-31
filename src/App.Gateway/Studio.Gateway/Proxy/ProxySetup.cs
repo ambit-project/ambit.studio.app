@@ -24,6 +24,12 @@ internal sealed class ServicesOptions
     [Required, Url]
     // ReSharper disable once AutoPropertyCanBeMadeGetOnly.Global - filled from the configuration.
     public string Billing { get; init; } = "http://127.0.0.1:7517";
+
+    /// <summary>The worker. Here only what an administrator sees of it.</summary>
+    [ConfigurationKeyName("JOBS_URL")]
+    [Required, Url]
+    // ReSharper disable once AutoPropertyCanBeMadeGetOnly.Global - filled from the configuration.
+    public string Jobs { get; init; } = "http://127.0.0.1:7520";
 }
 
 internal static class ProxySetup
@@ -38,7 +44,7 @@ internal static class ProxySetup
                 .ValidateDataAnnotations()
                 .ValidateOnStart();
             var services = builder.Configuration.Get<ServicesOptions>() ?? new ServicesOptions();
-            string[] names = ["crm", "delivery", "billing"];
+            string[] names = ["crm", "delivery", "billing", "jobs"];
             var isDescriptionShown = ApiDescription.IsShown(builder.Configuration, builder.Environment);
             builder
                 .Services.AddReverseProxy()
@@ -48,6 +54,7 @@ internal static class ProxySetup
                         Cluster("crm", services.Crm),
                         Cluster("delivery", services.Delivery),
                         Cluster("billing", services.Billing),
+                        Cluster("jobs", services.Jobs),
                     ]
                 )
                 .AddTransforms(context => context.AddRequestTransform(SayWhoAsksAsync));

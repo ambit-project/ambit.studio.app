@@ -141,6 +141,54 @@ public sealed class OfferMailTests(TestDatabase database, TestBroker broker, Tes
         Assert.Single(await mail.FindAsync(_client));
     }
 
+    /// <summary>The mail was refused, and an administrator lets it be tried again when it is too late.</summary>
+    [Theory]
+    [InlineData("lead_closed", "The lead was closed before the mail could go.")]
+    [InlineData("out_of_date", "The offer went out of date before the mail could go.")]
+    public async Task ARetryThatComesTooLateSendsNothing(string code, string reason)
+    {
+        await using var worker = StartWorker();
+        await mail.AnswerAsync(550);
+        var offer = await AddReadyOfferAsync();
+        var task = await SendAsync(offer);
+        await UntilAsync(task, "failed 1");
+        await mail.AnswerAsync(0);
+        if (code == "lead_closed")
+        {
+            var lead = await _anna.OneAsync($"select lead_id::text from crm_app.offers where id = '{offer}'");
+            await _anna.CallAsync(
+                "crm_app.lead_lose",
+                ("id", Guid.Parse(lead)),
+                ("reason", "Too expensive"),
+                (
+                    "row_version",
+                    long.Parse(
+                        await _anna.OneAsync($"select row_version::text from crm_app.leads where id = '{lead}'"),
+                        System.Globalization.CultureInfo.InvariantCulture
+                    )
+                )
+            );
+        }
+        else
+        {
+            await _admin.ExecuteAsync(
+                $"""
+                update crm.offer_documents set content = content || '{"{\"valid_until\": \"2026-01-01\"}"}'
+                where offer_id = '{offer}'
+                """
+            );
+        }
+
+        await using var adam = await database.OpenAsync("app");
+        await adam.ActAsAsync((await database.AddPersonAsync(["admin"])).Id);
+        await adam.ExecuteAsync($"call jobs_app.task_retry('{task}')");
+        await UntilAsync(task, "failed 2");
+
+        Assert.Equal(code, await ErrorAsync(task));
+        Assert.Equal(reason, await _anna.OneAsync($"select mail_error from crm_app.offers where id = '{offer}'"));
+        Assert.Empty(await mail.FindAsync(_client));
+    }
+
     private TestWorker StartWorker(params (string Name, string Value)[] settings) =>
         new(database, broker, [.. storage.Settings, .. mail.Settings, .. settings], _ => { });
 

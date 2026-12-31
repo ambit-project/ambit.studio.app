@@ -155,6 +155,25 @@ public sealed class OfferMailTests(TestDatabase database) : IAsyncLifetime
         );
     }
 
+    /// <summary>Winning another offer closes the lead, so the client must not get this one.</summary>
+    [Fact]
+    public async Task ClosingTheLeadStopsAMailThatHasNotGone()
+    {
+        var lead = await _anna.AddLeadAsync();
+        var won = await _anna.AddOfferAsync(lead, "sent");
+        var offer = await AddReadyOfferAsync(lead);
+        await SendAsync(offer);
+        var mail = await _admin.MailAsync(offer);
+        Assert.Equal("", await ObstacleAsync());
+
+        await _anna.OfferAsync("offer_win", won);
+
+        Assert.Equal("lead_closed", await ObstacleAsync());
+
+        Task<string> ObstacleAsync() =>
+            _anna.Crm.OneAsync($"select coalesce(obstacle, '') from crm_internal.offer_mail_read('{mail}')");
+    }
+
     /// <summary>The mail has gone, so it has to be known, also when the one who clicked does not see the lead any more.</summary>
     [Fact]
     public async Task AnotherOwnerInTheMeantimeGetsAnOfferThatIsSent()

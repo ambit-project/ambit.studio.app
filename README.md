@@ -96,8 +96,9 @@ The service itself has no right to any table. It can only use what is in the pub
 | [`App.SqlContract`](src/Shared/App.SqlContract/README.md) | the library that makes the API |
 
 The CRM, delivery and billing have **134 operations, and no endpoint of them is written by hand**. Their three services have 393 lines of C#
-together, 158 of them for logos and the PDF of offers, besides the code they share for sessions, health checks and telemetry. The gateway has
-16 operations of its own in C#, and the library is about 2,500 lines, the same for every module.
+together, 158 of them for logos and the PDF of offers, besides the code they share for sessions, health checks and telemetry. The worker has
+4 more, also made from the database, for the page of background tasks. The gateway has 16 operations of its own in C#, and the library is
+about 2,500 lines, the same for every module.
 
 ## Run it
 

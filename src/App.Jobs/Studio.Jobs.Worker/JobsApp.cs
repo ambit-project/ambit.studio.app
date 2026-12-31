@@ -8,10 +8,11 @@ using Studio.Shared.Database;
 using Studio.Shared.Health;
 using Studio.Shared.Http;
 using Studio.Shared.Observability;
+using Studio.Shared.Sessions;
 
 namespace Studio.Jobs.Worker;
 
-/// <summary>The worker in steps. It answers over HTTP only to say whether it is well.</summary>
+/// <summary>The worker in steps. Over HTTP it says whether it is well, and how the tasks are doing.</summary>
 internal static class JobsApp
 {
     public static async Task<int> RunAsync(string[] args)
@@ -21,7 +22,10 @@ internal static class JobsApp
 
         var app = builder.Build();
         app.UseErrors();
+        app.UseAuthentication();
+        app.UseAuthorization();
         app.MapHealth();
+        app.MapServiceApi("jobs", permission: "jobs.view");
 
         // Writes Internal/Generated again, after a change of a message or of its handler: dotnet run -- codegen write
         if (args is ["codegen", ..])
@@ -38,6 +42,8 @@ internal static class JobsApp
         builder.AddDatabase("studio-jobs");
         builder.AddHealth();
         builder.AddHttp();
+        builder.AddServiceSessions();
+        builder.AddServiceApi("jobs");
         builder.Services.AddFiles();
         builder.AddTasks();
         builder.AddMail();
