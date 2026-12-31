@@ -38,6 +38,24 @@ public sealed class FileStoreTests(TestStorage storage)
         Assert.Null(await files.FindAsync(_key, Cancellation));
     }
 
+    [Fact]
+    public async Task AFileIsReadPieceByPiece()
+    {
+        await using var services = Start();
+        var files = services.GetRequiredService<FileStore>();
+        var content = new byte[200_000];
+        Random.Shared.NextBytes(content);
+        await files.SaveAsync(_key, new StoredFile(content, "image/jpeg"), Cancellation);
+
+        await using (var found = await files.OpenAsync(_key, Cancellation))
+        {
+            using var read = new MemoryStream();
+            await found!.CopyToAsync(read, Cancellation);
+            Assert.Equal(content, read.ToArray());
+        }
+        Assert.Null(await files.OpenAsync($"{_key}/none", Cancellation));
+    }
+
     /// <summary>Files must never be open to whoever knows the address.</summary>
     [Fact]
     public async Task WithoutTheKeyNobodyReadsAFile()
@@ -84,6 +102,7 @@ public sealed class FileStoreTests(TestStorage storage)
         var files = services.GetRequiredService<FileStore>();
 
         await Assert.ThrowsAsync<FilesUnavailableException>(() => files.FindAsync(_key, Cancellation));
+        await Assert.ThrowsAsync<FilesUnavailableException>(() => files.OpenAsync(_key, Cancellation));
         await Assert.ThrowsAsync<FilesUnavailableException>(() => files.SaveAsync(_key, Small, Cancellation));
         await Assert.ThrowsAsync<FilesUnavailableException>(() => files.DeleteAsync(_key, Cancellation));
     }

@@ -47,6 +47,11 @@ internal static class OffersSetup
                 FilePaths.Logo,
                 services
             ));
+            builder.Services.AddSingleton<ITaskHandler>(services => new DeleteFile(
+                "marketing_file_delete",
+                FilePaths.Marketing,
+                services
+            ));
         }
     }
 }

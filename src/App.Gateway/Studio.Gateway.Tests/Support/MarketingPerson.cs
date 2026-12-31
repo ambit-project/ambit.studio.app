@@ -42,6 +42,30 @@ internal sealed class MarketingPerson(Person person, NpgsqlConnection connection
     public Task<long> VersionAsync(Guid request) =>
         Db.OneAsync<long>("select row_version from marketing_app.requests where id = @request", new { request });
 
+    /// <summary>A request ordered by somebody else, in this state. Except for a new one, this person has taken it.</summary>
+    public async Task<Guid> WorkAsync(MarketingPerson orderer, string state = "in_progress")
+    {
+        var request = await orderer.OrderAsync();
+        if (state == "new")
+        {
+            return request;
+        }
+        await DoAsync("take", request);
+        if (state is "in_review" or "done")
+        {
+            await DoAsync("submit", request, new() { ["result"] = "Text" });
+        }
+        if (state is "done")
+        {
+            await orderer.DoAsync("accept", request);
+        }
+        if (state is "cancelled")
+        {
+            await orderer.DoAsync("cancel", request);
+        }
+        return request;
+    }
+
     /// <summary>A step such as take, with its own arguments. The version that comes back has to be the present one.</summary>
     public async Task DoAsync(string step, Guid request, Dictionary<string, object?>? more = null)
     {

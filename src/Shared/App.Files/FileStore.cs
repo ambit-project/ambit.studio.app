@@ -58,6 +58,26 @@ public sealed class FileStore(IAmazonS3 storage, IOptions<FileStoreOptions> opti
             cancellationToken
         );
 
+    /// <summary>
+    /// For a file that is too big to keep in memory while a slow client reads it. Whoever asks closes it. Null when there is no
+    /// such file.
+    /// </summary>
+    public Task<Stream?> OpenAsync(string key, CancellationToken cancellationToken) =>
+        AskAsync(
+            async () =>
+            {
+                try
+                {
+                    return (await storage.GetObjectAsync(_bucket, key, cancellationToken)).ResponseStream;
+                }
+                catch (AmazonS3Exception missing) when (missing.ErrorCode == "NoSuchKey")
+                {
+                    return null;
+                }
+            },
+            cancellationToken
+        );
+
     /// <summary>Deleting a file that is not there is a success.</summary>
     public Task DeleteAsync(string key, CancellationToken cancellationToken) =>
         AskAsync(() => storage.DeleteObjectAsync(_bucket, key, cancellationToken), cancellationToken);

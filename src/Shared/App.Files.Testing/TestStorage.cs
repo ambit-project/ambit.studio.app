@@ -1,3 +1,6 @@
+using Amazon.Runtime;
+using Amazon.S3;
+using Amazon.S3.Model;
 using DotNet.Testcontainers.Builders;
 using DotNet.Testcontainers.Containers;
 using Xunit;
@@ -58,6 +61,30 @@ public sealed class TestStorage : IAsyncLifetime
         {
             throw new InvalidOperationException($"Creating the bucket failed: {result.Stderr}");
         }
+    }
+
+    /// <summary>How many files there are under this beginning of the key.</summary>
+    public async Task<int> CountAsync(string prefix)
+    {
+        using var client = new AmazonS3Client(
+            new BasicAWSCredentials(AccessKey, SecretKey),
+            new AmazonS3Config
+            {
+                ServiceURL = Url,
+                AuthenticationRegion = "us-east-1",
+                ForcePathStyle = true,
+            }
+        );
+        var count = 0;
+        await foreach (
+            var _ in client
+                .Paginators.ListObjectsV2(new ListObjectsV2Request { BucketName = Bucket, Prefix = prefix })
+                .S3Objects
+        )
+        {
+            count++;
+        }
+        return count;
     }
 
     private static string FindScript()
