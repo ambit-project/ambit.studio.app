@@ -23,5 +23,8 @@ begin
     insert into marketing.request_status_history (request_id, to_status, actor_id) values (p_id, 'new', v_actor_id);
 end
 $$;
+comment on procedure marketing_app.request_create is 'Orders a campaign or a post from marketing, in the name of the person who
+    sends it. It waits as new until somebody from marketing takes it. A post needs a channel (linkedin, facebook, instagram or
+    other), and a campaign has none. dueOn is the day when it has to be ready, today or later.';
 
 reset role;

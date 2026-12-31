@@ -28,5 +28,7 @@ begin
     end if;
 end
 $$;
+comment on procedure marketing_app.request_file_delete is 'Deletes a file for good. Only the person who works on the request may
+    do it, while it is in progress.';
 
 reset role;

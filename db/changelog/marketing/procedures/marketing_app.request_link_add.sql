@@ -23,5 +23,8 @@ begin
     returning id into p_id;
 end
 $$;
+comment on procedure marketing_app.request_link_add is 'Adds a link to what came out of a request. Only the person who works on it
+    may do it, while the request is in progress or after it is done, because a post is often published only then. The address
+    starts with http:// or https://, and one request cannot have the same address twice.';
 
 reset role;

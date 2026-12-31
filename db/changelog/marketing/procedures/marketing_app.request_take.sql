@@ -21,5 +21,7 @@ begin
     p_row_version := marketing.request_move(v_request, 'in_progress', v_actor_id, p_assignee_id => v_actor_id);
 end
 $$;
+comment on procedure marketing_app.request_take is 'The person who sends it starts to work on a new request, or takes over one in
+    progress from somebody else. Taking a request that is already theirs changes nothing.';
 
 reset role;

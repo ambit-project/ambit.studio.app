@@ -19,5 +19,7 @@ begin
     p_row_version := marketing.request_move(v_request, 'done', v_actor_id);
 end
 $$;
+comment on procedure marketing_app.request_accept is 'Accepts work in review and closes the request as done. Only the person who
+    ordered it, or a manager, may do it. A request that is done cannot be opened again.';
 
 reset role;

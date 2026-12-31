@@ -32,5 +32,8 @@ begin
     select r.xmin::text::bigint into p_row_version from marketing.requests as r where r.id = p_id;
 end
 $$;
+comment on procedure marketing_app.request_update is 'Changes what is ordered, only while the request is new. Send all the fields,
+    because an optional one that is left out becomes empty. Only the person who ordered it, or a manager, may do it. A dueOn that
+    has passed may stay, but a new one has to be today or later.';
 
 reset role;

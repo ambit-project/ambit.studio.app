@@ -22,5 +22,8 @@ begin
     p_row_version := marketing.request_move(v_request, 'in_review', v_actor_id, p_result => v_result);
 end
 $$;
+comment on procedure marketing_app.request_submit is 'Hands in the work for review. Only the person who works on the request may
+    do it, while it is in progress. result is what is ready, such as the text of the post, and replaces the previous one. While it
+    is in review, its files and links cannot be changed.';
 
 reset role;

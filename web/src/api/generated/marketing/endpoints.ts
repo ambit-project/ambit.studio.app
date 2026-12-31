@@ -77,6 +77,7 @@ export const getMarketingRequestAcceptUrl = () => {
 }
 
 /**
+ * Accepts work in review and closes the request as done. Only the person who ordered it, or a manager, may do it. A request that is done cannot be opened again.
  * @summary Procedure marketing_app.request_accept
  */
 export const marketingRequestAccept = async (marketingRequestAcceptRequest: MarketingRequestAcceptRequest, options?: Parameters<typeof request>[1]): Promise<MarketingRequestAcceptResult> => {
@@ -99,6 +100,7 @@ export const getMarketingRequestCancelUrl = () => {
 }
 
 /**
+ * Closes a request that is no longer needed, in any state before done. Only the person who ordered it, or a manager, may do it. It cannot be opened again, and whoever worked on it stays written there.
  * @summary Procedure marketing_app.request_cancel
  */
 export const marketingRequestCancel = async (marketingRequestCancelRequest: MarketingRequestCancelRequest, options?: Parameters<typeof request>[1]): Promise<MarketingRequestCancelResult> => {
@@ -128,6 +130,7 @@ export const getMarketingRequestChangesListUrl = (params?: MarketingRequestChang
 }
 
 /**
+ * Who changed which fields of requests, their files and links, also of those that were deleted. Filter by requestId. before is empty for something added, and after for something deleted. source is agent when an agent did it on behalf of the person.
  * @summary View marketing_app.request_changes
  */
 export const marketingRequestChangesList = async (params?: MarketingRequestChangesListParams, options?: Parameters<typeof request>[1]): Promise<MarketingRequestChangesPage> => {
@@ -152,6 +155,7 @@ export const getMarketingRequestCreateUrl = () => {
 }
 
 /**
+ * Orders a campaign or a post from marketing, in the name of the person who sends it. It waits as new until somebody from marketing takes it. A post needs a channel (linkedin, facebook, instagram or other), and a campaign has none. dueOn is the day when it has to be ready, today or later.
  * @summary Procedure marketing_app.request_create
  */
 export const marketingRequestCreate = async (marketingRequestCreateRequest: MarketingRequestCreateRequest, options?: Parameters<typeof request>[1]): Promise<MarketingRequestCreateResult> => {
@@ -174,6 +178,7 @@ export const getMarketingRequestFileDeleteUrl = () => {
 }
 
 /**
+ * Deletes a file for good. Only the person who works on the request may do it, while it is in progress.
  * @summary Procedure marketing_app.request_file_delete
  */
 export const marketingRequestFileDelete = async (marketingRequestFileDeleteRequest: MarketingRequestFileDeleteRequest, options?: Parameters<typeof request>[1]): Promise<void> => {
@@ -203,6 +208,7 @@ export const getMarketingRequestFilesListUrl = (params?: MarketingRequestFilesLi
 }
 
 /**
+ * Files that marketing added to requests: PNG, JPEG or PDF. Filter by requestId. This gives only the names and sizes in bytes. The content has its own address.
  * @summary View marketing_app.request_files
  */
 export const marketingRequestFilesList = async (params?: MarketingRequestFilesListParams, options?: Parameters<typeof request>[1]): Promise<MarketingRequestFilesPage> => {
@@ -227,6 +233,7 @@ export const getMarketingRequestFilesGetUrl = (id: string,) => {
 }
 
 /**
+ * Files that marketing added to requests: PNG, JPEG or PDF. Filter by requestId. This gives only the names and sizes in bytes. The content has its own address.
  * @summary View marketing_app.request_files
  */
 export const marketingRequestFilesGet = async (id: string, options?: Parameters<typeof request>[1]): Promise<MarketingRequestFilesRow> => {
@@ -251,6 +258,7 @@ export const getMarketingRequestLinkAddUrl = () => {
 }
 
 /**
+ * Adds a link to what came out of a request. Only the person who works on it may do it, while the request is in progress or after it is done, because a post is often published only then. The address starts with http:// or https://, and one request cannot have the same address twice.
  * @summary Procedure marketing_app.request_link_add
  */
 export const marketingRequestLinkAdd = async (marketingRequestLinkAddRequest: MarketingRequestLinkAddRequest, options?: Parameters<typeof request>[1]): Promise<MarketingRequestLinkAddResult> => {
@@ -273,6 +281,7 @@ export const getMarketingRequestLinkDeleteUrl = () => {
 }
 
 /**
+ * Deletes a link for good. Only the person who works on the request may do it, while it is in progress. When the request is done, only a link added after that can be deleted, because the others were accepted with the work.
  * @summary Procedure marketing_app.request_link_delete
  */
 export const marketingRequestLinkDelete = async (marketingRequestLinkDeleteRequest: MarketingRequestLinkDeleteRequest, options?: Parameters<typeof request>[1]): Promise<void> => {
@@ -302,6 +311,7 @@ export const getMarketingRequestLinksListUrl = (params?: MarketingRequestLinksLi
 }
 
 /**
+ * Links to what came out of requests, such as a published post. Filter by requestId. addedAfterDone is true when the link was added after the work was accepted, and only such a link can still be deleted from a request that is done.
  * @summary View marketing_app.request_links
  */
 export const marketingRequestLinksList = async (params?: MarketingRequestLinksListParams, options?: Parameters<typeof request>[1]): Promise<MarketingRequestLinksPage> => {
@@ -326,6 +336,7 @@ export const getMarketingRequestLinksGetUrl = (id: string,) => {
 }
 
 /**
+ * Links to what came out of requests, such as a published post. Filter by requestId. addedAfterDone is true when the link was added after the work was accepted, and only such a link can still be deleted from a request that is done.
  * @summary View marketing_app.request_links
  */
 export const marketingRequestLinksGet = async (id: string, options?: Parameters<typeof request>[1]): Promise<MarketingRequestLinksRow> => {
@@ -350,6 +361,7 @@ export const getMarketingRequestReturnUrl = () => {
 }
 
 /**
+ * Sends work in review back to the same person, with a comment on what to improve. The request is in progress again. Only the person who ordered it, or a manager, may do it.
  * @summary Procedure marketing_app.request_return
  */
 export const marketingRequestReturn = async (marketingRequestReturnRequest: MarketingRequestReturnRequest, options?: Parameters<typeof request>[1]): Promise<MarketingRequestReturnResult> => {
@@ -379,6 +391,7 @@ export const getMarketingRequestStatusHistoryListUrl = (params?: MarketingReques
 }
 
 /**
+ * How requests went through their states, one row for each step. Filter by requestId. fromStatus is empty in the first step, and the same as toStatus when another person took over the work. comment says what to improve when the work was returned.
  * @summary View marketing_app.request_status_history
  */
 export const marketingRequestStatusHistoryList = async (params?: MarketingRequestStatusHistoryListParams, options?: Parameters<typeof request>[1]): Promise<MarketingRequestStatusHistoryPage> => {
@@ -403,6 +416,7 @@ export const getMarketingRequestSubmitUrl = () => {
 }
 
 /**
+ * Hands in the work for review. Only the person who works on the request may do it, while it is in progress. result is what is ready, such as the text of the post, and replaces the previous one. While it is in review, its files and links cannot be changed.
  * @summary Procedure marketing_app.request_submit
  */
 export const marketingRequestSubmit = async (marketingRequestSubmitRequest: MarketingRequestSubmitRequest, options?: Parameters<typeof request>[1]): Promise<MarketingRequestSubmitResult> => {
@@ -425,6 +439,7 @@ export const getMarketingRequestTakeUrl = () => {
 }
 
 /**
+ * The person who sends it starts to work on a new request, or takes over one in progress from somebody else. Taking a request that is already theirs changes nothing.
  * @summary Procedure marketing_app.request_take
  */
 export const marketingRequestTake = async (marketingRequestTakeRequest: MarketingRequestTakeRequest, options?: Parameters<typeof request>[1]): Promise<MarketingRequestTakeResult> => {
@@ -447,6 +462,7 @@ export const getMarketingRequestUpdateUrl = () => {
 }
 
 /**
+ * Changes what is ordered, only while the request is new. Send all the fields, because an optional one that is left out becomes empty. Only the person who ordered it, or a manager, may do it. A dueOn that has passed may stay, but a new one has to be today or later.
  * @summary Procedure marketing_app.request_update
  */
 export const marketingRequestUpdate = async (marketingRequestUpdateRequest: MarketingRequestUpdateRequest, options?: Parameters<typeof request>[1]): Promise<MarketingRequestUpdateResult> => {
@@ -476,6 +492,7 @@ export const getMarketingRequestsListUrl = (params?: MarketingRequestsListParams
 }
 
 /**
+ * What sales orders from marketing. Everybody who may enter this module sees all of them. kind is campaign or social_post, and only a post has a channel: linkedin, facebook, instagram or other. status is new, in_progress, in_review, done or cancelled. assigneeId is empty until somebody takes the request. result is what marketing handed in. isLate means still open after dueOn, by the day in Poland.
  * @summary View marketing_app.requests
  */
 export const marketingRequestsList = async (params?: MarketingRequestsListParams, options?: Parameters<typeof request>[1]): Promise<MarketingRequestsPage> => {
@@ -500,6 +517,7 @@ export const getMarketingRequestsGetUrl = (id: string,) => {
 }
 
 /**
+ * What sales orders from marketing. Everybody who may enter this module sees all of them. kind is campaign or social_post, and only a post has a channel: linkedin, facebook, instagram or other. status is new, in_progress, in_review, done or cancelled. assigneeId is empty until somebody takes the request. result is what marketing handed in. isLate means still open after dueOn, by the day in Poland.
  * @summary View marketing_app.requests
  */
 export const marketingRequestsGet = async (id: string, options?: Parameters<typeof request>[1]): Promise<MarketingRequestsRow> => {
@@ -531,6 +549,7 @@ export const getMarketingRequestsCountUrl = (params?: MarketingRequestsCountPara
 }
 
 /**
+ * How many requests the list finds with the same filters. A filter that is left out does not limit anything. q looks for a part of the title.
  * @summary Function marketing_app.requests_count
  */
 export const marketingRequestsCount = async (params?: MarketingRequestsCountParams, options?: Parameters<typeof request>[1]): Promise<MarketingRequestsCountResult> => {

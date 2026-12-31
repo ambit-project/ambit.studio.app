@@ -20,5 +20,7 @@ begin
     p_row_version := marketing.request_move(v_request, 'in_progress', v_actor_id, p_comment => v_comment);
 end
 $$;
+comment on procedure marketing_app.request_return is 'Sends work in review back to the same person, with a comment on what to
+    improve. The request is in progress again. Only the person who ordered it, or a manager, may do it.';
 
 reset role;

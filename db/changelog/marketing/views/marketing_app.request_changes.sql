@@ -13,5 +13,8 @@ join marketing.requests as t
                    else coalesce(h.after ->> 'request_id', h.before ->> 'request_id')::uuid end
 left join auth_internal.people as p on p.id = h.actor_id
 where h.table_schema = 'marketing' and h.table_name in ('requests', 'request_files', 'request_links');
+comment on view marketing_app.request_changes is 'Who changed which fields of requests, their files and links, also of those that
+    were deleted. Filter by requestId. before is empty for something added, and after for something deleted. source is agent when
+    an agent did it on behalf of the person.';
 
 reset role;

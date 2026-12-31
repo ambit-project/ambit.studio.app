@@ -19,5 +19,7 @@ begin
     p_row_version := marketing.request_move(v_request, 'cancelled', v_actor_id);
 end
 $$;
+comment on procedure marketing_app.request_cancel is 'Closes a request that is no longer needed, in any state before done. Only
+    the person who ordered it, or a manager, may do it. It cannot be opened again, and whoever worked on it stays written there.';
 
 reset role;

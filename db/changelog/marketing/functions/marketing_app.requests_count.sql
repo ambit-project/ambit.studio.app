@@ -29,5 +29,7 @@ begin
       and (p_assignee_id is null or r.assignee_id = p_assignee_id);
 end
 $$;
+comment on function marketing_app.requests_count is 'How many requests the list finds with the same filters. A filter that is left
+    out does not limit anything. q looks for a part of the title.';
 
 reset role;

@@ -6,6 +6,15 @@ files came with it.
 **Every change of the database adds its entry here, at the top, together with its files.** What runs in which order is in
 [`changelog.yaml`](changelog.yaml). A file is listed where it was created, and may have changed since then.
 
+## Every operation says what it does
+
+The description of the API says for each operation what it changes or returns, when it is allowed, and what the codes and empty fields mean.
+It comes from `comment on` below each view, function and procedure. Nothing works differently, and agents have the same tools as before.
+
+**Changed files:**
+
+- The views, functions and procedures of [`marketing_app`](changelog/marketing)
+
 ## What an agent may use
 
 Fourteen things to read and five to change are marked with `@tool`, each with a sentence that says what it is. An agent can log an action,

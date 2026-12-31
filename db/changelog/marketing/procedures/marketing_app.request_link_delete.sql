@@ -27,5 +27,8 @@ begin
     delete from marketing.request_links as l where l.id = p_id;
 end
 $$;
+comment on procedure marketing_app.request_link_delete is 'Deletes a link for good. Only the person who works on the request may
+    do it, while it is in progress. When the request is done, only a link added after that can be deleted, because the others were
+    accepted with the work.';
 
 reset role;
