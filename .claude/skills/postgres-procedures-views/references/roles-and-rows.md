@@ -53,6 +53,11 @@ create policy leads_visible on crm.leads
 Which tables have a policy? Only those where people see different rows. Companies have none: everybody in sales sees all of them, and so
 they can be searched with an index.
 
+A table with a policy cannot use a trigram index for `ilike`. While it is small, that is fine. When it is large, put the searched text in a
+table without a policy that `app` cannot read, and join it in the view:
+[`crm.lead_search`](https://github.com/ambit-project/ambit.studio.app/blob/main/db/changelog/crm/tables/20261231-04-add-lead-search.sql), with [the numbers and the traps](https://github.com/ambit-project/ambit.studio.app/blob/main/docs/search-with-rls.md).
+Never mark `ilike` as `leakproof`. A migration that reads a table with `force` as its owner gets no rows, and no error.
+
 ## The history of changes
 
 ```sql

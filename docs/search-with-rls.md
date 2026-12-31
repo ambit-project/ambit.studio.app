@@ -2,10 +2,11 @@
 
 A table where each person sees only their own rows cannot use a trigram index for `ILIKE '%phrase%'`. This page shows how slow that is with a
 million rows, four ways around it, and which one won. The table is [`crm.leads`](../db/changelog/crm/tables/20261230-02-create-leads.sql), and the
-question is a new one: finding a lead by its title or by the name of its company.
+question is how to find a lead by its title or by the name of its company. "As it is" means the example before the change.
 
 **In short:** keep the searched text in a separate table that only views can read, and let the application say whose leads it wants. Then the
-first page takes about 1 ms for every person and phrase tested, also with ten million rows. **Nothing of this is in the example yet.** Its leads are still searched only by the name of the company.
+first page takes about 1 ms for every person and phrase tested, also with ten million rows. The example now
+works like this, see [How the example does it](#how-the-example-does-it). With its few leads it would not need to: it is there to show how.
 
 - [Why the index is not used](#why-the-index-is-not-used)
 - [What was tested](#what-was-tested)
@@ -15,6 +16,7 @@ first page takes about 1 ms for every person and phrase tested, also with ten mi
 - [The cost of writing, and the size](#the-cost-of-writing-and-the-size)
 - [Ten million leads](#ten-million-leads)
 - [Who could see too much](#who-could-see-too-much)
+- [How the example does it](#how-the-example-does-it)
 - [What to choose](#what-to-choose)
 
 ## Why the index is not used
@@ -42,11 +44,11 @@ The search looks into two texts from two tables, and `or` between two tables can
 create table crm.lead_search (
     lead_id      uuid primary key references crm.leads (id) on delete cascade,
     company_id   uuid not null,
-    title        text not null,
-    company_name text not null,
-    text         text not null generated always as (title || E'\n' || company_name) stored
+    title        varchar(200) not null,
+    company_name varchar(200) not null,
+    search_text  text not null generated always as (title || E'\n' || company_name) stored
 );
-create index ix_lead_search on crm.lead_search using gin (text extensions.gin_trgm_ops);
+create index ix_lead_search_text on crm.lead_search using gin (search_text extensions.gin_trgm_ops);
 
 -- In the view of leads. The policy of crm.leads still decides which rows come out.
 join crm.lead_search as s on s.lead_id = l.id
@@ -221,6 +223,21 @@ text with its indexes 2.6 GB. Writing was not measured again.
   nothing, without an error. This was tried too.
 - **Way 3 is the riskiest.** 28 views, functions and procedures of the example use `crm.leads`, and four policies of other tables lean on its policy. Each would have to remember
   the condition.
+
+## How the example does it
+
+| Part | Where |
+|---|---|
+| the table, and the index on the owner | [`20261231-04-add-lead-search.sql`](../db/changelog/crm/tables/20261231-04-add-lead-search.sql) |
+| a new lead, a new title | [`crm.lead_search_keep.sql`](../db/changelog/crm/functions/leads/crm.lead_search_keep.sql). It locks the company with `for share`, so a lead added while somebody changes the name does not keep the old one |
+| a new name of a company | [`crm.lead_search_rename.sql`](../db/changelog/crm/functions/companies/crm.lead_search_rename.sql), without reading `crm.leads` |
+| leads from before the change | [`crm.leads_search.sql`](../db/changelog/crm/triggers/crm.leads_search.sql) turns `force` off for one transaction, and fills the table |
+| the list | [`crm_app.leads.sql`](../db/changelog/crm/views/leads/crm_app.leads.sql), with `@search` on `search_text` |
+| the owner, for the number of results | [`crm_app.leads_count.sql`](../db/changelog/crm/functions/leads/crm_app.leads_count.sql) sets it by itself for a person without `leads.all` |
+| the owner, for the lists | `useLeadOwner` in [`leadQueries.ts`](../web/src/features/leads/leadQueries.ts) |
+
+[`LeadSearchTests`](../src/App.Crm/Studio.Crm.Tests/Leads/LeadSearchTests.cs) checks who finds what, both names and titles after a change, that the
+service cannot read the table, and that the indexes are used.
 
 ## What to choose
 
