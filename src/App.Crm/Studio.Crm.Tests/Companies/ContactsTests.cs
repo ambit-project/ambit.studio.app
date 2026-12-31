@@ -12,39 +12,46 @@ public sealed class ContactsTests(TestDatabase database) : IAsyncLifetime
     public async Task AContactIsAddedChangedAndRemoved()
     {
         var company = await _anna.AddCompanyAsync();
-        var contact = (Guid)
-            (
-                await _anna.Crm.CallAsync(
-                    "crm_app.contact_create",
-                    ("company_id", company),
-                    ("name", "Jan"),
-                    ("id", null),
-                    ("email", "jan@example.com")
-                )
-            )["p_id"]!;
-        var changed = await _anna.Crm.CallAsync(
+        var contact = await _anna.Crm.CreateAsync(
+            "crm_app.contact_create",
+            new
+            {
+                company_id = company,
+                name = "Jan",
+                email = "jan@example.com",
+            }
+        );
+        var changed = await _anna.Crm.ChangeAsync(
             "crm_app.contact_update",
-            ("id", contact),
-            ("name", "Jan Nowak"),
-            ("row_version", await _anna.VersionAsync("contacts", contact)),
-            ("position", "Owner")
+            new
+            {
+                id = contact,
+                name = "Jan Nowak",
+                row_version = await _anna.VersionAsync("contacts", contact),
+                position = "Owner",
+            }
         );
 
         Assert.Equal(
             "Jan Nowak, Owner, -",
-            await _anna.Crm.OneAsync(
-                $"select concat_ws(', ', name, position, coalesce(email, '-')) from crm_app.contacts where company_id = '{company}'"
+            await _anna.Crm.OneAsync<string>(
+                "select concat_ws(', ', name, position, coalesce(email, '-')) from crm_app.contacts where company_id = @company",
+                new { company }
             )
         );
-        await _anna.Crm.CallAsync("crm_app.contact_delete", ("id", contact), ("row_version", changed["p_row_version"]));
-        Assert.Empty(await _anna.Crm.RowsAsync($"select name from crm_app.contacts where company_id = '{company}'"));
+        await _anna.Crm.CallAsync("crm_app.contact_delete", new { id = contact, row_version = changed });
+        Assert.Empty(
+            await _anna.Crm.RowsAsync<string>(
+                "select name from crm_app.contacts where company_id = @company",
+                new { company }
+            )
+        );
         await _anna.Crm.AssertCallRefusedAsync(
             "U1026",
             "company_id",
             "crm_app.contact_create",
-            ("company_id", Guid.NewGuid()),
-            ("name", "Jan"),
-            ("id", null)
+            new { company_id = Guid.NewGuid(), name = "Jan" },
+            "id"
         );
     }
 }

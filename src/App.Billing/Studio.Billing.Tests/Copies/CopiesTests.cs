@@ -36,7 +36,13 @@ public sealed class CopiesTests(TestDatabase database) : IAsyncLifetime
 
         Task ApplyAsync(int version, string name) =>
             _billing.ExecuteAsync(
-                $"call billing_internal.client_apply('{client}', {version}, '{name}', true, '123', 'Street', 'PL', 'a@b.example')"
+                "call billing_internal.client_apply(@client, @version, @name, true, '123', 'Street', 'PL', 'a@b.example')",
+                new
+                {
+                    client,
+                    version,
+                    name,
+                }
             );
     }
 
@@ -49,17 +55,17 @@ public sealed class CopiesTests(TestDatabase database) : IAsyncLifetime
 
         await using (var interrupted = await _billing.BeginTransactionAsync(token))
         {
-            Assert.Contains($"{charge}", await TakeAsync(_billing));
+            Assert.Contains(charge, await TakeAsync(_billing));
             // Another copy of the service does not wait, and does not get the same.
-            Assert.DoesNotContain($"{charge}", await TakeAsync(other));
+            Assert.DoesNotContain(charge, await TakeAsync(other));
             await interrupted.RollbackAsync(token);
         }
 
-        Assert.Contains($"{charge}", await TakeAsync(other));
-        Assert.DoesNotContain($"{charge}", await TakeAsync(_billing));
+        Assert.Contains(charge, await TakeAsync(other));
+        Assert.DoesNotContain(charge, await TakeAsync(_billing));
 
-        static Task<List<string>> TakeAsync(NpgsqlConnection connection) =>
-            connection.RowsAsync("select id::text from delivery_feed.charges_take(1000)");
+        static Task<List<Guid>> TakeAsync(NpgsqlConnection connection) =>
+            connection.RowsAsync<Guid>("select id from delivery_feed.charges_take(1000)");
     }
 
     /// <summary>The charge comes first and waits. Nothing is lost, and other copies go on.</summary>
@@ -79,11 +85,12 @@ public sealed class CopiesTests(TestDatabase database) : IAsyncLifetime
         Assert.Equal("Degraded", await http.GetStringAsync("/health/ready", TestContext.Current.CancellationToken));
 
         await _admin.ExecuteAsync(
-            $"""
-            insert into crm.companies (id, name, created_by) values ('{client}', 'Oak', '{client}');
-            insert into crm.client_changes (consumer, client_id, version, name, is_active, country_code)
-            values ('billing', '{client}', 1, 'Oak', true, 'PL')
             """
+            insert into crm.companies (id, name, created_by) values (@client, 'Oak', @client);
+            insert into crm.client_changes (consumer, client_id, version, name, is_active, country_code)
+            values ('billing', @client, 1, 'Oak', true, 'PL')
+            """,
+            new { client }
         );
 
         await UntilAsync(async () => await ChargeAsync(charge) != "");
@@ -92,9 +99,8 @@ public sealed class CopiesTests(TestDatabase database) : IAsyncLifetime
         await UntilAsync(async () => await ChargeAsync(work) != "");
         Assert.Equal("Oak Hosting 30.5 PLN", await ChargeAsync(work));
         // The view shows the same for a period without a beginning and an end, which is not the same as none.
-        Assert.Equal(
-            "true",
-            await _admin.OneAsync($"select (period is null)::text from billing.charges where id = '{work}'")
+        Assert.True(
+            await _admin.OneAsync<bool>("select period is null from billing.charges where id = @work", new { work })
         );
         Assert.Equal("Healthy", await http.GetStringAsync("/health/ready", TestContext.Current.CancellationToken));
     }
@@ -105,35 +111,38 @@ public sealed class CopiesTests(TestDatabase database) : IAsyncLifetime
         var charge = Guid.CreateVersion7();
         await _admin.ExecuteAsync(
             $"""
-            insert into delivery.clients (id, name, is_active, version) values ('{client}', 'Oak', true, 1) on conflict do nothing;
+            insert into delivery.clients (id, name, is_active, version) values (@client, 'Oak', true, 1) on conflict do nothing;
             with project as (
                 insert into delivery.projects (code, name, client_id, manager_id)
-                values (left('{charge}', 8) || right('{charge}', 10), 'Shop', '{client}', '{client}') returning id
+                values (left(@charge::text, 8) || right(@charge::text, 10), 'Shop', @client, @client) returning id
             ), service as (
                 insert into delivery.project_services (project_id, kind, name, net_price, currency_code, billing, renews_on)
                 select id, 'cloud', 'Hosting', 30.5, 'PLN', 'monthly', '2027-06-01' from project returning id
             )
             insert into delivery.charges (id, service_id, name, net_price, currency_code, period, created_at)
-            select '{charge}', id, 'Hosting', 30.5, 'PLN', {period}, now() - interval '2 minutes' from service
-            """
+            select @charge, id, 'Hosting', 30.5, 'PLN', {period}, now() - interval '2 minutes' from service
+            """,
+            new { client, charge }
         );
         return charge;
     }
 
     private async Task<string> ClientAsync(Guid id) =>
         string.Concat(
-            await _billing.RowsAsync(
-                $"select concat_ws(' ', name, tax_id, address, country_code, email, is_active::text) from billing_app.clients where id = '{id}'"
+            await _billing.RowsAsync<string>(
+                "select concat_ws(' ', name, tax_id, address, country_code, email, is_active::text) from billing_app.clients where id = @id",
+                new { id }
             )
         );
 
     private async Task<string> ChargeAsync(Guid id) =>
         string.Concat(
-            await _billing.RowsAsync(
-                $"""
-                select concat_ws(' ', client_name, name, trim_scale(net_price), currency_code, period_from, period_to)
-                from billing_app.charges where id = '{id}'
+            await _billing.RowsAsync<string>(
                 """
+                select concat_ws(' ', client_name, name, trim_scale(net_price), currency_code, period_from, period_to)
+                from billing_app.charges where id = @id
+                """,
+                new { id }
             )
         );
 

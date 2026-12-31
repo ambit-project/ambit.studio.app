@@ -85,7 +85,10 @@ public class TestDatabase : IAsyncLifetime
     public async Task WaitUntilBlockedAsync(NpgsqlConnection connection)
     {
         await using var admin = await OpenAsync("postgres");
-        while (await admin.OneAsync($"select cardinality(pg_blocking_pids({connection.ProcessID}))::text") == "0")
+        while (
+            await admin.OneAsync<int>("select cardinality(pg_blocking_pids(@pid))", new { pid = connection.ProcessID })
+            == 0
+        )
         {
             await Task.Delay(10, TestContext.Current.CancellationToken);
         }

@@ -25,7 +25,7 @@ public sealed class CompletedActivitiesTests(TestDatabase database) : IAsyncLife
     {
         var activity = await PlanAsync(kind);
 
-        await _anna.CompleteAsync(activity, ("action", action));
+        await _anna.CompleteAsync(activity, new() { ["action"] = action });
 
         Assert.Equal(logged is null ? [] : [logged], await LoggedAsync(activity));
     }
@@ -41,7 +41,7 @@ public sealed class CompletedActivitiesTests(TestDatabase database) : IAsyncLife
         var version = await _anna.VersionAsync("activities", activity);
 
         var error = await Assert.ThrowsAsync<PostgresException>(() =>
-            _anna.CompleteAsync(activity, ("action", action), ("comment", comment))
+            _anna.CompleteAsync(activity, new() { ["action"] = action, ["comment"] = comment })
         );
 
         Assert.Equal(kind == "follow_up" ? "U1035" : "U1037", error.SqlState);
@@ -63,7 +63,7 @@ public sealed class CompletedActivitiesTests(TestDatabase database) : IAsyncLife
     {
         var activity = await _anna.PlanAsync(
             DateTime.UtcNow.AddHours(1),
-            ("company_id", await _anna.AddCompanyAsync())
+            new() { ["company_id"] = await _anna.AddCompanyAsync() }
         );
 
         await _anna.CompleteAsync(activity);
@@ -77,18 +77,24 @@ public sealed class CompletedActivitiesTests(TestDatabase database) : IAsyncLife
         await using var admin = await database.OpenAsync("postgres");
         await using var ewa = await SalesPerson.StartAsync(database, "sales_manager");
         var company = await _anna.AddCompanyAsync();
-        var activity = await _anna.PlanAsync(LongAgo, ("company_id", company));
+        var activity = await _anna.PlanAsync(LongAgo, new() { ["company_id"] = company });
 
-        await ewa.CompleteAsync(activity, ("comment", "They agreed"));
+        await ewa.CompleteAsync(activity, new() { ["comment"] = "They agreed" });
 
         Assert.Equal(
             $"{_anna.Id} They agreed",
-            await ewa.Crm.OneAsync(
-                $"select user_id || ' ' || comment from crm_app.sales_actions where activity_id = '{activity}'"
+            await ewa.Crm.OneAsync<string>(
+                "select user_id || ' ' || comment from crm_app.sales_actions where activity_id = @activity",
+                new { activity }
             )
         );
-        Assert.Equal($"{company}", await _anna.Crm.OneAsync("select id::text from crm_app.companies_recent(1)"));
-        Assert.Empty(await admin.RowsAsync($"select 1::text from crm.recent_companies where user_id = '{ewa.Id}'"));
+        Assert.Equal(company, await _anna.Crm.OneAsync<Guid>("select id from crm_app.companies_recent(1)"));
+        Assert.Empty(
+            await admin.RowsAsync<Guid>(
+                "select company_id from crm.recent_companies where user_id = @ewa",
+                new { ewa = ewa.Id }
+            )
+        );
     }
 
     [Fact]
@@ -108,7 +114,7 @@ public sealed class CompletedActivitiesTests(TestDatabase database) : IAsyncLife
         {
             try
             {
-                await connection.CallAsync("crm_app.activity_complete", ("id", activity), ("row_version", version));
+                await connection.ChangeAsync("crm_app.activity_complete", new { id = activity, row_version = version });
                 return "done";
             }
             catch (PostgresException error)
@@ -119,13 +125,14 @@ public sealed class CompletedActivitiesTests(TestDatabase database) : IAsyncLife
     }
 
     private async Task<Guid> PlanAsync(string kind) =>
-        await _anna.PlanAsync(LongAgo, ("kind", kind), ("company_id", await _anna.AddCompanyAsync()));
+        await _anna.PlanAsync(LongAgo, new() { ["company_id"] = await _anna.AddCompanyAsync() }, kind);
 
     private Task<List<string>> LoggedAsync(Guid activity) =>
-        _anna.Crm.RowsAsync(
-            $"""
-            select kind || ' ' || case when happened_at = created_at then 'now' else to_char(happened_at, 'YYYY-MM-DD') end
-            from crm_app.sales_actions where activity_id = '{activity}'
+        _anna.Crm.RowsAsync<string>(
             """
+            select kind || ' ' || case when happened_at = created_at then 'now' else to_char(happened_at, 'YYYY-MM-DD') end
+            from crm_app.sales_actions where activity_id = @activity
+            """,
+            new { activity }
         );
 }

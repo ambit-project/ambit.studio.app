@@ -17,25 +17,37 @@ public sealed class CompanySearchTests(TestDatabase database) : IAsyncLifetime
 
         Assert.Equal(
             [$"100% {mark}"],
-            await _anna.Crm.RowsAsync($"select name from crm_app.companies_search('0% {mark}')")
+            await _anna.Crm.RowsAsync<string>(
+                "select name from crm_app.companies_search(@phrase)",
+                new { phrase = $"0% {mark}" }
+            )
         );
-        Assert.Equal("1", await _anna.Crm.OneAsync($"select total::text from crm_app.companies_count('0% {mark}')"));
-        Assert.Equal("2", await _anna.Crm.OneAsync($"select total::text from crm_app.companies_count('{mark}')"));
+        Assert.Equal(
+            1,
+            await _anna.Crm.OneAsync<long>(
+                "select total from crm_app.companies_count(@phrase)",
+                new { phrase = $"0% {mark}" }
+            )
+        );
+        Assert.Equal(
+            2,
+            await _anna.Crm.OneAsync<long>("select total from crm_app.companies_count(@mark)", new { mark })
+        );
     }
 
     [Theory]
-    [InlineData("p_country_code => 'PL'", "1")]
-    [InlineData("p_country_code => 'DE'", "0")]
-    [InlineData("p_industry_code => 'none'", "0")]
-    [InlineData("p_size_code => 'none'", "0")]
-    public async Task TheCountHasTheFiltersOfTheList(string filter, string expected)
+    [InlineData("p_country_code => 'PL'", 1)]
+    [InlineData("p_country_code => 'DE'", 0)]
+    [InlineData("p_industry_code => 'none'", 0)]
+    [InlineData("p_size_code => 'none'", 0)]
+    public async Task TheCountHasTheFiltersOfTheList(string filter, int expected)
     {
         var mark = Guid.NewGuid().ToString("N");
         await _anna.AddCompanyAsync(mark);
 
         Assert.Equal(
             expected,
-            await _anna.Crm.OneAsync($"select total::text from crm_app.companies_count('{mark}', {filter})")
+            await _anna.Crm.OneAsync<long>($"select total from crm_app.companies_count(@mark, {filter})", new { mark })
         );
     }
 
@@ -62,6 +74,6 @@ public sealed class CompanySearchTests(TestDatabase database) : IAsyncLifetime
             """
         );
 
-        Assert.Contains("ix_companies_search", string.Join('\n', await admin.RowsAsync($"explain {sql}")));
+        Assert.Contains("ix_companies_search", string.Join('\n', await admin.RowsAsync<string>($"explain {sql}")));
     }
 }

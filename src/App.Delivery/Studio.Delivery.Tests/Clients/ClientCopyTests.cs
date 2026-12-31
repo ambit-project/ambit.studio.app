@@ -33,20 +33,19 @@ public sealed class ClientCopyTests(TestDatabase database) : IAsyncLifetime
         using var client = service.CreateClient();
         await using var admin = await database.OpenAsync("postgres");
         await admin.ActAsAsync(_tomek.Id);
-        var id = Guid.Parse(
-            await admin.OneAsync(
-                $"insert into crm.companies (name, country_code, created_by) values ('Oak', 'PL', '{_tomek.Id}') returning id::text"
-            )
+        var id = await admin.OneAsync<Guid>(
+            "insert into crm.companies (name, country_code, created_by) values ('Oak', 'PL', @tomek) returning id",
+            new { tomek = _tomek.Id }
         );
-        await ChangeAsync(1, "Oak");
+        await ChangeAsync(admin, 1, "Oak");
         await UntilAsync(async () => await ClientAsync(id) == "Oak true");
         Assert.Equal("Healthy", await client.GetStringAsync("/health/ready", token));
 
         await using (var transaction = await admin.BeginTransactionAsync(token))
         {
-            await admin.ExecuteAsync($"select from delivery.clients where id = '{id}' for update");
+            await admin.ExecuteAsync("select from delivery.clients where id = @id for update", new { id });
             await using var other = await database.OpenAsync("postgres");
-            await other.ExecuteAsync(Change(2, "Oak and Sons"));
+            await ChangeAsync(other, 2, "Oak and Sons");
             await UntilAsync(() =>
                 Task.FromResult(log.Lines.Any(line => line.Contains("not copied", StringComparison.Ordinal)))
             );
@@ -58,17 +57,26 @@ public sealed class ClientCopyTests(TestDatabase database) : IAsyncLifetime
 
         await UntilAsync(async () => await ClientAsync(id) == "Oak and Sons true");
 
-        Task ChangeAsync(int version, string name) => admin.ExecuteAsync(Change(version, name));
-
-        string Change(int version, string name) =>
-            $"insert into crm.client_changes (consumer, client_id, version, name, is_active, created_at) "
-            + $"values ('delivery', '{id}', {version}, '{name}', true, now() - interval '2 minutes')";
+        Task ChangeAsync(Npgsql.NpgsqlConnection connection, int version, string name) =>
+            connection.ExecuteAsync(
+                """
+                insert into crm.client_changes (consumer, client_id, version, name, is_active, created_at)
+                values ('delivery', @id, @version, @name, true, now() - interval '2 minutes')
+                """,
+                new
+                {
+                    id,
+                    version,
+                    name,
+                }
+            );
     }
 
     private async Task<string> ClientAsync(Guid id) =>
         string.Concat(
-            await _tomek.Delivery.RowsAsync(
-                $"select name || ' ' || is_active::text from delivery_app.clients where id = '{id}'"
+            await _tomek.Delivery.RowsAsync<string>(
+                "select name || ' ' || is_active::text from delivery_app.clients where id = @id",
+                new { id }
             )
         );
 

@@ -17,21 +17,19 @@ public sealed class NotesTests(TestDatabase database) : IAsyncLifetime
         var first = await WriteAsync();
         var second = await WriteAsync();
 
-        await piotr.Crm.AssertCallRefusedAsync("U1302", null, "crm_app.note_delete", ("id", first));
-        await _anna.Crm.CallAsync("crm_app.note_delete", ("id", first));
-        await ewa.Crm.CallAsync("crm_app.note_delete", ("id", second));
-        await ewa.Crm.AssertCallRefusedAsync("U1406", null, "crm_app.note_delete", ("id", second));
+        await piotr.Crm.AssertCallRefusedAsync("U1302", null, "crm_app.note_delete", new { id = first });
+        await _anna.Crm.CallAsync("crm_app.note_delete", new { id = first });
+        await ewa.Crm.CallAsync("crm_app.note_delete", new { id = second });
+        await ewa.Crm.AssertCallRefusedAsync("U1406", null, "crm_app.note_delete", new { id = second });
 
-        Assert.Empty(await _anna.Crm.RowsAsync($"select body from crm_app.notes where company_id = '{company}'"));
+        Assert.Empty(
+            await _anna.Crm.RowsAsync<string>(
+                "select body from crm_app.notes where company_id = @company",
+                new { company }
+            )
+        );
 
-        async Task<object?> WriteAsync() =>
-            (
-                await _anna.Crm.CallAsync(
-                    "crm_app.note_create",
-                    ("company_id", company),
-                    ("body", "They call back in May."),
-                    ("id", null)
-                )
-            )["p_id"];
+        Task<Guid> WriteAsync() =>
+            _anna.Crm.CreateAsync("crm_app.note_create", new { company_id = company, body = "They call back in May." });
     }
 }

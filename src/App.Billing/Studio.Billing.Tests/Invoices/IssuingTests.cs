@@ -66,8 +66,8 @@ public sealed class IssuingTests(TestDatabase database) : IAsyncLifetime
         Assert.Equal("FV/2024/10000", await _ola.IssueAsync(one, _ola.Admin, new DateOnly(2024, 12, 30)));
         Assert.Equal("FV/2025/0001", await _ola.IssueAsync(two, _ola.Admin, new DateOnly(2025, 1, 2)));
         Assert.Equal(
-            "2025-01-16",
-            await _ola.Admin.OneAsync($"select due_on::text from billing_app.invoices where id = '{two}'")
+            new DateOnly(2025, 1, 16),
+            await _ola.Admin.OneAsync<DateOnly>("select due_on from billing_app.invoices where id = @two", new { two })
         );
 
         async Task RefusedAsync(string code, DateOnly on) =>
@@ -108,27 +108,28 @@ public sealed class IssuingTests(TestDatabase database) : IAsyncLifetime
         var invoice = await _ola.AddInvoiceAsync(_client, 100m);
         string[] attempts =
         [
-            $"update billing.invoices set net = 1 where id = '{invoice}'",
-            $"update billing.invoices set number = null where id = '{invoice}'",
-            $"delete from billing.invoices where id = '{invoice}'",
-            $"update billing.invoice_lines set description = 'x' where invoice_id = '{invoice}'",
-            $"delete from billing.invoice_lines where invoice_id = '{invoice}'",
-            $"update billing.invoice_lines set invoice_id = '{invoice}', position = 9 where invoice_id = '{draft}'",
-            $"insert into billing.invoice_vat values ('{invoice}', '8', 1, 1)",
+            "update billing.invoices set net = 1 where id = @invoice",
+            "update billing.invoices set number = null where id = @invoice",
+            "delete from billing.invoices where id = @invoice",
+            "update billing.invoice_lines set description = 'x' where invoice_id = @invoice",
+            "delete from billing.invoice_lines where invoice_id = @invoice",
+            "update billing.invoice_lines set invoice_id = @invoice, position = 9 where invoice_id = @draft",
+            "insert into billing.invoice_vat values (@invoice, '8', 1, 1)",
             "truncate billing.invoices cascade",
             "truncate billing.invoice_lines cascade",
         ];
         foreach (var attempt in attempts)
         {
-            var error = await Assert.ThrowsAsync<PostgresException>(() => _ola.Admin.ExecuteAsync(attempt));
+            var error = await Assert.ThrowsAsync<PostgresException>(() =>
+                _ola.Admin.ExecuteAsync(attempt, new { invoice, draft })
+            );
             Assert.True(error.SqlState == "U1931", $"{attempt}: {error.MessageText}");
         }
         await _ola.Billing.AssertCallRefusedAsync(
             "U1931",
             null,
             "billing_app.draft_delete",
-            ("id", invoice),
-            ("row_version", await _ola.VersionAsync(invoice))
+            new { id = invoice, row_version = await _ola.VersionAsync(invoice) }
         );
     }
 
@@ -150,17 +151,17 @@ public sealed class IssuingTests(TestDatabase database) : IAsyncLifetime
         Assert.Equal("Oak", await PartiesAsync(correction));
 
         Task<string> PartiesAsync(Guid id) =>
-            _ola.Billing.OneAsync(
-                $"""
-                select concat_ws(' ', p.buyer_name, i.due_on - i.issued_on)
-                from billing_app.invoice_parties p join billing_app.invoices i on i.id = p.id where p.id = '{id}'
+            _ola.Billing.OneAsync<string>(
                 """
+                select concat_ws(' ', p.buyer_name, i.due_on - i.issued_on)
+                from billing_app.invoice_parties p join billing_app.invoices i on i.id = p.id where p.id = @id
+                """,
+                new { id }
             );
         Task SetDaysAsync(int days) =>
             _ola.Billing.CallAsync(
                 "billing_app.client_payment_days_set",
-                ("client_id", _client),
-                ("payment_days", days)
+                new { client_id = _client, payment_days = days }
             );
     }
 
@@ -170,11 +171,12 @@ public sealed class IssuingTests(TestDatabase database) : IAsyncLifetime
         var invoice = await _ola.AddInvoiceAsync(_client, 100m);
         Assert.Equal(
             "due_on issued_on number",
-            await _ola.Admin.OneAsync(
-                $"""
-                select string_agg(k, ' ' order by k) from (
-                    select after from audit.change_log where row_id = '{invoice}' order by id desc limit 1) h, jsonb_object_keys(h.after) k
+            await _ola.Admin.OneAsync<string>(
                 """
+                select string_agg(k, ' ' order by k) from (
+                    select after from audit.change_log where row_id = @invoice order by id desc limit 1) h, jsonb_object_keys(h.after) k
+                """,
+                new { invoice }
             )
         );
     }

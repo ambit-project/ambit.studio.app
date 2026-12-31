@@ -47,18 +47,18 @@ public sealed class DraftsTests(TestDatabase database) : IAsyncLifetime
 
         await _ola.Billing.CallAsync(
             "billing_app.drafts_prepare",
-            ("drafts_count", null),
-            ("until", new DateOnly(2026, 7, 31)),
-            ("client_id", _client)
+            new { until = new DateOnly(2026, 7, 31), client_id = _client },
+            "drafts_count"
         );
 
         Assert.Equal(
             "Hosting, 1 Jul 2026 - 31 Jul 2026",
-            await _ola.Billing.OneAsync(
-                $"""
-                select l.description from billing_app.invoice_lines l
-                join billing_app.invoices i on i.id = l.invoice_id where i.client_id = '{_client}'
+            await _ola.Billing.OneAsync<string>(
                 """
+                select l.description from billing_app.invoice_lines l
+                join billing_app.invoices i on i.id = l.invoice_id where i.client_id = @client
+                """,
+                new { client = _client }
             )
         );
     }
@@ -83,10 +83,19 @@ public sealed class DraftsTests(TestDatabase database) : IAsyncLifetime
     public async Task ARemovedLineAndADeletedDraftGiveTheirChargesBack()
     {
         var draft = await _ola.AddDraftAsync(_client, 100m);
-        var line = await _ola.LineAsync(draft, 0);
-        await _ola.Billing.CallAsync("billing_app.draft_line_remove", line[0], line[5]);
+
+        await _ola.Billing.CallAsync(
+            "billing_app.draft_line_remove",
+            new { id = await _ola.LineIdAsync(draft), row_version = await _ola.VersionAsync(draft) }
+        );
         Assert.Equal(["invoice draft PLN 0.00 0.00 0.00"], await _ola.InvoicesAsync(_client));
-        await RefusedAsync("U1934", null, "invoice_issue", draft, ("number", null));
+        await _ola.Billing.AssertCallRefusedAsync(
+            "U1934",
+            null,
+            "billing_app.invoice_issue",
+            new { id = draft, row_version = await _ola.VersionAsync(draft) },
+            "number"
+        );
         await DeleteAsync(draft);
 
         var again = await _ola.AddDraftAsync(_client, 5m);
@@ -97,8 +106,7 @@ public sealed class DraftsTests(TestDatabase database) : IAsyncLifetime
         async Task DeleteAsync(Guid id) =>
             await _ola.Billing.CallAsync(
                 "billing_app.draft_delete",
-                ("id", id),
-                ("row_version", await _ola.VersionAsync(id))
+                new { id, row_version = await _ola.VersionAsync(id) }
             );
     }
 
@@ -116,8 +124,9 @@ public sealed class DraftsTests(TestDatabase database) : IAsyncLifetime
         Assert.Equal(["invoice draft PLN 26.00 1.48 27.48"], await _ola.InvoicesAsync(_client));
         Assert.Equal(
             ["23 1.00 0.23", "5 25.00 1.25"],
-            await _ola.Billing.RowsAsync(
-                $"select concat_ws(' ', vat_code, net, vat) from billing_app.invoice_vat where invoice_id = '{draft}' order by position"
+            await _ola.Billing.RowsAsync<string>(
+                "select concat_ws(' ', vat_code, net, vat) from billing_app.invoice_vat where invoice_id = @draft order by position",
+                new { draft }
             )
         );
     }
@@ -144,13 +153,16 @@ public sealed class DraftsTests(TestDatabase database) : IAsyncLifetime
                 code,
                 column,
                 "billing_app.draft_line_add",
-                ("invoice_id", draft),
-                ("description", text),
-                ("quantity", quantity),
-                ("unit_price", price),
-                ("vat_code", vat),
-                ("row_version", await _ola.VersionAsync(draft)),
-                ("id", null)
+                new
+                {
+                    invoice_id = draft,
+                    description = text,
+                    quantity,
+                    unit_price = price,
+                    vat_code = vat,
+                    row_version = await _ola.VersionAsync(draft),
+                },
+                "id"
             );
     }
 
@@ -166,9 +178,8 @@ public sealed class DraftsTests(TestDatabase database) : IAsyncLifetime
             "U1901",
             null,
             "billing_app.invoice_issue",
-            ("id", draft),
-            ("row_version", seen),
-            ("number", null)
+            new { id = draft, row_version = seen },
+            "number"
         );
     }
 
@@ -176,13 +187,13 @@ public sealed class DraftsTests(TestDatabase database) : IAsyncLifetime
     public async Task ASkippedChargeWaitsAgainWhenItIsRestored()
     {
         var charge = await _ola.AddChargeAsync(_client, 10m);
-        (string, object?)[] skip = [("id", charge), ("reason", "A gift")];
+        var skip = new { id = charge, reason = "A gift" };
         await _ola.Billing.CallAsync("billing_app.charge_skip", skip);
         Assert.Equal(0, await _ola.PrepareAsync(_client));
         await _ola.Billing.AssertCallRefusedAsync("U1940", null, "billing_app.charge_skip", skip);
 
-        await _ola.Billing.CallAsync("billing_app.charge_restore", ("id", charge));
-        await _ola.Billing.AssertCallRefusedAsync("U1941", null, "billing_app.charge_restore", ("id", charge));
+        await _ola.Billing.CallAsync("billing_app.charge_restore", new { id = charge });
+        await _ola.Billing.AssertCallRefusedAsync("U1941", null, "billing_app.charge_restore", new { id = charge });
         Assert.Equal(1, await _ola.PrepareAsync(_client));
         await _ola.Billing.AssertCallRefusedAsync("U1940", null, "billing_app.charge_skip", skip);
     }
@@ -197,28 +208,16 @@ public sealed class DraftsTests(TestDatabase database) : IAsyncLifetime
     }
 
     private async Task AddLineAsync(Guid draft, string text, decimal quantity, decimal price, string vat) =>
-        await _ola.Billing.CallAsync(
+        await _ola.Billing.CreateAsync(
             "billing_app.draft_line_add",
-            ("invoice_id", draft),
-            ("description", text),
-            ("quantity", quantity),
-            ("unit_price", price),
-            ("vat_code", vat),
-            ("row_version", await _ola.VersionAsync(draft)),
-            ("id", null)
-        );
-
-    private async Task RefusedAsync(
-        string code,
-        string? column,
-        string procedure,
-        Guid id,
-        params (string, object?)[] more
-    ) =>
-        await _ola.Billing.AssertCallRefusedAsync(
-            code,
-            column,
-            $"billing_app.{procedure}",
-            [("id", id), ("row_version", await _ola.VersionAsync(id)), .. more]
+            new
+            {
+                invoice_id = draft,
+                description = text,
+                quantity,
+                unit_price = price,
+                vat_code = vat,
+                row_version = await _ola.VersionAsync(draft),
+            }
         );
 }

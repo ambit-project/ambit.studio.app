@@ -25,98 +25,121 @@ public sealed class LeadOwnersTests(TestDatabase database) : IAsyncLifetime
     public async Task ALeadOfAnotherPersonDoesNotExist()
     {
         var lead = await _anna.AddLeadAsync();
-        await _anna.Crm.CallAsync(
+        await _anna.Crm.CreateAsync(
             "crm_app.activity_create",
-            ("kind", "call"),
-            ("title", "Call"),
-            ("starts_at", DateTime.UtcNow),
-            ("id", null),
-            ("lead_id", lead)
+            new
+            {
+                kind = "call",
+                title = "Call",
+                starts_at = DateTime.UtcNow,
+                lead_id = lead,
+            }
         );
         var version = await _anna.VersionAsync("leads", lead);
         string[] queries =
         [
-            $"select id::text from crm_app.leads where id = '{lead}'",
-            $"select id::text from crm_app.leads_without_next_step where id = '{lead}'",
-            $"select id::text from crm_app.lead_stage_history where lead_id = '{lead}'",
-            $"select id::text from crm_app.lead_changes where lead_id = '{lead}'",
-            $"select id::text from crm_app.activities where lead_id = '{lead}'",
-            $"select id::text from crm_app.calendar(current_date - 1, current_date + 1) where lead_id = '{lead}'",
-            $"select 'x' from crm_app.leads_count(p_owner_id => '{_anna.Id}') where total > 0",
+            "select count(*) from crm_app.leads where id = @lead",
+            "select count(*) from crm_app.leads_without_next_step where id = @lead",
+            "select count(*) from crm_app.lead_stage_history where lead_id = @lead",
+            "select count(*) from crm_app.lead_changes where lead_id = @lead",
+            "select count(*) from crm_app.activities where lead_id = @lead",
+            "select count(*) from crm_app.calendar(current_date - 1, current_date + 1) where lead_id = @lead",
+            "select total from crm_app.leads_count(p_owner_id => @anna)",
         ];
-        (string Name, object? Value)[] key = [("id", lead), ("row_version", version)];
 
         foreach (var query in queries)
         {
-            Assert.Empty(await _piotr.Crm.RowsAsync(query));
+            Assert.Equal(0, await _piotr.Crm.OneAsync<long>(query, new { lead, anna = _anna.Id }));
         }
-        await _piotr.Crm.AssertCallRefusedAsync("U1402", null, "crm_app.lead_win", key);
-        await _piotr.Crm.AssertCallRefusedAsync("U1402", null, "crm_app.lead_reopen", key);
-        await _piotr.Crm.AssertCallRefusedAsync("U1402", null, "crm_app.lead_lose", [.. key, ("reason", "x")]);
-        await _piotr.Crm.AssertCallRefusedAsync(
-            "U1402",
-            null,
-            "crm_app.lead_change_stage",
-            [.. key, ("stage", "offer")]
-        );
-        await _piotr.Crm.AssertCallRefusedAsync(
-            "U1402",
-            null,
-            "crm_app.lead_update",
-            [.. key, ("title", "x"), ("estimated_value", 1m), ("currency_code", "PLN")]
+        await RefusedAsync("lead_win");
+        await RefusedAsync("lead_reopen");
+        await RefusedAsync("lead_lose", new() { ["reason"] = "x" });
+        await RefusedAsync("lead_change_stage", new() { ["stage"] = "offer" });
+        await RefusedAsync(
+            "lead_update",
+            new()
+            {
+                ["title"] = "x",
+                ["estimated_value"] = 1m,
+                ["currency_code"] = "PLN",
+            }
         );
         await _piotr.Crm.AssertCallRefusedAsync(
             "U1034",
             "lead_id",
             "crm_app.activity_create",
-            ("kind", "call"),
-            ("title", "Call"),
-            ("starts_at", DateTime.UtcNow),
-            ("id", null),
-            ("lead_id", lead)
+            new
+            {
+                kind = "call",
+                title = "Call",
+                starts_at = DateTime.UtcNow,
+                lead_id = lead,
+            },
+            "id"
         );
         Assert.Equal(version, await _anna.VersionAsync("leads", lead));
         Assert.Equal(version, await _ewa.VersionAsync("leads", lead));
+
+        Task RefusedAsync(string procedure, Dictionary<string, object?>? more = null) =>
+            _piotr.Crm.AssertCallRefusedAsync(
+                "U1402",
+                null,
+                $"crm_app.{procedure}",
+                new Dictionary<string, object?>(more ?? []) { ["id"] = lead, ["row_version"] = version }
+            );
     }
 
     [Fact]
     public async Task OnlyAManagerGivesALeadToSomebodyElse()
     {
         var lead = await _anna.AddLeadAsync();
-        await _anna.Crm.CallAsync(
+        await _anna.Crm.CreateAsync(
             "crm_app.activity_create",
-            ("kind", "follow_up"),
-            ("title", "Ask again"),
-            ("starts_at", DateTime.UtcNow.AddDays(1)),
-            ("id", null),
-            ("lead_id", lead)
+            new
+            {
+                kind = "follow_up",
+                title = "Ask again",
+                starts_at = DateTime.UtcNow.AddDays(1),
+                lead_id = lead,
+            }
         );
         var delivery = await database.AddPersonAsync(["delivery"]);
-        (string Name, object? Value)[] key = [("id", lead), ("row_version", await _anna.VersionAsync("leads", lead))];
+        var version = await _anna.VersionAsync("leads", lead);
 
-        await _anna.Crm.AssertCallRefusedAsync("U1301", null, "crm_app.lead_assign", [.. key, ("owner_id", _piotr.Id)]);
+        await _anna.Crm.AssertCallRefusedAsync("U1301", null, "crm_app.lead_assign", To(_piotr.Id));
         await _anna.Crm.AssertCallRefusedAsync(
             "U1301",
             "owner_id",
             "crm_app.lead_create",
-            ("company_id", await _anna.AddCompanyAsync()),
-            ("title", "X"),
-            ("estimated_value", 1m),
-            ("id", null),
-            ("owner_id", _piotr.Id)
+            new
+            {
+                company_id = await _anna.AddCompanyAsync(),
+                title = "X",
+                estimated_value = 1m,
+                owner_id = _piotr.Id,
+            },
+            "id"
         );
-        await _ewa.Crm.AssertCallRefusedAsync(
-            "U1023",
-            "owner_id",
-            "crm_app.lead_assign",
-            [.. key, ("owner_id", delivery.Id)]
-        );
-        await _ewa.Crm.CallAsync("crm_app.lead_assign", [.. key, ("owner_id", _piotr.Id)]);
+        await _ewa.Crm.AssertCallRefusedAsync("U1023", "owner_id", "crm_app.lead_assign", To(delivery.Id));
+        await _ewa.Crm.CallAsync("crm_app.lead_assign", To(_piotr.Id));
 
-        Assert.Empty(await _anna.Crm.RowsAsync($"select title from crm_app.leads where id = '{lead}'"));
-        Assert.Equal(
-            $"{_piotr.Id}",
-            await _piotr.Crm.OneAsync($"select assignee_id::text from crm_app.activities where lead_id = '{lead}'")
+        Assert.Empty(
+            await _anna.Crm.RowsAsync<string>("select title from crm_app.leads where id = @lead", new { lead })
         );
+        Assert.Equal(
+            _piotr.Id,
+            await _piotr.Crm.OneAsync<Guid>(
+                "select assignee_id from crm_app.activities where lead_id = @lead",
+                new { lead }
+            )
+        );
+
+        object To(Guid person) =>
+            new
+            {
+                id = lead,
+                row_version = version,
+                owner_id = person,
+            };
     }
 }

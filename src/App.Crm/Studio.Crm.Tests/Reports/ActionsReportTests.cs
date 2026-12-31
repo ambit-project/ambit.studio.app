@@ -58,8 +58,8 @@ public sealed class ActionsReportTests(TestDatabase database) : IAsyncLifetime
         await AddAsync(_ewa, "call", await _anna.AddCompanyAsync(), "2025-06-10 10:00Z", lead);
 
         Assert.Equal(
-            [$"{_anna.Id}"],
-            await _anna.Crm.RowsAsync("select user_id::text from crm_app.actions_by_person('2025-06-01', '2025-06-30')")
+            [_anna.Id],
+            await _anna.Crm.RowsAsync<Guid>("select user_id from crm_app.actions_by_person('2025-06-01', '2025-06-30')")
         );
         Assert.Equal("0 0 0 0 0 0", await RowAsync(_ewa, _piotr, "2025-06-01", "2025-06-30"));
         Assert.Equal("1 0 0 1 0 1", await RowAsync(_ewa, _ewa, "2025-06-01", "2025-06-30"));
@@ -71,7 +71,10 @@ public sealed class ActionsReportTests(TestDatabase database) : IAsyncLifetime
         await AddAsync(_piotr, "call", await _anna.AddCompanyAsync(), "2025-07-10 10:00Z");
         await using var admin = await database.OpenAsync("postgres");
         await admin.ActAsAsync(_ewa.Id);
-        await admin.ExecuteAsync($"update auth.users set is_active = false where id = '{_piotr.Id}'");
+        await admin.ExecuteAsync(
+            "update auth.users set is_active = false where id = @piotr",
+            new { piotr = _piotr.Id }
+        );
 
         Assert.Equal("1 0 0 1 0 1", await RowAsync(_ewa, _piotr, "2025-07-01", "2025-07-31"));
         Assert.Null(await RowAsync(_ewa, _piotr, "2025-08-01", "2025-08-31"));
@@ -82,21 +85,35 @@ public sealed class ActionsReportTests(TestDatabase database) : IAsyncLifetime
         await using var admin = await database.OpenAsync("postgres");
         await admin.ActAsAsync(person.Id);
         await admin.ExecuteAsync(
-            $"""
-            insert into crm.sales_actions (kind, user_id, company_id, lead_id, happened_at)
-            values ('{kind}', '{person.Id}', '{company}', {(lead is null ? "null" : $"'{lead}'")}, '{time}')
             """
+            insert into crm.sales_actions (kind, user_id, company_id, lead_id, happened_at)
+            values (@kind, @person, @company, @lead, @time::timestamptz)
+            """,
+            new
+            {
+                kind,
+                person = person.Id,
+                company,
+                lead,
+                time,
+            }
         );
     }
 
     /// <summary>Calls, e-mails, meetings, all, all before, companies.</summary>
     private static async Task<string?> RowAsync(SalesPerson asks, SalesPerson about, string from, string to) =>
         (
-            await asks.Crm.RowsAsync(
-                $"""
-                select concat_ws(' ', calls_count, emails_count, meetings_count, total_count, previous_count, companies_count)
-                from crm_app.actions_by_person('{from}', '{to}') where user_id = '{about.Id}'
+            await asks.Crm.RowsAsync<string>(
                 """
+                select concat_ws(' ', calls_count, emails_count, meetings_count, total_count, previous_count, companies_count)
+                from crm_app.actions_by_person(@from::date, @to::date) where user_id = @about
+                """,
+                new
+                {
+                    from,
+                    to,
+                    about = about.Id,
+                }
             )
         ).SingleOrDefault();
 }

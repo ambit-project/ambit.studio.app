@@ -11,9 +11,10 @@ public sealed class SessionRulesTests(TestDatabase database)
         await using var gateway = await database.OpenGatewayAsync(admin);
         var seen = await gateway.VersionOfAsync(anna.Id);
 
-        await gateway.ExecuteAsync($"call auth_internal.sign_in_failed('{anna.Login}', null, null)");
+        await gateway.ExecuteAsync("call auth_internal.sign_in_failed(@login, null, null)", new { login = anna.Login });
         await gateway.ExecuteAsync(
-            $"call auth_internal.session_open('{anna.Id}', 'not a hash', sha256('{anna.Id}'), null, null, null)"
+            "call auth_internal.session_open(@anna, 'not a hash', sha256(@anna::text::bytea), null, null, null)",
+            new { anna = anna.Id }
         );
 
         Assert.Equal(seen, await gateway.VersionOfAsync(anna.Id));
@@ -25,38 +26,51 @@ public sealed class SessionRulesTests(TestDatabase database)
         var anna = await database.AddPersonAsync(["sales"]);
         await using var admin = await database.OpenAsync("postgres");
         await using var gateway = await database.OpenGatewayAsync(anna);
-        var hash = await admin.OneAsync($"select password_hash from auth.users where id = '{anna.Id}'");
-        (string Name, object? Value)[] open =
-        [
-            ("user_id", anna.Id),
-            ("password_hash", hash),
-            ("token_hash", Guid.NewGuid().ToByteArray()),
-            ("address", null),
-            ("browser", null),
-            ("opened", null),
-        ];
+        var hash = await admin.OneAsync<string>(
+            "select password_hash from auth.users where id = @anna",
+            new { anna = anna.Id }
+        );
+
         Assert.False(await ChangeAsync("not the hash"));
         for (var i = 0; i < 5; i++)
         {
-            await gateway.ExecuteAsync($"call auth_internal.sign_in_failed('{anna.Login}', null, null)");
+            await gateway.ExecuteAsync(
+                "call auth_internal.sign_in_failed(@login, null, null)",
+                new { login = anna.Login }
+            );
         }
 
         Assert.False(await ChangeAsync(hash));
-        Assert.Equal(false, (await gateway.CallAsync("auth_internal.session_open", open))["p_opened"]);
-        await admin.ExecuteAsync($"delete from auth.sign_in_attempts where login = '{anna.Login}'");
+        var session = await gateway.CallAsync(
+            "auth_internal.session_open",
+            new Dictionary<string, object?>
+            {
+                ["user_id"] = anna.Id,
+                ["password_hash"] = hash,
+                ["token_hash"] = Guid.NewGuid().ToByteArray(),
+                ["address"] = null,
+                ["browser"] = null,
+            },
+            "opened"
+        );
+        Assert.False(session.Get<bool>("opened"));
+        await admin.ExecuteAsync("delete from auth.sign_in_attempts where login = @login", new { login = anna.Login });
         Assert.True(await ChangeAsync(hash));
 
-        async Task<bool> ChangeAsync(string old) =>
-            (bool)
-                (
-                    await gateway.CallAsync(
-                        "auth_internal.own_password_change",
-                        ("old_hash", old),
-                        ("new_hash", "new"),
-                        ("token_hash", anna.TokenHash),
-                        ("changed", null)
-                    )
-                )["p_changed"]!;
+        async Task<bool> ChangeAsync(string old)
+        {
+            var answer = await gateway.CallAsync(
+                "auth_internal.own_password_change",
+                new
+                {
+                    old_hash = old,
+                    new_hash = "new",
+                    token_hash = anna.TokenHash,
+                },
+                "changed"
+            );
+            return answer.Get<bool>("changed");
+        }
     }
 
     [Theory]
@@ -69,10 +83,16 @@ public sealed class SessionRulesTests(TestDatabase database)
         var anna = await database.AddPersonAsync(["sales"]);
         await using var admin = await database.OpenAsync("postgres");
         await admin.ExecuteAsync(
-            $"""
-            update auth.sessions set last_used_at = now() - interval '{unused}', created_at = now() - interval '{age}'
-            where user_id = '{anna.Id}'
             """
+            update auth.sessions set last_used_at = now() - @unused::interval, created_at = now() - @age::interval
+            where user_id = @anna
+            """,
+            new
+            {
+                unused,
+                age,
+                anna = anna.Id,
+            }
         );
 
         Assert.Equal(valid ? 1 : 0, (await admin.PermissionsOfAsync(anna)).Count);
@@ -84,23 +104,21 @@ public sealed class SessionRulesTests(TestDatabase database)
         var anna = await database.AddPersonAsync(["sales"]);
         await using var admin = await database.OpenAsync("postgres");
 
-        Assert.Equal("00:00:30", await AfterUseAsync("30 seconds"));
-        Assert.Equal("00:00:00", await AfterUseAsync("2 minutes"));
+        Assert.Equal(TimeSpan.FromSeconds(30), await AfterUseAsync("30 seconds"));
+        Assert.Equal(TimeSpan.Zero, await AfterUseAsync("2 minutes"));
 
-        async Task<string> AfterUseAsync(string unused)
+        async Task<TimeSpan> AfterUseAsync(string unused)
         {
             // In one transaction, so now() stands still.
             await using var transaction = await admin.BeginTransactionAsync(TestContext.Current.CancellationToken);
             await admin.ExecuteAsync(
-                $"update auth.sessions set last_used_at = now() - interval '{unused}' where user_id = '{anna.Id}'"
+                "update auth.sessions set last_used_at = now() - @unused::interval where user_id = @anna",
+                new { unused, anna = anna.Id }
             );
-            await admin.ExecuteAsync(
-                $"select from auth_internal.session_use('\\x{Convert.ToHexString(anna.TokenHash)}')"
-            );
-            return Assert.Single(
-                await admin.RowsAsync(
-                    $"select (now() - last_used_at)::text from auth.sessions where user_id = '{anna.Id}'"
-                )
+            await admin.ExecuteAsync("select from auth_internal.session_use(@token)", new { token = anna.TokenHash });
+            return await admin.OneAsync<TimeSpan>(
+                "select now() - last_used_at from auth.sessions where user_id = @anna",
+                new { anna = anna.Id }
             );
         }
     }

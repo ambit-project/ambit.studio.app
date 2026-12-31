@@ -67,13 +67,16 @@ public sealed class ChargesTests(TestDatabase database) : IAsyncLifetime
     [Fact]
     public async Task WhatIsPaidForElsewhereOrFreeIsNotCharged()
     {
-        var paid = await AddHostingAsync(new DateOnly(2028, 5, 1), ("charge_first_period", false));
+        var paid = await AddHostingAsync(new DateOnly(2028, 5, 1), new() { ["charge_first_period"] = false });
         var free = await _tomek.AddServiceAsync(
             _project,
-            ("kind", "software"),
-            ("name", "Gift"),
-            ("net_price", 0m),
-            ("billing", "one_time")
+            new()
+            {
+                ["kind"] = "software",
+                ["name"] = "Gift",
+                ["net_price"] = 0m,
+                ["billing"] = "one_time",
+            }
         );
         await _tomek.EndAsync("finish", free);
         Assert.Empty(await _tomek.ChargesAsync(_project));
@@ -89,12 +92,15 @@ public sealed class ChargesTests(TestDatabase database) : IAsyncLifetime
             "U1051",
             "renews_on",
             "delivery_app.service_add",
-            ("project_id", _project),
-            ("kind", "it_service"),
-            ("name", "Help desk"),
-            ("net_price", 100m),
-            ("billing", "monthly"),
-            ("id", null)
+            new
+            {
+                project_id = _project,
+                kind = "it_service",
+                name = "Help desk",
+                net_price = 100m,
+                billing = "monthly",
+            },
+            "id"
         );
 
     [Fact]
@@ -169,55 +175,65 @@ public sealed class ChargesTests(TestDatabase database) : IAsyncLifetime
         await _tomek.EndAsync("finish", work);
         await using var admin = await database.OpenAsync("postgres");
 
-        await admin.AssertRefusedAsync("23P01", Insert(hosting, "'[2028-04-30,2028-05-30)'"));
-        await admin.AssertRefusedAsync("23505", Insert(work, "null"));
+        await RefusedAsync("23P01", hosting, "[2028-04-30,2028-05-30)");
+        await RefusedAsync("23505", work, null);
 
-        static string Insert(Guid service, string period) => $"""
-            insert into delivery.charges (service_id, name, net_price, currency_code, period)
-            values ('{service}', 'Again', 1, 'PLN', {period})
-            """;
+        Task RefusedAsync(string code, Guid service, string? period) =>
+            admin.AssertRefusedAsync(
+                code,
+                """
+                insert into delivery.charges (service_id, name, net_price, currency_code, period)
+                values (@service, 'Again', 1, 'PLN', @period::daterange)
+                """,
+                new { service, period }
+            );
     }
 
-    private Task<Guid> AddHostingAsync(DateOnly renewsOn, params (string Name, object? Value)[] more) =>
+    private Task<Guid> AddHostingAsync(DateOnly renewsOn, Dictionary<string, object?>? more = null) =>
         _tomek.AddServiceAsync(
             _project,
-            [
-                ("kind", "cloud"),
-                ("name", "Hosting"),
-                ("net_price", 30m),
-                ("billing", "monthly"),
-                ("renews_on", renewsOn),
-                .. more,
-            ]
+            new Dictionary<string, object?>(more ?? [])
+            {
+                ["kind"] = "cloud",
+                ["name"] = "Hosting",
+                ["net_price"] = 30m,
+                ["billing"] = "monthly",
+                ["renews_on"] = renewsOn,
+            }
         );
 
     private async Task UpdateAsync(Guid hosting, string name, decimal price, DateOnly renewsOn) =>
-        await _tomek.Delivery.CallAsync(
+        await _tomek.Delivery.ChangeAsync(
             "delivery_app.service_update",
-            ("id", hosting),
-            ("kind", "cloud"),
-            ("name", name),
-            ("net_price", price),
-            ("currency_code", "PLN"),
-            ("billing", "monthly"),
-            ("row_version", await _tomek.VersionAsync("project_services", hosting)),
-            ("renews_on", renewsOn)
+            new
+            {
+                id = hosting,
+                kind = "cloud",
+                name,
+                net_price = price,
+                currency_code = "PLN",
+                billing = "monthly",
+                row_version = await _tomek.VersionAsync("project_services", hosting),
+                renews_on = renewsOn,
+            }
         );
 
-    private async Task<int> RenewMonthlyAsync(ProjectPerson? person = null) =>
-        (int)
-            (
-                await (person ?? _tomek).Delivery.CallAsync(
-                    "delivery_app.services_renew_monthly",
-                    ("renewed_count", null)
-                )
-            )["p_renewed_count"]!;
+    private async Task<int> RenewMonthlyAsync(ProjectPerson? person = null)
+    {
+        var answer = await (person ?? _tomek).Delivery.CallAsync(
+            "delivery_app.services_renew_monthly",
+            new { },
+            "renewed_count"
+        );
+        return answer.Get<int>("renewed_count");
+    }
 
     private Task<DateOnly> PaidUntilAsync(Guid service) =>
-        DayAsync($"select renews_on::text from delivery_app.project_services where id = '{service}'");
+        _tomek.Delivery.OneAsync<DateOnly>(
+            "select renews_on from delivery_app.project_services where id = @service",
+            new { service }
+        );
 
-    private Task<DateOnly> TodayAsync() => DayAsync("select ((now() at time zone 'Europe/Warsaw')::date)::text");
-
-    private async Task<DateOnly> DayAsync(string sql) =>
-        DateOnly.ParseExact(await _tomek.Delivery.OneAsync(sql), "yyyy-MM-dd");
+    private Task<DateOnly> TodayAsync() =>
+        _tomek.Delivery.OneAsync<DateOnly>("select (now() at time zone 'Europe/Warsaw')::date");
 }

@@ -8,32 +8,35 @@ public sealed class DictionariesTests(TestDatabase database) : IAsyncLifetime
 
     public ValueTask DisposeAsync() => _anna.DisposeAsync();
 
-    private async Task<Guid> CreateAsync(params (string Name, object? Value)[] more) =>
-        (Guid)(await _anna.Crm.CallAsync("crm_app.company_create", [("name", "X"), ("id", null), .. more]))["p_id"]!;
+    private Task<Guid> CreateAsync(Dictionary<string, object?>? more = null) =>
+        _anna.Crm.CreateAsync("crm_app.company_create", new Dictionary<string, object?>(more ?? []) { ["name"] = "X" });
 
     [Fact]
     public async Task SizesDoNotOverlap() =>
         Assert.Equal(
             ["employees_0_10 0–10", "employees_11_50 11–50", "employees_51_100 51–100", "employees_over_100 over 100"],
-            await _anna.Crm.RowsAsync("select code || ' ' || name from crm_app.company_sizes order by position")
+            await _anna.Crm.RowsAsync<string>("select code || ' ' || name from crm_app.company_sizes order by position")
         );
 
     [Fact]
     public async Task ACompanyShowsTheNamesAndIsPolishUnlessSaidOtherwise()
     {
         var german = await CreateAsync(
-            ("country_code", "DE"),
-            ("industry_code", "it"),
-            ("size_code", "employees_11_50")
+            new()
+            {
+                ["country_code"] = "DE",
+                ["industry_code"] = "it",
+                ["size_code"] = "employees_11_50",
+            }
         );
         var other = await CreateAsync();
         const string sql = """
             select concat_ws(', ', country_name, coalesce(industry_name, '-'), coalesce(size_name, '-'))
-            from crm_app.companies where id =
+            from crm_app.companies where id = @id
             """;
 
-        Assert.Equal("Germany, IT, 11–50", await _anna.Crm.OneAsync($"{sql} '{german}'"));
-        Assert.Equal("Poland, -, -", await _anna.Crm.OneAsync($"{sql} '{other}'"));
+        Assert.Equal("Germany, IT, 11–50", await _anna.Crm.OneAsync<string>(sql, new { id = german }));
+        Assert.Equal("Poland, -, -", await _anna.Crm.OneAsync<string>(sql, new { id = other }));
     }
 
     [Theory]
@@ -47,19 +50,21 @@ public sealed class DictionariesTests(TestDatabase database) : IAsyncLifetime
             code,
             field,
             "crm_app.company_create",
-            ("name", "X"),
-            ("id", null),
-            (field, value)
+            new Dictionary<string, object?> { ["name"] = "X", [field] = value },
+            "id"
         );
 
     [Fact]
     public async Task ATaxNumberDependsOnTheCountry()
     {
         var number = SalesPerson.NewTaxId();
-        await CreateAsync(("tax_id", number));
+        await CreateAsync(new() { ["tax_id"] = number });
         // The same digits in another country are another company.
-        var german = await CreateAsync(("country_code", "DE"), ("tax_id", $"{number[..3]} {number[3..]}"));
-        Assert.Equal(number, await _anna.Crm.OneAsync($"select tax_id from crm_app.companies where id = '{german}'"));
+        var german = await CreateAsync(new() { ["country_code"] = "DE", ["tax_id"] = $"{number[..3]} {number[3..]}" });
+        Assert.Equal(
+            number,
+            await _anna.Crm.OneAsync<string>("select tax_id from crm_app.companies where id = @german", new { german })
+        );
 
         foreach (
             var (country, wrong, code) in ((string, string, string)[])
@@ -75,10 +80,13 @@ public sealed class DictionariesTests(TestDatabase database) : IAsyncLifetime
                 code,
                 "tax_id",
                 "crm_app.company_create",
-                ("name", "X"),
-                ("id", null),
-                ("country_code", country),
-                ("tax_id", wrong)
+                new
+                {
+                    name = "X",
+                    country_code = country,
+                    tax_id = wrong,
+                },
+                "id"
             );
         }
     }
@@ -90,34 +98,34 @@ public sealed class DictionariesTests(TestDatabase database) : IAsyncLifetime
         await using var admin = await database.OpenAsync("postgres");
         await admin.ActAsAsync(_anna.Id);
         await using var transaction = await admin.BeginTransactionAsync(TestContext.Current.CancellationToken);
-        var made = await admin.CallAsync(
+        var farm = await admin.CreateAsync(
             "crm_app.company_create",
-            ("name", "Farm"),
-            ("id", null),
-            ("industry_code", "agriculture")
+            new { name = "Farm", industry_code = "agriculture" }
         );
         await admin.ExecuteAsync("update crm.industries set is_active = false where code = 'agriculture'");
-        var version = long.Parse(
-            await admin.OneAsync($"select row_version::text from crm_app.companies where id = '{made["p_id"]}'"),
-            System.Globalization.CultureInfo.InvariantCulture
+        var version = await admin.OneAsync<long>(
+            "select row_version from crm_app.companies where id = @farm",
+            new { farm }
         );
 
-        await admin.CallAsync(
+        await admin.ChangeAsync(
             "crm_app.company_update",
-            ("id", made["p_id"]),
-            ("name", "Farm"),
-            ("country_code", "PL"),
-            ("row_version", version),
-            ("phone", "123"),
-            ("industry_code", "agriculture")
+            new
+            {
+                id = farm,
+                name = "Farm",
+                country_code = "PL",
+                row_version = version,
+                phone = "123",
+                industry_code = "agriculture",
+            }
         );
         await admin.AssertCallRefusedAsync(
             "U1064",
             "industry_code",
             "crm_app.company_create",
-            ("name", "New farm"),
-            ("id", null),
-            ("industry_code", "agriculture")
+            new { name = "New farm", industry_code = "agriculture" },
+            "id"
         );
     }
 }

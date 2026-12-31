@@ -83,7 +83,10 @@ public sealed class FilesApiTests(TestDatabase database, TestStorage storage) : 
         var offer = await anna.AddOfferAsync(await anna.AddLeadAsync(), "approved");
         Assert.Equal(404, (await owner.GetAsync($"offer-files/{offer}")).Status);
 
-        var document = await admin.OneAsync($"select id::text from crm.offer_documents where offer_id = '{offer}'");
+        var document = await admin.OneAsync<Guid>(
+            "select id from crm.offer_documents where offer_id = @offer",
+            new { offer }
+        );
         await using var services = Storage();
         await services
             .GetRequiredService<FileStore>()
@@ -92,7 +95,10 @@ public sealed class FilesApiTests(TestDatabase database, TestStorage storage) : 
                 new StoredFile("%PDF"u8.ToArray(), "application/pdf"),
                 TestContext.Current.CancellationToken
             );
-        await anna.Crm.ExecuteAsync($"call crm_internal.offer_document_drawn('{document}', 4, sha256('x'))");
+        await anna.Crm.ExecuteAsync(
+            "call crm_internal.offer_document_drawn(@document, 4, sha256('x'))",
+            new { document }
+        );
 
         using var answer = await owner.SendRawAsync(HttpMethod.Get, $"offer-files/{offer}");
         Assert.Equal("%PDF", await answer.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));

@@ -12,37 +12,38 @@ public sealed class ShopTests(ShopDatabase database)
         var order = await CreateAsync(anna);
         var version = await VersionAsync(anna, order);
 
-        var answer = await anna.CallAsync("shop_app.order_ship", ("id", order), ("row_version", version));
+        var current = await anna.ChangeAsync("shop_app.order_ship", new { id = order, row_version = version });
 
         Assert.Equal(
             "Oak shipped",
-            await anna.OneAsync($"select customer_name || ' ' || status from shop_app.orders where id = '{order}'")
+            await anna.OneAsync<string>(
+                "select customer_name || ' ' || status from shop_app.orders where id = @order",
+                new { order }
+            )
         );
-        var current = await VersionAsync(anna, order);
-        Assert.Equal(current, answer["p_row_version"]);
+        Assert.Equal(await VersionAsync(anna, order), current);
         await anna.AssertCallRefusedAsync(
             "U1901",
             null,
             "shop_app.order_ship",
-            ("id", order),
-            ("row_version", version)
+            new { id = order, row_version = version }
         );
         await anna.AssertCallRefusedAsync(
             "U1910",
             null,
             "shop_app.order_ship",
-            ("id", order),
-            ("row_version", current)
+            new { id = order, row_version = current }
         );
 
         await using var admin = await database.OpenAsync("postgres");
         Assert.Equal(
             ["{} > new", "new > shipped"],
-            await admin.RowsAsync(
-                $"""
-                select coalesce(before ->> 'status', before::text) || ' > ' || (after ->> 'status')
-                from audit.change_log where row_id = '{order}' order by id
+            await admin.RowsAsync<string>(
                 """
+                select coalesce(before ->> 'status', before::text) || ' > ' || (after ->> 'status')
+                from audit.change_log where row_id = @order order by id
+                """,
+                new { order }
             )
         );
     }
@@ -58,17 +59,12 @@ public sealed class ShopTests(ShopDatabase database)
         {
             ["customer_name"] = "Oak",
             ["net_price"] = 10m,
-            ["id"] = null,
+
             ["currency_code"] = "PLN",
             [field] = value,
         };
 
-        await anna.AssertCallRefusedAsync(
-            code,
-            field,
-            "shop_app.order_create",
-            [.. arguments.Select(argument => (argument.Key, argument.Value))]
-        );
+        await anna.AssertCallRefusedAsync(code, field, "shop_app.order_create", arguments, "id");
     }
 
     [Fact]
@@ -80,13 +76,12 @@ public sealed class ShopTests(ShopDatabase database)
         var order = await CreateAsync(anna);
         var version = await VersionAsync(anna, order);
 
-        Assert.Empty(await piotr.RowsAsync($"select id::text from shop_app.orders where id = '{order}'"));
+        Assert.Empty(await piotr.RowsAsync<Guid>("select id from shop_app.orders where id = @order", new { order }));
         await piotr.AssertCallRefusedAsync(
             "U1401",
             null,
             "shop_app.order_ship",
-            ("id", order),
-            ("row_version", version)
+            new { id = order, row_version = version }
         );
         Assert.Equal(version, await VersionAsync(ewa, order));
     }
@@ -108,27 +103,19 @@ public sealed class ShopTests(ShopDatabase database)
         await using var admin = await database.OpenAsync("postgres");
         foreach (var permission in permissions)
         {
-            await admin.ExecuteAsync($"insert into auth.user_permissions values ('{person}', '{permission}')");
+            await admin.ExecuteAsync(
+                "insert into auth.user_permissions values (@person, @permission)",
+                new { person, permission }
+            );
         }
         var service = await database.OpenAsync("app");
         await service.ActAsAsync(person);
         return service;
     }
 
-    private static async Task<Guid> CreateAsync(NpgsqlConnection person) =>
-        (Guid)
-            (
-                await person.CallAsync(
-                    "shop_app.order_create",
-                    ("customer_name", "Oak"),
-                    ("net_price", 10m),
-                    ("id", null)
-                )
-            )["p_id"]!;
+    private static Task<Guid> CreateAsync(NpgsqlConnection person) =>
+        person.CreateAsync("shop_app.order_create", new { customer_name = "Oak", net_price = 10m });
 
-    private static async Task<long> VersionAsync(NpgsqlConnection person, Guid order) =>
-        long.Parse(
-            await person.OneAsync($"select row_version::text from shop_app.orders where id = '{order}'"),
-            System.Globalization.CultureInfo.InvariantCulture
-        );
+    private static Task<long> VersionAsync(NpgsqlConnection person, Guid order) =>
+        person.OneAsync<long>("select row_version from shop_app.orders where id = @order", new { order });
 }

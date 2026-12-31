@@ -13,24 +13,24 @@ public sealed class CompaniesTests(TestDatabase database) : IAsyncLifetime
     {
         var taxId = SalesPerson.NewTaxId();
         var typed = $" PL {taxId[..3]}-{taxId[3..6]}-{taxId[6..8]}-{taxId[8..]}";
-        var made = await _anna.Crm.CallAsync(
+        var company = await _anna.Crm.CreateAsync(
             "crm_app.company_create",
-            ("name", "  Zażółć  "),
-            ("id", null),
-            ("tax_id", typed)
+            new { name = "  Zażółć  ", tax_id = typed }
         );
 
         Assert.Equal(
             $"Zażółć {taxId}",
-            await _anna.Crm.OneAsync($"select name || ' ' || tax_id from crm_app.companies where id = '{made["p_id"]}'")
+            await _anna.Crm.OneAsync<string>(
+                "select name || ' ' || tax_id from crm_app.companies where id = @company",
+                new { company }
+            )
         );
         await _anna.Crm.AssertCallRefusedAsync(
             "U1902",
             "tax_id",
             "crm_app.company_create",
-            ("name", "Other"),
-            ("id", null),
-            ("tax_id", taxId)
+            new { name = "Other", tax_id = taxId },
+            "id"
         );
     }
 
@@ -47,9 +47,8 @@ public sealed class CompaniesTests(TestDatabase database) : IAsyncLifetime
             code,
             field,
             "crm_app.company_create",
-            ("name", "X"),
-            ("id", null),
-            (field, value)
+            new Dictionary<string, object?> { ["name"] = "X", [field] = value },
+            "id"
         );
 
     [Fact]
@@ -57,13 +56,7 @@ public sealed class CompaniesTests(TestDatabase database) : IAsyncLifetime
     {
         foreach (var name in (string?[])[null, "", "  "])
         {
-            await _anna.Crm.AssertCallRefusedAsync(
-                "U1001",
-                "name",
-                "crm_app.company_create",
-                ("name", name),
-                ("id", null)
-            );
+            await _anna.Crm.AssertCallRefusedAsync("U1001", "name", "crm_app.company_create", new { name }, "id");
         }
     }
 
@@ -72,34 +65,30 @@ public sealed class CompaniesTests(TestDatabase database) : IAsyncLifetime
     {
         var company = await _anna.AddCompanyAsync("First");
         var version = await _anna.VersionAsync("companies", company);
-        var changed = await _anna.Crm.CallAsync(
-            "crm_app.company_update",
-            ("id", company),
-            ("name", "Second"),
-            ("country_code", "PL"),
-            ("row_version", version)
-        );
 
-        Assert.Equal(await _anna.VersionAsync("companies", company), changed["p_row_version"]);
-        await _anna.Crm.AssertCallRefusedAsync(
-            "U1901",
-            null,
-            "crm_app.company_update",
-            ("id", company),
-            ("name", "Third"),
-            ("country_code", "PL"),
-            ("row_version", version)
-        );
+        var changed = await _anna.Crm.ChangeAsync("crm_app.company_update", Update(company, "Second"));
+
+        Assert.Equal(await _anna.VersionAsync("companies", company), changed);
+        await _anna.Crm.AssertCallRefusedAsync("U1901", null, "crm_app.company_update", Update(company, "Third"));
         await _anna.Crm.AssertCallRefusedAsync(
             "U1403",
             null,
             "crm_app.company_update",
-            ("id", Guid.NewGuid()),
-            ("name", "Third"),
-            ("country_code", "PL"),
-            ("row_version", version)
+            Update(Guid.NewGuid(), "Third")
         );
-        Assert.Equal("Second", await _anna.Crm.OneAsync($"select name from crm_app.companies where id = '{company}'"));
+        Assert.Equal(
+            "Second",
+            await _anna.Crm.OneAsync<string>("select name from crm_app.companies where id = @company", new { company })
+        );
+
+        object Update(Guid id, string name) =>
+            new
+            {
+                id,
+                name,
+                country_code = "PL",
+                row_version = version,
+            };
     }
 
     [Fact]
@@ -108,22 +97,26 @@ public sealed class CompaniesTests(TestDatabase database) : IAsyncLifetime
         var company = await _anna.AddCompanyAsync("Same");
         var version = await _anna.VersionAsync("companies", company);
 
-        await _anna.Crm.CallAsync(
+        await _anna.Crm.ChangeAsync(
             "crm_app.company_update",
-            ("id", company),
-            ("name", " Same "),
-            ("country_code", "PL"),
-            ("row_version", version)
+            new
+            {
+                id = company,
+                name = " Same ",
+                country_code = "PL",
+                row_version = version,
+            }
         );
 
         Assert.Equal(version, await _anna.VersionAsync("companies", company));
         Assert.Equal(
             """Test Person {} -> {"name": "Same", "email": null, "phone": null, "tax_id": null, "address": null, "size_code": null, "client_since": null, "country_code": "PL", "industry_code": null, "responsible_id": null}""",
-            await _anna.Crm.OneAsync(
-                $"""
-                select format('%s %s -> %s', actor_name, before, after) from crm_app.company_changes
-                where company_id = '{company}'
+            await _anna.Crm.OneAsync<string>(
                 """
+                select format('%s %s -> %s', actor_name, before, after) from crm_app.company_changes
+                where company_id = @company
+                """,
+                new { company }
             )
         );
     }
@@ -140,22 +133,26 @@ public sealed class CompaniesTests(TestDatabase database) : IAsyncLifetime
         await using var admin = await database.OpenAsync("postgres");
         Assert.Equal(
             ["1 Still not a client billing,delivery", "2 Client billing,delivery"],
-            await admin.RowsAsync(
-                $"""
-                select version || ' ' || name || ' ' || string_agg(consumer, ',' order by consumer)
-                from crm.client_changes where client_id = '{company}' group by version, name order by version
+            await admin.RowsAsync<string>(
                 """
+                select version || ' ' || name || ' ' || string_agg(consumer, ',' order by consumer)
+                from crm.client_changes where client_id = @company group by version, name order by version
+                """,
+                new { company }
             )
         );
 
         async Task RenameAsync(string name, string? phone) =>
-            await _anna.Crm.CallAsync(
+            await _anna.Crm.ChangeAsync(
                 "crm_app.company_update",
-                ("id", company),
-                ("name", name),
-                ("country_code", "PL"),
-                ("row_version", await _anna.VersionAsync("companies", company)),
-                ("phone", phone)
+                new
+                {
+                    id = company,
+                    name,
+                    country_code = "PL",
+                    row_version = await _anna.VersionAsync("companies", company),
+                    phone,
+                }
             );
     }
 }

@@ -26,7 +26,10 @@ public sealed class SignInTests(TestDatabase database) : IAsyncLifetime
         var blocked = await _system.AddPersonAsync("sales");
         await using var admin = await database.OpenAsync("postgres");
         await admin.ActAsAsync(blocked.Id);
-        await admin.ExecuteAsync($"update auth.users set is_active = false where id = '{blocked.Id}'");
+        await admin.ExecuteAsync(
+            "update auth.users set is_active = false where id = @blocked",
+            new { blocked = blocked.Id }
+        );
 
         var wrong = await TryAsync(person.Login, "wrong");
         var unknown = await TryAsync($"nobody-{person.Id}", SamplePassword.Value);
@@ -52,7 +55,8 @@ public sealed class SignInTests(TestDatabase database) : IAsyncLifetime
 
         await using var admin = await database.OpenAsync("postgres");
         await admin.ExecuteAsync(
-            $"update auth.sign_in_attempts set attempted_at = attempted_at - interval '15 minutes' where lower(login) = '{anna.Login}'"
+            "update auth.sign_in_attempts set attempted_at = attempted_at - interval '15 minutes' where lower(login) = @login",
+            new { login = anna.Login }
         );
         Assert.Equal(HttpStatusCode.NoContent, (await TryAsync(anna.Login, SamplePassword.Value)).Status);
     }

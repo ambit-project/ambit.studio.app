@@ -14,7 +14,7 @@ public sealed class SeedTests(SeededDatabase database)
                              (select count(*) from marketing.requests), (select count(*) from marketing.request_status_history))
             """;
         await using var admin = await database.OpenAsync("postgres");
-        var before = await admin.OneAsync(state);
+        var before = await admin.OneAsync<string>(state);
 
         var second = await database.SeedAsync();
 
@@ -32,7 +32,7 @@ public sealed class SeedTests(SeededDatabase database)
                 + "Invoices: 0 added, 33 already there\nRequests for marketing: 0 added, 7 already there\n",
             second
         );
-        Assert.Equal(before, await admin.OneAsync(state));
+        Assert.Equal(before, await admin.OneAsync<string>(state));
     }
 
     /// <summary>Each query returns the rows that are wrong.</summary>
@@ -242,7 +242,7 @@ public sealed class SeedTests(SeededDatabase database)
     public async Task TheStoryIsConsistent(string rule, string wrong)
     {
         await using var admin = await database.OpenAsync("postgres");
-        Assert.True((await admin.RowsAsync(wrong)).Count == 0, rule);
+        Assert.True((await admin.RowsAsync<string>(wrong)).Count == 0, rule);
     }
 
     [Fact]
@@ -251,7 +251,7 @@ public sealed class SeedTests(SeededDatabase database)
         await using var admin = await database.OpenAsync("postgres");
         Assert.Equal(
             ["accountant 1", "admin 1", "delivery 1", "marketing 1", "sales 3", "sales_manager 1"],
-            await admin.RowsAsync(
+            await admin.RowsAsync<string>(
                 """
                 select r.role || ' ' || count(*) from auth.users u join auth.user_roles r on r.user_id = u.id
                 where not u.must_change_password and u.is_active group by r.role order by r.role collate "C"
@@ -265,20 +265,18 @@ public sealed class SeedTests(SeededDatabase database)
     {
         await using var crm = await database.OpenAsync("app");
         await using var admin = await database.OpenAsync("postgres");
-        await crm.ActAsAsync(
-            Guid.Parse(await admin.OneAsync("select id::text from auth.users where login = 'ewa.lis'"))
-        );
+        await crm.ActAsAsync(await admin.OneAsync<Guid>("select id from auth.users where login = 'ewa.lis'"));
 
         // The clock of the database may be later than the one of the sample.
-        var months = await crm.RowsAsync(
-            "select won_count::text from crm_app.sales_by_month(2026) where month < '2026-12-01' order by month"
+        var months = await crm.RowsAsync<long>(
+            "select won_count from crm_app.sales_by_month(2026) where month < '2026-12-01' order by month"
         );
 
         Assert.Equal(11, months.Count);
-        Assert.DoesNotContain("0", months);
-        Assert.NotEmpty(await crm.RowsAsync("select id::text from crm_app.leads_without_next_step"));
+        Assert.DoesNotContain(0, months);
+        Assert.NotEmpty(await crm.RowsAsync<Guid>("select id from crm_app.leads_without_next_step"));
         Assert.NotEmpty(
-            await crm.RowsAsync("select id::text from crm_app.leads where next_step_at < '2026-12-15 00:00+01'")
+            await crm.RowsAsync<Guid>("select id from crm_app.leads where next_step_at < '2026-12-15 00:00+01'")
         );
     }
 
@@ -289,7 +287,7 @@ public sealed class SeedTests(SeededDatabase database)
 
         Assert.Equal(
             ["Anna Nowak", "Kasia Wrona", "Piotr Żak", "nobody"],
-            await admin.RowsAsync(
+            await admin.RowsAsync<string>(
                 """
                 select coalesce(u.name, 'nobody') from crm.companies c left join auth.users u on u.id = c.responsible_id
                 group by u.name having count(*) > 3 order by u.name nulls last
@@ -303,13 +301,11 @@ public sealed class SeedTests(SeededDatabase database)
     {
         await using var crm = await database.OpenAsync("app");
         await using var admin = await database.OpenAsync("postgres");
-        await crm.ActAsAsync(
-            Guid.Parse(await admin.OneAsync("select id::text from auth.users where login = 'ewa.lis'"))
-        );
+        await crm.ActAsAsync(await admin.OneAsync<Guid>("select id from auth.users where login = 'ewa.lis'"));
 
         Assert.Equal(
             ["Anna Nowak mostly calls", "Kasia Wrona mostly meetings", "Piotr Żak mostly emails"],
-            await crm.RowsAsync(
+            await crm.RowsAsync<string>(
                 """
                 select user_name || ' mostly ' || case greatest(calls_count, emails_count, meetings_count)
                     when calls_count then 'calls' when emails_count then 'emails' else 'meetings' end
@@ -320,7 +316,7 @@ public sealed class SeedTests(SeededDatabase database)
         // A week off, and only of one person.
         Assert.Equal(
             ["Kasia Wrona"],
-            await crm.RowsAsync(
+            await crm.RowsAsync<string>(
                 """
                 select user_name from crm_app.actions_by_person('2026-11-09', '2026-11-15')
                 where user_name <> 'Ewa Lis' and calls_count + emails_count = 0
@@ -329,7 +325,7 @@ public sealed class SeedTests(SeededDatabase database)
         );
         Assert.Equal(
             ["Anna Nowak 5 true", "Kasia Wrona 5 true", "Piotr Żak 5 true"],
-            await admin.RowsAsync(
+            await admin.RowsAsync<string>(
                 """
                 select concat_ws(' ', u.name, least(count(distinct r.company_id), 5),
                                  (select count(*) >= 2 from crm.activities a where a.assignee_id = u.id and a.done_at is null
@@ -348,14 +344,14 @@ public sealed class SeedTests(SeededDatabase database)
 
         Assert.Equal(
             ["approved", "draft", "expired", "lost", "sent", "won"],
-            await admin.RowsAsync(
+            await admin.RowsAsync<string>(
                 """
                 select distinct case when status = 'sent' and valid_until < '2026-12-15' then 'expired' else status end
                 from crm.offers order by 1
                 """
             )
         );
-        Assert.Equal("0", await admin.OneAsync("select count(*)::text from crm.offer_mails"));
+        Assert.Equal(0, await admin.OneAsync<long>("select count(*) from crm.offer_mails"));
     }
 
     [Fact]
@@ -365,12 +361,12 @@ public sealed class SeedTests(SeededDatabase database)
 
         Assert.Equal(
             ["active", "cancelled", "done", "on_hold", "planned"],
-            await admin.RowsAsync("select distinct status::text from delivery.projects order by 1")
+            await admin.RowsAsync<string>("select distinct status from delivery.projects order by 1")
         );
         // Late, soon and later, from the day of the sample.
         Assert.Equal(
             ["late", "later", "soon"],
-            await admin.RowsAsync(
+            await admin.RowsAsync<string>(
                 """
                 select distinct case when renews_on < '2026-12-15' then 'late' when renews_on < '2026-12-29' then 'soon' else 'later' end
                 from delivery.project_services where status = 'active' and renews_on is not null order by 1
@@ -387,14 +383,14 @@ public sealed class SeedTests(SeededDatabase database)
         // On the day of the sample. The view counts from today, so later every unpaid invoice is overdue.
         Assert.Equal(
             ["correction issued", "invoice issued", "invoice overdue", "invoice settled"],
-            await admin.RowsAsync(
+            await admin.RowsAsync<string>(
                 """
                 select distinct kind || ' ' || case when status = 'overdue' and due_on >= '2026-12-15' then 'issued' else status end
                 from billing_app.invoices order by 1
                 """
             )
         );
-        Assert.NotEmpty(await admin.RowsAsync("select client_name::text from billing_app.waiting_clients"));
+        Assert.NotEmpty(await admin.RowsAsync<string>("select client_name from billing_app.waiting_clients"));
     }
 
     [Fact]
@@ -405,7 +401,7 @@ public sealed class SeedTests(SeededDatabase database)
         // On the day of the sample. Later more of them are late.
         Assert.Equal(
             ["cancelled", "done", "in_progress", "in_progress late", "in_review", "new"],
-            await admin.RowsAsync(
+            await admin.RowsAsync<string>(
                 """
                 select distinct status || case when closed_at is null and due_on < '2026-12-15' then ' late' else '' end
                 from marketing.requests order by 1

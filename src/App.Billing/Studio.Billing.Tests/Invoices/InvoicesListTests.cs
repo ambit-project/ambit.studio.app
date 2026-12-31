@@ -13,14 +13,17 @@ public sealed class InvoicesListTests(TestDatabase database)
         var number = await ola.IssueAsync(await ola.AddDraftAsync(client, 10m));
         await ola.AddDraftAsync(client, 20m);
 
-        Assert.Equal("2", await CountAsync($"p_q => '{name}'"));
-        Assert.Equal("1", await CountAsync($"p_q => '{number.ToLowerInvariant()}'"));
-        Assert.Equal("1", await CountAsync($"p_client_id => '{client}', p_status => 'draft', p_kind => 'invoice'"));
-        Assert.Equal("0", await CountAsync($"p_client_id => '{client}', p_kind => 'correction'"));
+        Assert.Equal(2, await CountAsync("p_q => @name", new { name }));
+        Assert.Equal(1, await CountAsync("p_q => @number", new { number = number.ToLowerInvariant() }));
+        Assert.Equal(
+            1,
+            await CountAsync("p_client_id => @client, p_status => 'draft', p_kind => 'invoice'", new { client })
+        );
+        Assert.Equal(0, await CountAsync("p_client_id => @client, p_kind => 'correction'", new { client }));
         // A percent sign is a character here and not any text.
-        Assert.Equal("0", await CountAsync($"p_q => '1%{client}'"));
+        Assert.Equal(0, await CountAsync("p_q => @phrase", new { phrase = $"1%{client}" }));
 
-        Task<string> CountAsync(string filter) =>
-            ola.Billing.OneAsync($"select total::text from billing_app.invoices_count({filter})");
+        Task<long> CountAsync(string filter, object? arguments = null) =>
+            ola.Billing.OneAsync<long>($"select total from billing_app.invoices_count({filter})", arguments);
     }
 }

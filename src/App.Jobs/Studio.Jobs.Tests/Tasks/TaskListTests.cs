@@ -1,4 +1,3 @@
-using System.Globalization;
 using Npgsql;
 
 namespace Studio.Jobs.Tests.Tasks;
@@ -18,7 +17,8 @@ public sealed class TaskListTests(TestDatabase database, TestBroker broker) : IA
     {
         _tasks = await Support.Tasks.StartAsync(database);
         await _tasks.Admin.ExecuteAsync(
-            $"insert into jobs.task_kinds (code, name, queue) values ('{_kind}', 'Counted', 'studio.documents')"
+            "insert into jobs.task_kinds (code, name, queue) values (@kind, 'Counted', 'studio.documents')",
+            new { kind = _kind }
         );
         _worker = await database.OpenAsync("app");
         _adam = await database.OpenAsync("app");
@@ -28,7 +28,10 @@ public sealed class TaskListTests(TestDatabase database, TestBroker broker) : IA
     public async ValueTask DisposeAsync()
     {
         // Nobody does them, and a worker of another test would try.
-        await _tasks.Admin.ExecuteAsync($"update jobs.tasks set status = 'done' where kind = '{_kind}'");
+        await _tasks.Admin.ExecuteAsync(
+            "update jobs.tasks set status = 'done' where kind = @kind",
+            new { kind = _kind }
+        );
         await _worker.DisposeAsync();
         await _adam.DisposeAsync();
         await _tasks.DisposeAsync();
@@ -70,22 +73,26 @@ public sealed class TaskListTests(TestDatabase database, TestBroker broker) : IA
         }
         Assert.Equal(
             ["Counted 5 It did not work."],
-            await _adam.RowsAsync(
-                $"select kind_name || ' ' || attempts || ' ' || error from jobs_app.failed_tasks where id = '{task}'"
+            await _adam.RowsAsync<string>(
+                "select kind_name || ' ' || attempts || ' ' || error from jobs_app.failed_tasks where id = @task",
+                new { task }
             )
         );
 
         await RetryAsync(task);
 
         Assert.Equal("waiting 5", await _tasks.StateAsync(task));
-        Assert.Empty(await _adam.RowsAsync($"select id::text from jobs_app.failed_tasks where id = '{task}'"));
+        Assert.Empty(
+            await _adam.RowsAsync<Guid>("select id from jobs_app.failed_tasks where id = @task", new { task })
+        );
         await AssertRetryRefusedAsync("U1961", task);
 
         await FailAsync(task, 5);
         Assert.Equal(
-            "30",
-            await _tasks.Admin.OneAsync(
-                $"select (round(extract(epoch from send_at - now()) / 10) * 10)::text from jobs.tasks where id = '{task}'"
+            30,
+            await _tasks.Admin.OneAsync<decimal>(
+                "select round(extract(epoch from send_at - now()) / 10) * 10 from jobs.tasks where id = @task",
+                new { task }
             )
         );
         for (var attempt = 6; attempt < 10; attempt++)
@@ -105,11 +112,11 @@ public sealed class TaskListTests(TestDatabase database, TestBroker broker) : IA
         await AssertRetryRefusedAsync("U1961", task);
         await AssertRetryRefusedAsync("U1441", Guid.NewGuid());
         // Every procedure, so a new one cannot forget the question.
-        var procedures = await anna.RowsAsync(
+        var procedures = await anna.RowsAsync<string>(
             "select p.proname::text from pg_proc p where p.pronamespace = 'jobs_app'::regnamespace and p.prokind = 'p'"
         );
         Assert.Equal(["task_retry"], procedures);
-        await anna.AssertRefusedAsync("U1300", $"call jobs_app.task_retry('{task}')");
+        await anna.AssertRefusedAsync("U1300", "call jobs_app.task_retry(@task)", new { task });
         Assert.Equal("waiting 0", await _tasks.StateAsync(task));
     }
 
@@ -132,22 +139,18 @@ public sealed class TaskListTests(TestDatabase database, TestBroker broker) : IA
         }
     }
 
-    private Task RetryAsync(Guid task) => _adam.ExecuteAsync($"call jobs_app.task_retry('{task}')");
+    private Task RetryAsync(Guid task) => _adam.ExecuteAsync("call jobs_app.task_retry(@task)", new { task });
 
     private Task AssertRetryRefusedAsync(string code, Guid task) =>
-        _adam.AssertRefusedAsync(code, $"call jobs_app.task_retry('{task}')");
+        _adam.AssertRefusedAsync(code, "call jobs_app.task_retry(@task)", new { task });
 
-    private Task<string> StartAsync(Guid task, int attempt) =>
-        _worker.OneAsync(
-            string.Create(
-                CultureInfo.InvariantCulture,
-                $"select run_id::text from jobs_internal.task_start('{task}', {attempt})"
-            )
-        );
+    private Task<Guid> StartAsync(Guid task, int attempt) =>
+        _worker.OneAsync<Guid>("select run_id from jobs_internal.task_start(@task, @attempt)", new { task, attempt });
 
     private async Task FailAsync(Guid task, int attempt) =>
         await _worker.ExecuteAsync(
-            $"call jobs_internal.task_fail('{await StartAsync(task, attempt)}', 'test', 'It did not work.')"
+            "call jobs_internal.task_fail(@run, 'test', 'It did not work.')",
+            new { run = await StartAsync(task, attempt) }
         );
 
     /// <summary>One that ended so long ago, and took so many milliseconds.</summary>
@@ -163,30 +166,40 @@ public sealed class TaskListTests(TestDatabase database, TestBroker broker) : IA
         var run = await StartAsync(task, attempt);
         await _worker.ExecuteAsync(
             error is null
-                ? $"call jobs_internal.task_finish('{run}')"
-                : $"call jobs_internal.task_fail('{run}', 'test', '{error}', {isFinal})"
+                ? "call jobs_internal.task_finish(@run)"
+                : "call jobs_internal.task_fail(@run, 'test', @error, @isFinal)",
+            new
+            {
+                run,
+                error,
+                isFinal,
+            }
         );
         await _tasks.Admin.ExecuteAsync(
-            string.Create(
-                CultureInfo.InvariantCulture,
-                $"""
-                update jobs.task_runs set finished_at = now() - interval '{ago}',
-                    started_at = now() - interval '{ago}' - interval '{milliseconds} milliseconds'
-                where id = '{run}'
-                """
-            )
+            """
+            update jobs.task_runs set finished_at = now() - @ago::interval,
+                started_at = now() - @ago::interval - @milliseconds * interval '1 millisecond'
+            where id = @run
+            """,
+            new
+            {
+                run,
+                ago,
+                milliseconds,
+            }
         );
     }
 
     /// <summary>Done, failed, waiting and since when, the last error and how many hours ago, the last time, the average, 95%.</summary>
     private Task<string> SeenAsync() =>
-        _adam.OneAsync(
-            $"""
+        _adam.OneAsync<string>(
+            """
             select concat_ws(' ', done_count, failed_count, waiting_count,
                              case when waiting_since > now() - interval '1 minute' then 'now' else coalesce(waiting_since::text, '-') end,
                              coalesce(last_error, '-'), coalesce(round(extract(epoch from now() - last_error_at) / 3600)::text, '-'),
                              coalesce(last_ms::text, '-'), coalesce(average_ms::text, '-'), coalesce(p95_ms::text, '-'))
-            from jobs_app.task_kinds where code = '{_kind}'
-            """
+            from jobs_app.task_kinds where code = @kind
+            """,
+            new { kind = _kind }
         );
 }

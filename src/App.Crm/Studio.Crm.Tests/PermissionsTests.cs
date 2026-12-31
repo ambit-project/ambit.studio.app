@@ -26,7 +26,7 @@ public sealed class PermissionsTests(TestDatabase database) : IAsyncLifetime
         await using var delivery = await SalesPerson.StartAsync(database, "delivery");
         var lead = await _anna.AddLeadAsync();
         // Every procedure of the CRM, so a new one cannot forget the question.
-        var procedures = await _anna.Crm.RowsAsync(
+        var procedures = await _anna.Crm.RowsAsync<string>(
             """
             select format('call crm_app.%I(%s)', p.proname,
                           (select string_agg('null::' || format_type(t, null), ', ')

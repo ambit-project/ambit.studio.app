@@ -1,4 +1,3 @@
-using System.Globalization;
 using Npgsql;
 
 namespace Studio.Gateway.Tests.Support;
@@ -18,44 +17,36 @@ internal sealed class MarketingPerson(Person person, NpgsqlConnection connection
     public ValueTask DisposeAsync() => connection.DisposeAsync();
 
     /// <summary>In Poland.</summary>
-    public async Task<DateOnly> TodayAsync() =>
-        DateOnly.Parse(
-            await Db.OneAsync("select (now() at time zone 'Europe/Warsaw')::date::text"),
-            CultureInfo.InvariantCulture
-        );
+    public Task<DateOnly> TodayAsync() => Db.OneAsync<DateOnly>("select (now() at time zone 'Europe/Warsaw')::date");
 
     /// <summary>A post for LinkedIn that is due today, with some of the fields replaced.</summary>
-    public async Task<(string Name, object? Value)[]> PostAsync(params (string Name, object? Value)[] changes)
+    public async Task<Dictionary<string, object?>> PostAsync(Dictionary<string, object?>? changes = null)
     {
-        (string Name, object? Value)[] fields =
-        [
-            ("kind", "social_post"),
-            ("channel", "linkedin"),
-            ("title", "Acme moves to the cloud"),
-            ("due_on", await TodayAsync()),
-        ];
-        return [.. fields.ExceptBy(changes.Select(change => change.Name), field => field.Name), .. changes];
+        var fields = new Dictionary<string, object?>
+        {
+            ["kind"] = "social_post",
+            ["channel"] = "linkedin",
+            ["title"] = "Acme moves to the cloud",
+            ["due_on"] = await TodayAsync(),
+        };
+        foreach (var (name, value) in changes ?? [])
+        {
+            fields[name] = value;
+        }
+        return fields;
     }
 
-    public async Task<Guid> OrderAsync(params (string Name, object? Value)[] changes) =>
-        (Guid)
-            (await Db.CallAsync("marketing_app.request_create", [("id", null), .. await PostAsync(changes)]))["p_id"]!;
+    public async Task<Guid> OrderAsync(Dictionary<string, object?>? changes = null) =>
+        await Db.CreateAsync("marketing_app.request_create", await PostAsync(changes));
 
-    /// <summary>With the version that is there now.</summary>
-    public async Task<(string Name, object? Value)[]> KeyAsync(Guid request) =>
-        [("id", request), ("row_version", await VersionAsync(request))];
-
-    public async Task<long> VersionAsync(Guid request) =>
-        long.Parse(
-            await Db.OneAsync($"select row_version::text from marketing_app.requests where id = '{request}'"),
-            CultureInfo.InvariantCulture
-        );
+    public Task<long> VersionAsync(Guid request) =>
+        Db.OneAsync<long>("select row_version from marketing_app.requests where id = @request", new { request });
 
     /// <summary>A step such as take, with its own arguments. The version that comes back has to be the present one.</summary>
-    public async Task DoAsync(string step, Guid request, params (string Name, object? Value)[] more)
+    public async Task DoAsync(string step, Guid request, Dictionary<string, object?>? more = null)
     {
-        var answer = await Db.CallAsync($"marketing_app.request_{step}", [.. await KeyAsync(request), .. more]);
-        Assert.Equal(await VersionAsync(request), answer["p_row_version"]);
+        var version = await Db.ChangeAsync($"marketing_app.request_{step}", await WithKeyAsync(request, more));
+        Assert.Equal(await VersionAsync(request), version);
     }
 
     public async Task AssertRefusedAsync(
@@ -63,15 +54,18 @@ internal sealed class MarketingPerson(Person person, NpgsqlConnection connection
         string? column,
         string step,
         Guid request,
-        params (string Name, object? Value)[] more
+        Dictionary<string, object?>? more = null
     ) =>
         await Db.AssertCallRefusedAsync(
             code,
             column,
             $"marketing_app.request_{step}",
-            [.. await KeyAsync(request), .. more]
+            await WithKeyAsync(request, more)
         );
 
     public Task<string> StatusAsync(Guid request) =>
-        Db.OneAsync($"select status from marketing_app.requests where id = '{request}'");
+        Db.OneAsync<string>("select status from marketing_app.requests where id = @request", new { request });
+
+    private async Task<Dictionary<string, object?>> WithKeyAsync(Guid request, Dictionary<string, object?>? more) =>
+        new(more ?? []) { ["id"] = request, ["row_version"] = await VersionAsync(request) };
 }

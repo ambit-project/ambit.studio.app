@@ -1,4 +1,3 @@
-using System.Globalization;
 using Npgsql;
 
 namespace Studio.Jobs.Tests.Support;
@@ -8,61 +7,57 @@ internal static class SalesSteps
 {
     extension(NpgsqlConnection person)
     {
-        public async Task<Guid> AddCompanyAsync(string name) =>
-            (Guid)(await person.CallAsync("crm_app.company_create", ("name", name), ("id", null)))["p_id"]!;
+        public Task<Guid> AddCompanyAsync(string name) => person.CreateAsync("crm_app.company_create", new { name });
 
         /// <summary>With one line, for a new lead of the company.</summary>
         public async Task<Guid> AddApprovedOfferAsync(Guid company)
         {
-            var lead = (Guid)
-                (
-                    await person.CallAsync(
-                        "crm_app.lead_create",
-                        ("company_id", company),
-                        ("title", "A new page"),
-                        ("estimated_value", 1m),
-                        ("id", null)
-                    )
-                )["p_id"]!;
-            var offer = (Guid)
-                (
-                    await person.CallAsync(
-                        "crm_app.offer_create",
-                        ("lead_id", lead),
-                        ("valid_until", DateOnly.FromDateTime(DateTime.UtcNow.AddDays(30))),
-                        ("id", null)
-                    )
-                )["p_id"]!;
-            await person.CallAsync(
+            var lead = await person.CreateAsync(
+                "crm_app.lead_create",
+                new
+                {
+                    company_id = company,
+                    title = "A new page",
+                    estimated_value = 1m,
+                }
+            );
+            var offer = await person.CreateAsync(
+                "crm_app.offer_create",
+                new { lead_id = lead, valid_until = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(30)) }
+            );
+            await person.CreateAsync(
                 "crm_app.offer_line_add",
-                ("offer_id", offer),
-                ("description", "Pages"),
-                ("quantity", 1.5m),
-                ("unit_price", 100m),
-                ("row_version", await person.VersionAsync(offer)),
-                ("id", null)
+                new
+                {
+                    offer_id = offer,
+                    description = "Pages",
+                    quantity = 1.5m,
+                    unit_price = 100m,
+                    row_version = await person.VersionAsync(offer),
+                }
             );
             await person.StepAsync("offer_approve", offer);
             return offer;
         }
 
         /// <summary>With the present version.</summary>
-        public async Task StepAsync(string procedure, Guid offer, params (string Name, object? Value)[] more) =>
+        public async Task StepAsync(string procedure, Guid offer, Dictionary<string, object?>? more = null) =>
             await person.CallAsync(
                 $"crm_app.{procedure}",
-                [("id", offer), ("row_version", await person.VersionAsync(offer)), .. more]
+                new Dictionary<string, object?>(more ?? [])
+                {
+                    ["id"] = offer,
+                    ["row_version"] = await person.VersionAsync(offer),
+                }
             );
 
-        private async Task<long> VersionAsync(Guid offer) =>
-            long.Parse(
-                await person.OneAsync($"select row_version::text from crm_app.offers where id = '{offer}'"),
-                CultureInfo.InvariantCulture
-            );
+        private Task<long> VersionAsync(Guid offer) =>
+            person.OneAsync<long>("select row_version from crm_app.offers where id = @offer", new { offer });
     }
 
     extension(NpgsqlConnection admin)
     {
-        public async Task<Guid> DocumentAsync(Guid offer) =>
-            Guid.Parse(await admin.OneAsync($"select id::text from crm.offer_documents where offer_id = '{offer}'"));
+        public Task<Guid> DocumentAsync(Guid offer) =>
+            admin.OneAsync<Guid>("select id from crm.offer_documents where offer_id = @offer", new { offer });
     }
 }

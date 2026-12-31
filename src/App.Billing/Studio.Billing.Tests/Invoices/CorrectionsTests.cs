@@ -24,14 +24,14 @@ public sealed class CorrectionsTests(TestDatabase database) : IAsyncLifetime
         var next = await _ola.CorrectAsync(invoice);
         Assert.Equal(
             "90.0000 0.00",
-            await _ola.Billing.OneAsync(
-                $"select unit_price || ' ' || net from billing_app.invoice_lines where invoice_id = '{next}'"
+            await _ola.Billing.OneAsync<string>(
+                "select unit_price || ' ' || net from billing_app.invoice_lines where invoice_id = @next",
+                new { next }
             )
         );
         await _ola.Billing.CallAsync(
             "billing_app.draft_delete",
-            ("id", next),
-            ("row_version", await _ola.VersionAsync(next))
+            new { id = next, row_version = await _ola.VersionAsync(next) }
         );
         await CorrectToAsync(invoice, 0m);
 
@@ -46,8 +46,9 @@ public sealed class CorrectionsTests(TestDatabase database) : IAsyncLifetime
         );
         Assert.Equal(
             "0.00 0.00",
-            await _ola.Billing.OneAsync(
-                $"select concat_ws(' ', gross_after_corrections, unpaid) from billing_app.invoices where id = '{invoice}'"
+            await _ola.Billing.OneAsync<string>(
+                "select concat_ws(' ', gross_after_corrections, unpaid) from billing_app.invoices where id = @invoice",
+                new { invoice }
             )
         );
     }
@@ -74,17 +75,22 @@ public sealed class CorrectionsTests(TestDatabase database) : IAsyncLifetime
         var correction = await _ola.CorrectAsync(invoice);
 
         var line = await _ola.LineAsync(correction, 50m);
-        line[1] = ("description", "Something else");
+        line["description"] = "Something else";
+        var version = await _ola.VersionAsync(correction);
         await _ola.Billing.AssertCallRefusedAsync("U1933", null, "billing_app.draft_line_change", line);
-        await _ola.Billing.AssertCallRefusedAsync("U1933", null, "billing_app.draft_line_remove", line[0], line[5]);
+        await _ola.Billing.AssertCallRefusedAsync(
+            "U1933",
+            null,
+            "billing_app.draft_line_remove",
+            new { id = await _ola.LineIdAsync(correction), row_version = version }
+        );
         // Nothing is different yet.
         await _ola.Billing.AssertCallRefusedAsync(
             "U1936",
             null,
             "billing_app.invoice_issue",
-            ("id", correction),
-            line[5],
-            ("number", null)
+            new { id = correction, row_version = version },
+            "number"
         );
     }
 
@@ -105,9 +111,8 @@ public sealed class CorrectionsTests(TestDatabase database) : IAsyncLifetime
                 code,
                 null,
                 "billing_app.invoice_correct",
-                ("invoice_id", invoice),
-                ("reason", "Wrong"),
-                ("id", null)
+                new { invoice_id = invoice, reason = "Wrong" },
+                "id"
             );
     }
 

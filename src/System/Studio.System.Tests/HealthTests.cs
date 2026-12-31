@@ -20,7 +20,7 @@ public sealed class HealthTests(TestDatabase database)
         await using var admin = await database.OpenAsync("postgres");
         Assert.Contains(
             name,
-            await admin.RowsAsync("select application_name from pg_stat_activity where usename = 'app'")
+            await admin.RowsAsync<string>("select application_name from pg_stat_activity where usename = 'app'")
         );
     }
 

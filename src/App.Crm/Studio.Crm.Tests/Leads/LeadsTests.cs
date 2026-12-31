@@ -29,10 +29,13 @@ public sealed class LeadsTests(TestDatabase database) : IAsyncLifetime
             code,
             column,
             "crm_app.lead_create",
-            ("company_id", await _anna.AddCompanyAsync()),
-            ("title", "X"),
-            ("estimated_value", (decimal)value),
-            ("id", null),
-            ("currency_code", currency)
+            new
+            {
+                company_id = await _anna.AddCompanyAsync(),
+                title = "X",
+                estimated_value = (decimal)value,
+                currency_code = currency,
+            },
+            "id"
         );
 }

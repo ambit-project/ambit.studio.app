@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
     <!-- What tests need to work with the real database. It has no tests and knows none of the services. -->
     <ItemGroup>
+        <PackageReference Include="Dapper" />
         <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
         <PackageReference Include="Npgsql" />
         <PackageReference Include="Testcontainers.PostgreSql" />
