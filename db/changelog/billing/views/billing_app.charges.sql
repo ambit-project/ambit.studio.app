@@ -17,5 +17,8 @@ join billing.clients as c on c.id = h.client_id
 left join billing.skipped_charges as s on s.charge_id = h.id
 left join billing.invoice_lines as l on l.charge_id = h.id
 left join billing.invoices as i on i.id = l.invoice_id;
+comment on view billing_app.charges is 'What clients have to pay for, as it comes from delivery. status is waiting, draft,
+    invoiced or skipped. netPrice is without VAT. periodFrom and periodTo are empty for work that is paid for once, and periodTo
+    is the first day after the period. Do not add values in different currencies.';
 
 reset role;

@@ -26,5 +26,8 @@ as $$
     from entries as e
     order by e.day, e.kind = 'payment', e.id
 $$;
+comment on function billing_app.client_statement is 'Invoices, corrections and payments of one client in one currency, from the
+    oldest, with the balance after each of them. A balance above zero is what the client has to pay. Drafts and withdrawn payments
+    are not here. kind is invoice, correction or payment.';
 
 reset role;

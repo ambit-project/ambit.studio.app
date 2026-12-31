@@ -35,5 +35,8 @@ begin
     returning id into p_id;
 end
 $$;
+comment on procedure billing_app.payment_add is 'Writes down money that came from a client. Nobody chooses the invoice: payments
+    cover the invoices in the same currency that are due first, and the rest waits for the next one. receivedOn is today or
+    earlier. It moves no money.';
 
 reset role;

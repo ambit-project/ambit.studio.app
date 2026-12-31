@@ -44,5 +44,8 @@ begin
     perform billing.draft_recalculate(p_id);
 end
 $$;
+comment on procedure billing_app.invoice_correct is 'Makes a draft of a correction of an issued invoice, with the reason. Its
+    lines are as they are after the earlier corrections, so change what was wrong and then issue it. One invoice can have only one
+    such draft at a time. invoiceId is always the first invoice, not a correction.';
 
 reset role;

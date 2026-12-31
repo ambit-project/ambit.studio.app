@@ -49,5 +49,9 @@ begin
     p_drafts_count := cardinality(v_drafts);
 end
 $$;
+comment on procedure billing_app.drafts_prepare is 'Makes one draft of an invoice for each client and currency, from all charges
+    that wait. until takes only those from this day or earlier, and today is used when it is left out. clientId limits it to one
+    client. VAT is 23% for a client in Poland and not charged for others, and can be changed in the draft. draftsCount says how
+    many were made, also zero.';
 
 reset role;

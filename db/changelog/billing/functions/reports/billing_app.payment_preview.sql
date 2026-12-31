@@ -24,5 +24,8 @@ as $$
     where p_amount > q.earlier
     order by q.due_on, q.invoice_id
 $$;
+comment on function billing_app.payment_preview is 'Which unpaid invoices a payment would cover, before it is saved. The ones that
+    are due first go first. covers is how much each of them gets. When the amount is bigger than all of them together, the rest
+    waits for the next invoice. It saves nothing.';
 
 reset role;

@@ -29,5 +29,8 @@ begin
     select t.xmin::text::bigint into p_row_version from billing.payments as t where t.id = p_id;
 end
 $$;
+comment on procedure billing_app.payment_withdraw is 'Takes back a payment that was written down by mistake, with the reason. It
+    stays on the list as withdrawn and covers no invoice any more, so some of them may be unpaid again. It cannot be undone, and
+    it moves no money.';
 
 reset role;

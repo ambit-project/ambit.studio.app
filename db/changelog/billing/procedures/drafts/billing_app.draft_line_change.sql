@@ -30,5 +30,8 @@ begin
     p_row_version := billing.draft_recalculate(v_draft.id);
 end
 $$;
+comment on procedure billing_app.draft_line_change is 'Changes a line of a draft. Send all the fields. In a correction only the
+    quantity and the price can be different, and they are the right ones, not the difference. id is the one of the line, and
+    rowVersion the one of the invoice. It is new after each change of a line.';
 
 reset role;

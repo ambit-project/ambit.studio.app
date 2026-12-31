@@ -24,5 +24,7 @@ begin
       and (p_status is null or p.status = p_status);
 end
 $$;
+comment on function billing_app.payments_count is 'How many payments the list finds with the same filters. A filter that is left
+    out does not limit anything. q looks for a part of the name of the client or of the title. status is received or withdrawn.';
 
 reset role;

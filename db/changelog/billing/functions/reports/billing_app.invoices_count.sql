@@ -28,5 +28,7 @@ begin
       and (p_client_id is null or i.client_id = p_client_id);
 end
 $$;
+comment on function billing_app.invoices_count is 'How many invoices the list finds with the same filters. A filter that is left
+    out does not limit anything. q looks for a part of the number or of the name of the client. kind is invoice or correction.';
 
 reset role;

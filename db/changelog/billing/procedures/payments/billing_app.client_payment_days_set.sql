@@ -23,5 +23,7 @@ begin
     where t.payment_days <> excluded.payment_days;
 end
 $$;
+comment on procedure billing_app.client_payment_days_set is 'Sets how many days a client has to pay, from 0 to 120. It counts for
+    invoices issued from now on, and the issued ones keep their day.';
 
 reset role;

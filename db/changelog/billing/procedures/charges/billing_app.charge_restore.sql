@@ -18,5 +18,6 @@ begin
     end if;
 end
 $$;
+comment on procedure billing_app.charge_restore is 'Makes a skipped charge wait for an invoice again.';
 
 reset role;

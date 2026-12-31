@@ -36,5 +36,8 @@ as $$
     group by f.currency_code
     order by f.currency_code = 'PLN' desc, f.currency_code
 $$;
+comment on function billing_app.dashboard is 'What waits for the accountant, one row for each currency that has anything: charges
+    to invoice (net), drafts, invoices after their day (what is still unpaid, gross) and payments received since the first day of
+    this month.';
 
 reset role;

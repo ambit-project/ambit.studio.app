@@ -17,5 +17,7 @@ select i.id,
 from billing.invoices as i
 join billing.clients as c on c.id = i.client_id
 left join billing.sellers as s on true;
+comment on view billing_app.invoice_parties is 'Who sells and who buys, for each invoice. id is the one of the invoice. For a
+    draft it is the data as it is now, and for an issued invoice as it was on that day.';
 
 reset role;

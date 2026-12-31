@@ -37,5 +37,7 @@ begin
     select t.xmin::text::bigint into p_row_version from billing.sellers as t;
 end
 $$;
+comment on procedure billing_app.seller_change is 'Changes the data of our own company on invoices issued from now on. The issued
+    ones stay as they were. taxId is a NIP with 10 digits. The first time, when there is no data yet, rowVersion is empty.';
 
 reset role;

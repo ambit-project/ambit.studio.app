@@ -46,5 +46,8 @@ as $$
     where s.total > 0 or s.overpaid > 0
     order by s.total - s.not_due desc, c.name, s.currency_code
 $$;
+comment on function billing_app.receivables is 'Who has not paid yet, one row for each client and currency, as it was on the day
+    asOf or today when it is left out. notDue is still within its time, days30 is late by 1 to 30 days, days60 by 31 to 60, days90
+    by 61 to 90, and older by more. overpaid is what the client has paid above all invoices.';
 
 reset role;

@@ -9,5 +9,7 @@ select c.id, c.name, c.tax_id, c.address, c.country_code, c.email, c.is_active, 
 from billing.clients as c;
 comment on column billing_app.clients.name is '@search';
 comment on column billing_app.clients.tax_id is '@search';
+comment on view billing_app.clients is 'Clients with the data that a new invoice will have. It comes from the CRM and is changed
+    there. paymentDays is how long the client has to pay, 14 when nobody has set it.';
 
 reset role;

@@ -30,5 +30,8 @@ begin
     p_row_version := billing.draft_recalculate(p_invoice_id);
 end
 $$;
+comment on procedure billing_app.draft_line_add is 'Adds a line that does not come from a charge at the end of a draft. unitPrice
+    is without VAT. A correction cannot get new lines. rowVersion is the one of the invoice, and it is new after each change of a
+    line.';
 
 reset role;

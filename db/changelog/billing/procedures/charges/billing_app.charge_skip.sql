@@ -20,5 +20,7 @@ begin
     insert into billing.skipped_charges (charge_id, reason, actor_id) values (p_id, v_reason, v_actor_id);
 end
 $$;
+comment on procedure billing_app.charge_skip is 'Decides that a waiting charge will not be invoiced, with the reason. It can be
+    restored later.';
 
 reset role;

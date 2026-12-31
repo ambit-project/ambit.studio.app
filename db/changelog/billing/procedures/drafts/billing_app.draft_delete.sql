@@ -15,5 +15,7 @@ begin
     delete from billing.invoices where id = p_id;
 end
 $$;
+comment on procedure billing_app.draft_delete is 'Deletes a draft of an invoice or of a correction with all its lines. The charges
+    from it wait for an invoice again. An issued invoice cannot be deleted.';
 
 reset role;

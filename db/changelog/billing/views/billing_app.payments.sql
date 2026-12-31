@@ -13,5 +13,7 @@ join billing.clients as c on c.id = p.client_id
 left join auth_internal.people as a on a.id = p.created_by;
 comment on column billing_app.payments.client_name is '@search';
 comment on column billing_app.payments.title is '@search';
+comment on view billing_app.payments is 'Payments from clients. status is received or withdrawn, and a withdrawn one covers no
+    invoice. withdrawnReason says why. Do not add values in different currencies.';
 
 reset role;

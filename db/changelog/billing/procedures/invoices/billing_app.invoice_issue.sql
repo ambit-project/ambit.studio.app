@@ -56,5 +56,9 @@ begin
     select t.xmin::text::bigint into p_row_version from billing.invoices as t where t.id = p_id;
 end
 $$;
+comment on procedure billing_app.invoice_issue is 'Gives a draft of an invoice or of a correction its number and freezes it for
+    good, together with the data of the seller and the buyer. Later it can only be corrected. issuedOn is today when it is left
+    out. It cannot be in the future or earlier than the last one issued, counted apart for invoices and corrections, and a
+    correction cannot be earlier than its invoice. The day of payment comes from the paymentDays of the client.';
 
 reset role;

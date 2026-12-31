@@ -10,5 +10,7 @@ select h.client_id, c.name as client_name, h.currency_code, count(*) as charges_
 from billing.waiting_charges() as h
 join billing.clients as c on c.id = h.client_id
 group by h.client_id, c.name, h.currency_code;
+comment on view billing_app.waiting_clients is 'For whom an invoice can be made now: one row for each client and currency, with
+    what is on no invoice and was not skipped. net is without VAT.';
 
 reset role;

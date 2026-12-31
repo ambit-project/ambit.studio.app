@@ -104,6 +104,7 @@ export const getBillingChargeRestoreUrl = () => {
 }
 
 /**
+ * Makes a skipped charge wait for an invoice again.
  * @summary Procedure billing_app.charge_restore
  */
 export const billingChargeRestore = async (billingChargeRestoreRequest: BillingChargeRestoreRequest, options?: Parameters<typeof request>[1]): Promise<void> => {
@@ -126,6 +127,7 @@ export const getBillingChargeSkipUrl = () => {
 }
 
 /**
+ * Decides that a waiting charge will not be invoiced, with the reason. It can be restored later.
  * @summary Procedure billing_app.charge_skip
  */
 export const billingChargeSkip = async (billingChargeSkipRequest: BillingChargeSkipRequest, options?: Parameters<typeof request>[1]): Promise<void> => {
@@ -155,6 +157,7 @@ export const getBillingChargesListUrl = (params?: BillingChargesListParams,) => 
 }
 
 /**
+ * What clients have to pay for, as it comes from delivery. status is waiting, draft, invoiced or skipped. netPrice is without VAT. periodFrom and periodTo are empty for work that is paid for once, and periodTo is the first day after the period. Do not add values in different currencies.
  * @summary View billing_app.charges
  */
 export const billingChargesList = async (params?: BillingChargesListParams, options?: Parameters<typeof request>[1]): Promise<BillingChargesPage> => {
@@ -179,6 +182,7 @@ export const getBillingChargesGetUrl = (id: string,) => {
 }
 
 /**
+ * What clients have to pay for, as it comes from delivery. status is waiting, draft, invoiced or skipped. netPrice is without VAT. periodFrom and periodTo are empty for work that is paid for once, and periodTo is the first day after the period. Do not add values in different currencies.
  * @summary View billing_app.charges
  */
 export const billingChargesGet = async (id: string, options?: Parameters<typeof request>[1]): Promise<BillingChargesRow> => {
@@ -203,6 +207,7 @@ export const getBillingClientPaymentDaysSetUrl = () => {
 }
 
 /**
+ * Sets how many days a client has to pay, from 0 to 120. It counts for invoices issued from now on, and the issued ones keep their day.
  * @summary Procedure billing_app.client_payment_days_set
  */
 export const billingClientPaymentDaysSet = async (billingClientPaymentDaysSetRequest: BillingClientPaymentDaysSetRequest, options?: Parameters<typeof request>[1]): Promise<void> => {
@@ -232,6 +237,7 @@ export const getBillingClientStatementUrl = (params: BillingClientStatementParam
 }
 
 /**
+ * Invoices, corrections and payments of one client in one currency, from the oldest, with the balance after each of them. A balance above zero is what the client has to pay. Drafts and withdrawn payments are not here. kind is invoice, correction or payment.
  * @summary Function billing_app.client_statement
  */
 export const billingClientStatement = async (params: BillingClientStatementParams, options?: Parameters<typeof request>[1]): Promise<BillingClientStatementResult> => {
@@ -263,6 +269,7 @@ export const getBillingClientsListUrl = (params?: BillingClientsListParams,) => 
 }
 
 /**
+ * Clients with the data that a new invoice will have. It comes from the CRM and is changed there. paymentDays is how long the client has to pay, 14 when nobody has set it.
  * @summary View billing_app.clients
  */
 export const billingClientsList = async (params?: BillingClientsListParams, options?: Parameters<typeof request>[1]): Promise<BillingClientsPage> => {
@@ -287,6 +294,7 @@ export const getBillingClientsGetUrl = (id: string,) => {
 }
 
 /**
+ * Clients with the data that a new invoice will have. It comes from the CRM and is changed there. paymentDays is how long the client has to pay, 14 when nobody has set it.
  * @summary View billing_app.clients
  */
 export const billingClientsGet = async (id: string, options?: Parameters<typeof request>[1]): Promise<BillingClientsRow> => {
@@ -311,6 +319,7 @@ export const getBillingDashboardUrl = () => {
 }
 
 /**
+ * What waits for the accountant, one row for each currency that has anything: charges to invoice (net), drafts, invoices after their day (what is still unpaid, gross) and payments received since the first day of this month.
  * @summary Function billing_app.dashboard
  */
 export const billingDashboard = async ( options?: Parameters<typeof request>[1]): Promise<BillingDashboardResult> => {
@@ -335,6 +344,7 @@ export const getBillingDraftDeleteUrl = () => {
 }
 
 /**
+ * Deletes a draft of an invoice or of a correction with all its lines. The charges from it wait for an invoice again. An issued invoice cannot be deleted.
  * @summary Procedure billing_app.draft_delete
  */
 export const billingDraftDelete = async (billingDraftDeleteRequest: BillingDraftDeleteRequest, options?: Parameters<typeof request>[1]): Promise<void> => {
@@ -357,6 +367,7 @@ export const getBillingDraftLineAddUrl = () => {
 }
 
 /**
+ * Adds a line that does not come from a charge at the end of a draft. unitPrice is without VAT. A correction cannot get new lines. rowVersion is the one of the invoice, and it is new after each change of a line.
  * @summary Procedure billing_app.draft_line_add
  */
 export const billingDraftLineAdd = async (billingDraftLineAddRequest: BillingDraftLineAddRequest, options?: Parameters<typeof request>[1]): Promise<BillingDraftLineAddResult> => {
@@ -379,6 +390,7 @@ export const getBillingDraftLineChangeUrl = () => {
 }
 
 /**
+ * Changes a line of a draft. Send all the fields. In a correction only the quantity and the price can be different, and they are the right ones, not the difference. id is the one of the line, and rowVersion the one of the invoice. It is new after each change of a line.
  * @summary Procedure billing_app.draft_line_change
  */
 export const billingDraftLineChange = async (billingDraftLineChangeRequest: BillingDraftLineChangeRequest, options?: Parameters<typeof request>[1]): Promise<BillingDraftLineChangeResult> => {
@@ -401,6 +413,7 @@ export const getBillingDraftLineRemoveUrl = () => {
 }
 
 /**
+ * Removes a line from a draft of an invoice. A charge from this line waits for an invoice again. Lines of a correction cannot be removed: set the quantity to zero instead. id is the one of the line, and rowVersion the one of the invoice.
  * @summary Procedure billing_app.draft_line_remove
  */
 export const billingDraftLineRemove = async (billingDraftLineRemoveRequest: BillingDraftLineRemoveRequest, options?: Parameters<typeof request>[1]): Promise<BillingDraftLineRemoveResult> => {
@@ -423,6 +436,7 @@ export const getBillingDraftsPrepareUrl = () => {
 }
 
 /**
+ * Makes one draft of an invoice for each client and currency, from all charges that wait. until takes only those from this day or earlier, and today is used when it is left out. clientId limits it to one client. VAT is 23% for a client in Poland and not charged for others, and can be changed in the draft. draftsCount says how many were made, also zero.
  * @summary Procedure billing_app.drafts_prepare
  */
 export const billingDraftsPrepare = async (billingDraftsPrepareRequest: BillingDraftsPrepareRequest, options?: Parameters<typeof request>[1]): Promise<BillingDraftsPrepareResult> => {
@@ -445,6 +459,7 @@ export const getBillingInvoiceCorrectUrl = () => {
 }
 
 /**
+ * Makes a draft of a correction of an issued invoice, with the reason. Its lines are as they are after the earlier corrections, so change what was wrong and then issue it. One invoice can have only one such draft at a time. invoiceId is always the first invoice, not a correction.
  * @summary Procedure billing_app.invoice_correct
  */
 export const billingInvoiceCorrect = async (billingInvoiceCorrectRequest: BillingInvoiceCorrectRequest, options?: Parameters<typeof request>[1]): Promise<BillingInvoiceCorrectResult> => {
@@ -467,6 +482,7 @@ export const getBillingInvoiceIssueUrl = () => {
 }
 
 /**
+ * Gives a draft of an invoice or of a correction its number and freezes it for good, together with the data of the seller and the buyer. Later it can only be corrected. issuedOn is today when it is left out. It cannot be in the future or earlier than the last one issued, counted apart for invoices and corrections, and a correction cannot be earlier than its invoice. The day of payment comes from the paymentDays of the client.
  * @summary Procedure billing_app.invoice_issue
  */
 export const billingInvoiceIssue = async (billingInvoiceIssueRequest: BillingInvoiceIssueRequest, options?: Parameters<typeof request>[1]): Promise<BillingInvoiceIssueResult> => {
@@ -496,6 +512,7 @@ export const getBillingInvoiceLinesListUrl = (params?: BillingInvoiceLinesListPa
 }
 
 /**
+ * Lines of invoices, corrections and drafts. Filter by invoiceId and sort by position. In a correction, quantity and unitPrice are the right ones, and net is only the difference. chargeId is empty for a line that somebody has added by hand.
  * @summary View billing_app.invoice_lines
  */
 export const billingInvoiceLinesList = async (params?: BillingInvoiceLinesListParams, options?: Parameters<typeof request>[1]): Promise<BillingInvoiceLinesPage> => {
@@ -520,6 +537,7 @@ export const getBillingInvoiceLinesGetUrl = (id: string,) => {
 }
 
 /**
+ * Lines of invoices, corrections and drafts. Filter by invoiceId and sort by position. In a correction, quantity and unitPrice are the right ones, and net is only the difference. chargeId is empty for a line that somebody has added by hand.
  * @summary View billing_app.invoice_lines
  */
 export const billingInvoiceLinesGet = async (id: string, options?: Parameters<typeof request>[1]): Promise<BillingInvoiceLinesRow> => {
@@ -551,6 +569,7 @@ export const getBillingInvoicePartiesListUrl = (params?: BillingInvoicePartiesLi
 }
 
 /**
+ * Who sells and who buys, for each invoice. id is the one of the invoice. For a draft it is the data as it is now, and for an issued invoice as it was on that day.
  * @summary View billing_app.invoice_parties
  */
 export const billingInvoicePartiesList = async (params?: BillingInvoicePartiesListParams, options?: Parameters<typeof request>[1]): Promise<BillingInvoicePartiesPage> => {
@@ -575,6 +594,7 @@ export const getBillingInvoicePartiesGetUrl = (id: string,) => {
 }
 
 /**
+ * Who sells and who buys, for each invoice. id is the one of the invoice. For a draft it is the data as it is now, and for an issued invoice as it was on that day.
  * @summary View billing_app.invoice_parties
  */
 export const billingInvoicePartiesGet = async (id: string, options?: Parameters<typeof request>[1]): Promise<BillingInvoicePartiesRow> => {
@@ -606,6 +626,7 @@ export const getBillingInvoiceVatListUrl = (params?: BillingInvoiceVatListParams
 }
 
 /**
+ * Net, VAT and gross of an invoice for each rate. Filter by invoiceId. For a correction these are only the differences.
  * @summary View billing_app.invoice_vat
  */
 export const billingInvoiceVatList = async (params?: BillingInvoiceVatListParams, options?: Parameters<typeof request>[1]): Promise<BillingInvoiceVatPage> => {
@@ -694,6 +715,7 @@ export const getBillingInvoicesCountUrl = (params?: BillingInvoicesCountParams,)
 }
 
 /**
+ * How many invoices the list finds with the same filters. A filter that is left out does not limit anything. q looks for a part of the number or of the name of the client. kind is invoice or correction.
  * @summary Function billing_app.invoices_count
  */
 export const billingInvoicesCount = async (params?: BillingInvoicesCountParams, options?: Parameters<typeof request>[1]): Promise<BillingInvoicesCountResult> => {
@@ -718,6 +740,7 @@ export const getBillingPaymentAddUrl = () => {
 }
 
 /**
+ * Writes down money that came from a client. Nobody chooses the invoice: payments cover the invoices in the same currency that are due first, and the rest waits for the next one. receivedOn is today or earlier. It moves no money.
  * @summary Procedure billing_app.payment_add
  */
 export const billingPaymentAdd = async (billingPaymentAddRequest: BillingPaymentAddRequest, options?: Parameters<typeof request>[1]): Promise<BillingPaymentAddResult> => {
@@ -747,6 +770,7 @@ export const getBillingPaymentPreviewUrl = (params: BillingPaymentPreviewParams,
 }
 
 /**
+ * Which unpaid invoices a payment would cover, before it is saved. The ones that are due first go first. covers is how much each of them gets. When the amount is bigger than all of them together, the rest waits for the next invoice. It saves nothing.
  * @summary Function billing_app.payment_preview
  */
 export const billingPaymentPreview = async (params: BillingPaymentPreviewParams, options?: Parameters<typeof request>[1]): Promise<BillingPaymentPreviewResult> => {
@@ -771,6 +795,7 @@ export const getBillingPaymentWithdrawUrl = () => {
 }
 
 /**
+ * Takes back a payment that was written down by mistake, with the reason. It stays on the list as withdrawn and covers no invoice any more, so some of them may be unpaid again. It cannot be undone, and it moves no money.
  * @summary Procedure billing_app.payment_withdraw
  */
 export const billingPaymentWithdraw = async (billingPaymentWithdrawRequest: BillingPaymentWithdrawRequest, options?: Parameters<typeof request>[1]): Promise<BillingPaymentWithdrawResult> => {
@@ -800,6 +825,7 @@ export const getBillingPaymentsListUrl = (params?: BillingPaymentsListParams,) =
 }
 
 /**
+ * Payments from clients. status is received or withdrawn, and a withdrawn one covers no invoice. withdrawnReason says why. Do not add values in different currencies.
  * @summary View billing_app.payments
  */
 export const billingPaymentsList = async (params?: BillingPaymentsListParams, options?: Parameters<typeof request>[1]): Promise<BillingPaymentsPage> => {
@@ -824,6 +850,7 @@ export const getBillingPaymentsGetUrl = (id: string,) => {
 }
 
 /**
+ * Payments from clients. status is received or withdrawn, and a withdrawn one covers no invoice. withdrawnReason says why. Do not add values in different currencies.
  * @summary View billing_app.payments
  */
 export const billingPaymentsGet = async (id: string, options?: Parameters<typeof request>[1]): Promise<BillingPaymentsRow> => {
@@ -855,6 +882,7 @@ export const getBillingPaymentsCountUrl = (params?: BillingPaymentsCountParams,)
 }
 
 /**
+ * How many payments the list finds with the same filters. A filter that is left out does not limit anything. q looks for a part of the name of the client or of the title. status is received or withdrawn.
  * @summary Function billing_app.payments_count
  */
 export const billingPaymentsCount = async (params?: BillingPaymentsCountParams, options?: Parameters<typeof request>[1]): Promise<BillingPaymentsCountResult> => {
@@ -886,6 +914,7 @@ export const getBillingReceivablesUrl = (params?: BillingReceivablesParams,) => 
 }
 
 /**
+ * Who has not paid yet, one row for each client and currency, as it was on the day asOf or today when it is left out. notDue is still within its time, days30 is late by 1 to 30 days, days60 by 31 to 60, days90 by 61 to 90, and older by more. overpaid is what the client has paid above all invoices.
  * @summary Function billing_app.receivables
  */
 export const billingReceivables = async (params?: BillingReceivablesParams, options?: Parameters<typeof request>[1]): Promise<BillingReceivablesResult> => {
@@ -910,6 +939,7 @@ export const getBillingSellerChangeUrl = () => {
 }
 
 /**
+ * Changes the data of our own company on invoices issued from now on. The issued ones stay as they were. taxId is a NIP with 10 digits. The first time, when there is no data yet, rowVersion is empty.
  * @summary Procedure billing_app.seller_change
  */
 export const billingSellerChange = async (billingSellerChangeRequest: BillingSellerChangeRequest, options?: Parameters<typeof request>[1]): Promise<BillingSellerChangeResult> => {
@@ -939,6 +969,7 @@ export const getBillingSellersListUrl = (params?: BillingSellersListParams,) => 
 }
 
 /**
+ * Our own company, as it will be on new invoices. One row, or none before somebody enters it.
  * @summary View billing_app.sellers
  */
 export const billingSellersList = async (params?: BillingSellersListParams, options?: Parameters<typeof request>[1]): Promise<BillingSellersPage> => {
@@ -963,6 +994,7 @@ export const getBillingSellersGetUrl = (id: string,) => {
 }
 
 /**
+ * Our own company, as it will be on new invoices. One row, or none before somebody enters it.
  * @summary View billing_app.sellers
  */
 export const billingSellersGet = async (id: string, options?: Parameters<typeof request>[1]): Promise<BillingSellersRow> => {
@@ -994,6 +1026,7 @@ export const getBillingVatRatesListUrl = (params?: BillingVatRatesListParams,) =
 }
 
 /**
+ * Rates of VAT to choose from for a line of an invoice. code is what the other operations take as vatCode. Sort by position.
  * @summary View billing_app.vat_rates
  */
 export const billingVatRatesList = async (params?: BillingVatRatesListParams, options?: Parameters<typeof request>[1]): Promise<BillingVatRatesPage> => {
@@ -1025,6 +1058,7 @@ export const getBillingWaitingClientsListUrl = (params?: BillingWaitingClientsLi
 }
 
 /**
+ * For whom an invoice can be made now: one row for each client and currency, with what is on no invoice and was not skipped. net is without VAT.
  * @summary View billing_app.waiting_clients
  */
 export const billingWaitingClientsList = async (params?: BillingWaitingClientsListParams, options?: Parameters<typeof request>[1]): Promise<BillingWaitingClientsPage> => {

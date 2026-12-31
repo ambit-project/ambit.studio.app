@@ -20,5 +20,8 @@ begin
     p_row_version := billing.draft_recalculate(v_draft.id);
 end
 $$;
+comment on procedure billing_app.draft_line_remove is 'Removes a line from a draft of an invoice. A charge from this line waits
+    for an invoice again. Lines of a correction cannot be removed: set the quantity to zero instead. id is the one of the line,
+    and rowVersion the one of the invoice.';
 
 reset role;
