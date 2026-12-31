@@ -277,7 +277,8 @@ This gives two addresses. `GET /api/crm/leads/{id}` is one lead, and `GET /api/c
 GET /api/crm/leads?stage=offer&sort=nextStepAt&pageSize=1
 ```
 
-Filters come from the columns. `@search` in the comment says that `?q=` looks into the name of the company. A misspelled filter, like
+Filters come from the columns. `@search` in the comment says that `?q=` looks into the name of the company.
+[Searching a list](logic-in-postgresql.md#searching-a-list) shows this from the index to the address. A misspelled filter, like
 `?stge=offer`, is refused with `400`. Otherwise the person would get all leads and think that they were filtered.
 
 **A function is for a question with a parameter.** The sales report needs a year before it can count anything:
