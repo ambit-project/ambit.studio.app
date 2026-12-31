@@ -3,6 +3,7 @@ import type { AccountRole } from "#/api/generated/gateway/models";
 /** As in auth.role_permissions, with words for people. */
 export const PERMISSIONS = {
 	"accounts.manage": { name: "Manage accounts of people", roles: ["admin"] },
+	"audit.view": { name: "See the history of changes", roles: ["admin"] },
 	"billing.manage": { name: "Change invoices", roles: ["accountant"] },
 	"billing.view": { name: "See invoices", roles: ["sales_manager", "accountant"] },
 	"companies.manage": { name: "Change companies", roles: ["sales", "sales_manager"] },

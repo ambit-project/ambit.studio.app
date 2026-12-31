@@ -247,6 +247,7 @@ public sealed class RolesTests(TestDatabase database)
 
         string[] open =
         [
+            "app: audit_app",
             "app: billing_app",
             "app: crm_app",
             "app: delivery_app",

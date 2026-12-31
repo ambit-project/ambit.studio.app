@@ -41,6 +41,11 @@ databaseChangeLog:
       endsWithFilter: .sql
       errorIfMissingOrEmpty: true
   - includeAll:
+      path: changelog/audit/views/
+      relativeToChangelogFile: true
+      endsWithFilter: .sql
+      errorIfMissingOrEmpty: true
+  - includeAll:
       path: changelog/jobs/tables/
       relativeToChangelogFile: true
       endsWithFilter: .sql
