@@ -44,5 +44,9 @@ cross join lateral (
         where t.kind = k.code and r.error is null and r.finished_at >= now() - interval '7 days'
     ) as d
 ) as w;
+comment on view jobs_app.task_kinds is 'How each kind of work in the background is doing, also one that has never been needed.
+    waitingCount has also what is being done now, and waitingSince is empty when nothing waits. lastMs, averageMs and p95Ms are
+    times of successful attempts in milliseconds, the last two from 7 days. lastError stays after the next success, so look at
+    lastErrorAt.';
 
 reset role;

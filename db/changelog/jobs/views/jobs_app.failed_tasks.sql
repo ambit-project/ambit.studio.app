@@ -12,5 +12,7 @@ join jobs.task_kinds as k on k.code = t.kind
 join jobs.task_runs as r on r.task_id = t.id and r.attempt = t.attempts
 left join auth_internal.people as p on p.id = t.actor_id
 where t.status = 'failed';
+comment on view jobs_app.failed_tasks is 'Work in the background that was given up after all its attempts. error is the reason of
+    the last one, and actorName is the person whose action ordered the work. A task that is tried again leaves this list.';
 
 reset role;

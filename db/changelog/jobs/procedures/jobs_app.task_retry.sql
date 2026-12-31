@@ -28,5 +28,7 @@ begin
     where t.id = p_id and k.code = t.kind;
 end
 $$;
+comment on procedure jobs_app.task_retry is 'Tries a failed task again from now, with as many attempts as at the beginning. It is
+    refused when the task has not failed, or when somebody is already trying it again.';
 
 reset role;

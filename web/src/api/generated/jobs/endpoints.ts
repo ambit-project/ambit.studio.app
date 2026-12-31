@@ -51,6 +51,7 @@ export const getJobsFailedTasksListUrl = (params?: JobsFailedTasksListParams,) =
 }
 
 /**
+ * Work in the background that was given up after all its attempts. error is the reason of the last one, and actorName is the person whose action ordered the work. A task that is tried again leaves this list.
  * @summary View jobs_app.failed_tasks
  */
 export const jobsFailedTasksList = async (params?: JobsFailedTasksListParams, options?: Parameters<typeof request>[1]): Promise<JobsFailedTasksPage> => {
@@ -75,6 +76,7 @@ export const getJobsFailedTasksGetUrl = (id: string,) => {
 }
 
 /**
+ * Work in the background that was given up after all its attempts. error is the reason of the last one, and actorName is the person whose action ordered the work. A task that is tried again leaves this list.
  * @summary View jobs_app.failed_tasks
  */
 export const jobsFailedTasksGet = async (id: string, options?: Parameters<typeof request>[1]): Promise<JobsFailedTasksRow> => {
@@ -106,6 +108,7 @@ export const getJobsTaskKindsListUrl = (params?: JobsTaskKindsListParams,) => {
 }
 
 /**
+ * How each kind of work in the background is doing, also one that has never been needed. waitingCount has also what is being done now, and waitingSince is empty when nothing waits. lastMs, averageMs and p95Ms are times of successful attempts in milliseconds, the last two from 7 days. lastError stays after the next success, so look at lastErrorAt.
  * @summary View jobs_app.task_kinds
  */
 export const jobsTaskKindsList = async (params?: JobsTaskKindsListParams, options?: Parameters<typeof request>[1]): Promise<JobsTaskKindsPage> => {
@@ -130,6 +133,7 @@ export const getJobsTaskRetryUrl = () => {
 }
 
 /**
+ * Tries a failed task again from now, with as many attempts as at the beginning. It is refused when the task has not failed, or when somebody is already trying it again.
  * @summary Procedure jobs_app.task_retry
  */
 export const jobsTaskRetry = async (jobsTaskRetryRequest: JobsTaskRetryRequest, options?: Parameters<typeof request>[1]): Promise<void> => {
