@@ -2,6 +2,8 @@
 /** What people in sales have done, and with which companies. */
 export const ACTIONS = ["actions"] as const;
 export const ACTIVITIES = ["activities"] as const;
+/** The history of everything. */
+export const AUDIT = ["audit"] as const;
 /** Charges, invoices and our own company. */
 export const BILLING = ["billing"] as const;
 export const COMPANIES = ["companies"] as const;
