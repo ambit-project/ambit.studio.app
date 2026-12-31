@@ -14,4 +14,5 @@ export const DeliveryProjectChangesListSort = {
   actorId: 'actorId',
   actorName: 'actorName',
   changedAt: 'changedAt',
+  source: 'source',
 } as const;

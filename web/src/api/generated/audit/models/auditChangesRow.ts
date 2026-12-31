@@ -34,4 +34,9 @@ export interface AuditChangesRow {
   kind: string | null;
   before: unknown;
   after: unknown;
+  /**
+     * @maxLength 20
+     * @nullable
+     */
+  source: string | null;
 }

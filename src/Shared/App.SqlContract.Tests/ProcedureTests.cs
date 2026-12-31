@@ -43,6 +43,26 @@ public sealed class ProcedureTests(Shop shop) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task WhoeverMayOnlyReadChangesNothing()
+    {
+        await using var reading = await shop.StartAsync(configure: options => options.IsReadOnly = _ => true);
+
+        var (status, problem) = await reading.PostAsync(
+            Create,
+            new
+            {
+                code = "readonly",
+                name = "Pen",
+                price = 1,
+            }
+        );
+
+        Assert.Equal(403, status);
+        Assert.Equal("You can only read here. Nothing was changed.", problem.GetProperty("detail").GetString());
+        Assert.Empty(await reading.CodesAsync("code=readonly"));
+    }
+
+    [Fact]
     public async Task ObjectsAndListsOfThem()
     {
         await _service.AddProductAsync("line1");

@@ -32,8 +32,11 @@ begin
     if v_actor_id is null then
         raise exception 'No actor in this transaction.' using errcode = 'U0001';
     end if;
-    insert into audit.change_log (table_schema, table_name, row_id, before, after, actor_id)
-    values (tg_table_schema, tg_table_name, v_row_id, v_before, v_after, v_actor_id);
+    insert into audit.change_log (table_schema, table_name, row_id, before, after, actor_id, source)
+    values (
+        tg_table_schema, tg_table_name, v_row_id, v_before, v_after, v_actor_id,
+        -- Set by the service, together with the person. Without the setting it is null.
+        nullif(current_setting('app.source', true), ''));
     return null;
 end
 $$;

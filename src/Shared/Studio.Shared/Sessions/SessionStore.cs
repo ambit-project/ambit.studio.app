@@ -14,14 +14,18 @@ internal sealed class SessionStore(NpgsqlDataSource db)
         // Only the gateway has the right to prolong.
         var sql = prolong
             ? $"select {Columns} from auth_internal.session_use(@tokenHash)"
-            : $"select {Columns} from auth_internal.session_find(@tokenHash)";
+            : $"select {Columns}, is_agent, is_read_only from auth_internal.session_find(@tokenHash)";
         await using var connection = await db.OpenConnectionAsync(cancellationToken);
         var row = await connection.QuerySingleOrDefaultAsync<Row>(
             new CommandDefinition(sql, new { tokenHash }, cancellationToken: cancellationToken)
         );
         return row is null
             ? null
-            : new CurrentUser(row.Id, row.Login, row.Name, row.MustChangePassword, row.Permissions);
+            : new CurrentUser(row.Id, row.Login, row.Name, row.MustChangePassword, row.Permissions)
+            {
+                IsAgent = row.IsAgent,
+                IsReadOnly = row.IsReadOnly,
+            };
     }
 
     private sealed class Row
@@ -31,5 +35,7 @@ internal sealed class SessionStore(NpgsqlDataSource db)
         public string Name { get; init; } = "";
         public bool MustChangePassword { get; init; }
         public string[] Permissions { get; init; } = [];
+        public bool IsAgent { get; init; }
+        public bool IsReadOnly { get; init; }
     }
 }

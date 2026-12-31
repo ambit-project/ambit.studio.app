@@ -45,4 +45,8 @@ export type AuditChangesListParams = {
   kind?: string;
   /** Any of the values, at most 100, with commas between. */
   kindIn?: string;
+  /** @maxLength 20 */
+  source?: string;
+  /** Any of the values, at most 100, with commas between. */
+  sourceIn?: string;
 };

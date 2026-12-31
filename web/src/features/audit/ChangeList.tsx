@@ -35,8 +35,8 @@ export function ChangeTable({ changes, people, onOpen }: Props) {
 				},
 				{
 					name: "Who",
-					cell: ({ change }) => change.actorName ?? <None />,
-					text: ({ change }) => change.actorName,
+					cell: ({ change }) => <Who change={change} />,
+					text: ({ change }) => whoOf(change),
 				},
 				{
 					name: "What",
@@ -78,7 +78,7 @@ export function ChangeCards({ changes, people, onOpen }: Props) {
 					</span>
 					<span className="flex items-center justify-between gap-x-3">
 						<span className="text-muted-foreground">
-							{change.actorName ?? "Unknown"},{" "}
+							{whoOf(change) ?? "Unknown"},{" "}
 							<span className="font-mono text-xs">
 								<Moment change={change} />
 							</span>
@@ -90,6 +90,11 @@ export function ChangeCards({ changes, people, onOpen }: Props) {
 		</ul>
 	);
 }
+
+const whoOf = ({ actorName, source }: Change) =>
+	actorName && source === "agent" ? `${actorName}, through an agent` : actorName;
+
+const Who = ({ change }: { change: Change }) => whoOf(change) ?? <None />;
 
 type OneProps = Pick<Props, "people"> & { change: Change };
 

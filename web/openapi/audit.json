@@ -97,7 +97,8 @@
                 "tableSchema",
                 "tableName",
                 "rowId",
-                "kind"
+                "kind",
+                "source"
               ]
             }
           },
@@ -234,6 +235,22 @@
           },
           {
             "name": "kindIn",
+            "in": "query",
+            "description": "Any of the values, at most 100, with commas between.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "source",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 20
+            }
+          },
+          {
+            "name": "sourceIn",
             "in": "query",
             "description": "Any of the values, at most 100, with commas between.",
             "schema": {
@@ -738,7 +755,14 @@
             "maxLength": 10
           },
           "before": {},
-          "after": {}
+          "after": {},
+          "source": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 20
+          }
         },
         "additionalProperties": false,
         "required": [
@@ -752,7 +776,8 @@
           "recordName",
           "kind",
           "before",
-          "after"
+          "after",
+          "source"
         ]
       },
       "AuditChangesPage": {

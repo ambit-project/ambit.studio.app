@@ -17,4 +17,9 @@ export interface PresalesProspectChangesRow {
      */
   actorName: string | null;
   changedAt: string;
+  /**
+     * @maxLength 20
+     * @nullable
+     */
+  source: string | null;
 }

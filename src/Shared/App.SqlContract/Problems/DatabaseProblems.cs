@@ -42,6 +42,10 @@ internal sealed partial class DatabaseProblems(IProblemDetailsService problems, 
                 refusal.ColumnName is { } column ? Naming.Camel(column) : null,
                 code
             ),
+            PostgresException { SqlState: PostgresErrorCodes.ReadOnlySqlTransaction } => Problem(
+                StatusCodes.Status403Forbidden,
+                "You can only read here. Nothing was changed."
+            ),
             // PostgreSQL has no text with the character zero in it.
             PostgresException { SqlState: PostgresErrorCodes.CharacterNotInRepertoire } => Problem(
                 StatusCodes.Status400BadRequest,

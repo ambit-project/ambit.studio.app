@@ -1,5 +1,6 @@
 {
   "auth.api_keys": ["beginning", "name", "permission", "revoked_at", "valid_until"],
+  "auth.personal_keys": ["beginning", "is_read_only", "name", "revoked_at", "user_id", "valid_until"],
   "auth.user_roles": ["role"],
   "auth.users": ["is_active", "login", "must_change_password", "name"],
   "billing.client_terms": ["payment_days"],

@@ -13,6 +13,9 @@ public static class ServiceApi
         public void AddServiceApi(params string[] modules) =>
             builder.Services.AddSqlContract(options =>
             {
+                options.IsReadOnly = context => CurrentUser.MayOnlyRead(context.User);
+                // For the history of changes.
+                options.Settings["app.source"] = context => CurrentUser.IsByAgent(context.User) ? "agent" : null;
                 foreach (var module in modules)
                 {
                     options.Modules.Add(new(module) { Title = $"Studio {module}" });

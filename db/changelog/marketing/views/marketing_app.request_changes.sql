@@ -6,7 +6,7 @@ set local role app_owner;
 
 create or replace view marketing_app.request_changes as
 select h.id, t.id as request_id, h.before - 'request_id' as before, h.after - 'request_id' as after, h.actor_id,
-       p.name as actor_name, h.changed_at
+       p.name as actor_name, h.changed_at, h.source
 from audit.change_log as h
 join marketing.requests as t
     on t.id = case when h.table_name = 'requests' then h.row_id

@@ -24,6 +24,17 @@ export const TABLES: Record<string, Table> = {
 			revoked_at: "Revoked",
 		},
 	},
+	"auth.personal_keys": {
+		name: "Key for an agent",
+		columns: {
+			name: "Name",
+			user_id: "Person",
+			beginning: "Beginning",
+			is_read_only: "Only reads",
+			valid_until: "Valid until",
+			revoked_at: "Revoked",
+		},
+	},
 	"auth.users": {
 		name: "Account",
 		columns: {

@@ -7,6 +7,7 @@ const row = (before: object, after: object) => ({
 	after,
 	actorName: "Ewa Lis",
 	changedAt: "2026-12-30T12:00:00Z",
+	source: null,
 });
 
 test("lines are in the order of the columns, and what is empty on both sides is left out", () => {

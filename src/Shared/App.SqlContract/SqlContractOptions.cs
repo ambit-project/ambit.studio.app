@@ -29,6 +29,16 @@ public sealed partial class SqlContractOptions
     public Func<HttpContext, string?> Actor { get; set; } =
         context => context.User.FindFirstValue(ClaimTypes.NameIdentifier);
 
+    /// <summary>More settings of the transaction, by name, such as through what the person came. Empty when there is no value.</summary>
+    public IDictionary<string, Func<HttpContext, string?>> Settings { get; } =
+        new Dictionary<string, Func<HttpContext, string?>>();
+
+    /// <summary>
+    /// Whether this request may only read. Then also a procedure runs in a transaction that is read only, and PostgreSQL
+    /// refuses the first change.
+    /// </summary>
+    public Func<HttpContext, bool> IsReadOnly { get; set; } = _ => false;
+
     public int DefaultPageSize { get; set; } = 50;
 
     public int MaxPageSize { get; set; } = 200;

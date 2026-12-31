@@ -17,6 +17,8 @@ export const toChange = (row: AuditChangesRow | AuditOperationRow): Change => ({
 	after: row.after,
 	actorName: row.actorName,
 	changedAt: row.changedAt ?? "",
+	// A whole operation has one source, which the change that was opened already shows.
+	source: "source" in row ? row.source : null,
 	table: `${row.tableSchema}.${row.tableName}`,
 	rowId: row.rowId ?? "",
 	recordName: row.recordName,
