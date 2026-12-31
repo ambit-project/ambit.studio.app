@@ -8,7 +8,8 @@ create or replace view crm_app.companies as
 select c.id, c.name, c.tax_id, c.phone, c.email, c.address, c.client_since, c.created_at,
        c.country_code, n.name as country_name, c.industry_code, i.name as industry_name, c.size_code, s.name as size_name,
        c.xmin::text::bigint as row_version, g.file_key as logo_key,
-       c.responsible_id, p.name as responsible_name, c.responsible_id is not null as has_responsible
+       c.responsible_id, p.name as responsible_name, c.responsible_id is not null as has_responsible,
+       c.website
 from crm.companies as c
 join crm.countries as n on n.code = c.country_code
 left join crm.industries as i on i.code = c.industry_code

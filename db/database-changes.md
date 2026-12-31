@@ -6,6 +6,26 @@ files came with it.
 **Every change of the database adds its entry here, at the top, together with its files.** What runs in which order is in
 [`changelog.yaml`](changelog.yaml). A file is listed where it was created, and may have changed since then.
 
+## Prospects, before a company is in the CRM
+
+Pre-sales writes down a company it has found and says whether it is hot or cold. Nothing appears among companies and leads. Somebody in sales
+takes it, only one person at a time, and then fills in a new company or points at one that is already there. They can also give it back or
+reject it with a reason, and a sales manager can give it to somebody. The new role `presales` sees only prospects, so they have a schema of
+their own, `presales_app`. A company has a website now.
+
+**Added files:**
+
+- Schemas: [`20261231-05-create-presales-app.sql`](changelog/schemas/20261231-05-create-presales-app.sql)
+- Tables:
+  - [`20261231-05-add-presales.sql`](changelog/auth/tables/20261231-05-add-presales.sql): the role `presales`, and the permissions `prospects.view`, `prospects.add` and `prospects.take`
+  - [`20261231-05-create-prospects.sql`](changelog/crm/tables/20261231-05-create-prospects.sql): the prospects, and the website of a company
+- Functions: [`crm.clean_website.sql`](changelog/crm/functions/crm.clean_website.sql), [`crm.check_prospect_tax_id.sql`](changelog/crm/functions/prospects/crm.check_prospect_tax_id.sql), [`crm.check_taker.sql`](changelog/crm/functions/prospects/crm.check_taker.sql), [`crm.check_temperature.sql`](changelog/crm/functions/prospects/crm.check_temperature.sql), [`crm.prospect_lock.sql`](changelog/crm/functions/prospects/crm.prospect_lock.sql), [`crm.prospect_move.sql`](changelog/crm/functions/prospects/crm.prospect_move.sql), [`crm_app.companies_like_prospect.sql`](changelog/crm/functions/prospects/crm_app.companies_like_prospect.sql), [`presales_app.prospects_count.sql`](changelog/crm/functions/prospects/presales_app.prospects_count.sql)
+- Views: [`presales_app.people.sql`](changelog/crm/views/prospects/presales_app.people.sql), [`presales_app.prospect_changes.sql`](changelog/crm/views/prospects/presales_app.prospect_changes.sql), [`presales_app.prospects.sql`](changelog/crm/views/prospects/presales_app.prospects.sql)
+- Procedures: [`presales_app.prospect_create.sql`](changelog/crm/procedures/prospects/presales_app.prospect_create.sql), [`presales_app.prospect_update.sql`](changelog/crm/procedures/prospects/presales_app.prospect_update.sql), [`presales_app.prospect_take.sql`](changelog/crm/procedures/prospects/presales_app.prospect_take.sql), [`presales_app.prospect_assign.sql`](changelog/crm/procedures/prospects/presales_app.prospect_assign.sql), [`presales_app.prospect_release.sql`](changelog/crm/procedures/prospects/presales_app.prospect_release.sql), [`presales_app.prospect_reject.sql`](changelog/crm/procedures/prospects/presales_app.prospect_reject.sql), [`presales_app.prospect_restore.sql`](changelog/crm/procedures/prospects/presales_app.prospect_restore.sql), [`presales_app.prospect_convert.sql`](changelog/crm/procedures/prospects/presales_app.prospect_convert.sql), [`presales_app.prospect_attach.sql`](changelog/crm/procedures/prospects/presales_app.prospect_attach.sql)
+- Triggers: [`crm.prospects_log.sql`](changelog/crm/triggers/crm.prospects_log.sql)
+
+**Changed files:** [`crm_app.company_create.sql`](changelog/crm/procedures/companies/crm_app.company_create.sql), [`crm_app.company_update.sql`](changelog/crm/procedures/companies/crm_app.company_update.sql) and [`crm_app.companies.sql`](changelog/crm/views/companies/crm_app.companies.sql) have the website.
+
 ## Keys for programs
 
 An administrator makes a key, and a program uses it to load the API again after a migration. It can do nothing else. It ends after 30, 90 or

@@ -33,6 +33,8 @@ public sealed partial class BoundariesTests
     [InlineData("marketing", "views", "select 1 from crm.companies", "crm.companies")]
     [InlineData("marketing", "views", "select 1 from marketing.requests join auth_internal.people", null)]
     [InlineData("crm", "views", "select 1 from marketing.requests", "marketing.requests")]
+    [InlineData("crm", "procedures", "call presales_app.prospect_take()", null)]
+    [InlineData("marketing", "views", "select 1 from presales_app.prospects", "presales_app.prospects")]
     [InlineData("crm", "procedures", "call marketing_app.request_create()", "marketing_app.request_create")]
     [InlineData("crm", "triggers", "create trigger t execute function audit.log_change('id')", null)]
     public void WhatIsForeignIsFound(string area, string folder, string sql, string? found) =>
@@ -46,7 +48,7 @@ public sealed partial class BoundariesTests
     [Theory]
     [InlineData("App.Gateway", "auth_internal", "marketing_internal")]
     [InlineData("Shared/Studio.Shared", "auth_internal")]
-    [InlineData("App.Crm", "crm_app", "crm_internal")]
+    [InlineData("App.Crm", "crm_app", "crm_internal", "presales_app")]
     [InlineData("App.Delivery", "delivery_app", "delivery_internal", "crm_feed")]
     [InlineData("App.Billing", "billing_app", "billing_internal", "crm_feed", "delivery_feed")]
     // The worker reads what to draw, and says that it is done.
@@ -76,7 +78,8 @@ public sealed partial class BoundariesTests
         ObjectName()
             .Matches(sql)
             .Where(match =>
-                match.Groups["area"].Value != area
+                // The second door to the CRM belongs to it, though it has another name.
+                (match.Groups["area"].Value is "presales" ? "crm" : match.Groups["area"].Value) != area
                 && match.Groups["schema"].Value != "auth_internal"
                 && match.Value != "audit.log_change"
                 // How another area orders work in the background, in its own transaction, and learns that it was given up.
@@ -107,12 +110,12 @@ public sealed partial class BoundariesTests
     private static partial Regex CommentsAndTexts();
 
     [GeneratedRegex(
-        @"\b(?<schema>(?<area>audit|auth|billing|crm|delivery|jobs|marketing)(?:_app|_feed|_internal)?)\.[a-z_]+"
+        @"\b(?<schema>(?<area>audit|auth|billing|crm|delivery|jobs|marketing|presales)(?:_app|_feed|_internal)?)\.[a-z_]+"
     )]
     private static partial Regex ObjectName();
 
     /// <summary>Tables are not looked for, because the role of the services has no right to them anyway.</summary>
-    [GeneratedRegex(@"\b(?:audit|auth|billing|crm|delivery|jobs|marketing)_(?:app|feed|internal)\b")]
+    [GeneratedRegex(@"\b(?:audit|auth|billing|crm|delivery|jobs|marketing|presales)_(?:app|feed|internal)\b")]
     private static partial Regex Schema();
 
     [GeneratedRegex(@"//[^\n]*")]

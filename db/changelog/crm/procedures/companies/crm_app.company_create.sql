@@ -4,14 +4,15 @@
 --comment: A new company, not a client yet.
 set local role app_owner;
 
--- The earlier one, without the responsible person, would stay next to this one.
+-- The earlier ones, without the responsible person and the website, would stay next to this one.
 drop procedure if exists crm_app.company_create(text, out uuid, text, text, text, text, text, text, text);
+drop procedure if exists crm_app.company_create(text, out uuid, text, text, text, text, text, text, text, uuid);
 
 create or replace procedure crm_app.company_create(
     p_name text, out p_id uuid, p_tax_id text default null, p_phone text default null,
     p_email text default null, p_address text default null, p_country_code text default 'PL',
     p_industry_code text default null, p_size_code text default null,
-    p_responsible_id uuid default null)
+    p_responsible_id uuid default null, p_website text default null)
     language plpgsql
     security definer
     set search_path = pg_catalog, pg_temp
@@ -23,6 +24,7 @@ declare
     v_phone text := crm.clean_text(p_phone, 'phone', 50);
     v_email text := crm.clean_email(p_email);
     v_address text := crm.clean_text(p_address, 'address', 300);
+    v_website text := crm.clean_website(p_website);
 begin
     perform crm.check_company_codes(p_country_code, p_industry_code, p_size_code);
     if exists (select 1 from crm.companies as c where c.tax_id = v_tax_id and c.country_code = p_country_code) then
@@ -35,9 +37,9 @@ begin
     end if;
 
     insert into crm.companies (name, tax_id, phone, email, address, country_code, industry_code, size_code, responsible_id,
-                               created_by)
+                               website, created_by)
     values (v_name, v_tax_id, v_phone, v_email, v_address, p_country_code, p_industry_code, p_size_code,
-            p_responsible_id, v_actor_id)
+            p_responsible_id, v_website, v_actor_id)
     returning id into p_id;
 end
 $$;

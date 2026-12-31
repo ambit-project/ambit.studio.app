@@ -110,7 +110,7 @@ public sealed class CompaniesTests(TestDatabase database) : IAsyncLifetime
 
         Assert.Equal(version, await _anna.VersionAsync("companies", company));
         Assert.Equal(
-            """Test Person {} -> {"name": "Same", "email": null, "phone": null, "tax_id": null, "address": null, "size_code": null, "client_since": null, "country_code": "PL", "industry_code": null, "responsible_id": null}""",
+            """Test Person {} -> {"name": "Same", "email": null, "phone": null, "tax_id": null, "address": null, "website": null, "size_code": null, "client_since": null, "country_code": "PL", "industry_code": null, "responsible_id": null}""",
             await _anna.Crm.OneAsync<string>(
                 """
                 select format('%s %s -> %s', actor_name, before, after) from crm_app.company_changes
