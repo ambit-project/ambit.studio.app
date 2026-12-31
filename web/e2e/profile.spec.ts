@@ -38,6 +38,56 @@ test("a person adds a picture, sees it before saving, and removes it", async ({ 
 	await expect(page.getByRole("button", { name: "Add picture" })).toBeVisible();
 });
 
+test("a key of an agent is shown once, works, and stops when it is revoked", async ({
+	browser,
+	playwright,
+	baseURL,
+}) => {
+	const page = await openAs(browser, /^Sales Companies/, "/profile");
+	await page.getByRole("button", { name: "New key" }).click();
+	const form = page.getByRole("dialog", { name: "New key" });
+	await form.getByRole("button", { name: "Create key" }).click();
+	await expect(form.getByLabel("Name")).toHaveAccessibleDescription(/1 to 100 characters/);
+	await form.getByLabel("Name").fill("Laptop");
+	await expect(form.getByLabel("The agent may")).toHaveValue("read");
+	await form.getByRole("button", { name: "Create key" }).click();
+	const shown = page.getByRole("dialog", { name: "New key" });
+	const key = await shown.getByRole("code").filter({ hasText: "pat_" }).innerText();
+	expect(key).toMatch(/^pat_[\w-]{43}$/);
+	await check(page, "agent-key-shown");
+	await shown.getByRole("button", { name: "Done" }).click();
+	expect(await page.content()).not.toContain(key);
+
+	// Without the cookie of the page, as an agent does.
+	const agent = await playwright.request.newContext({ baseURL });
+	const ask = () =>
+		agent.post("/mcp", {
+			headers: {
+				Authorization: `Bearer ${key}`,
+				Accept: "application/json, text/event-stream",
+			},
+			data: { jsonrpc: "2.0", id: 1, method: "tools/list" },
+		});
+	const answer = await ask();
+	const text = await answer.text();
+	expect(answer.status(), text).toBe(200);
+	expect(text).toContain("crm_leads_list");
+	expect(text).not.toContain("crm_note_create");
+
+	await page.reload();
+	const row = page.getByRole("list", { name: "Keys for agents" }).getByRole("listitem");
+	await expect(row).toContainText("Only reads");
+	await expect(row).toContainText("last used");
+	for (const [device, size] of DEVICES) {
+		await page.setViewportSize(size);
+		await check(page, `${device}-agent-keys`);
+	}
+	await page.getByRole("button", { name: "Revoke Laptop" }).click();
+	await page.getByRole("button", { name: "Revoke", exact: true }).click();
+	await expect(row).toHaveCount(0);
+	expect((await ask()).status()).toBe(401);
+});
+
 test("a person sees a wrong password and signs out in another place", async ({ browser }) => {
 	const page = await openAs(browser, /^Sales Companies/, "/profile");
 	const login = await page.getByText(/^e2e-/).first().innerText();

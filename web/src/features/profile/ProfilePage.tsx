@@ -15,6 +15,7 @@ import { PERMISSIONS, type Permission } from "#/features/auth/permissions";
 import { roleNames } from "#/features/auth/roles";
 import { AvatarDialog } from "#/features/profile/AvatarDialog";
 import { profileQuery, useRemoveAvatar } from "#/features/profile/profileQueries";
+import { AgentKeys } from "#/features/profile/security/AgentKeys";
 import { Sessions } from "#/features/profile/security/Sessions";
 import { SignIns } from "#/features/profile/security/SignIns";
 
@@ -38,6 +39,7 @@ export function ProfilePage({ id }: { id: string }) {
 					<>
 						<About person={data} />
 						<Sessions person={data} own={own} />
+						<AgentKeys person={data} own={own} />
 						<SignIns signIns={data.signIns} />
 					</>
 				)}

@@ -55,6 +55,7 @@ test("a key is shown once, works, and stops when it is revoked", async ({
 		"delivery",
 		"billing",
 		"jobs",
+		"mcp",
 	]);
 	await page.reload();
 	await expect(row).not.toContainText("Never");

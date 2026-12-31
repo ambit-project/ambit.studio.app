@@ -15,8 +15,10 @@ import type {
   ChangePasswordRequest,
   CreateAccountRequest,
   CreateApiKeyRequest,
+  CreatePersonalKeyRequest,
   MeResponse,
   NewApiKeyResponse,
+  NewPersonalKeyResponse,
   ProfileResponse,
   SignInRequest,
   TemporaryPasswordResponse
@@ -496,6 +498,56 @@ export const getEndOtherSessionsUrl = (id: string,) => {
 export const endOtherSessions = async (id: string, options?: Parameters<typeof request>[1]): Promise<void> => {
 
   return request<void>(getEndOtherSessionsUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+export const getCreatePersonalKeyUrl = () => {
+
+
+
+
+  return `/api/profiles/own/keys`
+}
+
+/**
+ * The agent works on behalf of whoever asks. Returns the key, which cannot be read again.
+ * @summary Create a key for an agent
+ */
+export const createPersonalKey = async (createPersonalKeyRequest: CreatePersonalKeyRequest, options?: Parameters<typeof request>[1]): Promise<NewPersonalKeyResponse> => {
+
+  return request<NewPersonalKeyResponse>(getCreatePersonalKeyUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', createPersonalKeyRequest, options?.headers)
+  }
+);}
+
+
+
+export const getRevokePersonalKeyUrl = (id: string,
+    keyId: string,) => {
+
+
+
+
+  return `/api/profiles/${id}/keys/${keyId}`
+}
+
+/**
+ * The own one, or of anybody for whoever manages accounts.
+ * @summary End a key of an agent for good
+ */
+export const revokePersonalKey = async (id: string,
+    keyId: string, options?: Parameters<typeof request>[1]): Promise<void> => {
+
+  return request<void>(getRevokePersonalKeyUrl(id,keyId),
   {
     ...options,
     method: 'DELETE'

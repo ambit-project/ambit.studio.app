@@ -5,6 +5,7 @@
  * OpenAPI spec version: 1.0.0
  */
 import type { AccountRole } from './accountRole.ts';
+import type { PersonalKeyResponse } from './personalKeyResponse.ts';
 import type { SessionResponse } from './sessionResponse.ts';
 import type { SignInResponse } from './signInResponse.ts';
 
@@ -27,4 +28,6 @@ export interface ProfileResponse {
   sessions: SessionResponse[];
   /** The last 10 attempts of the last 30 days, the newest first */
   signIns: SignInResponse[];
+  /** Of agents that work on behalf of the person, only those that work, the newest first */
+  keys: PersonalKeyResponse[];
 }
