@@ -76,10 +76,13 @@ internal static class RequestLimitSetup
                 .Bind(builder.Configuration)
                 .ValidateDataAnnotations()
                 .ValidateOnStart();
-            // A body that comes slower than this ends with an error, so a slow client does not keep its place for long.
+            // Whoever sends or reads slower than this is disconnected, so a slow client does not keep its place for long.
+            // The biggest answer is a file of 10 MB.
             builder.WebHost.ConfigureKestrel(server =>
-                server.Limits.MinRequestBodyDataRate = new MinDataRate(1024, TimeSpan.FromSeconds(5))
-            );
+            {
+                server.Limits.MinRequestBodyDataRate = new MinDataRate(1024, TimeSpan.FromSeconds(5));
+                server.Limits.MinResponseDataRate = new MinDataRate(16 * 1024, TimeSpan.FromSeconds(10));
+            });
             builder.Services.AddRateLimiter();
             builder.Services.AddSingleton<IConfigureOptions<RateLimiterOptions>, RequestLimit>();
         }
