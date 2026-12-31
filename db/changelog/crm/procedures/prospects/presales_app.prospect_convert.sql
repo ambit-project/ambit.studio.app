@@ -25,5 +25,8 @@ begin
     perform crm.prospect_move(p_id, 'converted', p_taker_id => v_prospect.taker_id, p_company_id => p_company_id);
 end
 $$;
+comment on procedure presales_app.prospect_convert is 'Makes a new company in the CRM from a taken prospect, with the data that is
+    sent and not with that of the prospect. Whoever has taken the prospect is responsible for the company. Only that person, or a
+    manager, may do it. companyId in the answer is the new company.';
 
 reset role;

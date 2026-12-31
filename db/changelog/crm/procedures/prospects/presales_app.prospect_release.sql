@@ -17,5 +17,7 @@ begin
     p_row_version := crm.prospect_move(p_id, 'new');
 end
 $$;
+comment on procedure presales_app.prospect_release is 'Gives a taken prospect back, so that somebody else can take it. Only the
+    person who has taken it, or a manager, may do it.';
 
 reset role;

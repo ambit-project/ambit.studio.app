@@ -20,5 +20,7 @@ begin
     p_row_version := crm.prospect_move(p_id, 'converted', p_taker_id => v_prospect.taker_id, p_company_id => p_company_id);
 end
 $$;
+comment on procedure presales_app.prospect_attach is 'Closes a taken prospect when its company is already in the CRM. The company
+    stays as it is, and the prospect points at it. Only the person who has taken the prospect, or a manager, may do it.';
 
 reset role;

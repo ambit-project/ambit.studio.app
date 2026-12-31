@@ -15,5 +15,7 @@ where p.is_active and exists (
     select 1 from auth_internal.people_permissions as pp
     where pp.user_id = p.id and pp.permission = 'prospects.view'
 );
+comment on view presales_app.people is 'People of our company who work with prospects, with their ids for filters such as takerId
+    and createdBy. canTake is true for those who can be given a prospect.';
 
 reset role;

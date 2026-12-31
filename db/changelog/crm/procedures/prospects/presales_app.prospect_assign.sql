@@ -23,5 +23,7 @@ begin
     p_row_version := crm.prospect_move(p_id, 'taken', p_taker_id => p_taker_id);
 end
 $$;
+comment on procedure presales_app.prospect_assign is 'Gives a new or taken prospect to a sales person, also when somebody else has
+    it. Only a manager may do it.';
 
 reset role;

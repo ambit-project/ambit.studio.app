@@ -25,5 +25,7 @@ begin
     returning id into p_id;
 end
 $$;
+comment on procedure presales_app.prospect_create is 'Adds a company that somebody has found, before it is in the CRM. temperature
+    is hot or cold. taxId is a Polish NIP, and it is refused when the company is already in the CRM or waits on this list.';
 
 reset role;

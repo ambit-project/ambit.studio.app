@@ -18,5 +18,7 @@ begin
     p_row_version := crm.prospect_move(p_id, 'rejected', p_taker_id => v_prospect.taker_id, p_rejected_reason => v_reason);
 end
 $$;
+comment on procedure presales_app.prospect_reject is 'Closes a new or taken prospect with the reason, because nobody is going to
+    talk to this company. When it is taken, only the person who has it, or a manager, may do it.';
 
 reset role;

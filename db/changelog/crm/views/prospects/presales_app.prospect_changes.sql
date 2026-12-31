@@ -10,5 +10,7 @@ from audit.change_log as h
 join crm.prospects as t on t.id = h.row_id
 left join auth_internal.people as p on p.id = h.actor_id
 where h.table_schema = 'crm' and h.table_name = 'prospects';
+comment on view presales_app.prospect_changes is 'Who changed which fields of prospects. Filter by prospectId. before is empty for
+    something added. source is agent when an agent did it on behalf of the person.';
 
 reset role;

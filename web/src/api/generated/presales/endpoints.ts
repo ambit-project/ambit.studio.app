@@ -79,6 +79,7 @@ export const getPresalesPeopleListUrl = (params?: PresalesPeopleListParams,) => 
 }
 
 /**
+ * People of our company who work with prospects, with their ids for filters such as takerId and createdBy. canTake is true for those who can be given a prospect.
  * @summary View presales_app.people
  */
 export const presalesPeopleList = async (params?: PresalesPeopleListParams, options?: Parameters<typeof request>[1]): Promise<PresalesPeoplePage> => {
@@ -103,6 +104,7 @@ export const getPresalesPeopleGetUrl = (id: string,) => {
 }
 
 /**
+ * People of our company who work with prospects, with their ids for filters such as takerId and createdBy. canTake is true for those who can be given a prospect.
  * @summary View presales_app.people
  */
 export const presalesPeopleGet = async (id: string, options?: Parameters<typeof request>[1]): Promise<PresalesPeopleRow> => {
@@ -127,6 +129,7 @@ export const getPresalesProspectAssignUrl = () => {
 }
 
 /**
+ * Gives a new or taken prospect to a sales person, also when somebody else has it. Only a manager may do it.
  * @summary Procedure presales_app.prospect_assign
  */
 export const presalesProspectAssign = async (presalesProspectAssignRequest: PresalesProspectAssignRequest, options?: Parameters<typeof request>[1]): Promise<PresalesProspectAssignResult> => {
@@ -149,6 +152,7 @@ export const getPresalesProspectAttachUrl = () => {
 }
 
 /**
+ * Closes a taken prospect when its company is already in the CRM. The company stays as it is, and the prospect points at it. Only the person who has taken the prospect, or a manager, may do it.
  * @summary Procedure presales_app.prospect_attach
  */
 export const presalesProspectAttach = async (presalesProspectAttachRequest: PresalesProspectAttachRequest, options?: Parameters<typeof request>[1]): Promise<PresalesProspectAttachResult> => {
@@ -178,6 +182,7 @@ export const getPresalesProspectChangesListUrl = (params?: PresalesProspectChang
 }
 
 /**
+ * Who changed which fields of prospects. Filter by prospectId. before is empty for something added. source is agent when an agent did it on behalf of the person.
  * @summary View presales_app.prospect_changes
  */
 export const presalesProspectChangesList = async (params?: PresalesProspectChangesListParams, options?: Parameters<typeof request>[1]): Promise<PresalesProspectChangesPage> => {
@@ -202,6 +207,7 @@ export const getPresalesProspectConvertUrl = () => {
 }
 
 /**
+ * Makes a new company in the CRM from a taken prospect, with the data that is sent and not with that of the prospect. Whoever has taken the prospect is responsible for the company. Only that person, or a manager, may do it. companyId in the answer is the new company.
  * @summary Procedure presales_app.prospect_convert
  */
 export const presalesProspectConvert = async (presalesProspectConvertRequest: PresalesProspectConvertRequest, options?: Parameters<typeof request>[1]): Promise<PresalesProspectConvertResult> => {
@@ -224,6 +230,7 @@ export const getPresalesProspectCreateUrl = () => {
 }
 
 /**
+ * Adds a company that somebody has found, before it is in the CRM. temperature is hot or cold. taxId is a Polish NIP, and it is refused when the company is already in the CRM or waits on this list.
  * @summary Procedure presales_app.prospect_create
  */
 export const presalesProspectCreate = async (presalesProspectCreateRequest: PresalesProspectCreateRequest, options?: Parameters<typeof request>[1]): Promise<PresalesProspectCreateResult> => {
@@ -246,6 +253,7 @@ export const getPresalesProspectRejectUrl = () => {
 }
 
 /**
+ * Closes a new or taken prospect with the reason, because nobody is going to talk to this company. When it is taken, only the person who has it, or a manager, may do it.
  * @summary Procedure presales_app.prospect_reject
  */
 export const presalesProspectReject = async (presalesProspectRejectRequest: PresalesProspectRejectRequest, options?: Parameters<typeof request>[1]): Promise<PresalesProspectRejectResult> => {
@@ -268,6 +276,7 @@ export const getPresalesProspectReleaseUrl = () => {
 }
 
 /**
+ * Gives a taken prospect back, so that somebody else can take it. Only the person who has taken it, or a manager, may do it.
  * @summary Procedure presales_app.prospect_release
  */
 export const presalesProspectRelease = async (presalesProspectReleaseRequest: PresalesProspectReleaseRequest, options?: Parameters<typeof request>[1]): Promise<PresalesProspectReleaseResult> => {
@@ -290,6 +299,7 @@ export const getPresalesProspectRestoreUrl = () => {
 }
 
 /**
+ * Makes a rejected prospect new again, with nobody who has taken it. It is refused when the same company has been added to the CRM or to the list in the meantime.
  * @summary Procedure presales_app.prospect_restore
  */
 export const presalesProspectRestore = async (presalesProspectRestoreRequest: PresalesProspectRestoreRequest, options?: Parameters<typeof request>[1]): Promise<PresalesProspectRestoreResult> => {
@@ -312,6 +322,7 @@ export const getPresalesProspectTakeUrl = () => {
 }
 
 /**
+ * The person who sends it takes a new prospect, to talk to this company. When somebody else was faster, it is refused.
  * @summary Procedure presales_app.prospect_take
  */
 export const presalesProspectTake = async (presalesProspectTakeRequest: PresalesProspectTakeRequest, options?: Parameters<typeof request>[1]): Promise<PresalesProspectTakeResult> => {
@@ -334,6 +345,7 @@ export const getPresalesProspectUpdateUrl = () => {
 }
 
 /**
+ * Changes a prospect that is new or taken. Send all the fields, because an optional one that is left out becomes empty. While it is new, only the person who added it may do it, and later only the one who has taken it.
  * @summary Procedure presales_app.prospect_update
  */
 export const presalesProspectUpdate = async (presalesProspectUpdateRequest: PresalesProspectUpdateRequest, options?: Parameters<typeof request>[1]): Promise<PresalesProspectUpdateResult> => {
@@ -420,6 +432,7 @@ export const getPresalesProspectsCountUrl = (params?: PresalesProspectsCountPara
 }
 
 /**
+ * How many prospects the list finds with the same filters. A filter that is left out does not limit anything. q looks for a part of the name or of the tax number. isOpen true counts the new and the taken ones.
  * @summary Function presales_app.prospects_count
  */
 export const presalesProspectsCount = async (params?: PresalesProspectsCountParams, options?: Parameters<typeof request>[1]): Promise<PresalesProspectsCountResult> => {

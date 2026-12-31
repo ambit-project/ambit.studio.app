@@ -12,6 +12,7 @@
           "presales"
         ],
         "summary": "View presales_app.people",
+        "description": "People of our company who work with prospects, with their ids for filters such as takerId and createdBy. canTake is true for those who can be given a prospect.",
         "responses": {
           "200": {
             "description": "OK",
@@ -144,6 +145,7 @@
           "presales"
         ],
         "summary": "View presales_app.people",
+        "description": "People of our company who work with prospects, with their ids for filters such as takerId and createdBy. canTake is true for those who can be given a prospect.",
         "responses": {
           "200": {
             "description": "OK",
@@ -226,6 +228,7 @@
           "presales"
         ],
         "summary": "Procedure presales_app.prospect_assign",
+        "description": "Gives a new or taken prospect to a sales person, also when somebody else has it. Only a manager may do it.",
         "responses": {
           "200": {
             "description": "OK",
@@ -317,6 +320,7 @@
           "presales"
         ],
         "summary": "Procedure presales_app.prospect_attach",
+        "description": "Closes a taken prospect when its company is already in the CRM. The company stays as it is, and the prospect points at it. Only the person who has taken the prospect, or a manager, may do it.",
         "responses": {
           "200": {
             "description": "OK",
@@ -408,6 +412,7 @@
           "presales"
         ],
         "summary": "View presales_app.prospect_changes",
+        "description": "Who changed which fields of prospects. Filter by prospectId. before is empty for something added. source is agent when an agent did it on behalf of the person.",
         "responses": {
           "200": {
             "description": "OK",
@@ -612,6 +617,7 @@
           "presales"
         ],
         "summary": "Procedure presales_app.prospect_convert",
+        "description": "Makes a new company in the CRM from a taken prospect, with the data that is sent and not with that of the prospect. Whoever has taken the prospect is responsible for the company. Only that person, or a manager, may do it. companyId in the answer is the new company.",
         "responses": {
           "200": {
             "description": "OK",
@@ -703,6 +709,7 @@
           "presales"
         ],
         "summary": "Procedure presales_app.prospect_create",
+        "description": "Adds a company that somebody has found, before it is in the CRM. temperature is hot or cold. taxId is a Polish NIP, and it is refused when the company is already in the CRM or waits on this list.",
         "responses": {
           "200": {
             "description": "OK",
@@ -794,6 +801,7 @@
           "presales"
         ],
         "summary": "Procedure presales_app.prospect_reject",
+        "description": "Closes a new or taken prospect with the reason, because nobody is going to talk to this company. When it is taken, only the person who has it, or a manager, may do it.",
         "responses": {
           "200": {
             "description": "OK",
@@ -885,6 +893,7 @@
           "presales"
         ],
         "summary": "Procedure presales_app.prospect_release",
+        "description": "Gives a taken prospect back, so that somebody else can take it. Only the person who has taken it, or a manager, may do it.",
         "responses": {
           "200": {
             "description": "OK",
@@ -976,6 +985,7 @@
           "presales"
         ],
         "summary": "Procedure presales_app.prospect_restore",
+        "description": "Makes a rejected prospect new again, with nobody who has taken it. It is refused when the same company has been added to the CRM or to the list in the meantime.",
         "responses": {
           "200": {
             "description": "OK",
@@ -1067,6 +1077,7 @@
           "presales"
         ],
         "summary": "Procedure presales_app.prospect_take",
+        "description": "The person who sends it takes a new prospect, to talk to this company. When somebody else was faster, it is refused.",
         "responses": {
           "200": {
             "description": "OK",
@@ -1158,6 +1169,7 @@
           "presales"
         ],
         "summary": "Procedure presales_app.prospect_update",
+        "description": "Changes a prospect that is new or taken. Send all the fields, because an optional one that is left out becomes empty. While it is new, only the person who added it may do it, and later only the one who has taken it.",
         "responses": {
           "200": {
             "description": "OK",
@@ -1601,6 +1613,7 @@
           "presales"
         ],
         "summary": "Function presales_app.prospects_count",
+        "description": "How many prospects the list finds with the same filters. A filter that is left out does not limit anything. q looks for a part of the name or of the tax number. isOpen true counts the new and the taken ones.",
         "responses": {
           "200": {
             "description": "OK",

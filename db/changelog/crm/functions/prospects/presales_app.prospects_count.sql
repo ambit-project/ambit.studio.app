@@ -30,5 +30,8 @@ begin
       and (p_created_by is null or p.created_by = p_created_by);
 end
 $$;
+comment on function presales_app.prospects_count is 'How many prospects the list finds with the same filters. A filter that is
+    left out does not limit anything. q looks for a part of the name or of the tax number. isOpen true counts the new and the
+    taken ones.';
 
 reset role;

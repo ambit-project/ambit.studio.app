@@ -39,5 +39,8 @@ begin
     select p.xmin::text::bigint into p_row_version from crm.prospects as p where p.id = p_id;
 end
 $$;
+comment on procedure presales_app.prospect_update is 'Changes a prospect that is new or taken. Send all the fields, because an
+    optional one that is left out becomes empty. While it is new, only the person who added it may do it, and later only the one
+    who has taken it.';
 
 reset role;

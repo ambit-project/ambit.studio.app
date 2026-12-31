@@ -18,5 +18,7 @@ begin
     p_row_version := crm.prospect_move(p_id, 'new');
 end
 $$;
+comment on procedure presales_app.prospect_restore is 'Makes a rejected prospect new again, with nobody who has taken it. It is
+    refused when the same company has been added to the CRM or to the list in the meantime.';
 
 reset role;

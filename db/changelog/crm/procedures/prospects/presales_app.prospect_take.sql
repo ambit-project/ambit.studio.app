@@ -16,5 +16,7 @@ begin
     p_row_version := crm.prospect_move(p_id, 'taken', p_taker_id => v_actor_id);
 end
 $$;
+comment on procedure presales_app.prospect_take is 'The person who sends it takes a new prospect, to talk to this company. When
+    somebody else was faster, it is refused.';
 
 reset role;
