@@ -145,6 +145,30 @@ When the database is not there yet, the service waits for it and answers `503` i
 - A new procedure, a new parameter, a new column: the service also has to read the catalog again. It can do this without a restart, and
   `./start.sh` asks for it after each migration. When the new catalog has a problem, the service keeps working with the previous one.
 
+### After a migration on a server
+
+A pipeline asks for the same from outside. An administrator makes a key on the page **API keys**, and the pipeline keeps it as a secret:
+
+```bash
+curl --fail-with-body -X POST -H "X-Admin: $STUDIO_API_KEY" https://studio.example/api/admin/contract-reload
+```
+
+The gateway reads the catalog again and tells all services to do so. The answer has a line for each of them:
+
+```json
+[
+  { "name": "gateway", "succeeded": true, "objects": 15, "fingerprint": "3b1f0c9a7d52e864", "error": null },
+  { "name": "crm", "succeeded": false, "objects": null, "fingerprint": null, "error": "The SQL contract is not valid: …" }
+]
+```
+
+- **`200` means that all have the new contract,** and `502` that at least one has not. The others are loaded anyway, and the one that failed keeps
+  the previous contract. `curl` then ends with an error, and so does the step of the pipeline.
+- **The key can do only this.** It is shown once, and the database knows only [its hash](../db/changelog/auth/tables/20261231-04-create-api-keys.sql).
+  It ends after 30, 90 or 365 days, when it is revoked, and when the person who made it is blocked or no longer an administrator.
+- **Only one copy is reached.** With many copies of the gateway or of a service, the others keep the previous contract until they start again.
+  Restart them instead.
+
 ## When a request comes
 
 ```mermaid
