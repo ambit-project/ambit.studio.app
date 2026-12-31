@@ -14,10 +14,12 @@ namespace App.SqlContract.Endpoints;
 /// The addresses of the current contract. Routing asks for them again after each reload, so they appear and disappear in a
 /// running service.
 /// </summary>
+/// <param name="module">Only this one, or all of them when there is no name.</param>
 internal sealed class ContractEndpoints(
     ContractRegistry registry,
     ContractRunner runner,
-    IOptions<SqlContractOptions> options
+    IOptions<SqlContractOptions> options,
+    string? module
 ) : EndpointDataSource
 {
     private (Contract? Contract, IReadOnlyList<Endpoint> Endpoints) _built = (null, []);
@@ -41,7 +43,7 @@ internal sealed class ContractEndpoints(
 
     private IEnumerable<Endpoint> Build(Contract contract)
     {
-        foreach (var found in contract.Objects)
+        foreach (var found in contract.Objects.Where(found => IsServed(found.Module)))
         {
             switch (found.Kind)
             {
@@ -64,16 +66,18 @@ internal sealed class ContractEndpoints(
             }
         }
         // An unknown address asks who it is too, so a stranger does not learn which addresses exist.
-        foreach (var module in options.Value.Modules)
+        foreach (var served in options.Value.Modules.Where(IsServed))
         {
             yield return Create(
                 null,
-                $"/api/{module.Name}/{{**unknown}}",
+                $"/api/{served.Name}/{{**unknown}}",
                 null,
                 contract.IsLoaded ? TypedResults.NotFound().ExecuteAsync : NotLoaded.ExecuteAsync
             );
         }
     }
+
+    private bool IsServed(SqlContractModule one) => module is null || one.Name == module;
 
     private RequestDelegate Call(ProcedureEndpoint procedure) =>
         async context =>

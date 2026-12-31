@@ -34,7 +34,8 @@ public sealed class Shop : IAsyncLifetime
         string module = "shop",
         string role = "shop",
         int connections = 10,
-        Action<SqlContractOptions>? configure = null
+        Action<SqlContractOptions>? configure = null,
+        Action<WebApplication>? map = null
     )
     {
         var settings = new NpgsqlConnectionStringBuilder(_postgres.GetConnectionString())
@@ -59,7 +60,11 @@ public sealed class Shop : IAsyncLifetime
         app.UseExceptionHandler();
         app.UseAuthentication();
         app.UseAuthorization();
-        app.MapSqlContract();
+        if (map is null)
+        {
+            app.MapSqlContract();
+        }
+        map?.Invoke(app);
         app.MapSqlContractReload("/reload");
         app.MapSqlContractDescription("/openapi.json");
         app.MapHealthChecks("/health");

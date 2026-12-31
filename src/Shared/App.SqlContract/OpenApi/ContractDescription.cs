@@ -18,7 +18,7 @@ internal static class ContractDescription
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
     };
 
-    public static string Write(IReadOnlyList<ContractObject> objects, SqlContractOptions options)
+    public static string Write(IReadOnlyList<ContractObject> objects, SqlContractOptions options, string? title = null)
     {
         var paths = new JsonObject();
         var schemas = new JsonObject { ["Problem"] = JsonSchemas.Problem() };
@@ -63,7 +63,7 @@ internal static class ContractDescription
         var document = new JsonObject
         {
             ["openapi"] = "3.1.1",
-            ["info"] = new JsonObject { ["title"] = options.Title, ["version"] = "1" },
+            ["info"] = new JsonObject { ["title"] = title ?? options.Title, ["version"] = "1" },
             ["paths"] = paths,
             ["components"] = new JsonObject { ["schemas"] = schemas },
         };
