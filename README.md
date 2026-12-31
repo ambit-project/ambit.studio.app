@@ -99,8 +99,9 @@ The service itself has no right to any table. It can only use what is in the pub
 
 ## The example
 
-Ambit Studio has a CRM with offers sent as PDF by mail, delivery of projects, billing and accounts. The lists and numbers come from views and
-functions, and each change is made by a procedure. It has a light and a dark theme. It is at an early stage. [What is inside, and how the parts work together](docs/example.md).
+Ambit Studio has a CRM with offers sent as PDF by mail, delivery of projects, billing, requests for marketing and accounts. The lists and
+numbers come from views and functions, and each change is made by a procedure. It has a light and a dark theme. It is at an early stage.
+[What is inside, and how the parts work together](docs/example.md).
 
 <table>
   <tr>
@@ -159,9 +160,10 @@ How the API of the example is made:
 | Part | Operations | C# |
 |---|---|---|
 | CRM, delivery and billing | **135, none written by hand** | 393 lines, 158 of them for logos and the PDF of offers |
+| marketing, a small module in the process of the gateway | 12, none written by hand | 37 lines |
 | the worker, for the page of background tasks | 4, none written by hand | none for these operations |
 | the gateway, for signing in and accounts | 16, written by hand | all of them |
-| the library `App.SqlContract` | makes the 139 above | about 2,500 lines, the same for every module |
+| the library `App.SqlContract` | makes the 151 above | about 2,500 lines, the same for every module |
 
 The three services also share code for sessions, health checks and telemetry.
 

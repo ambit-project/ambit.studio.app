@@ -6,6 +6,7 @@ A small CRM with projects and invoices, for a company that makes software and lo
 - **CRM:** companies, contacts, notes, leads on a board, offers, a calendar, a sales desk, reports and the history of changes.
 - **Delivery:** projects of clients, their services and renewals.
 - **Billing:** drafts, invoices, corrections and payments.
+- **Marketing:** requests for campaigns and posts. Sales orders them, marketing makes them, and who ordered one accepts it.
 - **Accounts:** roles, sessions and profiles with pictures.
 
 It is at an early stage. How one operation goes from SQL to the screen is in [How it works](how-it-works.md).
@@ -14,7 +15,7 @@ It is at an early stage. How one operation goes from SQL to the screen is in [Ho
 
 | Part | Role in the database | What it does |
 |---|---|---|
-| `src/App.Gateway` | `app` | the only way in from outside: pages, signing in, accounts, YARP |
+| `src/App.Gateway` | `app` | the only way in from outside: pages, signing in, accounts, YARP. It also makes the API of marketing |
 | `src/App.Crm` | `app` | companies, leads, offers, activities |
 | `src/App.Delivery` | `app` | projects and their services |
 | `src/App.Billing` | `app` | invoices, corrections and payments. Also who is late, on any day |
@@ -31,7 +32,7 @@ It is at an early stage. How one operation goes from SQL to the screen is in [Ho
 
 ```mermaid
 flowchart LR
-  B[Browser] --> G[gateway<br/>7510]
+  B[Browser] --> G[gateway<br/>with marketing<br/>7510]
   G --> CRM[crm]
   G --> D[delivery]
   G --> I[billing]
@@ -178,11 +179,33 @@ All monthly services of a month are renewed and charged by
 
 An invoice is printed from the browser, which can also save it as a PDF.
 
+## Marketing, a module without a service
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    [*] --> New: sales orders
+    New --> InProgress: marketing takes it
+    InProgress --> InReview: with a result
+    InReview --> InProgress: returned with a comment
+    InReview --> Done: accepted
+    Done --> [*]
+```
+
+- **It runs in the gateway,** because it is small and does nothing in the background. It has [its own schemas](../db/changelog/schemas/20261231-02-create-marketing.sql)
+  and boundaries like every other area, and [one short file in C#](../src/App.Gateway/Studio.Gateway/Features/Marketing/MarketingSetup.cs).
+  Moving it to a service later would not change the database or the addresses.
+- **The price:** the gateway does not start when the SQL of this module makes no valid API, and then nobody can sign in. A test makes the same API first.
+- Anybody can reach the gateway, so there is no address for loading the API again. `start.sh` starts the gateway again after the migrations.
+- Only who ordered a request, or a manager, [accepts it](../db/changelog/marketing/procedures/marketing_app.request_accept.sql), returns it
+  or cancels it. Another person from marketing can [take the work over](../db/changelog/marketing/procedures/marketing_app.request_take.sql),
+  and the history shows it.
+
 ## Who may do what in the database
 
 - Everything belongs to `app_owner`, which cannot sign in. Only the migrations may act as it.
 - The services sign in as `app`. It cannot read or change any table, and gets only views and procedures.
-- Whatever is created in `crm_app`, `delivery_app`, `billing_app` or `jobs_app` is open to the services. Everything else stays closed until its own file opens it.
+- Whatever is created in `crm_app`, `delivery_app`, `billing_app`, `marketing_app` or `jobs_app` is open to the services. Everything else stays closed until its own file opens it.
 - None of the roles skips row-level security.
 
 The roles are made by [`roles.sh`](../infrastructure/postgres/roles.sh), and [`RolesTests`](../src/Database/Studio.Database.Tests/RolesTests.cs) checks them.
