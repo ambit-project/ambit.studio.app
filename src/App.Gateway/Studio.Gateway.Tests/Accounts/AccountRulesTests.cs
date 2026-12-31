@@ -116,7 +116,7 @@ public sealed class AccountRulesTests(TestDatabase database)
         var anna = await database.AddPersonAsync(["sales"]);
         await using var gateway = await database.OpenGatewayAsync(admin);
         Assert.Equal(
-            ["{companies.manage,crm.view,leads.manage,marketing.order,marketing.view}"],
+            ["{companies.manage,crm.view,leads.manage,marketing.order,marketing.view,prospects.take,prospects.view}"],
             await gateway.PermissionsOfAsync(anna)
         );
 

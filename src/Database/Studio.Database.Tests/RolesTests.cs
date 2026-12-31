@@ -260,6 +260,7 @@ public sealed class RolesTests(TestDatabase database)
             "app: delivery_app",
             "app: jobs_app",
             "app: marketing_app",
+            "app: presales_app",
         ];
         const string roles = "unnest(array['app', 'public']) role";
         Assert.Equal(
