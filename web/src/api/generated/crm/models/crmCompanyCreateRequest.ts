@@ -22,4 +22,6 @@ export interface CrmCompanyCreateRequest {
   industryCode?: string | null;
   /** @nullable */
   sizeCode?: string | null;
+  /** @nullable */
+  responsibleId?: string | null;
 }

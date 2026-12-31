@@ -4,10 +4,14 @@
 --comment: A new company, not a client yet.
 set local role app_owner;
 
+-- The earlier one, without the responsible person, would stay next to this one.
+drop procedure if exists crm_app.company_create(text, out uuid, text, text, text, text, text, text, text);
+
 create or replace procedure crm_app.company_create(
     p_name text, out p_id uuid, p_tax_id text default null, p_phone text default null,
     p_email text default null, p_address text default null, p_country_code text default 'PL',
-    p_industry_code text default null, p_size_code text default null)
+    p_industry_code text default null, p_size_code text default null,
+    p_responsible_id uuid default null)
     language plpgsql
     security definer
     set search_path = pg_catalog, pg_temp
@@ -25,8 +29,15 @@ begin
         raise exception 'A company with this tax number already exists.' using errcode = 'U1902', column = 'tax_id';
     end if;
 
-    insert into crm.companies (name, tax_id, phone, email, address, country_code, industry_code, size_code, created_by)
-    values (v_name, v_tax_id, v_phone, v_email, v_address, p_country_code, p_industry_code, p_size_code, v_actor_id)
+    -- Nobody is also an answer, so an empty one does not mean the person who adds the company.
+    if p_responsible_id is not null then
+        perform crm.check_sales_person(p_responsible_id, 'responsible_id');
+    end if;
+
+    insert into crm.companies (name, tax_id, phone, email, address, country_code, industry_code, size_code, responsible_id,
+                               created_by)
+    values (v_name, v_tax_id, v_phone, v_email, v_address, p_country_code, p_industry_code, p_size_code,
+            p_responsible_id, v_actor_id)
     returning id into p_id;
 end
 $$;

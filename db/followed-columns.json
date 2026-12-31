@@ -7,7 +7,7 @@
   "billing.sellers": ["address", "bank_account", "name", "tax_id"],
   "billing.skipped_charges": ["reason"],
   "crm.activities": ["assignee_id", "company_id", "done_at", "ends_at", "kind", "lead_id", "starts_at", "title"],
-  "crm.companies": ["address", "client_since", "country_code", "email", "industry_code", "name", "phone", "size_code", "tax_id"],
+  "crm.companies": ["address", "client_since", "country_code", "email", "industry_code", "name", "phone", "responsible_id", "size_code", "tax_id"],
   "crm.contacts": ["company_id", "email", "name", "phone", "position"],
   "crm.leads": ["closed_at", "company_id", "currency_code", "estimated_value", "lost_reason", "owner_id", "stage", "title"],
   "crm.offers": ["currency_code", "lead_id", "lost_reason", "net", "number", "status", "valid_until"],

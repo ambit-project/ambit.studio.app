@@ -34,6 +34,8 @@ import type {
   CrmCompaniesRow,
   CrmCompaniesSearchParams,
   CrmCompaniesSearchResult,
+  CrmCompanyAssignRequest,
+  CrmCompanyAssignResult,
   CrmCompanyChangesListParams,
   CrmCompanyChangesPage,
   CrmCompanyChooseRequest,
@@ -606,6 +608,28 @@ export const crmCompaniesSearch = async (params: CrmCompaniesSearchParams, optio
     method: 'GET'
 
 
+  }
+);}
+
+
+
+export const getCrmCompanyAssignUrl = () => {
+
+
+
+
+  return `/api/crm/company-assign`
+}
+
+/**
+ * @summary Procedure crm_app.company_assign
+ */
+export const crmCompanyAssign = async (crmCompanyAssignRequest: CrmCompanyAssignRequest, options?: Parameters<typeof request>[1]): Promise<CrmCompanyAssignResult> => {
+
+  return request<CrmCompanyAssignResult>(getCrmCompanyAssignUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', crmCompanyAssignRequest, options?.headers)
   }
 );}
 

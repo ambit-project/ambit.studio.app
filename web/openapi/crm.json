@@ -1424,7 +1424,10 @@
                 "industryName",
                 "sizeCode",
                 "sizeName",
-                "logoKey"
+                "logoKey",
+                "responsibleId",
+                "responsibleName",
+                "hasResponsible"
               ]
             }
           },
@@ -1632,6 +1635,29 @@
             }
           },
           {
+            "name": "responsibleId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "responsibleIdIn",
+            "in": "query",
+            "description": "Any of the values, at most 100, with commas between.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "hasResponsible",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
             "name": "q",
             "in": "query",
             "description": "A part of: name, taxId.",
@@ -1812,6 +1838,21 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "responsibleId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "hasResponsible",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
           }
         ]
       }
@@ -1964,6 +2005,97 @@
             }
           }
         ]
+      }
+    },
+    "/api/crm/company-assign": {
+      "post": {
+        "operationId": "crm_company_assign",
+        "tags": [
+          "crm"
+        ],
+        "summary": "Procedure crm_app.company_assign",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CrmCompanyAssignResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not correct",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "In conflict with the current state",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Try again in a moment",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CrmCompanyAssignRequest"
+              }
+            }
+          }
+        }
       }
     },
     "/api/crm/company-changes": {
@@ -9435,6 +9567,26 @@
               "null"
             ],
             "format": "uuid"
+          },
+          "responsibleId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "responsibleName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 200
+          },
+          "hasResponsible": {
+            "type": [
+              "boolean",
+              "null"
+            ]
           }
         },
         "additionalProperties": false,
@@ -9454,7 +9606,10 @@
           "sizeCode",
           "sizeName",
           "rowVersion",
-          "logoKey"
+          "logoKey",
+          "responsibleId",
+          "responsibleName",
+          "hasResponsible"
         ]
       },
       "CrmCompaniesPage": {
@@ -9616,6 +9771,54 @@
           "hasMore"
         ]
       },
+      "CrmCompanyAssignRequest": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "responsibleId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "rowVersion": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "responsibleId",
+          "rowVersion"
+        ]
+      },
+      "CrmCompanyAssignResult": {
+        "type": "object",
+        "properties": {
+          "rowVersion": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "rowVersion"
+        ]
+      },
       "CrmCompanyChangesRow": {
         "type": "object",
         "properties": {
@@ -9741,6 +9944,13 @@
               "string",
               "null"
             ]
+          },
+          "responsibleId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
           }
         },
         "additionalProperties": false,

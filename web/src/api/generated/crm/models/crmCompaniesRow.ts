@@ -60,4 +60,13 @@ export interface CrmCompaniesRow {
   rowVersion: number | null;
   /** @nullable */
   logoKey: string | null;
+  /** @nullable */
+  responsibleId: string | null;
+  /**
+     * @maxLength 200
+     * @nullable
+     */
+  responsibleName: string | null;
+  /** @nullable */
+  hasResponsible: boolean | null;
 }
