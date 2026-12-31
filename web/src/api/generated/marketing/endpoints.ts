@@ -13,6 +13,16 @@ import type {
   MarketingRequestChangesPage,
   MarketingRequestCreateRequest,
   MarketingRequestCreateResult,
+  MarketingRequestFileDeleteRequest,
+  MarketingRequestFilesListParams,
+  MarketingRequestFilesPage,
+  MarketingRequestFilesRow,
+  MarketingRequestLinkAddRequest,
+  MarketingRequestLinkAddResult,
+  MarketingRequestLinkDeleteRequest,
+  MarketingRequestLinksListParams,
+  MarketingRequestLinksPage,
+  MarketingRequestLinksRow,
   MarketingRequestReturnRequest,
   MarketingRequestReturnResult,
   MarketingRequestStatusHistoryListParams,
@@ -150,6 +160,182 @@ export const marketingRequestCreate = async (marketingRequestCreateRequest: Mark
   {
     ...options,
     ...jsonRequestOptions('POST', marketingRequestCreateRequest, options?.headers)
+  }
+);}
+
+
+
+export const getMarketingRequestFileDeleteUrl = () => {
+
+
+
+
+  return `/api/marketing/request-file-delete`
+}
+
+/**
+ * @summary Procedure marketing_app.request_file_delete
+ */
+export const marketingRequestFileDelete = async (marketingRequestFileDeleteRequest: MarketingRequestFileDeleteRequest, options?: Parameters<typeof request>[1]): Promise<void> => {
+
+  return request<void>(getMarketingRequestFileDeleteUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', marketingRequestFileDeleteRequest, options?.headers)
+  }
+);}
+
+
+
+export const getMarketingRequestFilesListUrl = (params?: MarketingRequestFilesListParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/marketing/request-files?${stringifiedParams}` : `/api/marketing/request-files`
+}
+
+/**
+ * @summary View marketing_app.request_files
+ */
+export const marketingRequestFilesList = async (params?: MarketingRequestFilesListParams, options?: Parameters<typeof request>[1]): Promise<MarketingRequestFilesPage> => {
+
+  return request<MarketingRequestFilesPage>(getMarketingRequestFilesListUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getMarketingRequestFilesGetUrl = (id: string,) => {
+
+
+
+
+  return `/api/marketing/request-files/${id}`
+}
+
+/**
+ * @summary View marketing_app.request_files
+ */
+export const marketingRequestFilesGet = async (id: string, options?: Parameters<typeof request>[1]): Promise<MarketingRequestFilesRow> => {
+
+  return request<MarketingRequestFilesRow>(getMarketingRequestFilesGetUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getMarketingRequestLinkAddUrl = () => {
+
+
+
+
+  return `/api/marketing/request-link-add`
+}
+
+/**
+ * @summary Procedure marketing_app.request_link_add
+ */
+export const marketingRequestLinkAdd = async (marketingRequestLinkAddRequest: MarketingRequestLinkAddRequest, options?: Parameters<typeof request>[1]): Promise<MarketingRequestLinkAddResult> => {
+
+  return request<MarketingRequestLinkAddResult>(getMarketingRequestLinkAddUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', marketingRequestLinkAddRequest, options?.headers)
+  }
+);}
+
+
+
+export const getMarketingRequestLinkDeleteUrl = () => {
+
+
+
+
+  return `/api/marketing/request-link-delete`
+}
+
+/**
+ * @summary Procedure marketing_app.request_link_delete
+ */
+export const marketingRequestLinkDelete = async (marketingRequestLinkDeleteRequest: MarketingRequestLinkDeleteRequest, options?: Parameters<typeof request>[1]): Promise<void> => {
+
+  return request<void>(getMarketingRequestLinkDeleteUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', marketingRequestLinkDeleteRequest, options?.headers)
+  }
+);}
+
+
+
+export const getMarketingRequestLinksListUrl = (params?: MarketingRequestLinksListParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/marketing/request-links?${stringifiedParams}` : `/api/marketing/request-links`
+}
+
+/**
+ * @summary View marketing_app.request_links
+ */
+export const marketingRequestLinksList = async (params?: MarketingRequestLinksListParams, options?: Parameters<typeof request>[1]): Promise<MarketingRequestLinksPage> => {
+
+  return request<MarketingRequestLinksPage>(getMarketingRequestLinksListUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getMarketingRequestLinksGetUrl = (id: string,) => {
+
+
+
+
+  return `/api/marketing/request-links/${id}`
+}
+
+/**
+ * @summary View marketing_app.request_links
+ */
+export const marketingRequestLinksGet = async (id: string, options?: Parameters<typeof request>[1]): Promise<MarketingRequestLinksRow> => {
+
+  return request<MarketingRequestLinksRow>(getMarketingRequestLinksGetUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
   }
 );}
 

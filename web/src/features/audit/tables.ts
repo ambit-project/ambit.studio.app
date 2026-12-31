@@ -1,7 +1,11 @@
 import type { Columns } from "#/components/history/changes";
 import { COMPANY_COLUMNS } from "#/features/companies/history/companyColumns";
 import { LEAD_COLUMNS } from "#/features/leads/history/leadColumns";
-import { REQUEST_COLUMNS } from "#/features/marketing/history/requestColumns";
+import {
+	FILE_COLUMNS,
+	LINK_COLUMNS,
+	REQUEST_COLUMNS,
+} from "#/features/marketing/history/requestColumns";
 import { OFFER_COLUMNS } from "#/features/offers/offerColumns";
 import { PROJECT_COLUMNS } from "#/features/projects/history/projectColumns";
 
@@ -114,6 +118,8 @@ export const TABLES: Record<string, Table> = {
 		},
 	},
 	"delivery.projects": { name: "Project", columns: PROJECT_COLUMNS },
+	"marketing.request_files": { name: "File of a request", columns: FILE_COLUMNS },
+	"marketing.request_links": { name: "Link of a request", columns: LINK_COLUMNS },
 	"marketing.requests": { name: "Request", columns: REQUEST_COLUMNS },
 };
 
