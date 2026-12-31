@@ -15,7 +15,7 @@ import { useCan } from "#/features/auth/authQueries";
 import { LeadBoard } from "#/features/leads/board/LeadBoard";
 import { NewLeadDialog } from "#/features/leads/forms/LeadDialogs";
 import type { LeadFilters } from "#/features/leads/leadFilters";
-import { leadsQuery, leadsTotal } from "#/features/leads/leadQueries";
+import { leadsQuery, leadsTotal, useLeadOwner } from "#/features/leads/leadQueries";
 import { LeadCards, LeadTable } from "#/features/leads/list/LeadList";
 import { STAGES } from "#/features/leads/stages";
 import { useLeadSteps } from "#/features/leads/steps/useLeadSteps";
@@ -33,6 +33,7 @@ export function LeadsPage({ filters, onFilter }: Props) {
 	const canManage = useCan("leads.manage");
 	const seesAll = useCan("leads.all");
 	const owners = useQuery({ ...salesPeopleQuery, enabled: seesAll }).data ?? [];
+	const owner = useLeadOwner(filters.owner);
 	const isList = filters.view === "list";
 	return (
 		<Page
@@ -43,7 +44,7 @@ export function LeadsPage({ filters, onFilter }: Props) {
 			<div className="flex flex-wrap items-center gap-x-4 gap-y-3">
 				<search className="flex flex-wrap items-center gap-x-4 gap-y-3 max-sm:w-full">
 					<SearchField
-						label="Company"
+						label="Title or company"
 						maxLength={100}
 						value={filters.search}
 						onSearch={(search) => onFilter({ search })}
@@ -91,7 +92,7 @@ export function LeadsPage({ filters, onFilter }: Props) {
 				<LeadsList filters={filters} onFilter={onFilter} />
 			) : (
 				<LeadBoard
-					filters={filters}
+					filters={{ ...filters, owner }}
 					steps={steps}
 					onShowAll={(stage) => onFilter({ view: "list", stage })}
 				/>
@@ -102,7 +103,8 @@ export function LeadsPage({ filters, onFilter }: Props) {
 }
 
 function LeadsList({ filters, onFilter }: Props) {
-	const leads = useQuery(leadsQuery(filters));
+	const asked = { ...filters, owner: useLeadOwner(filters.owner) };
+	const leads = useQuery(leadsQuery(asked));
 	return (
 		<DataState
 			query={leads}
@@ -138,7 +140,7 @@ function LeadsList({ filters, onFilter }: Props) {
 						page={filters.page}
 						rows={items.length}
 						hasMore={hasMore}
-						total={leadsTotal(filters)}
+						total={leadsTotal(asked)}
 						onPage={(page) => onFilter({ page })}
 					/>
 				</>

@@ -33,6 +33,7 @@ import { monthRange } from "#/components/data/months";
 import { historyOptions } from "#/components/history/historyOptions";
 import { PAGE_SIZE } from "#/components/lists/Paging";
 import type { TotalQuery } from "#/components/lists/useTotal";
+import { useCan, useMe } from "#/features/auth/authQueries";
 import { type LeadFilters, orderOf } from "#/features/leads/leadFilters";
 import { OPEN_STAGES, type Stage } from "#/features/leads/stages";
 
@@ -46,6 +47,15 @@ function toParams({ search, owner, stage, closed, currency }: LeadFilters) {
 		closedAtFrom: range?.from,
 		closedAtTo: range?.to,
 	};
+}
+
+/**
+ * Whose leads to ask for. Without the permission it is always the signed-in person. The database shows no others anyway, but only
+ * from this it knows how few there are, and does not go through the leads of everybody.
+ */
+export function useLeadOwner(chosen?: string) {
+	const { id } = useMe();
+	return useCan("leads.all") ? chosen : id;
 }
 
 export function leadsQuery(filters: LeadFilters) {
@@ -120,13 +130,17 @@ export const leadChangesQuery = (leadId: string) =>
 	);
 
 /** Open leads that nobody plans to do anything about. Those that wait the longest are first. */
-export const waitingLeadsQuery = infiniteQueryOptions({
-	queryKey: [...LEADS, "waiting"],
-	queryFn: ({ pageParam, signal }) =>
-		crmLeadsWithoutNextStepList({ sort: "createdAt", pageSize: 8, page: pageParam }, { signal }),
-	initialPageParam: 1,
-	getNextPageParam: ({ hasMore }, _, page) => (hasMore ? page + 1 : undefined),
-});
+export const waitingLeadsQuery = (ownerId: string | undefined) =>
+	infiniteQueryOptions({
+		queryKey: [...LEADS, "waiting", ownerId],
+		queryFn: ({ pageParam, signal }) =>
+			crmLeadsWithoutNextStepList(
+				{ ownerId, sort: "createdAt", pageSize: 8, page: pageParam },
+				{ signal },
+			),
+		initialPageParam: 1,
+		getNextPageParam: ({ hasMore }, _, page) => (hasMore ? page + 1 : undefined),
+	});
 
 export type FoundCompany = { id: string; name: string; taxId: string | null };
 

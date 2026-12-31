@@ -5,11 +5,11 @@ import { day } from "#/components/data/dates";
 import { Section } from "#/components/layout/Section";
 import { Button } from "#/components/ui/button";
 import { useCan } from "#/features/auth/authQueries";
-import { waitingLeadsQuery } from "#/features/leads/leadQueries";
+import { useLeadOwner, waitingLeadsQuery } from "#/features/leads/leadQueries";
 
 /** Leads that are likely to be forgotten, for the home page. */
 export function WaitingLeads() {
-	const leads = useInfiniteQuery(waitingLeadsQuery);
+	const leads = useInfiniteQuery(waitingLeadsQuery(useLeadOwner()));
 	const seesAll = useCan("leads.all");
 	return (
 		<Section title="Leads without a next step">

@@ -85,7 +85,7 @@ test("on the board a lead moves by its menu and by dragging", async ({ browser }
 	await expect(page.getByRole("heading", { name: "Cloud", level: 1 })).toBeVisible();
 
 	await page.goto("/leads");
-	await page.getByRole("searchbox").fill(company);
+	await page.getByRole("searchbox", { name: "Title or company" }).fill(company);
 	const column = (name: string) => page.getByRole("region", { name });
 	const card = page.getByRole("listitem").filter({ hasText: company });
 	const actions = page.getByRole("button", { name: `Actions for Cloud, ${company}` });
@@ -116,6 +116,27 @@ test("on the board a lead moves by its menu and by dragging", async ({ browser }
 	await expect(row).toContainText("Lost");
 	await page.getByRole("combobox", { name: "Stage" }).selectOption("Won");
 	await expect(page.getByText("No leads match these filters.")).toBeVisible();
+});
+
+test("a lead is found by its title, and only by those who see it", async ({ browser }) => {
+	const title = `Portal ${crypto.randomUUID().slice(0, 13)}`;
+	const seller = await openAs(browser, /^Sales Companies/, "/companies");
+	await addCompany(seller);
+	await addLead(seller, title);
+	await seller.goto("/leads?view=list");
+	const manager = await openAs(browser, "Sales manager", "/leads?view=list");
+	const other = await openAs(browser, /^Sales Companies/, "/leads?view=list");
+
+	for (const page of [seller, manager, other]) {
+		await page.getByRole("searchbox", { name: "Title or company" }).fill(title.toLowerCase());
+	}
+	for (const page of [seller, manager]) {
+		const rows = page.getByRole("table", { name: "Leads" }).getByRole("row");
+		// The other one is the head of the table.
+		await expect(rows).toHaveCount(2);
+		await expect(rows.last()).toContainText(title);
+	}
+	await expect(other.getByText("No leads match these filters.")).toBeVisible();
 });
 
 test("a lead dropped on Won asks first", async ({ browser }) => {
