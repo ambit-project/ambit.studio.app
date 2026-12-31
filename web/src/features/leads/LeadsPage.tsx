@@ -40,6 +40,7 @@ export function LeadsPage({ filters, onFilter }: Props) {
 			title="Leads"
 			description="What may become a sale, from the first talk to an answer."
 			actions={canManage && <NewLeadDialog />}
+			wide={!isList}
 		>
 			<div className="flex flex-wrap items-center gap-x-4 gap-y-3">
 				<search className="flex flex-wrap items-center gap-x-4 gap-y-3 max-sm:w-full">

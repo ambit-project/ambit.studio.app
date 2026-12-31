@@ -11,7 +11,7 @@ export function BackgroundTasksPage() {
 	const kinds = useQuery(taskKindsQuery);
 	const failed = useQuery(failedTasksQuery);
 	return (
-		<Page title="Background tasks">
+		<Page title="Background tasks" narrow>
 			<Section title="Kinds of tasks">
 				<DataState query={kinds}>{(items) => <TaskKinds kinds={items} />}</DataState>
 			</Section>
