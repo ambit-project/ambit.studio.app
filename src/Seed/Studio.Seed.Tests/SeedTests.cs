@@ -290,9 +290,15 @@ public sealed class SeedTests(SeededDatabase database)
     {
         await using var admin = await database.OpenAsync("postgres");
 
+        // On the day of the sample. The view counts from today, so later every unpaid invoice is overdue.
         Assert.Equal(
             ["correction issued", "invoice issued", "invoice overdue", "invoice settled"],
-            await admin.RowsAsync("select distinct kind || ' ' || status from billing_app.invoices order by 1")
+            await admin.RowsAsync(
+                """
+                select distinct kind || ' ' || case when status = 'overdue' and due_on >= '2026-12-15' then 'issued' else status end
+                from billing_app.invoices order by 1
+                """
+            )
         );
         Assert.NotEmpty(await admin.RowsAsync("select client_name::text from billing_app.waiting_clients"));
     }
