@@ -3,6 +3,7 @@
 A small CRM with projects and invoices, for a company that makes software and looks after domains and servers. It exists to show that
 [an API made from PostgreSQL](../README.md) is enough for a whole system and not only for a list of products.
 
+- **Pre-sales:** companies that somebody has found, hot or cold. Sales takes them and adds them to the CRM.
 - **CRM:** companies, contacts, notes, leads on a board, offers, a calendar, a sales desk, reports and the history of changes.
 - **Delivery:** projects of clients, their services and renewals.
 - **Billing:** drafts, invoices, corrections and payments.
@@ -17,7 +18,7 @@ It is at an early stage. How one operation goes from SQL to the screen is in [Ho
 | Part | Role in the database | What it does |
 |---|---|---|
 | `src/App.Gateway` | `app` | the only way in from outside: pages, signing in, accounts, YARP. It also makes the API of marketing and of the history of changes |
-| `src/App.Crm` | `app` | companies, leads, offers, activities |
+| `src/App.Crm` | `app` | companies, leads, offers, activities, and [a narrower way in](#pre-sales-a-second-way-into-one-service) for pre-sales |
 | `src/App.Delivery` | `app` | projects and their services |
 | `src/App.Billing` | `app` | invoices, corrections and payments. Also who is late, on any day |
 | `src/App.Jobs` | `app` | the worker: does in the background what takes time or may fail |
@@ -180,6 +181,30 @@ All monthly services of a month are renewed and charged by
 
 An invoice is printed from the browser, which can also save it as a PDF.
 
+## Pre-sales, a second way into one service
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    [*] --> New: pre-sales finds a company
+    New --> Taken: sales takes it
+    Taken --> New: released
+    Taken --> Converted: a new company, or one already there
+    New --> Rejected: with a reason
+    Taken --> Rejected: with a reason
+    Rejected --> New: restored
+```
+
+- **People from pre-sales see only prospects.** The permission of the CRM opens every company, contact and note, so they do not have it. Prospects have
+  [their own public schema](../db/changelog/schemas) `presales_app`, their own address `/api/presales` and
+  [their own permission](../src/App.Crm/Studio.Crm.Api/CrmApp.cs), in the same service and on the tables of the same area.
+- **Two people cannot take the same one.** [The procedure](../db/changelog/crm/procedures/prospects/presales_app.prospect_take.sql) locks the row, and the
+  slower one reads who was faster.
+- **[Adding it to the CRM](../db/changelog/crm/procedures/prospects/presales_app.prospect_convert.sql)** calls the same procedure as the form of
+  a company, in one transaction. When something is wrong with the company, the prospect stays as it was.
+- A tax number that is already in the CRM is refused without saying whose it is. Only sales sees
+  [companies with a similar name](../db/changelog/crm/functions/prospects/crm_app.companies_like_prospect.sql), and can link one of them.
+
 ## Marketing, a module without a service
 
 ```mermaid
@@ -238,7 +263,7 @@ history of that record.
 
 - Everything belongs to `app_owner`, which cannot sign in. Only the migrations may act as it.
 - The services sign in as `app`. It cannot read or change any table, and gets only views and procedures.
-- Whatever is created in `crm_app`, `delivery_app`, `billing_app`, `marketing_app`, `audit_app` or `jobs_app` is open to the services. Everything else stays closed until its own file opens it.
+- Whatever is created in `crm_app`, `presales_app`, `delivery_app`, `billing_app`, `marketing_app`, `audit_app` or `jobs_app` is open to the services. Everything else stays closed until its own file opens it.
 - None of the roles skips row-level security.
 
 The roles are made by [`roles.sh`](../infrastructure/postgres/roles.sh), and [`RolesTests`](../src/Database/Studio.Database.Tests/RolesTests.cs) checks them.

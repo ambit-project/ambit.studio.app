@@ -32,7 +32,7 @@ Read more only when you need it:
 | Schema | What is in it | Who can use it |
 |---|---|---|
 | `crm`, `delivery`, `billing`, `marketing`, `auth`, `audit` | tables, triggers and helper functions | only the owner |
-| `crm_app`, `delivery_app`, `billing_app`, `marketing_app`, `audit_app` | views, functions and procedures. **Each of them is a public endpoint** | the service, without a grant |
+| `crm_app`, `presales_app`, `delivery_app`, `billing_app`, `marketing_app`, `audit_app` | views, functions and procedures. **Each of them is a public endpoint** | the service, without a grant |
 | `…_internal`, `…_feed` | what one area gives another | what has its own `grant` |
 
 | Role | What for |
