@@ -14,5 +14,7 @@ from crm.sales_actions as a
 join crm.companies as c on c.id = a.company_id
 left join crm.leads as l on l.id = a.lead_id
 left join auth_internal.people as p on p.id = a.user_id;
+comment on view crm_app.sales_actions is '@tool Calls, e-mails and meetings that people have already made. kind is call, email or
+    meeting. What is only planned is in activities.';
 
 reset role;

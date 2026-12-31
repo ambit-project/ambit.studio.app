@@ -22,5 +22,7 @@ begin
     returning id into p_id;
 end
 $$;
+comment on procedure crm_app.note_create is '@tool Adds a note about a company, signed by the person on whose behalf you work. Sent
+    twice, it is there twice.';
 
 reset role;

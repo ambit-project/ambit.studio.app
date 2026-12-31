@@ -22,5 +22,7 @@ comment on column delivery_app.projects.code is '@search';
 comment on column delivery_app.projects.name is '@search';
 comment on column delivery_app.projects.client_name is '@search';
 comment on column delivery_app.projects.open_work_count is 'Services paid for once that are not finished. Until then the project cannot be done.';
+comment on view delivery_app.projects is '@tool Projects for clients. status is planned, active, on_hold, done or cancelled.
+    nextRenewalOn is the nearest day when a service of the project has to be renewed.';
 
 reset role;

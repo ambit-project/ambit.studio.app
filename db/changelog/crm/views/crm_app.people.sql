@@ -11,5 +11,7 @@ select p.id, p.name, p.is_active,
            where pp.user_id = p.id and pp.permission = 'leads.manage'
        ) as can_own_leads
 from auth_internal.people as p;
+comment on view crm_app.people is '@tool People of our company with their ids, for filters such as ownerId and assigneeId. canOwnLeads
+    is true for those who sell.';
 
 reset role;

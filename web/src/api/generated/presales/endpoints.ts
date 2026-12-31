@@ -363,6 +363,7 @@ export const getPresalesProspectsListUrl = (params?: PresalesProspectsListParams
 }
 
 /**
+ * Companies found by pre-sales, before they are in the CRM. temperature is hot or cold. status is new, taken, converted or rejected. isOpen is true for new and taken ones.
  * @summary View presales_app.prospects
  */
 export const presalesProspectsList = async (params?: PresalesProspectsListParams, options?: Parameters<typeof request>[1]): Promise<PresalesProspectsPage> => {
@@ -387,6 +388,7 @@ export const getPresalesProspectsGetUrl = (id: string,) => {
 }
 
 /**
+ * Companies found by pre-sales, before they are in the CRM. temperature is hot or cold. status is new, taken, converted or rejected. isOpen is true for new and taken ones.
  * @summary View presales_app.prospects
  */
 export const presalesProspectsGet = async (id: string, options?: Parameters<typeof request>[1]): Promise<PresalesProspectsRow> => {

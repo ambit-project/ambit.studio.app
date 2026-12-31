@@ -44,5 +44,8 @@ begin
     select a.xmin::text::bigint into p_row_version from crm.activities as a where a.id = p_id;
 end
 $$;
+comment on procedure crm_app.activity_complete is '@tool Marks an activity as done now. Read it in activities first and send its
+    rowVersion. A call and a meeting with a company are also written down as an action. For a follow_up say in action what it was: call,
+    email or meeting. comment is only for what becomes an action.';
 
 reset role;

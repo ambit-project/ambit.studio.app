@@ -1249,6 +1249,8 @@
           "presales"
         ],
         "summary": "View presales_app.prospects",
+        "description": "Companies found by pre-sales, before they are in the CRM. temperature is hot or cold. status is new, taken, converted or rejected. isOpen is true for new and taken ones.",
+        "x-tool": true,
         "responses": {
           "200": {
             "description": "OK",
@@ -1516,6 +1518,7 @@
           "presales"
         ],
         "summary": "View presales_app.prospects",
+        "description": "Companies found by pre-sales, before they are in the CRM. temperature is hot or cold. status is new, taken, converted or rejected. isOpen is true for new and taken ones.",
         "responses": {
           "200": {
             "description": "OK",
