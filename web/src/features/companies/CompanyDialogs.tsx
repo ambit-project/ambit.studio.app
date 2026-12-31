@@ -1,12 +1,15 @@
+import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { Pencil, Plus } from "lucide-react";
 import { isStale } from "#/api/ApiError";
 import type { CrmCompaniesRow } from "#/api/generated/crm/models";
+import { salesPeopleQuery } from "#/api/peopleQueries";
 import { DialogForm, type FormField } from "#/components/forms/DialogForm";
 import { FormDialog } from "#/components/forms/FormDialog";
 import { useOpened } from "#/components/forms/useOpened";
 import { StaleNotice } from "#/components/messages/StaleNotice";
 import { Button } from "#/components/ui/button";
+import { useCan, useMe } from "#/features/auth/authQueries";
 import {
 	useChangeCompany,
 	useCreateCompany,
@@ -60,7 +63,19 @@ const toRequest = ({ industryCode, sizeCode, ...values }: Values) => ({
 export function NewCompanyDialog() {
 	const create = useCreateCompany();
 	const navigate = useNavigate();
-	const fields = useFields(EMPTY);
+	const me = useMe();
+	const canGive = useCan("leads.all");
+	const people = useQuery({ ...salesPeopleQuery, enabled: canGive }).data;
+	const fields: FormField<Name | "responsibleId">[] = [
+		...useFields(EMPTY),
+		{
+			name: "responsibleId",
+			label: "Responsible",
+			// Only a manager gives a company to somebody else.
+			options: people ?? [{ value: me.id, name: me.name }],
+			none: "Nobody",
+		},
+	];
 	return (
 		<FormDialog
 			title="New company"
@@ -76,11 +91,14 @@ export function NewCompanyDialog() {
 			{(close) => (
 				<DialogForm
 					fields={fields}
-					values={EMPTY}
+					values={{ ...EMPTY, responsibleId: me.id }}
 					submit="Add company"
 					error={create.error}
-					onSave={async (values) => {
-						const companyId = await create.mutateAsync(toRequest(values));
+					onSave={async ({ responsibleId, ...values }) => {
+						const companyId = await create.mutateAsync({
+							...toRequest(values),
+							responsibleId: responsibleId || null,
+						});
 						close();
 						await navigate({ to: "/companies/$companyId", params: { companyId } });
 					}}

@@ -95,6 +95,64 @@ test("typed text survives when somebody else saved first", async ({ browser }) =
 	await expect(page.getByRole("region", { name: "Details" })).toContainText("Agreed");
 });
 
+test("a free company is taken, and then it is not for others", async ({ browser }) => {
+	const page = await openAs(browser, /^Sales Companies/, "/companies");
+	const other = await openAs(browser, /^Sales Companies/, "/companies");
+	const name = unique();
+	await page.getByRole("button", { name: "New company" }).click();
+	const form = page.getByRole("dialog", { name: "New company" });
+	await form.getByLabel("Name").fill(name);
+	await expect(form.getByLabel("Responsible").locator("option:checked")).toHaveText(/^Person /);
+	await form.getByLabel("Responsible").selectOption({ label: "Nobody" });
+	await form.getByRole("button", { name: "Add company" }).click();
+	const details = page.getByRole("region", { name: "Details" });
+	await expect(details).toContainText("Nobody");
+	const address = page.url();
+	const lists = (who: typeof page, responsible: string) =>
+		who.goto(`/companies?responsible=${responsible}&search=${encodeURIComponent(name)}`);
+
+	await lists(page, "none");
+	await page.getByRole("link", { name }).click();
+	await page.getByRole("button", { name: "Take" }).click();
+	await expect(page.getByRole("button", { name: "Release" })).toBeVisible();
+	await expect(details).toContainText("Person ");
+	await lists(page, "none");
+	await expect(page.getByText("No companies match these filters.")).toBeVisible();
+	await page.getByLabel("Responsible").selectOption({ label: "My companies" });
+	await expect(page.getByRole("link", { name })).toBeVisible();
+
+	await lists(other, "me");
+	await expect(other.getByText("No companies match these filters.")).toBeVisible();
+	await other.goto(address);
+	await expect(other.getByRole("button", { name: "Change" })).toBeVisible();
+	await expect(other.getByRole("button", { name: /^(Take|Release|Assign)$/ })).toHaveCount(0);
+
+	await page.getByRole("link", { name }).click();
+	await page.getByRole("button", { name: "Release" }).click();
+	await expect(details).toContainText("Nobody");
+});
+
+test("a manager gives a company to somebody and takes it back", async ({ browser }) => {
+	const page = await openAs(browser, "Sales manager", "/companies");
+	await page.getByRole("button", { name: "New company" }).click();
+	await page.getByRole("dialog").getByLabel("Name").fill(unique());
+	await page.getByRole("button", { name: "Add company" }).click();
+	const details = page.getByRole("region", { name: "Details" });
+	await expect(details).toContainText("Person ");
+	for (const [label, shown] of [
+		["Nobody", "Nobody"],
+		[/^Person /, "Person "],
+	] as const) {
+		await page.getByRole("button", { name: "Assign" }).click();
+		const form = page.getByRole("dialog", { name: "Responsible person" });
+		const option = form.getByRole("option", { name: label }).first();
+		await form.getByLabel("Responsible").selectOption(await option.getAttribute("value"));
+		await form.getByRole("button", { name: "Save" }).click();
+		await expect(form).toHaveCount(0);
+		await expect(details).toContainText(shown);
+	}
+});
+
 test("without the right role there are no companies", async ({ browser }) => {
 	const page = await openAs(browser, "Delivery", "/companies");
 	await expect(page.getByText("You have no access to this page")).toBeVisible();

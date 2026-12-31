@@ -14,7 +14,8 @@ import { buttonVariants } from "#/components/ui/button";
 import { useCan } from "#/features/auth/authQueries";
 import { ClientMark } from "#/features/companies/ClientMark";
 import { ChangeCompanyDialog } from "#/features/companies/CompanyDialogs";
-import { companyQuery } from "#/features/companies/companyQueries";
+import { ResponsibleButton } from "#/features/companies/CompanyResponsible";
+import { companyQuery, useAssignCompany } from "#/features/companies/companyQueries";
 import { CompanyHistory } from "#/features/companies/history/CompanyHistory";
 import { CompanyLogo, logoOf } from "#/features/companies/logo/CompanyLogo";
 import { LogoButtons } from "#/features/companies/logo/LogoButtons";
@@ -31,6 +32,7 @@ export function CompanyPage({ id, children }: Props) {
 	const canManage = useCan("companies.manage");
 	const changeLogo = useChangeLogo(id);
 	const removeLogo = useRemoveLogo(id);
+	const assign = useAssignCompany();
 	const logo = logoOf(company.data?.logoKey ?? null);
 	// An address cut in half is not an identifier, which is a different refusal of the API.
 	if (company.error instanceof ApiError && [400, 404].includes(company.error.status)) {
@@ -48,6 +50,7 @@ export function CompanyPage({ id, children }: Props) {
 						{canManage && (
 							<>
 								<LogoButtons company={company.data} change={changeLogo} remove={removeLogo} />
+								<ResponsibleButton company={company.data} assign={assign} />
 								<ChangeCompanyDialog company={company.data} />
 							</>
 						)}
@@ -57,6 +60,7 @@ export function CompanyPage({ id, children }: Props) {
 			card
 		>
 			{removeLogo.error && <ErrorAlert error={removeLogo.error} />}
+			{assign.error && <ErrorAlert error={assign.error} />}
 			<DataState query={company}>
 				{(loaded) => (
 					<div className="grid items-start gap-4 lg:grid-cols-[17.5rem_1fr]">
@@ -73,6 +77,9 @@ function Details({ company }: { company: CrmCompaniesRow }) {
 	return (
 		<Section title="Details">
 			<dl className="grid gap-2">
+				<DetailRow name="Responsible">
+					{company.responsibleName ?? <span className="text-muted-foreground">Nobody</span>}
+				</DetailRow>
 				<DetailRow name="Tax number">
 					{company.taxId && <span className="font-mono text-xs">{company.taxId}</span>}
 				</DetailRow>
