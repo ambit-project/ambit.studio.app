@@ -8,6 +8,7 @@ A small CRM with projects and invoices, for a company that makes software and lo
 - **Billing:** drafts, invoices, corrections and payments.
 - **Marketing:** requests for campaigns and posts. Sales orders them, marketing makes them, and who ordered one accepts it.
 - **Accounts:** roles, sessions and profiles with pictures.
+- **Change history:** who changed what in every area, for the administrator.
 
 It is at an early stage. How one operation goes from SQL to the screen is in [How it works](how-it-works.md).
 
@@ -15,7 +16,7 @@ It is at an early stage. How one operation goes from SQL to the screen is in [Ho
 
 | Part | Role in the database | What it does |
 |---|---|---|
-| `src/App.Gateway` | `app` | the only way in from outside: pages, signing in, accounts, YARP. It also makes the API of marketing |
+| `src/App.Gateway` | `app` | the only way in from outside: pages, signing in, accounts, YARP. It also makes the API of marketing and of the history of changes |
 | `src/App.Crm` | `app` | companies, leads, offers, activities |
 | `src/App.Delivery` | `app` | projects and their services |
 | `src/App.Billing` | `app` | invoices, corrections and payments. Also who is late, on any day |
@@ -32,7 +33,7 @@ It is at an early stage. How one operation goes from SQL to the screen is in [Ho
 
 ```mermaid
 flowchart LR
-  B[Browser] --> G[gateway<br/>with marketing<br/>7510]
+  B[Browser] --> G[gateway<br/>with marketing and audit<br/>7510]
   G --> CRM[crm]
   G --> D[delivery]
   G --> I[billing]
@@ -193,7 +194,7 @@ stateDiagram-v2
 ```
 
 - **It runs in the gateway,** because it is small and does nothing in the background. It has [its own schemas](../db/changelog/schemas/20261231-02-create-marketing.sql)
-  and boundaries like every other area, and [one short file in C#](../src/App.Gateway/Studio.Gateway/Features/Marketing/MarketingSetup.cs).
+  and boundaries like every other area, and [one short file in C#](../src/App.Gateway/Studio.Gateway/Features/Modules/ModulesSetup.cs).
   Moving it to a service later would not change the database or the addresses.
 - **The price:** the gateway does not start when the SQL of this module makes no valid API, and then nobody can sign in. A test makes the same API first.
 - Anybody can reach the gateway, so there is no address for loading the API again. `start.sh` starts the gateway again after the migrations.
@@ -201,11 +202,26 @@ stateDiagram-v2
   or cancels it. Another person from marketing can [take the work over](../db/changelog/marketing/procedures/marketing_app.request_take.sql),
   and the history shows it.
 
+## The history of everything
+
+The page "Change history" shows each change in every area: who, when, which record, and each field before and after. From one change
+there is a way to [all that was changed together with it](../db/changelog/audit/functions/audit_app.operation.sql), and to the whole
+history of that record.
+
+- **It only reads.** [One view](../db/changelog/audit/views/audit_app.changes.sql) has the changes of all tables, because
+  [one function](logic-in-postgresql.md#the-history-of-changes) writes them all. A second view has the names of people.
+- **The administrator sees the values of all areas here,** also amounts and names of clients, and still cannot open their pages: they get 403
+  from the CRM, delivery, billing and marketing.
+- **The database asks for the permission too.** Every service signs in with the same role, so without `audit.view` the view has no rows.
+- A record from another area, such as the company of a lead, is shown as an id. The history does not look into the tables of the areas.
+- It is the second module in the gateway, with the same price as marketing. Each of them
+  [has its own permission](../src/App.Gateway/Studio.Gateway/Features/Modules/ModulesSetup.cs).
+
 ## Who may do what in the database
 
 - Everything belongs to `app_owner`, which cannot sign in. Only the migrations may act as it.
 - The services sign in as `app`. It cannot read or change any table, and gets only views and procedures.
-- Whatever is created in `crm_app`, `delivery_app`, `billing_app`, `marketing_app` or `jobs_app` is open to the services. Everything else stays closed until its own file opens it.
+- Whatever is created in `crm_app`, `delivery_app`, `billing_app`, `marketing_app`, `audit_app` or `jobs_app` is open to the services. Everything else stays closed until its own file opens it.
 - None of the roles skips row-level security.
 
 The roles are made by [`roles.sh`](../infrastructure/postgres/roles.sh), and [`RolesTests`](../src/Database/Studio.Database.Tests/RolesTests.cs) checks them.

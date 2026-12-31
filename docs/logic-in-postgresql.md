@@ -54,9 +54,9 @@ The schemas say what is public:
 | Schema | What is there | Who can use it |
 |---|---|---|
 | `auth`, `crm`, `delivery`, `billing`, `jobs` | tables and helper functions | only the owner, never a service |
-| `crm_app`, `delivery_app`, `billing_app`, `marketing_app`, `jobs_app` | views, functions and procedures that become endpoints | the services |
+| `crm_app`, `delivery_app`, `billing_app`, `marketing_app`, `audit_app`, `jobs_app` | views, functions and procedures that become endpoints | the services |
 | those with `_internal` and `_feed`, such as `auth_internal` and `crm_feed` | what one part gives another, without an endpoint | what has its own `grant`: the services |
-| `audit` | the history of changes, written by a trigger | each area reads it in its views |
+| `audit` | the history of changes, written by a trigger | each area reads it in its views, and `audit_app` shows all of it |
 
 A service signs in with a role that has no rights to tables. Even SQL that somebody managed to inject cannot run `delete from crm.leads`.
 
@@ -328,6 +328,18 @@ create or replace trigger users_log
     -- The id first, then the columns that are left out. The hash of a password must never get into the history.
     for each row execute function audit.log_change('id', 'password_hash', 'created_at');
 ```
+
+What one click changed is not written anywhere, and it does not have to be. `now()` is the time at which the transaction began, so all entries
+of one transaction have the same `changed_at`:
+
+Source: [`audit_app.operation.sql`](../db/changelog/audit/functions/audit_app.operation.sql)
+
+```sql
+    select c.changed_at, c.actor_id into v_changed_at, v_actor_id from audit_app.changes as c where c.id = p_change_id;
+```
+
+Everything of the same person with the same time is one operation. This works also for entries from before there was such a page. Two
+transactions of one person could begin in the same microsecond, and then they would be shown as one.
 
 The trigger lists what is **left out**, not what is followed. A new column has history by itself, and forgetting about it gives too much
 history rather than too little. So that no secret slips in, a test compares the followed columns with

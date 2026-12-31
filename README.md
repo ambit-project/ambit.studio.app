@@ -99,8 +99,9 @@ The service itself has no right to any table. It can only use what is in the pub
 
 ## The example
 
-Ambit Studio has a CRM with offers sent as PDF by mail, delivery of projects, billing, requests for marketing and accounts. The lists and
-numbers come from views and functions, and each change is made by a procedure. It has a light and a dark theme. It is at an early stage.
+Ambit Studio has a CRM with offers sent as PDF by mail, delivery of projects, billing, requests for marketing, accounts and
+a history of every change. The lists and numbers come from views and functions, and each change is made by a procedure. It has a light and
+a dark theme. It is at an early stage.
 [What is inside, and how the parts work together](docs/example.md).
 
 <table>
@@ -139,8 +140,9 @@ cd ambit.studio.app
 ./start.sh --help     # everything else
 ```
 
-Requests sent from the page of the API use your session, so sign in first as one of the sample people. The administrator has only accounts and
-background tasks, and gets 403 from the CRM. The other [containers and their ports](docs/example.md#what-runs) are in the description of the example.
+Requests sent from the page of the API use your session, so sign in first as one of the sample people. The administrator has only accounts,
+background tasks and the history of changes, and gets 403 from the CRM. The other [containers and their ports](docs/example.md#what-runs) are
+in the description of the example.
 
 Everybody has the same password, because this is a demonstration. To change it, or the ports, copy `infrastructure/.env.example` to
 `infrastructure/.env`.
@@ -160,10 +162,10 @@ How the API of the example is made:
 | Part | Operations | C# |
 |---|---|---|
 | CRM, delivery and billing | **135, none written by hand** | 393 lines, 158 of them for logos and the PDF of offers |
-| marketing, a small module in the process of the gateway | 12, none written by hand | 37 lines |
+| marketing and the history of changes, two small modules in the process of the gateway | 17, none written by hand | 48 lines |
 | the worker, for the page of background tasks | 4, none written by hand | none for these operations |
 | the gateway, for signing in and accounts | 16, written by hand | all of them |
-| the library `App.SqlContract` | makes the 151 above | about 2,500 lines, the same for every module |
+| the library `App.SqlContract` | makes the 156 above | about 2,500 lines, the same for every module |
 
 The three services also share code for sessions, health checks and telemetry.
 
