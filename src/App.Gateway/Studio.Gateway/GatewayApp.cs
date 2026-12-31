@@ -1,5 +1,6 @@
 using App.Files;
 using Studio.Gateway.Features.Accounts;
+using Studio.Gateway.Features.Marketing;
 using Studio.Gateway.Features.Profiles;
 using Studio.Gateway.Features.SigningIn;
 using Studio.Gateway.Http;
@@ -46,6 +47,7 @@ internal static class GatewayApp
         builder.AddSigningIn();
         builder.AddAccounts();
         builder.AddProfiles();
+        builder.AddMarketing();
         builder.AddServiceProxy();
     }
 
@@ -70,6 +72,7 @@ internal static class GatewayApp
         app.MapSigningIn();
         app.MapAccounts();
         app.MapProfiles();
+        app.MapMarketing();
         app.MapServiceProxy();
         app.MapUnknownApi();
         app.MapWebPages();
