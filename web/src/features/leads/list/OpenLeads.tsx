@@ -10,7 +10,7 @@ import { Section } from "#/components/layout/Section";
 import { Button } from "#/components/ui/button";
 import { useCan } from "#/features/auth/authQueries";
 import { NewLeadDialog } from "#/features/leads/forms/LeadDialogs";
-import { openLeadsQuery } from "#/features/leads/leadQueries";
+import { openLeadsQuery, useLeadOwner } from "#/features/leads/leadQueries";
 import { LeadLink } from "#/features/leads/list/LeadList";
 import { NextStep } from "#/features/leads/NextStep";
 import { StageMark } from "#/features/leads/StageMark";
@@ -30,7 +30,7 @@ type Props = {
 
 /** Leads to work on, in a table narrow enough to stand between two other columns. */
 export function OpenLeads({ companyId, owner, filter, steps, moreActions }: Props) {
-	const leads = useInfiniteQuery(openLeadsQuery({ companyId, ownerId: owner }));
+	const leads = useInfiniteQuery(openLeadsQuery({ companyId, ownerId: useLeadOwner(owner) }));
 	const canManage = useCan("leads.manage");
 	const menu = (lead: CrmLeadsRow) =>
 		canManage && (
