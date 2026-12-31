@@ -10,7 +10,7 @@ internal static class RequestFilesSetup
         public void AddRequestFiles()
         {
             builder.Services.AddSingleton<RequestFileStore>();
-            builder.Services.AddSingleton<UploadLimit>();
+            builder.Services.AddSingleton<FilePlaces>();
         }
     }
 
@@ -24,6 +24,7 @@ internal static class RequestFilesSetup
                 .RequirePermission("marketing.view")
                 .ProducesProblem(StatusCodes.Status403Forbidden)
                 .ProducesProblem(StatusCodes.Status404NotFound)
+                .ProducesProblem(StatusCodes.Status429TooManyRequests)
                 .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
             AddRequestFile.Map(files);
             ReadRequestFile.Map(files);

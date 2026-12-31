@@ -26,7 +26,6 @@ internal static class AddRequestFile
             .WithDescription("PNG, JPEG or PDF of at most 10 MB, for the person who works on the request.")
             .ProducesProblem(StatusCodes.Status409Conflict)
             .ProducesProblem(StatusCodes.Status413PayloadTooLarge)
-            .ProducesProblem(StatusCodes.Status429TooManyRequests)
             // One byte more, so that a file which is too big gets our answer and not a broken connection.
             .WithMetadata(new RequestSizeLimitAttribute(MaxBytes + 1));
 
@@ -37,11 +36,11 @@ internal static class AddRequestFile
         HttpRequest http,
         CurrentUser user,
         RequestFileStore store,
-        UploadLimit limit,
+        FilePlaces places,
         CancellationToken cancellationToken
     )
     {
-        using var place = limit.Take(user.Id);
+        using var place = places.TakeUpload(user.Id);
         if (!place.IsAcquired)
         {
             return TypedResults.Problem(
@@ -61,7 +60,8 @@ internal static class AddRequestFile
                 detail: WrongKind
             );
         }
-        var id = await store.AddAsync(user.Id, requestId, name, new StoredFile(content, type), cancellationToken);
+        // Not stopped any more when the client goes away, because then the file could stay without its row.
+        var id = await store.AddAsync(user.Id, requestId, name, new StoredFile(content, type), CancellationToken.None);
         return TypedResults.Ok(new AddedFileResponse(id));
     }
 

@@ -23,13 +23,7 @@ public sealed class Browser(HttpClient client)
         params (string Name, string? Value)[] headers
     )
     {
-        using var request = new HttpRequestMessage(method, path);
-        request.Content = content;
-        request.Headers.Add("Sec-Fetch-Site", "same-origin");
-        if (Token is not null)
-        {
-            request.Headers.Add("Cookie", $"{Cookie}={Token}");
-        }
+        using var request = NewRequest(method, path, content);
         foreach (var (name, value) in headers)
         {
             request.Headers.Remove(name);
@@ -45,6 +39,29 @@ public sealed class Browser(HttpClient client)
             Token = value == "" ? null : value;
         }
         return answer;
+    }
+
+    /// <summary>The answer is here before its content, so a test can leave it unread. It can also go away in the middle.</summary>
+    public async Task<HttpResponseMessage> StartAsync(
+        HttpMethod method,
+        string path,
+        HttpContent? content,
+        CancellationToken cancellationToken
+    )
+    {
+        using var request = NewRequest(method, path, content);
+        return await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+    }
+
+    private HttpRequestMessage NewRequest(HttpMethod method, string path, HttpContent? content)
+    {
+        var request = new HttpRequestMessage(method, path) { Content = content };
+        request.Headers.Add("Sec-Fetch-Site", "same-origin");
+        if (Token is not null)
+        {
+            request.Headers.Add("Cookie", $"{Cookie}={Token}");
+        }
+        return request;
     }
 
     /// <summary>With another token, as if the cookie was kept from before.</summary>

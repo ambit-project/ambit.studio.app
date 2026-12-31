@@ -191,6 +191,69 @@ public sealed class RequestFilesTests(TestDatabase database, TestStorage storage
     }
 
     [Fact]
+    public async Task APersonGetsOnlyAFewAtOnce()
+    {
+        var request = await _maker.WorkAsync(_orderer);
+        var path = $"{PathOf(request)}/{await AddAsync(request, Pictures.Jpeg(bytes: 3 * 1024 * 1024))}";
+        var cancellation = TestContext.Current.CancellationToken;
+        var unread = new List<HttpResponseMessage>();
+        for (var n = 0; n < 6; n++)
+        {
+            unread.Add(await _anna.StartAsync(HttpMethod.Get, path, null, cancellation));
+        }
+        Assert.All(unread, answer => Assert.Equal(HttpStatusCode.OK, answer.StatusCode));
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, await _anna.StatusOfAsync(path));
+        Assert.Equal(HttpStatusCode.OK, await _iga.StatusOfAsync(path));
+
+        unread.ForEach(answer => answer.Dispose());
+        while (await _anna.StatusOfAsync(path) != HttpStatusCode.OK)
+        {
+            await Task.Delay(10, cancellation);
+        }
+    }
+
+    /// <summary>Otherwise somebody could fill the storage with files that nobody sees.</summary>
+    [Fact]
+    public async Task WhoGoesAwayInTheMiddleLeavesNoFileWithoutARow()
+    {
+        var request = await _maker.WorkAsync(_orderer);
+        var before = await StoredAsync();
+        await using var admin = await database.OpenAsync("postgres");
+        await using var other = await database.OpenAsync("postgres");
+        await using var transaction = await other.BeginTransactionAsync(TestContext.Current.CancellationToken);
+        using var client = new CancellationTokenSource();
+        using var body = new WaitingContent(Pictures.Jpeg(bytes: 500_000), () =>
+            other.ExecuteAsync("select from marketing.requests where id = @request for update", new { request })
+        );
+
+        var sending = _iga.StartAsync(HttpMethod.Post, $"{PathOf(request)}?name=a.jpg", body, client.Token);
+        // The file is saved, and its row waits.
+        while (
+            !await admin.OneAsync<bool>(
+                "select exists (select from pg_stat_activity where @pid = any(pg_blocking_pids(pid)))",
+                new { pid = other.ProcessID }
+            )
+        )
+        {
+            await Task.Delay(10, TestContext.Current.CancellationToken);
+        }
+        Assert.Equal(before + 1, await StoredAsync());
+        await client.CancelAsync();
+        await transaction.RollbackAsync(TestContext.Current.CancellationToken);
+        // Whatever the client gets, it is not there to read it.
+        await Task.WhenAny(sending);
+
+        Assert.Equal(
+            1,
+            await admin.OneAsync<long>(
+                "select count(*) from marketing.request_files where request_id = @request",
+                new { request }
+            )
+        );
+    }
+
+    [Fact]
     public async Task AFileFromAnotherPageIsRefused()
     {
         var request = await _maker.WorkAsync(_orderer);

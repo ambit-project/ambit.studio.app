@@ -17,15 +17,26 @@ internal static class ReadRequestFile
                 additionalContentTypes: [PictureHeader.Png, PictureHeader.Jpeg]
             );
 
-    private static async Task<Results<FileStreamHttpResult, NotFound>> HandleAsync(
+    private static async Task<Results<FileStreamHttpResult, NotFound, ProblemHttpResult>> HandleAsync(
         Guid requestId,
         Guid id,
         CurrentUser user,
         HttpResponse response,
         RequestFileStore store,
+        FilePlaces places,
         CancellationToken cancellationToken
     )
     {
+        var place = places.TakeDownload(user.Id);
+        // The file is sent after this method, so the place is free only when the whole answer is over.
+        response.RegisterForDispose(place);
+        if (!place.IsAcquired)
+        {
+            return TypedResults.Problem(
+                statusCode: StatusCodes.Status429TooManyRequests,
+                detail: "Too many files at once. Wait until the others are saved."
+            );
+        }
         if (
             await store.FindAsync(user.Id, requestId, id, cancellationToken) is not { } file
             || await store.OpenAsync(file, cancellationToken) is not { } content

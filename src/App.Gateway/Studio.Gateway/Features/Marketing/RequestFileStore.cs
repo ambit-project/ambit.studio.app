@@ -8,7 +8,7 @@ namespace Studio.Gateway.Features.Marketing;
 internal sealed record RequestFile(Guid FileKey, string Name, string ContentType, int Size);
 
 /// <summary>The row in the database and the file in the storage. Who may do what is decided in the database.</summary>
-internal sealed class RequestFileStore(NpgsqlDataSource db, FileStore files)
+internal sealed partial class RequestFileStore(NpgsqlDataSource db, FileStore files, ILogger<RequestFileStore> logger)
 {
     /// <summary>Refuses before anything is read or saved.</summary>
     public Task CheckAsync(Guid actor, Guid request, CancellationToken cancellationToken) =>
@@ -50,7 +50,7 @@ internal sealed class RequestFileStore(NpgsqlDataSource db, FileStore files)
         catch (PostgresException)
         {
             // Refused, so no row points at it. After any other error nobody knows, and then the file stays.
-            await files.DeleteAsync(PathOf(key), CancellationToken.None);
+            await DeleteQuietlyAsync(key);
             throw;
         }
     }
@@ -84,6 +84,22 @@ internal sealed class RequestFileStore(NpgsqlDataSource db, FileStore files)
             cancellationToken
         );
 
+    /// <summary>The person has to learn why the file was refused, and not that the storage has just stopped answering.</summary>
+    private async Task DeleteQuietlyAsync(Guid key)
+    {
+        try
+        {
+            await files.DeleteAsync(PathOf(key), CancellationToken.None);
+        }
+        catch (FilesUnavailableException error)
+        {
+            LogRefusedFileStays(error, key);
+        }
+    }
+
     /// <summary>The worker deletes it from the same place.</summary>
     private static string PathOf(Guid key) => $"marketing/{key}";
+
+    [LoggerMessage(LogLevel.Warning, "The refused file {Key} stays in the storage")]
+    private partial void LogRefusedFileStays(Exception error, Guid key);
 }
