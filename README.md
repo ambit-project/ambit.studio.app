@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="web/public/favicon.svg" width="64" alt="" />
+
 # Ambit Studio
 
 **Write a view or a procedure in PostgreSQL.<br />Get the endpoint, the OpenAPI description and the TypeScript client.**
@@ -12,6 +14,15 @@ Ambit Studio, a small CRM with offers, projects and invoices, is the example.
 ![React 19](https://img.shields.io/badge/React-19-20232A?logo=react&logoColor=61DAFB)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
+[Run it](#run-it) · [How it works](docs/how-it-works.md) · [Use it in your project](#use-it-in-your-project) · [When not to use it](#when-not-to-use-it)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screens/home-dark.png" />
+  <img src="docs/screens/home-light.png" alt="The home page of the CRM: won sales by month, the pipeline and tasks" />
+</picture>
+
+<sub>The home page of the example. Every number on it comes from a view or a function.</sub>
+
 </div>
 
 ## From SQL to an endpoint
@@ -20,7 +31,8 @@ Ambit Studio, a small CRM with offers, projects and invoices, is the example.
 
 ```sql
 create or replace view crm_app.contacts as
-select k.id, k.company_id, k.name, k.position, k.phone, k.email, k.xmin::text::bigint as row_version
+select k.id, k.company_id, k.name, k.position, k.phone, k.email,
+       k.xmin::text::bigint as row_version
 from crm.contacts as k;
 ```
 
@@ -85,6 +97,53 @@ procedure needs only a migration. A new object or parameter also needs the catal
 
 The service itself has no right to any table. It can only use what is in the public schemas.
 
+## The example
+
+Ambit Studio has a CRM with offers sent as PDF by mail, delivery of projects, billing and accounts. The lists and numbers come from views and
+functions, and each change is made by a procedure. It has a light and a dark theme. It is at an early stage. [What is inside, and how the parts work together](docs/example.md).
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/screens/companies-list.png" alt="A table of companies with filters" /><br /><b>Companies.</b> The filters and the sorting come from the columns of a view.</td>
+    <td width="50%" valign="top"><img src="docs/screens/leads-board.png" alt="A board with leads in three stages" /><br /><b>Leads.</b> A manager sees all of them, a sales person only their own.</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/screens/sales-desk-calls.png" alt="Calls with one company, next to the tasks of today" /><br /><b>Sales desk.</b> One company, what was said, and the tasks of today.</td>
+    <td width="50%" valign="top"><img src="docs/screens/invoice-settled.png" alt="An invoice with two lines and the VAT" /><br /><b>Invoice.</b> The number, the VAT and the total are made in the database.</td>
+  </tr>
+</table>
+
+The companies and people are made up.
+
+## Run it
+
+Only Docker is needed.
+
+```bash
+git clone https://github.com/ambit-project/ambit.studio.app
+cd ambit.studio.app
+./start.sh --seed     # the whole system, with sample people, companies, leads and offers
+```
+
+| Address | What is there |
+|---|---|
+| <http://localhost:7510/quicklogin> | signs in as any of the sample people with one click |
+| <http://localhost:7510> | the application. The administrator is `admin` with the password `app512` |
+| <http://localhost:7510/scalar> | the API of all the services, made with [Scalar](https://github.com/scalar/scalar) |
+| <http://localhost:7519> | the mail that was sent. It goes nowhere outside |
+
+```bash
+./start.sh            # without the sample data
+./start.sh --stop     # stop, the data stays
+./start.sh --help     # everything else
+```
+
+Requests sent from the page of the API use your session, so sign in first as one of the sample people. The administrator has only accounts and
+background tasks, and gets 403 from the CRM. The other [containers and their ports](docs/example.md#what-runs) are in the description of the example.
+
+Everybody has the same password, because this is a demonstration. To change it, or the ports, copy `infrastructure/.env.example` to
+`infrastructure/.env`.
+
 ## Where C# is needed
 
 | What | Why it is not in the database |
@@ -95,45 +154,16 @@ The service itself has no right to any table. It can only use what is in the pub
 | copying data between services | work in the background, without a person |
 | [`App.SqlContract`](src/Shared/App.SqlContract/README.md) | the library that makes the API |
 
-The CRM, delivery and billing have **134 operations, and no endpoint of them is written by hand**. Their three services have 393 lines of C#
-together, 158 of them for logos and the PDF of offers, besides the code they share for sessions, health checks and telemetry. The worker has
-4 more, also made from the database, for the page of background tasks. The gateway has 16 operations of its own in C#, and the library is
-about 2,500 lines, the same for every module.
+How the API of the example is made:
 
-## Run it
+| Part | Operations | C# |
+|---|---|---|
+| CRM, delivery and billing | **134, none written by hand** | 393 lines, 158 of them for logos and the PDF of offers |
+| the worker, for the page of background tasks | 4, none written by hand | none for these operations |
+| the gateway, for signing in and accounts | 16, written by hand | all of them |
+| the library `App.SqlContract` | makes the 138 above | about 2,500 lines, the same for every module |
 
-Only Docker is needed.
-
-```bash
-./start.sh            # the database, the migrations and the services
-./start.sh --seed     # the same, with sample people, companies, leads and offers
-./start.sh --stop     # stop, the data stays
-./start.sh --help     # everything else
-```
-
-Then open <http://localhost:7510> and sign in as `admin` with the password `app512`. After `--seed` the page
-<http://localhost:7510/quicklogin> signs in as any of the sample people with one click.
-
-<http://localhost:7510/scalar> shows the API of all the services, made with [Scalar](https://github.com/scalar/scalar). Requests sent from there
-use your session, so sign in first, for example as one of the sample people. The administrator has only accounts and background tasks, and gets 403 from the CRM.
-
-Mail goes nowhere outside: read it on <http://localhost:7519>. All the [containers and their ports](docs/example.md#what-runs).
-
-Everybody has the same password, because this is a demonstration. To change it, or the ports, copy `infrastructure/.env.example` to
-`infrastructure/.env`.
-
-## The example
-
-Ambit Studio has a CRM with offers sent as PDF by mail, delivery of projects, billing and accounts. The lists and numbers below come from views and functions, and
-each change is made by a procedure. It is at an early stage. [What is inside, and how the parts work together](docs/example.md).
-
-| | |
-|---|---|
-| ![The home page with won sales by month and the pipeline](docs/screens/home.png)<br />**Home.** What is late, how sales go this year, and what waits | ![A table of leads in the dark theme](docs/screens/dark.png)<br />**Dark theme.** Follows the system, or the switch in the top bar |
-| ![A table of companies with filters](docs/screens/companies.png)<br />**Companies.** Filters and sorting come from the columns of a view | ![A board with leads in three stages](docs/screens/leads.png)<br />**Leads.** A manager sees all of them, a sales person only their own |
-| ![Calls with one company, next to the tasks of today](docs/screens/sales-desk.png)<br />**Sales desk.** One company, what was said, and the tasks of today | ![An invoice with two lines and the VAT](docs/screens/invoice.png)<br />**Invoice.** The number, the VAT and the total are made in the database |
-
-The companies and people are made up.
+The three services also share code for sessions, health checks and telemetry.
 
 ## Use it in your project
 
