@@ -11,6 +11,7 @@ public sealed partial class LinksTests
     [Theory]
     [InlineData(Skill)]
     [InlineData("docs")]
+    [InlineData("db")]
     public void EveryLinkLeadsToAFileAndItsHeading(string folder)
     {
         var files = Directory.GetFiles($"{RepositoryFiles.Root}/{folder}", "*.md", SearchOption.AllDirectories);

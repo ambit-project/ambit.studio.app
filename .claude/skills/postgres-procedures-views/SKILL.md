@@ -150,6 +150,7 @@ Those marked with a test fail in `Studio.Database.Tests` when broken. The others
 - [ ] The procedure asks for a permission, locks, checks the version, and refuses with a code from the right group.
 - [ ] The front end gets a new column at the end, and nothing it uses has disappeared.
 - [ ] Every table that a procedure updates has a trigger of history, and `db/followed-columns.json` knows the new columns.
+- [ ] `db/database-changes.md` has an entry at the top about the change, with its files.
 - [ ] There is a test for each refusal, not only for success.
 - [ ] `web/openapi/*.json` and `web/src/api/generated` are written again and committed.
 - [ ] No endpoint, model or query written by hand in C#.
