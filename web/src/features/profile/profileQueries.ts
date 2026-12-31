@@ -1,11 +1,14 @@
 import { queryOptions, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
 	changeAvatar,
+	createPersonalKey,
 	endOtherSessions,
 	endSession,
 	removeAvatar,
+	revokePersonalKey,
 	showProfile,
 } from "#/api/generated/gateway/endpoints";
+import type { CreatePersonalKeyRequest } from "#/api/generated/gateway/models";
 import { ME_KEY } from "#/features/auth/session";
 
 export const profileQuery = (id: string) =>
@@ -51,6 +54,26 @@ export function useEndSessions(id: string) {
 	return useMutation({
 		mutationFn: (sessionId: string | undefined) =>
 			sessionId ? endSession(id, sessionId) : endOtherSessions(id),
+		onSettled: useRefresh(id),
+	});
+}
+
+export type NewKey = { name: string; key: string };
+
+/** The key goes straight to the page. As a result of the mutation it would stay in the cache. */
+export function useCreateKey(id: string, onCreated: (key: NewKey) => void) {
+	return useMutation({
+		mutationFn: async (data: CreatePersonalKeyRequest) => {
+			const { key } = await createPersonalKey(data);
+			onCreated({ name: data.name, key });
+		},
+		onSettled: useRefresh(id),
+	});
+}
+
+export function useRevokeKey(id: string) {
+	return useMutation({
+		mutationFn: (keyId: string) => revokePersonalKey(id, keyId),
 		onSettled: useRefresh(id),
 	});
 }

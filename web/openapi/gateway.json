@@ -871,6 +871,143 @@
         }
       }
     },
+    "/api/profiles/own/keys": {
+      "post": {
+        "tags": [
+          "Profiles"
+        ],
+        "summary": "Create a key for an agent",
+        "description": "The agent works on behalf of whoever asks. Returns the key, which cannot be read again.",
+        "operationId": "createPersonalKey",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePersonalKeyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NewPersonalKeyResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/profiles/{id}/keys/{keyId}": {
+      "delete": {
+        "tags": [
+          "Profiles"
+        ],
+        "summary": "End a key of an agent for good",
+        "description": "The own one, or of anybody for whoever manages accounts.",
+        "operationId": "revokePersonalKey",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "keyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/marketing/requests/{requestId}/files": {
       "post": {
         "tags": [
@@ -1340,6 +1477,28 @@
           }
         }
       },
+      "CreatePersonalKeyRequest": {
+        "required": [
+          "name",
+          "days",
+          "readOnly"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "days": {
+            "type": "integer",
+            "description": "30, 90 or 365",
+            "format": "int32"
+          },
+          "readOnly": {
+            "type": "boolean",
+            "description": "Then the database refuses every change"
+          }
+        }
+      },
       "HttpValidationProblemDetails": {
         "type": "object",
         "properties": {
@@ -1448,6 +1607,67 @@
           }
         }
       },
+      "NewPersonalKeyResponse": {
+        "required": [
+          "id",
+          "key"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "key": {
+            "type": "string"
+          }
+        }
+      },
+      "PersonalKeyResponse": {
+        "required": [
+          "id",
+          "name",
+          "beginning",
+          "isReadOnly",
+          "createdAt",
+          "validUntil",
+          "lastUsedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "beginning": {
+            "type": "string",
+            "description": "The key itself cannot be read again"
+          },
+          "isReadOnly": {
+            "type": "boolean",
+            "description": "The database refuses every change with this key"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "validUntil": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastUsedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "description": "To the nearest minute",
+            "format": "date-time"
+          }
+        }
+      },
       "ProblemDetails": {
         "type": "object",
         "properties": {
@@ -1495,7 +1715,8 @@
           "createdAt",
           "avatar",
           "sessions",
-          "signIns"
+          "signIns",
+          "keys"
         ],
         "type": "object",
         "properties": {
@@ -1551,6 +1772,13 @@
               "$ref": "#/components/schemas/SignInResponse"
             },
             "description": "The last 10 attempts of the last 30 days, the newest first"
+          },
+          "keys": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PersonalKeyResponse"
+            },
+            "description": "Of agents that work on behalf of the person, only those that work, the newest first"
           }
         }
       },
