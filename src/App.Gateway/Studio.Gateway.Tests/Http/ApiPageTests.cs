@@ -18,7 +18,7 @@ public sealed class ApiPageTests(TestDatabase database)
         Assert.True(answer.IsSuccessStatusCode);
         var nonce = policy.Split("'nonce-")[1].Split('\'')[0];
         Assert.Contains($"nonce=\"{nonce}\"", page);
-        Assert.All(["crm", "delivery", "billing", "jobs", "gateway"], name =>
+        Assert.All(["crm", "delivery", "billing", "marketing", "jobs", "gateway"], name =>
             Assert.Contains($"openapi/{name}.json", page)
         );
         Assert.DoesNotContain("https://", page);
@@ -28,6 +28,7 @@ public sealed class ApiPageTests(TestDatabase database)
     [InlineData("/scalar/")]
     [InlineData("/openapi/gateway.json")]
     [InlineData("/openapi/crm.json")]
+    [InlineData("/openapi/marketing.json")]
     public async Task ItCanBeTurnedOff(string address)
     {
         await using var gateway = Service.Start<Program>(database, settings: [("API_DOCS", "false")]);

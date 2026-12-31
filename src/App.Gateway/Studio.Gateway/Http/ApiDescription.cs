@@ -34,6 +34,7 @@ internal static class ApiDescription
                 options.AddDocument("crm", "CRM");
                 options.AddDocument("delivery", "Delivery");
                 options.AddDocument("billing", "Billing");
+                options.AddDocument("marketing", "Marketing");
                 options.AddDocument("jobs", "Background tasks");
                 options.AddDocument("gateway", "Sign-in and accounts");
                 // Nothing from other servers and nothing sent to them. The security policy would stop it anyway.
