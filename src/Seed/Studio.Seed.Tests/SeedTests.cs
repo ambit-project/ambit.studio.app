@@ -8,7 +8,7 @@ public sealed class SeedTests(SeededDatabase database)
         const string state = """
             select concat_ws(' ', (select count(*) from auth.users), (select count(*) from crm.companies),
                              (select count(*) from crm.leads), (select count(*) from crm.notes), (select count(*) from crm.activities),
-                             (select count(*) from crm.sales_actions), (select count(*) from audit.change_log), (select count(*) from crm.client_changes), (select count(*) from delivery.clients),
+                             (select count(*) from crm.sales_actions), (select count(*) from crm.offers), (select count(*) from jobs.tasks), (select count(*) from audit.change_log), (select count(*) from crm.client_changes), (select count(*) from delivery.clients),
                              (select count(*) from delivery.projects), (select count(*) from delivery.project_services),
                              (select count(*) from billing.charges), (select count(*) from billing.invoices), (select count(*) from billing.payments))
             """;
@@ -19,14 +19,14 @@ public sealed class SeedTests(SeededDatabase database)
 
         Assert.Equal(
             "Accounts: 7 added, 0 already there\nCompanies with leads: 64 added, 0 already there\n"
-                + "Meetings of the team: 4 added, 0 already there\nActions of sales people: 769 added, 0 already there\nClients in delivery: 60 added, 0 already there\n"
+                + "Meetings of the team: 4 added, 0 already there\nActions of sales people: 769 added, 0 already there\nOffers: 32 added, 0 already there\nClients in delivery: 60 added, 0 already there\n"
                 + "Projects with services: 29 added, 0 already there\nCharges in billing: 52 added, 0 already there\n"
                 + "Invoices: 32 added, 0 already there\n",
             database.FirstOutput
         );
         Assert.Equal(
             "Accounts: 0 added, 7 already there\nCompanies with leads: 0 added, 64 already there\n"
-                + "Meetings of the team: 0 added, 4 already there\nActions of sales people: 0 added, 769 already there\nClients in delivery: 0 added, 60 already there\n"
+                + "Meetings of the team: 0 added, 4 already there\nActions of sales people: 0 added, 769 already there\nOffers: 0 added, 32 already there\nClients in delivery: 0 added, 60 already there\n"
                 + "Projects with services: 0 added, 29 already there\nCharges in billing: 0 added, 52 already there\n"
                 + "Invoices: 0 added, 33 already there\n",
             second
@@ -162,6 +162,44 @@ public sealed class SeedTests(SeededDatabase database)
         """
     )]
     [InlineData(
+        "numbers of offers go with the time",
+        """
+        select o.number from (select number, created_at, lag(created_at) over (order by number) as previous from crm.offers) o
+        where o.created_at < o.previous
+        """
+    )]
+    [InlineData(
+        "an offer is between the beginning and the end of its lead, and a won one closes it with its value",
+        """
+        select o.number from crm.offers o join crm.leads l on l.id = o.lead_id
+        where o.created_at < l.created_at or o.sent_at > l.closed_at or (o.status = 'won') <> (l.stage = 'won')
+           or (o.status = 'won' and o.net <> l.estimated_value)
+        """
+    )]
+    [InlineData(
+        "the history of an offer begins and ends with it",
+        """
+        select o.number from crm.offers o
+        cross join lateral (select min(h.changed_at) as first, max(h.changed_at) as last,
+                                   max(h.changed_at) filter (where h.after ->> 'status' = 'sent') as sent,
+                                   max(h.after ->> 'valid_until') as valid
+                            from audit.change_log h where h.row_id = o.id) h
+        join crm.leads l on l.id = o.lead_id
+        where h.first <> o.created_at or h.sent is distinct from o.sent_at or h.valid::date <> o.valid_until
+           or (o.status = 'won' and h.last <> l.closed_at)
+        """
+    )]
+    [InlineData(
+        "every approved offer is printed with its own dates, and its PDF is ordered",
+        """
+        select o.number from crm.offers o left join crm.offer_documents d on d.offer_id = o.id
+        where (o.status = 'draft') <> (d.id is null)
+           or (d.id is not null and ((d.content ->> 'valid_until')::date <> o.valid_until
+                                     or (d.content ->> 'approved_on')::date <> (d.created_at at time zone 'Europe/Warsaw')::date
+                                     or not exists (select from jobs.tasks t where t.kind = 'offer_pdf' and t.subject_id = d.id)))
+        """
+    )]
+    [InlineData(
         "nothing done is in the future",
         """
         select id::text from crm.activities where done_at > '2026-12-15 11:00+00'
@@ -169,6 +207,7 @@ public sealed class SeedTests(SeededDatabase database)
         union all select id::text from crm.notes where created_at > '2026-12-15 11:00+00'
         union all select project_id::text from delivery.project_status_history where changed_at > '2026-12-15 11:00+00'
         union all select id::text from billing.payments where greatest(created_at, received_on) > '2026-12-15 11:00+00'
+        union all select id::text from crm.offers where greatest(created_at, sent_at) > '2026-12-15 11:00+00'
         union all select id::text from crm.leads where greatest(created_at, closed_at) > '2026-12-15 11:00+00'
         """
     )]
@@ -262,6 +301,24 @@ public sealed class SeedTests(SeededDatabase database)
                 """
             )
         );
+    }
+
+    /// <summary>On the day of the sample. No mail has been ordered.</summary>
+    [Fact]
+    public async Task OffersAreInEveryState()
+    {
+        await using var admin = await database.OpenAsync("postgres");
+
+        Assert.Equal(
+            ["approved", "draft", "expired", "lost", "sent", "won"],
+            await admin.RowsAsync(
+                """
+                select distinct case when status = 'sent' and valid_until < '2026-12-15' then 'expired' else status end
+                from crm.offers order by 1
+                """
+            )
+        );
+        Assert.Equal("0", await admin.OneAsync("select count(*)::text from crm.offer_mails"));
     }
 
     [Fact]

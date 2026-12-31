@@ -27,6 +27,34 @@ It is at an early stage. How one operation goes from SQL to the screen is in [Ho
 | `web` | | the front end in React, which the gateway serves |
 | `db` | `app_migrator` | the changelog for Liquibase |
 
+## What runs
+
+```mermaid
+flowchart LR
+  B[Browser] --> G[gateway<br/>7510]
+  G --> CRM[crm]
+  G --> D[delivery]
+  G --> I[billing]
+  G --> J[jobs<br/>the worker]
+  J --> Q[[rabbitmq]]
+  J --> P[pdf]
+  J --> M[mailpit]
+  G & CRM & J --> F[(rustfs<br/>files)]
+  G & CRM & D & I & J --> DB[(postgres)]
+```
+
+All of it is in [one compose file](../infrastructure/docker-compose.yml). Only the gateway is meant for people. The other ports are open on this
+computer alone, to look inside:
+
+| Address | What is there |
+|---|---|
+| <http://localhost:7510> | the application |
+| `localhost:7511` | PostgreSQL |
+| <http://localhost:7512> | traces, metrics and logs, after `./start.sh --telemetry` |
+| <http://localhost:7516/rustfs/console/> | the files |
+| <http://localhost:7518> | the queues of RabbitMQ |
+| <http://localhost:7519> | the mail that was sent |
+
 ## Sessions
 
 ```mermaid
@@ -154,7 +182,7 @@ An invoice is printed from the browser, which can also save it as a PDF.
 
 - Everything belongs to `app_owner`, which cannot sign in. Only the migrations may act as it.
 - The services sign in as `app`. It cannot read or change any table, and gets only views and procedures.
-- Whatever is created in `crm_app`, `delivery_app` or `billing_app` is open to the services. Everything else stays closed until its own file opens it.
+- Whatever is created in `crm_app`, `delivery_app`, `billing_app` or `jobs_app` is open to the services. Everything else stays closed until its own file opens it.
 - None of the roles skips row-level security.
 
 The roles are made by [`roles.sh`](../infrastructure/postgres/roles.sh), and [`RolesTests`](../src/Database/Studio.Database.Tests/RolesTests.cs) checks them.
