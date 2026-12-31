@@ -314,7 +314,7 @@ The view can also say in a sentence what it is. The sentence goes to the descrip
 comment on view crm_app.leads_without_next_step is '@tool Open leads that the person may see and for which nobody has planned anything.';
 ```
 
-There is no server for agents yet, so today the mark changes nothing for people.
+After the next reload the service for agents has it as a tool. [How an agent gets in](example.md#an-agent-on-behalf-of-a-person).
 
 **A function is for a question with a parameter.** The sales report needs a year before it can count anything:
 
