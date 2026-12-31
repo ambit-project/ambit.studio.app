@@ -38,7 +38,7 @@ start() {
     reload_api delivery
     reload_api billing
     reload_api jobs
-    # The gateway has the API of marketing, and no address to load it again, because anybody can reach the gateway.
+    # The gateway has the API of marketing and of the history, and no address to load it again, because anybody can reach the gateway.
     # Sessions are in the database, so nobody is signed out.
     compose restart gateway
     compose up -d --wait --no-deps gateway

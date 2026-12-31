@@ -25,4 +25,5 @@ export default defineConfig({
 	billing: clientOf("billing"),
 	marketing: clientOf("marketing"),
 	jobs: clientOf("jobs"),
+	audit: clientOf("audit"),
 });
