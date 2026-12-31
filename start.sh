@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Runs the whole system from the sources. Only Docker is needed.
+# On Windows: start.ps1. A change in one of them belongs in both.
 set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")/infrastructure"

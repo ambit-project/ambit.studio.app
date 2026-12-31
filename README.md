@@ -141,6 +141,12 @@ cd ambit.studio.app
 ./start.sh --help     # everything else
 ```
 
+On Windows use `start.ps1` in PowerShell. It has the same options, written as `-Seed`, `-Stop` or `-Help`:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\start.ps1 -Seed
+```
+
 Requests sent from the page of the API use your session, so sign in first as one of the sample people. The administrator has only accounts,
 background tasks and the history of changes, and gets 403 from the CRM. The other [containers and their ports](docs/example.md#what-runs) are
 in the description of the example.
