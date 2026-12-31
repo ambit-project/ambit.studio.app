@@ -33,12 +33,14 @@ internal sealed partial class ContractReloader(
         }
         try
         {
-            return await Task.WhenAll([
+            var results = await Task.WhenAll([
                 TryAsync("gateway", ReloadGatewayAsync),
                 .. services.Value.All.Select(service =>
                     TryAsync(service.Name, () => ReloadServiceAsync(service.Name, service.Address))
                 ),
             ]);
+            // After the others, because it makes its tools from what they have just loaded.
+            return [.. results, await TryAsync("mcp", () => ReloadServiceAsync("mcp", services.Value.Mcp))];
         }
         finally
         {

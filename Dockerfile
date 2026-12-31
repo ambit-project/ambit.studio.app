@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# One file for all services: docker build --target gateway | crm | delivery | billing | jobs | pdf | seed
+# One file for all services: docker build --target gateway | crm | delivery | billing | jobs | mcp | pdf | seed
 FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 WORKDIR /src
 COPY global.json Directory.Build.props Directory.Packages.props ./
@@ -11,11 +11,12 @@ COPY src/App.Crm/Studio.Crm.Api/Studio.Crm.Api.csproj src/App.Crm/Studio.Crm.Api
 COPY src/App.Delivery/Studio.Delivery.Api/Studio.Delivery.Api.csproj src/App.Delivery/Studio.Delivery.Api/
 COPY src/App.Billing/Studio.Billing.Api/Studio.Billing.Api.csproj src/App.Billing/Studio.Billing.Api/
 COPY src/App.Jobs/Studio.Jobs.Worker/Studio.Jobs.Worker.csproj src/App.Jobs/Studio.Jobs.Worker/
+COPY src/App.Mcp/Studio.Mcp/Studio.Mcp.csproj src/App.Mcp/Studio.Mcp/
 COPY src/App.Pdf/Studio.Pdf/Studio.Pdf.csproj src/App.Pdf/Studio.Pdf/
 COPY src/Seed/Studio.Seed/Studio.Seed.csproj src/Seed/Studio.Seed/
-RUN for project in App.Gateway/Studio.Gateway App.Crm/Studio.Crm.Api App.Delivery/Studio.Delivery.Api App.Billing/Studio.Billing.Api App.Jobs/Studio.Jobs.Worker App.Pdf/Studio.Pdf Seed/Studio.Seed; do dotnet restore src/$project || exit 1; done
+RUN for project in App.Gateway/Studio.Gateway App.Crm/Studio.Crm.Api App.Delivery/Studio.Delivery.Api App.Billing/Studio.Billing.Api App.Jobs/Studio.Jobs.Worker App.Mcp/Studio.Mcp App.Pdf/Studio.Pdf Seed/Studio.Seed; do dotnet restore src/$project || exit 1; done
 COPY src/ src/
-RUN for project in App.Gateway/Studio.Gateway App.Crm/Studio.Crm.Api App.Delivery/Studio.Delivery.Api App.Billing/Studio.Billing.Api App.Jobs/Studio.Jobs.Worker App.Pdf/Studio.Pdf Seed/Studio.Seed; do \
+RUN for project in App.Gateway/Studio.Gateway App.Crm/Studio.Crm.Api App.Delivery/Studio.Delivery.Api App.Billing/Studio.Billing.Api App.Jobs/Studio.Jobs.Worker App.Mcp/Studio.Mcp App.Pdf/Studio.Pdf Seed/Studio.Seed; do \
         dotnet publish src/$project -c Release --no-restore -o /out/$(basename $project) /p:UseAppHost=false || exit 1; \
     done
 
@@ -56,6 +57,10 @@ ENTRYPOINT ["dotnet", "Studio.Billing.Api.dll"]
 FROM runtime AS jobs
 COPY --from=build /out/Studio.Jobs.Worker .
 ENTRYPOINT ["dotnet", "Studio.Jobs.Worker.dll"]
+
+FROM runtime AS mcp
+COPY --from=build /out/Studio.Mcp .
+ENTRYPOINT ["dotnet", "Studio.Mcp.dll"]
 
 # Draws PDF from HTML: https://github.com/nforst/fagus, under MIT or Apache 2.0.
 FROM scratch AS fagus-amd64

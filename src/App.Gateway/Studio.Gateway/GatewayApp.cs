@@ -1,5 +1,6 @@
 using App.Files;
 using Studio.Gateway.Features.Accounts;
+using Studio.Gateway.Features.Agents;
 using Studio.Gateway.Features.ApiKeys;
 using Studio.Gateway.Features.ContractReload;
 using Studio.Gateway.Features.Marketing;
@@ -54,6 +55,7 @@ internal static class GatewayApp
         builder.AddModules();
         builder.AddRequestFiles();
         builder.AddServiceProxy();
+        builder.AddAgents();
         builder.AddContractReload();
     }
 
@@ -82,6 +84,7 @@ internal static class GatewayApp
         app.MapModules();
         app.MapRequestFiles();
         app.MapServiceProxy();
+        app.MapAgents();
         app.MapContractReload();
         app.MapUnknownApi();
         app.MapWebPages();

@@ -27,7 +27,7 @@ public sealed record CurrentUser(
     public static ValueTask<CurrentUser?> BindAsync(HttpContext context, ParameterInfo parameter) =>
         ValueTask.FromResult<CurrentUser?>(Of(context.User));
 
-    private static CurrentUser Of(ClaimsPrincipal principal) =>
+    public static CurrentUser Of(ClaimsPrincipal principal) =>
         new(
             Guid.Parse(principal.FindFirstValue(ClaimTypes.NameIdentifier)!),
             principal.FindFirstValue(ClaimTypes.Upn)!,

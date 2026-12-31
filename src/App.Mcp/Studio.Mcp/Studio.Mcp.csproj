@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+    <!-- Tools for agents, made from the descriptions of the services. It has no rules and no tables of its own. -->
+    <ItemGroup>
+        <PackageReference Include="ModelContextProtocol.AspNetCore" />
+        <ProjectReference Include="../../Shared/Studio.Shared/Studio.Shared.csproj" />
+    </ItemGroup>
+</Project>

@@ -40,7 +40,7 @@ public sealed class ContractReloadTests(TestDatabase database) : IAsyncLifetime
         var (status, body) = await ReloadAsync(_system, key);
 
         // Only the worker is missing.
-        Assert.Equal((502, "gateway crm delivery billing -jobs"), (status, Summary(body)));
+        Assert.Equal((502, "gateway crm delivery billing -jobs mcp"), (status, Summary(body)));
         Assert.Equal(HttpStatusCode.OK, await browser.StatusOfAsync("/api/marketing/fresh"));
         var gateway = body[0];
         Assert.Matches("^[0-9a-f]{16}$", gateway.GetProperty("fingerprint").GetString());
@@ -51,8 +51,8 @@ public sealed class ContractReloadTests(TestDatabase database) : IAsyncLifetime
     }
 
     [Theory]
-    [InlineData("marketing_app", "-gateway crm delivery billing -jobs", "/api/marketing/requests")]
-    [InlineData("crm_app", "gateway -crm delivery billing -jobs", "/api/crm/companies")]
+    [InlineData("marketing_app", "-gateway crm delivery billing -jobs mcp", "/api/marketing/requests")]
+    [InlineData("crm_app", "gateway -crm delivery billing -jobs mcp", "/api/crm/companies")]
     public async Task AWrongContractIsDescribedAndTheOldOneStays(string schema, string expected, string old)
     {
         var key = await AddKeyAsync();
@@ -82,7 +82,7 @@ public sealed class ContractReloadTests(TestDatabase database) : IAsyncLifetime
 
         var (status, body) = await ReloadAsync(system, key);
 
-        Assert.Equal((502, "gateway crm delivery -billing -jobs"), (status, Summary(body)));
+        Assert.Equal((502, "gateway crm delivery -billing -jobs -mcp"), (status, Summary(body)));
         Assert.InRange(watch.Elapsed, TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(10));
     }
 
@@ -133,7 +133,7 @@ public sealed class ContractReloadTests(TestDatabase database) : IAsyncLifetime
         await ReloadAsync(_system, key);
 
         // One question of the browser, and one for each service.
-        Assert.Equal(5, _system.Forwarded.Count);
+        Assert.Equal(6, _system.Forwarded.Count);
         Assert.DoesNotContain(_system.Forwarded, request => request.Headers.Contains("X-Admin"));
         var log = string.Join('\n', _system.Log);
         Assert.Contains("/internal/sql-contract/reload", log, StringComparison.Ordinal);

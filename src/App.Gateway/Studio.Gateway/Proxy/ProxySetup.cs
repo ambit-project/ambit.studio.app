@@ -32,6 +32,12 @@ internal sealed class ServicesOptions
     // ReSharper disable once AutoPropertyCanBeMadeGetOnly.Global - filled from the configuration.
     public string Jobs { get; init; } = "http://127.0.0.1:7520";
 
+    /// <summary>The service for agents. It has an address of its own and takes a key, so it is not among the others.</summary>
+    [ConfigurationKeyName("MCP_URL")]
+    [Required, Url]
+    // ReSharper disable once AutoPropertyCanBeMadeGetOnly.Global - filled from the configuration.
+    public string Mcp { get; init; } = "http://127.0.0.1:7521";
+
     public IReadOnlyList<(string Name, string Address)> All =>
         [("crm", Crm), ("delivery", Delivery), ("billing", Billing), ("jobs", Jobs)];
 }
@@ -79,6 +85,7 @@ internal static class ProxySetup
         context.ProxyRequest.Headers.Remove(HeaderNames.Cookie);
         context.ProxyRequest.Headers.Remove(SessionHeader.Name);
         context.ProxyRequest.Headers.Remove(ApiKey.Header);
+        context.ProxyRequest.Headers.Remove(HeaderNames.Authorization);
         if (SessionCookie.ReadTokenHash(context.HttpContext.Request) is { } tokenHash)
         {
             context.ProxyRequest.Headers.Add(SessionHeader.Name, SessionHeader.Format(tokenHash));

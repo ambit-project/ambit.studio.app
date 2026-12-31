@@ -11,6 +11,7 @@ internal sealed class StudioSystem : Site
     private readonly Service _crm;
     private readonly Service _delivery;
     private readonly Service _billing;
+    private readonly Service _mcp;
     private readonly Service _gateway;
 
     /// <param name="database">Common to all of them.</param>
@@ -21,6 +22,21 @@ internal sealed class StudioSystem : Site
         _crm = Programs.Start(Programs.Crm, database, replace: _log.Keep);
         _delivery = Programs.Start(Programs.Delivery, database, replace: _log.Keep);
         _billing = Programs.Start(Programs.Billing, database, replace: _log.Keep);
+        _mcp = Programs.Start(
+            Programs.Mcp,
+            database,
+            replace: services =>
+            {
+                _log.Keep(services);
+                services.AddHttpClient("services").ConfigurePrimaryHttpMessageHandler(() => ByName(silent));
+            },
+            settings:
+            [
+                ("CRM_URL", "http://crm"),
+                ("DELIVERY_URL", "http://delivery"),
+                ("BILLING_URL", "http://billing"),
+            ]
+        );
         _gateway = Programs.Start(
             Programs.Gateway,
             database,
@@ -43,6 +59,7 @@ internal sealed class StudioSystem : Site
                 ("DELIVERY_URL", "http://delivery"),
                 ("BILLING_URL", "http://billing"),
                 ("JOBS_URL", "http://jobs"),
+                ("MCP_URL", "http://mcp"),
             ]
         );
     }
@@ -54,31 +71,45 @@ internal sealed class StudioSystem : Site
     /// <summary>What the gateway has sent to the services, with all headers.</summary>
     public ConcurrentQueue<HttpRequestMessage> Forwarded { get; } = new();
 
+    /// <summary>Past the gateway and the service for agents, as if one of them had let too much through.</summary>
+    public async Task<(int Status, string Body)> AskCrmAsync(byte[] hash, string procedure, object body)
+    {
+        using var client = _crm.CreateClient();
+        client.DefaultRequestHeaders.Add("X-Session-Hash", Convert.ToHexStringLower(hash));
+        using var answer = await client.PostAsJsonAsync(
+            $"/api/crm/{procedure}",
+            body,
+            TestContext.Current.CancellationToken
+        );
+        return ((int)answer.StatusCode, await answer.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+    }
+
     public override async ValueTask DisposeAsync()
     {
         await _gateway.DisposeAsync();
+        await _mcp.DisposeAsync();
         await _crm.DisposeAsync();
         await _delivery.DisposeAsync();
         await _billing.DisposeAsync();
     }
 
     /// <summary>The services run inside the test, so there is no network between. The host is the name of the service.</summary>
-    private Recorder ToService(string? silent) =>
-        new(Forwarded)
-        {
-            InnerHandler = new ByHost(host =>
-                host == silent
-                    ? new SilentHandler()
-                    : host switch
-                    {
-                        "crm" => _crm.CreateHandler(),
-                        "delivery" => _delivery.CreateHandler(),
-                        "billing" => _billing.CreateHandler(),
-                        // The worker needs RabbitMQ, so it has tests of its own, and nobody answers here.
-                        _ => new NobodyHandler(),
-                    }
-            ),
-        };
+    private Recorder ToService(string? silent) => new(Forwarded) { InnerHandler = ByName(silent) };
+
+    private ByHost ByName(string? silent) =>
+        new(host =>
+            host == silent
+                ? new SilentHandler()
+                : host switch
+                {
+                    "crm" => _crm.CreateHandler(),
+                    "delivery" => _delivery.CreateHandler(),
+                    "billing" => _billing.CreateHandler(),
+                    "mcp" => _mcp.CreateHandler(),
+                    // The worker needs RabbitMQ, so it has tests of its own, and nobody answers here.
+                    _ => new NobodyHandler(),
+                }
+        );
 
     private sealed class ToServices(StudioSystem system, string? silent) : IForwarderHttpClientFactory
     {

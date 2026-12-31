@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Studio.Gateway.Features.PersonalKeys;
 
 namespace Studio.Gateway.Features.Profiles;
 
@@ -31,6 +32,8 @@ internal static class ProfilesSetup
             ChangeAvatar.Map(profiles);
             RemoveAvatar.Map(profiles);
             EndSessions.Map(profiles);
+            CreatePersonalKey.Map(profiles);
+            RevokePersonalKey.Map(profiles);
             ReadAvatar.Map(routes);
         }
     }

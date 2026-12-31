@@ -4,6 +4,7 @@ using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.Server.Kestrel.Core;
 using Microsoft.Extensions.Options;
+using Studio.Gateway.Features.Agents;
 
 namespace Studio.Gateway.Limits;
 
@@ -61,7 +62,8 @@ internal sealed class RequestLimit(IOptions<RequestLimitOptions> options) : ICon
     private static ConcurrencyLimiterOptions Places(int count) => new() { PermitLimit = count, QueueLimit = 0 };
 
     /// <summary>Health checks always get an answer, or a busy program would look like a broken one.</summary>
-    private static bool IsLimited(HttpContext context) => context.Request.Path.StartsWithSegments("/api");
+    private static bool IsLimited(HttpContext context) =>
+        context.Request.Path.StartsWithSegments("/api") || context.Request.Path.StartsWithSegments(AgentAddress.Path);
 }
 
 internal static class RequestLimitSetup
