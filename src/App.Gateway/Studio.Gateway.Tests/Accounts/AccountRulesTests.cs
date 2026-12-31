@@ -14,13 +14,13 @@ public sealed class AccountRulesTests(TestDatabase database)
                 [
                     "select from auth_internal.account_list()",
                     "call auth_internal.account_create('x', 'X', array['admin'], 'h', null)",
-                    $"call auth_internal.account_change('{sales.Id}', 1, 'x', 'X', array['admin'])",
-                    $"call auth_internal.account_set_active('{sales.Id}', 1, false)",
-                    $"call auth_internal.account_set_temporary_password('{sales.Id}', 1, 'h')",
+                    "call auth_internal.account_change(@sales, 1, 'x', 'X', array['admin'])",
+                    "call auth_internal.account_set_active(@sales, 1, false)",
+                    "call auth_internal.account_set_temporary_password(@sales, 1, 'h')",
                 ]
         )
         {
-            await gateway.AssertRefusedAsync("U1300", call);
+            await gateway.AssertRefusedAsync("U1300", call, new { sales = sales.Id });
         }
     }
 
@@ -48,10 +48,15 @@ public sealed class AccountRulesTests(TestDatabase database)
         await RefusedAsync("U1012", "name", "'free', null, array['sales']");
         await RefusedAsync("U1013", "name", "'free', repeat('a', 201), array['sales']");
         await RefusedAsync("U1014", "roles", "'free', 'X', array[]::text[]");
-        await RefusedAsync("U1902", "login", $"upper('{admin.Login}'), 'X', array['sales']");
+        await RefusedAsync("U1902", "login", "upper(@login), 'X', array['sales']");
 
         Task RefusedAsync(string code, string column, string values) =>
-            gateway.AssertRefusedAsync(code, $"call auth_internal.account_create({values}, 'h', null)", column);
+            gateway.AssertRefusedAsync(
+                code,
+                $"call auth_internal.account_create({values}, 'h', null)",
+                new { login = admin.Login },
+                column
+            );
     }
 
     [Fact]
@@ -61,17 +66,24 @@ public sealed class AccountRulesTests(TestDatabase database)
         var anna = await database.AddPersonAsync(["sales"]);
         await using var gateway = await database.OpenGatewayAsync(admin);
         var seen = await gateway.VersionOfAsync(anna.Id);
-        var change =
-            $"call auth_internal.account_change('{anna.Id}', {seen}, '{anna.Login}', 'Anna', array['delivery', 'sales'])";
+        const string change =
+            "call auth_internal.account_change(@id, @seen, @login, 'Anna', array['delivery', 'sales'])";
+        var arguments = new
+        {
+            id = anna.Id,
+            seen,
+            login = anna.Login,
+        };
 
-        await gateway.ExecuteAsync(change);
+        await gateway.ExecuteAsync(change, arguments);
 
         var changed = $"{anna.Login} | Anna | {{delivery,sales}} | t | f";
         Assert.Equal(changed, await gateway.StateOfAsync(anna.Id));
-        await gateway.AssertRefusedAsync("U1901", change);
+        await gateway.AssertRefusedAsync("U1901", change, arguments);
         await gateway.AssertRefusedAsync(
             "U1401",
-            $"call auth_internal.account_set_active('{Guid.NewGuid()}', {seen}, false)"
+            "call auth_internal.account_set_active(uuidv7(), @seen, false)",
+            new { seen }
         );
         Assert.Equal(changed, await gateway.StateOfAsync(anna.Id));
     }
@@ -85,7 +97,13 @@ public sealed class AccountRulesTests(TestDatabase database)
         var seen = await gateway.VersionOfAsync(anna.Id);
 
         await gateway.ExecuteAsync(
-            $"call auth_internal.account_change('{anna.Id}', {seen}, '{anna.Login}', 'Test Person', array['sales', 'sales'])"
+            "call auth_internal.account_change(@anna, @seen, @login, 'Test Person', array['sales', 'sales'])",
+            new
+            {
+                anna = anna.Id,
+                seen,
+                login = anna.Login,
+            }
         );
 
         Assert.Equal(seen, await gateway.VersionOfAsync(anna.Id));
@@ -103,13 +121,15 @@ public sealed class AccountRulesTests(TestDatabase database)
         );
 
         await gateway.ExecuteAsync(
-            $"call auth_internal.account_set_active('{anna.Id}', {await gateway.VersionOfAsync(anna.Id)}, false)"
+            "call auth_internal.account_set_active(@anna, @version, false)",
+            new { anna = anna.Id, version = await gateway.VersionOfAsync(anna.Id) }
         );
         Assert.Empty(await gateway.PermissionsOfAsync(anna));
 
         // Letting the person in again does not bring the old session back.
         await gateway.ExecuteAsync(
-            $"call auth_internal.account_set_active('{anna.Id}', {await gateway.VersionOfAsync(anna.Id)}, true)"
+            "call auth_internal.account_set_active(@anna, @version, true)",
+            new { anna = anna.Id, version = await gateway.VersionOfAsync(anna.Id) }
         );
         Assert.Empty(await gateway.PermissionsOfAsync(anna));
     }
@@ -122,7 +142,8 @@ public sealed class AccountRulesTests(TestDatabase database)
         await using var gateway = await database.OpenGatewayAsync(admin);
 
         await gateway.ExecuteAsync(
-            $"call auth_internal.account_set_temporary_password('{anna.Id}', {await gateway.VersionOfAsync(anna.Id)}, 'h')"
+            "call auth_internal.account_set_temporary_password(@anna, @version, 'h')",
+            new { anna = anna.Id, version = await gateway.VersionOfAsync(anna.Id) }
         );
 
         Assert.Empty(await gateway.PermissionsOfAsync(anna));

@@ -16,17 +16,19 @@ public sealed class ProjectsTests(TestDatabase database) : IAsyncLifetime
 
         Assert.Equal(
             $"A new page, Oak, {_tomek.Id}, planned",
-            await _tomek.Delivery.OneAsync(
-                $"select concat_ws(', ', name, client_name, manager_id, status) from delivery_app.projects where id = '{project}'"
+            await _tomek.Delivery.OneAsync<string>(
+                "select concat_ws(', ', name, client_name, manager_id, status) from delivery_app.projects where id = @project",
+                new { project }
             )
         );
         Assert.Equal(
             $"-planned {_tomek.Id}",
-            await _tomek.Delivery.OneAsync(
-                $"""
-                select coalesce(from_status, '') || '-' || to_status || ' ' || actor_id
-                from delivery_app.project_status_history where project_id = '{project}'
+            await _tomek.Delivery.OneAsync<string>(
                 """
+                select coalesce(from_status, '') || '-' || to_status || ' ' || actor_id
+                from delivery_app.project_status_history where project_id = @project
+                """,
+                new { project }
             )
         );
     }
@@ -42,15 +44,15 @@ public sealed class ProjectsTests(TestDatabase database) : IAsyncLifetime
                 "U1041",
                 "client_id",
                 "delivery_app.project_create",
-                ("client_id", client),
-                ("name", "A new page"),
-                ("id", null)
+                new { client_id = client, name = "A new page" },
+                "id"
             );
         }
         // Looking for a client does not offer what would be refused.
         Assert.Empty(
-            await _tomek.Delivery.RowsAsync(
-                $"select name from delivery_app.clients_search('{former}') union all select name from delivery_app.clients_search('100%')"
+            await _tomek.Delivery.RowsAsync<string>(
+                "select name from delivery_app.clients_search(@former::text) union all select name from delivery_app.clients_search('100%')",
+                new { former }
             )
         );
     }
@@ -72,17 +74,11 @@ public sealed class ProjectsTests(TestDatabase database) : IAsyncLifetime
         {
             ["client_id"] = await _tomek.AddClientAsync(),
             ["name"] = "A new page",
-            ["id"] = null,
             ["starts_on"] = new DateOnly(2027, 2, 1),
             [field] = typed,
         };
 
-        await _tomek.Delivery.AssertCallRefusedAsync(
-            code,
-            column,
-            "delivery_app.project_create",
-            [.. arguments.Select(argument => (argument.Key, argument.Value))]
-        );
+        await _tomek.Delivery.AssertCallRefusedAsync(code, column, "delivery_app.project_create", arguments, "id");
     }
 
     [Fact]
@@ -102,16 +98,23 @@ public sealed class ProjectsTests(TestDatabase database) : IAsyncLifetime
         );
         Assert.Equal(
             """{"name": "A new page"} -> {"name": "Shop"}""",
-            await _tomek.Delivery.OneAsync(
-                $"select concat_ws(' -> ', before, after) from delivery_app.project_changes where project_id = '{project}' and before <> '{{}}'"
+            await _tomek.Delivery.OneAsync<string>(
+                "select concat_ws(' -> ', before, after) from delivery_app.project_changes where project_id = @project and before <> '{}'",
+                new { project }
             )
         );
 
         Task UpdateAsync(string name, long version) =>
-            _tomek.Delivery.CallAsync("delivery_app.project_update", Fields(name, version));
+            _tomek.Delivery.ChangeAsync("delivery_app.project_update", Fields(name, version));
 
-        (string, object?)[] Fields(string name, long version) =>
-            [("id", project), ("name", name), ("manager_id", _tomek.Id), ("row_version", version)];
+        object Fields(string name, long version) =>
+            new
+            {
+                id = project,
+                name,
+                manager_id = _tomek.Id,
+                row_version = version,
+            };
     }
 
     /// <summary>In Poland it is already the next year.</summary>
@@ -127,7 +130,8 @@ public sealed class ProjectsTests(TestDatabase database) : IAsyncLifetime
         await admin.ExecuteAsync("update delivery.project_numbers set last_number = 999 where year = 2098");
         Assert.Equal("P-2098-1000", await CodeAsync("2098-05-01"));
 
-        Task<string> CodeAsync(string at) => admin.OneAsync($"select delivery.next_project_code('{at}')");
+        Task<string> CodeAsync(string at) =>
+            admin.OneAsync<string>("select delivery.next_project_code(@at::timestamptz)", new { at });
     }
 
     [Fact]
@@ -138,23 +142,27 @@ public sealed class ProjectsTests(TestDatabase database) : IAsyncLifetime
         await _tomek.AddProjectAsync(client);
         await _tomek.MoveAsync(await _tomek.AddProjectAsync(client), "active");
 
-        Assert.Equal("2", await CountAsync($"p_q => '{name[7..]}'"));
-        Assert.Equal("1", await CountAsync($"p_client_id => '{client}', p_status => 'active'"));
-        Assert.Equal("2", await CountAsync($"p_manager_id => '{_tomek.Id}'"));
+        Assert.Equal(2, await CountAsync("p_q => @part", new { part = name[7..] }));
+        Assert.Equal(1, await CountAsync("p_client_id => @client, p_status => 'active'", new { client }));
+        Assert.Equal(2, await CountAsync("p_manager_id => @tomek", new { tomek = _tomek.Id }));
 
         await _tomek.MoveAsync(await _tomek.AddProjectAsync(client), "cancelled");
-        foreach (var (isOpen, expected) in ((string, string)[])[("true", "2"), ("false", "1")])
+        foreach (var (isOpen, expected) in ((bool, int)[])[(true, 2), (false, 1)])
         {
-            Assert.Equal(expected, await CountAsync($"p_client_id => '{client}', p_is_open => {isOpen}"));
             Assert.Equal(
                 expected,
-                await _tomek.Delivery.OneAsync(
-                    $"select count(*)::text from delivery_app.projects where client_id = '{client}' and is_open = {isOpen}"
+                await CountAsync("p_client_id => @client, p_is_open => @isOpen", new { client, isOpen })
+            );
+            Assert.Equal(
+                expected,
+                await _tomek.Delivery.OneAsync<long>(
+                    "select count(*) from delivery_app.projects where client_id = @client and is_open = @isOpen",
+                    new { client, isOpen }
                 )
             );
         }
 
-        Task<string> CountAsync(string filter) =>
-            _tomek.Delivery.OneAsync($"select total::text from delivery_app.projects_count({filter})");
+        Task<long> CountAsync(string filter, object? arguments = null) =>
+            _tomek.Delivery.OneAsync<long>($"select total from delivery_app.projects_count({filter})", arguments);
     }
 }

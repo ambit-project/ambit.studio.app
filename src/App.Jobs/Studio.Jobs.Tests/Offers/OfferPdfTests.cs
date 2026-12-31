@@ -51,7 +51,7 @@ public sealed class OfferPdfTests(TestDatabase database, TestBroker broker, Test
                 new(Logo, PictureHeader.Png),
                 TestContext.Current.CancellationToken
             );
-            await _anna.ExecuteAsync($"call crm_internal.company_logo_set('{company}', '{logo}')");
+            await _anna.ExecuteAsync("call crm_internal.company_logo_set(@company, @logo)", new { company, logo });
         }
         var (offer, document) = await ApproveAsync(company);
 
@@ -62,12 +62,13 @@ public sealed class OfferPdfTests(TestDatabase database, TestBroker broker, Test
         Assert.StartsWith("%PDF", Encoding.ASCII.GetString(file.Content[..8]), StringComparison.Ordinal);
         Assert.Equal(
             $"{file.Content.Length} {Convert.ToHexStringLower(SHA256.HashData(file.Content))}",
-            await _admin.OneAsync(
-                $"select size || ' ' || encode(sha256, 'hex') from crm.offer_documents where id = '{document}'"
+            await _admin.OneAsync<string>(
+                "select size || ' ' || encode(sha256, 'hex') from crm.offer_documents where id = @document",
+                new { document }
             )
         );
 
-        await _anna.CallAsync("crm_app.company_logo_remove", ("company_id", company));
+        await _anna.CallAsync("crm_app.company_logo_remove", new { company_id = company });
         await _anna.StepAsync("offer_reopen", offer);
         await UntilDoneAsync(document, 2);
         Assert.Null(await FindAsync($"offers/{document}"));
@@ -102,12 +103,12 @@ public sealed class OfferPdfTests(TestDatabase database, TestBroker broker, Test
 
         Assert.Contains(
             "emoji",
-            await _anna.OneAsync($"select pdf_error from crm_app.offers where id = '{offer}'"),
+            await _anna.OneAsync<string>("select pdf_error from crm_app.offers where id = @offer", new { offer }),
             StringComparison.Ordinal
         );
         Assert.Equal(
-            "1",
-            await _admin.OneAsync($"select attempts::text from jobs.tasks where subject_id = '{document}'")
+            1,
+            await _admin.OneAsync<int>("select attempts from jobs.tasks where subject_id = @document", new { document })
         );
         Assert.DoesNotContain("Rocket", worker.Log, StringComparison.Ordinal);
     }
@@ -121,11 +122,12 @@ public sealed class OfferPdfTests(TestDatabase database, TestBroker broker, Test
 
         await Support.Tasks.UntilAsync(async () =>
             (
-                await _admin.RowsAsync(
-                    $"""
-                    select error_code from jobs.task_runs r join jobs.tasks t on t.id = r.task_id
-                    where t.subject_id = '{document}' and error_code is not null
+                await _admin.RowsAsync<string>(
                     """
+                    select error_code from jobs.task_runs r join jobs.tasks t on t.id = r.task_id
+                    where t.subject_id = @document and error_code is not null
+                    """,
+                    new { document }
                 )
             )
                 is ["pdf_unavailable"]
@@ -134,7 +136,8 @@ public sealed class OfferPdfTests(TestDatabase database, TestBroker broker, Test
 
         _beforeDrawing = () => Task.CompletedTask;
         await _admin.ExecuteAsync(
-            $"update jobs.tasks set send_at = now(), due_at = least(due_at, now()) where subject_id = '{document}'"
+            "update jobs.tasks set send_at = now(), due_at = least(due_at, now()) where subject_id = @document",
+            new { document }
         );
         await UntilPdfAsync(offer, "ready");
     }
@@ -181,7 +184,7 @@ public sealed class OfferPdfTests(TestDatabase database, TestBroker broker, Test
     }
 
     private Task<string> PdfStatusAsync(Guid offer) =>
-        _anna.OneAsync($"select coalesce(pdf_status, '') from crm_app.offers where id = '{offer}'");
+        _anna.OneAsync<string>("select coalesce(pdf_status, '') from crm_app.offers where id = @offer", new { offer });
 
     private Task UntilPdfAsync(Guid offer, string status) =>
         Support.Tasks.UntilAsync(async () => await PdfStatusAsync(offer) == status);
@@ -189,8 +192,9 @@ public sealed class OfferPdfTests(TestDatabase database, TestBroker broker, Test
     /// <summary>All tasks about it are done, and there are so many.</summary>
     private Task UntilDoneAsync(Guid subject, int count) =>
         Support.Tasks.UntilAsync(async () =>
-            await _admin.OneAsync(
-                $"select count(*) filter (where status = 'done') || '/' || count(*) from jobs.tasks where subject_id = '{subject}'"
+            await _admin.OneAsync<string>(
+                "select count(*) filter (where status = 'done') || '/' || count(*) from jobs.tasks where subject_id = @subject",
+                new { subject }
             ) == $"{count}/{count}"
         );
 

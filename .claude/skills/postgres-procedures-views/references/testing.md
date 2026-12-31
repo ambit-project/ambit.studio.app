@@ -23,9 +23,22 @@ await using var anna = await SalesPerson.StartAsync(database);                  
 await using var ewa = await SalesPerson.StartAsync(database, "sales_manager");
 var lead = await anna.AddLeadAsync();
 
-await anna.Crm.CallAsync("crm_app.lead_win", ("id", lead), ("row_version", await anna.VersionAsync("leads", lead)));
+var version = await anna.VersionAsync("leads", lead);
+await anna.Crm.ChangeAsync("crm_app.lead_win", new { id = lead, row_version = version });
 Assert.Equal("won", await anna.StageAsync(lead));
 ```
+
+The arguments have the names from the database, without `p_`. They are an anonymous object, or a dictionary when the name is in a variable.
+
+| Method | For |
+|---|---|
+| `CreateAsync(procedure, arguments)` | a procedure that adds a row; gives its `id` |
+| `ChangeAsync(procedure, arguments)` | a procedure that changes a row; gives the new `row_version` |
+| `CallAsync(procedure, arguments, "number")` | any other; the names at the end are what only comes back, read with `Get<string>("number")` |
+| `AssertCallRefusedAsync(code, column, procedure, arguments, "id")` | a refusal |
+| `OneAsync<T>(sql, parameters)`, `RowsAsync<T>(sql, parameters)` | exactly one row, or the first column of all |
+
+A value goes to SQL as a parameter, `where id = @lead`, and never inside the text. A null is an error, unless the type is like `long?`.
 
 `database.OpenAsync("postgres")` is only to look at tables that nobody may read, or to move a date back.
 

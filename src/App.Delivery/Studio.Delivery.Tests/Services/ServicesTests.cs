@@ -33,7 +33,7 @@ public sealed class ServicesTests(TestDatabase database) : IAsyncLifetime
         var fields = Domain();
         fields[field] = field == "net_price" ? decimal.Parse(value!, CultureInfo.InvariantCulture) : value;
 
-        await _tomek.Delivery.AssertCallRefusedAsync(code, column, "delivery_app.service_add", Arguments(fields));
+        await _tomek.Delivery.AssertCallRefusedAsync(code, column, "delivery_app.service_add", fields, "id");
     }
 
     [Fact]
@@ -41,20 +41,14 @@ public sealed class ServicesTests(TestDatabase database) : IAsyncLifetime
     {
         var fields = Domain();
         (fields["kind"], fields["billing"], fields["domain_name"]) = ("software", "one_time", null);
-        await _tomek.Delivery.AssertCallRefusedAsync(
-            "U1052",
-            "renews_on",
-            "delivery_app.service_add",
-            Arguments(fields)
-        );
+        await _tomek.Delivery.AssertCallRefusedAsync("U1052", "renews_on", "delivery_app.service_add", fields, "id");
 
         var work = await _tomek.AddWorkAsync(_project);
         await _tomek.Delivery.AssertCallRefusedAsync(
             "U1052",
             null,
             "delivery_app.service_renew",
-            ("id", work),
-            ("row_version", await _tomek.VersionAsync("project_services", work))
+            new { id = work, row_version = await _tomek.VersionAsync("project_services", work) }
         );
     }
 
@@ -63,11 +57,14 @@ public sealed class ServicesTests(TestDatabase database) : IAsyncLifetime
     {
         var fields = Domain();
         fields["domain_name"] = " Żubr.Example.COM ";
-        var id = (await _tomek.Delivery.CallAsync("delivery_app.service_add", Arguments(fields)))["p_id"];
+        var id = await _tomek.Delivery.CreateAsync("delivery_app.service_add", fields);
 
         Assert.Equal(
             "żubr.example.com",
-            await _tomek.Delivery.OneAsync($"select domain_name from delivery_app.project_services where id = '{id}'")
+            await _tomek.Delivery.OneAsync<string>(
+                "select domain_name from delivery_app.project_services where id = @id",
+                new { id }
+            )
         );
     }
 
@@ -80,16 +77,17 @@ public sealed class ServicesTests(TestDatabase database) : IAsyncLifetime
     {
         var domain = await _tomek.AddDomainAsync(_project, DateOnly.Parse(from, CultureInfo.InvariantCulture), billing);
         var seen = await _tomek.VersionAsync("project_services", domain);
-        (string, object?)[] renewal = [("id", domain), ("row_version", seen)];
+        var renewal = new { id = domain, row_version = seen };
 
-        await _tomek.Delivery.CallAsync("delivery_app.service_renew", renewal);
+        await _tomek.Delivery.ChangeAsync("delivery_app.service_renew", renewal);
         // A second click does not pay for one more period.
         await _tomek.Delivery.AssertCallRefusedAsync("U1901", null, "delivery_app.service_renew", renewal);
 
         Assert.Equal(
-            to,
-            await _tomek.Delivery.OneAsync(
-                $"select renews_on::text from delivery_app.project_services where id = '{domain}'"
+            DateOnly.Parse(to, CultureInfo.InvariantCulture),
+            await _tomek.Delivery.OneAsync<DateOnly>(
+                "select renews_on from delivery_app.project_services where id = @domain",
+                new { domain }
             )
         );
     }
@@ -113,31 +111,33 @@ public sealed class ServicesTests(TestDatabase database) : IAsyncLifetime
         var domain = await _tomek.AddDomainAsync(_project, new DateOnly(2027, 5, 1));
         await _tomek.MoveAsync(_project, "cancelled");
 
-        await _tomek.Delivery.CallAsync("delivery_app.service_update", await ChangeAsync("domain", "yearly"));
+        await _tomek.Delivery.ChangeAsync("delivery_app.service_update", await FieldsAsync("domain", "yearly"));
         await _tomek.Delivery.AssertCallRefusedAsync(
             "U1923",
             null,
             "delivery_app.service_update",
-            await ChangeAsync("software", "one_time")
+            await FieldsAsync("software", "one_time")
         );
 
-        async Task<(string, object?)[]> ChangeAsync(string kind, string billing) =>
-            [
-                ("id", domain),
-                ("kind", kind),
-                ("name", "Changed"),
-                ("net_price", 60m),
-                ("currency_code", "EUR"),
-                ("billing", billing),
-                ("row_version", await _tomek.VersionAsync("project_services", domain)),
-                ("domain_name", kind == "domain" ? "example.org" : null),
-                ("renews_on", kind == "domain" ? new DateOnly(2027, 6, 1) : null),
-            ];
+        async Task<object> FieldsAsync(string kind, string billing) =>
+            new
+            {
+                id = domain,
+                kind,
+                name = "Changed",
+                net_price = 60m,
+                currency_code = "EUR",
+                billing,
+                row_version = await _tomek.VersionAsync("project_services", domain),
+                domain_name = kind == "domain" ? "example.org" : null,
+                renews_on = kind == "domain" ? new DateOnly(2027, 6, 1) : (DateOnly?)null,
+            };
     }
 
-    private static Dictionary<string, object?> Domain() =>
+    private Dictionary<string, object?> Domain() =>
         new()
         {
+            ["project_id"] = _project,
             ["kind"] = "domain",
             ["name"] = "Domain",
             ["net_price"] = 50m,
@@ -146,7 +146,4 @@ public sealed class ServicesTests(TestDatabase database) : IAsyncLifetime
             ["domain_name"] = "example.com",
             ["renews_on"] = new DateOnly(2027, 5, 1),
         };
-
-    private (string, object?)[] Arguments(Dictionary<string, object?> fields) =>
-        [("project_id", _project), ("id", null), .. fields.Select(field => (field.Key, field.Value))];
 }

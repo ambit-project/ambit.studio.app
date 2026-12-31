@@ -15,8 +15,9 @@ public sealed class DraftOffersTests(TestDatabase database) : IAsyncLifetime
         var first = await _anna.AddOfferAsync(lead);
         await _anna.AddOfferAsync(lead);
 
-        var numbers = await _anna.Crm.RowsAsync(
-            $"select number || ' ' || currency_code || ' ' || status from crm_app.offers where lead_id = '{lead}' order by id"
+        var numbers = await _anna.Crm.RowsAsync<string>(
+            "select number || ' ' || currency_code || ' ' || status from crm_app.offers where lead_id = @lead order by id",
+            new { lead }
         );
         Assert.Equal(2, numbers.Distinct().Count());
         Assert.All(numbers, number => Assert.Matches(@"^OF-20\d\d-\d{4,} EUR draft$", number));
@@ -39,8 +40,8 @@ public sealed class DraftOffersTests(TestDatabase database) : IAsyncLifetime
         var second = await waiting;
 
         Assert.NotEqual(
-            await _anna.Crm.OneAsync($"select number from crm_app.offers where id = '{first}'"),
-            await piotr.Crm.OneAsync($"select number from crm_app.offers where id = '{second}'")
+            await _anna.Crm.OneAsync<string>("select number from crm_app.offers where id = @first", new { first }),
+            await piotr.Crm.OneAsync<string>("select number from crm_app.offers where id = @second", new { second })
         );
     }
 
@@ -56,11 +57,12 @@ public sealed class DraftOffersTests(TestDatabase database) : IAsyncLifetime
         Assert.Equal("draft 2016.00", await _anna.OfferStateAsync(offer));
         Assert.Equal(
             ["1 Hosting 10 1.5 15", "2 A page 2 1000.5 2001"],
-            await _anna.Crm.RowsAsync(
-                $"""
-                select concat_ws(' ', position, description, trim_scale(quantity), trim_scale(unit_price), trim_scale(net))
-                from crm_app.offer_lines where offer_id = '{offer}' order by position
+            await _anna.Crm.RowsAsync<string>(
                 """
+                select concat_ws(' ', position, description, trim_scale(quantity), trim_scale(unit_price), trim_scale(net))
+                from crm_app.offer_lines where offer_id = @offer order by position
+                """,
+                new { offer }
             )
         );
 
@@ -84,12 +86,15 @@ public sealed class DraftOffersTests(TestDatabase database) : IAsyncLifetime
             code,
             column,
             "crm_app.offer_line_add",
-            ("offer_id", offer),
-            ("description", text),
-            ("quantity", decimal.Parse(quantity, culture)),
-            ("unit_price", decimal.Parse(price, culture)),
-            ("row_version", await _anna.VersionAsync("offers", offer)),
-            ("id", null)
+            new
+            {
+                offer_id = offer,
+                description = text,
+                quantity = decimal.Parse(quantity, culture),
+                unit_price = decimal.Parse(price, culture),
+                row_version = await _anna.VersionAsync("offers", offer),
+            },
+            "id"
         );
 
         Assert.Equal("draft 100.00", await _anna.OfferStateAsync(offer));
@@ -106,9 +111,8 @@ public sealed class DraftOffersTests(TestDatabase database) : IAsyncLifetime
                 "U1083",
                 "valid_until",
                 "crm_app.offer_create",
-                ("lead_id", lead),
-                ("valid_until", day),
-                ("id", null)
+                new { lead_id = lead, valid_until = day },
+                "id"
             );
         }
         var offer = await _anna.AddOfferAsync(lead);
@@ -117,14 +121,17 @@ public sealed class DraftOffersTests(TestDatabase database) : IAsyncLifetime
             "valid_until",
             "offer_change",
             offer,
-            ("valid_until", today.AddDays(-1))
+            new() { ["valid_until"] = today.AddDays(-1) }
         );
 
-        await _anna.OfferAsync("offer_change", offer, ("valid_until", today));
+        await _anna.OfferAsync("offer_change", offer, new() { ["valid_until"] = today });
 
         Assert.Equal(
-            today.ToString("O", System.Globalization.CultureInfo.InvariantCulture),
-            await _anna.Crm.OneAsync($"select valid_until::text from crm_app.offers where id = '{offer}'")
+            today,
+            await _anna.Crm.OneAsync<DateOnly>(
+                "select valid_until from crm_app.offers where id = @offer",
+                new { offer }
+            )
         );
     }
 
@@ -135,9 +142,13 @@ public sealed class DraftOffersTests(TestDatabase database) : IAsyncLifetime
 
         await _anna.OfferAsync("offer_delete", offer);
 
-        Assert.Empty(await _anna.Crm.RowsAsync($"select number from crm_app.offers where id = '{offer}'"));
+        Assert.Empty(
+            await _anna.Crm.RowsAsync<string>("select number from crm_app.offers where id = @offer", new { offer })
+        );
         await using var admin = await database.OpenAsync("postgres");
-        Assert.Empty(await admin.RowsAsync($"select id::text from crm.offer_lines where offer_id = '{offer}'"));
+        Assert.Empty(
+            await admin.RowsAsync<Guid>("select id from crm.offer_lines where offer_id = @offer", new { offer })
+        );
     }
 
     [Fact]
@@ -146,36 +157,64 @@ public sealed class DraftOffersTests(TestDatabase database) : IAsyncLifetime
         var offer = await _anna.AddOfferAsync(await _anna.AddLeadAsync());
         var old = await _anna.VersionAsync("offers", offer);
         var line = await _anna.AddLineAsync(offer, 100);
-        (string Name, object? Value)[] key = [("id", offer), ("row_version", old)];
-        (string Name, object? Value)[] lineKey = [("id", line), ("row_version", old)];
-        (string Name, object? Value)[] fields = [("description", "x"), ("quantity", 1m), ("unit_price", 1m)];
 
-        await RefusedAsync("offer_change", [.. key, ("valid_until", await _anna.TodayAsync())]);
-        await RefusedAsync("offer_approve", key);
-        await RefusedAsync("offer_delete", key);
-        await RefusedAsync("offer_line_change", [.. lineKey, .. fields]);
-        await RefusedAsync("offer_line_remove", lineKey);
-        await RefusedAsync("offer_line_add", [("offer_id", offer), ("row_version", old), .. fields, ("id", null)]);
+        await RefusedAsync(
+            "offer_change",
+            new
+            {
+                id = offer,
+                row_version = old,
+                valid_until = await _anna.TodayAsync(),
+            }
+        );
+        await RefusedAsync("offer_approve", new { id = offer, row_version = old });
+        await RefusedAsync("offer_delete", new { id = offer, row_version = old });
+        await RefusedAsync(
+            "offer_line_change",
+            new
+            {
+                id = line,
+                row_version = old,
+                description = "x",
+                quantity = 1m,
+                unit_price = 1m,
+            }
+        );
+        await RefusedAsync("offer_line_remove", new { id = line, row_version = old });
+        await RefusedAsync(
+            "offer_line_add",
+            new
+            {
+                offer_id = offer,
+                row_version = old,
+                description = "x",
+                quantity = 1m,
+                unit_price = 1m,
+            },
+            "id"
+        );
         Assert.Equal("draft 100.00", await _anna.OfferStateAsync(offer));
 
-        Task RefusedAsync(string procedure, (string Name, object? Value)[] arguments) =>
-            _anna.Crm.AssertCallRefusedAsync("U1901", null, $"crm_app.{procedure}", arguments);
+        Task RefusedAsync(string procedure, object arguments, params string[] results) =>
+            _anna.Crm.AssertCallRefusedAsync("U1901", null, $"crm_app.{procedure}", arguments, results);
     }
 
     private async Task ChangeAsync(Guid line, Guid offer, decimal quantity, decimal price) =>
-        await _anna.Crm.CallAsync(
+        await _anna.Crm.ChangeAsync(
             "crm_app.offer_line_change",
-            ("id", line),
-            ("description", " Hosting "),
-            ("quantity", quantity),
-            ("unit_price", price),
-            ("row_version", await _anna.VersionAsync("offers", offer))
+            new
+            {
+                id = line,
+                description = " Hosting ",
+                quantity,
+                unit_price = price,
+                row_version = await _anna.VersionAsync("offers", offer),
+            }
         );
 
     private async Task RemoveAsync(Guid line, Guid offer) =>
-        await _anna.Crm.CallAsync(
+        await _anna.Crm.ChangeAsync(
             "crm_app.offer_line_remove",
-            ("id", line),
-            ("row_version", await _anna.VersionAsync("offers", offer))
+            new { id = line, row_version = await _anna.VersionAsync("offers", offer) }
         );
 }

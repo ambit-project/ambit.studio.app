@@ -18,11 +18,11 @@ public sealed class ClientsTests(TestDatabase database) : IAsyncLifetime
         await _tomek.AddClientAsync($"Elm {part}");
         await _tomek.AddClientAsync($"Ash {part}");
 
-        Assert.Equal("3", await CountAsync($"'{part.ToUpperInvariant()}'"));
-        Assert.Equal("1", await CountAsync($"'{part}', true"));
-        Assert.Equal("2", await CountAsync($"'{part}', false"));
+        Assert.Equal(3, await CountAsync("@sought", new { sought = part.ToUpperInvariant() }));
+        Assert.Equal(1, await CountAsync("@part, true", new { part }));
+        Assert.Equal(2, await CountAsync("@part, false", new { part }));
 
-        Task<string> CountAsync(string filter) =>
-            _tomek.Delivery.OneAsync($"select total::text from delivery_app.clients_count({filter})");
+        Task<long> CountAsync(string filter, object? arguments = null) =>
+            _tomek.Delivery.OneAsync<long>($"select total from delivery_app.clients_count({filter})", arguments);
     }
 }

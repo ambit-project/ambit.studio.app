@@ -14,29 +14,37 @@ public sealed class ActivitiesTests(TestDatabase database) : IAsyncLifetime
     public async Task WhatIsDoneCannotBeChanged()
     {
         var activity = await _anna.PlanAsync(Noon);
-        await _anna.Crm.CallAsync(
+        await _anna.Crm.ChangeAsync(
             "crm_app.activity_complete",
-            ("id", activity),
-            ("row_version", await _anna.VersionAsync("activities", activity))
+            new { id = activity, row_version = await _anna.VersionAsync("activities", activity) }
         );
-        Assert.Equal(
-            "false",
-            await _anna.Crm.OneAsync($"select is_open::text from crm_app.activities where id = '{activity}'")
+        Assert.False(
+            await _anna.Crm.OneAsync<bool>(
+                "select is_open from crm_app.activities where id = @activity",
+                new { activity }
+            )
         );
-        (string Name, object? Value)[] key =
-        [
-            ("id", activity),
-            ("row_version", await _anna.VersionAsync("activities", activity)),
-        ];
+        var version = await _anna.VersionAsync("activities", activity);
 
-        await _anna.Crm.AssertCallRefusedAsync("U1913", null, "crm_app.activity_complete", key);
-        await _anna.Crm.AssertCallRefusedAsync("U1913", null, "crm_app.activity_delete", key);
-        await _anna.Crm.AssertCallRefusedAsync(
-            "U1913",
-            null,
-            "crm_app.activity_update",
-            [.. key, ("kind", "call"), ("title", "X"), ("starts_at", Noon)]
+        await RefusedAsync("activity_complete");
+        await RefusedAsync("activity_delete");
+        await RefusedAsync(
+            "activity_update",
+            new()
+            {
+                ["kind"] = "call",
+                ["title"] = "X",
+                ["starts_at"] = Noon,
+            }
         );
+
+        Task RefusedAsync(string procedure, Dictionary<string, object?>? more = null) =>
+            _anna.Crm.AssertCallRefusedAsync(
+                "U1913",
+                null,
+                $"crm_app.{procedure}",
+                new Dictionary<string, object?>(more ?? []) { ["id"] = activity, ["row_version"] = version }
+            );
     }
 
     [Fact]
@@ -46,13 +54,16 @@ public sealed class ActivitiesTests(TestDatabase database) : IAsyncLifetime
             "U1031",
             "ends_at",
             "crm_app.activity_create",
-            ("kind", "call"),
-            ("title", "X"),
-            ("starts_at", Noon),
-            ("id", null),
-            ("ends_at", Noon.AddMinutes(-1))
+            new
+            {
+                kind = "call",
+                title = "X",
+                starts_at = Noon,
+                ends_at = Noon.AddMinutes(-1),
+            },
+            "id"
         );
-        await _anna.PlanAsync(Noon, ("ends_at", Noon));
+        await _anna.PlanAsync(Noon, new() { ["ends_at"] = Noon });
     }
 
     [Fact]
@@ -60,12 +71,16 @@ public sealed class ActivitiesTests(TestDatabase database) : IAsyncLifetime
     {
         var company = await _anna.AddCompanyAsync("Of the lead");
         var lead = await _anna.AddLeadAsync(company);
-        var activity = await _anna.PlanAsync(Noon, ("lead_id", lead), ("company_id", await _anna.AddCompanyAsync()));
+        var activity = await _anna.PlanAsync(
+            Noon,
+            new() { ["lead_id"] = lead, ["company_id"] = await _anna.AddCompanyAsync() }
+        );
 
         Assert.Equal(
             "Of the lead, A new page",
-            await _anna.Crm.OneAsync(
-                $"select company_name || ', ' || lead_title from crm_app.activities where id = '{activity}'"
+            await _anna.Crm.OneAsync<string>(
+                "select company_name || ', ' || lead_title from crm_app.activities where id = @activity",
+                new { activity }
             )
         );
     }
@@ -74,17 +89,19 @@ public sealed class ActivitiesTests(TestDatabase database) : IAsyncLifetime
     public async Task ALeadWaitsUntilTheNextStepIsPlanned()
     {
         var lead = await _anna.AddLeadAsync();
-        var waiting = $"select id::text from crm_app.leads_without_next_step where id = '{lead}'";
-        Assert.Single(await _anna.Crm.RowsAsync(waiting));
 
-        var activity = await _anna.PlanAsync(Noon, ("lead_id", lead));
-        Assert.Empty(await _anna.Crm.RowsAsync(waiting));
+        Assert.Single(await WaitingAsync());
 
-        await _anna.Crm.CallAsync(
+        var activity = await _anna.PlanAsync(Noon, new() { ["lead_id"] = lead });
+        Assert.Empty(await WaitingAsync());
+
+        await _anna.Crm.ChangeAsync(
             "crm_app.activity_complete",
-            ("id", activity),
-            ("row_version", await _anna.VersionAsync("activities", activity))
+            new { id = activity, row_version = await _anna.VersionAsync("activities", activity) }
         );
-        Assert.Single(await _anna.Crm.RowsAsync(waiting));
+        Assert.Single(await WaitingAsync());
+
+        Task<List<Guid>> WaitingAsync() =>
+            _anna.Crm.RowsAsync<Guid>("select id from crm_app.leads_without_next_step where id = @lead", new { lead });
     }
 }

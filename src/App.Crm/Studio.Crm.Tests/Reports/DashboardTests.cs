@@ -1,5 +1,3 @@
-using System.Globalization;
-
 namespace Studio.Crm.Tests.Reports;
 
 public sealed class DashboardTests(TestDatabase database) : IAsyncLifetime
@@ -17,18 +15,12 @@ public sealed class DashboardTests(TestDatabase database) : IAsyncLifetime
         await _anna.AddLeadAsync();
         await _anna.PlanAsync(DateTime.UtcNow.AddDays(-2));
         await _anna.PlanAsync(DateTime.UtcNow.AddMinutes(-1));
-        var midnight = await _anna.Crm.OneAsync(
+        var tomorrow = await _anna.Crm.OneAsync<DateTime>(
             """
-            select to_char((date_trunc('day', now() at time zone 'Europe/Warsaw') + interval '1 day')
-                               at time zone 'Europe/Warsaw' at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"')
+            select (date_trunc('day', now() at time zone 'Europe/Warsaw') + interval '1 day') at time zone 'Europe/Warsaw'
             """
         );
-        var tomorrow = DateTime.Parse(
-            midnight,
-            CultureInfo.InvariantCulture,
-            DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal
-        );
-        await _anna.PlanAsync(tomorrow.AddSeconds(-1), ("lead_id", await _anna.AddLeadAsync()));
+        await _anna.PlanAsync(tomorrow.AddSeconds(-1), new() { ["lead_id"] = await _anna.AddLeadAsync() });
         await _anna.PlanAsync(tomorrow);
         await _anna.PlanAsync(DateTime.UtcNow.AddDays(2));
         const string sql = """
@@ -36,13 +28,12 @@ public sealed class DashboardTests(TestDatabase database) : IAsyncLifetime
             from crm_app.dashboard()
             """;
 
-        Assert.Equal("2 1 2 1", await _anna.Crm.OneAsync(sql));
+        Assert.Equal("2 1 2 1", await _anna.Crm.OneAsync<string>(sql));
         // A manager has no tasks yet, but watches over the leads of everybody.
-        Assert.Equal(
-            "true",
-            await ewa.Crm.OneAsync(
+        Assert.True(
+            await ewa.Crm.OneAsync<bool>(
                 """
-                select (overdue_count + today_count = 0 and open_leads_count >= 2 and leads_without_next_step_count >= 1)::text
+                select overdue_count + today_count = 0 and open_leads_count >= 2 and leads_without_next_step_count >= 1
                 from crm_app.dashboard()
                 """
             )

@@ -1,4 +1,3 @@
-using System.Text;
 using App.Files;
 using App.Files.Testing;
 using Microsoft.Extensions.Configuration;
@@ -51,7 +50,7 @@ public sealed class OfferMailTests(TestDatabase database, TestBroker broker, Tes
         Assert.Equal("Hello,\n\n  <b>łąka</b>", ((string)sent["Text"]!).ReplaceLineEndings("\n").TrimEnd());
         Assert.Equal("", (string?)sent["HTML"]);
         var attachment = Assert.Single(sent["Attachments"]!.AsArray())!;
-        var number = await _anna.OneAsync($"select number from crm_app.offers where id = '{offer}'");
+        var number = await _anna.OneAsync<string>("select number from crm_app.offers where id = @offer", new { offer });
         Assert.Equal($"{number}.pdf application/pdf", $"{attachment["FileName"]} {attachment["ContentType"]}");
         Assert.Equal(Pdf, await mail.AttachmentAsync(sent));
         Assert.DoesNotContain(_client, worker.Log, StringComparison.Ordinal);
@@ -68,7 +67,8 @@ public sealed class OfferMailTests(TestDatabase database, TestBroker broker, Tes
         {
             await using var transaction = await other.BeginTransactionAsync(TestContext.Current.CancellationToken);
             await other.ExecuteAsync(
-                $"select from crm.leads where id = (select lead_id from crm.offers where id = '{offer}') for update"
+                "select from crm.leads where id = (select lead_id from crm.offers where id = @offer) for update",
+                new { offer }
             );
             await UntilAsync(task, "waiting 1");
             Assert.Equal("sent", await StatusAsync(offer));
@@ -78,7 +78,10 @@ public sealed class OfferMailTests(TestDatabase database, TestBroker broker, Tes
         await UntilAsync(task, "done 2");
 
         Assert.Single(await mail.FindAsync(_client));
-        Assert.Equal("sent", await _admin.OneAsync($"select status from crm.offers where id = '{offer}'"));
+        Assert.Equal(
+            "sent",
+            await _admin.OneAsync<string>("select status from crm.offers where id = @offer", new { offer })
+        );
     }
 
     [Fact]
@@ -93,7 +96,7 @@ public sealed class OfferMailTests(TestDatabase database, TestBroker broker, Tes
         Assert.Equal("approved", await StatusAsync(offer));
         Assert.Equal(
             "The mail server does not accept this address.",
-            await _anna.OneAsync($"select mail_error from crm_app.offers where id = '{offer}'")
+            await _anna.OneAsync<string>("select mail_error from crm_app.offers where id = @offer", new { offer })
         );
         Assert.DoesNotContain(_client, worker.Log, StringComparison.Ordinal);
 
@@ -155,37 +158,44 @@ public sealed class OfferMailTests(TestDatabase database, TestBroker broker, Tes
         await mail.AnswerAsync(0);
         if (code == "lead_closed")
         {
-            var lead = await _anna.OneAsync($"select lead_id::text from crm_app.offers where id = '{offer}'");
-            await _anna.CallAsync(
+            var lead = await _anna.OneAsync<Guid>(
+                "select lead_id from crm_app.offers where id = @offer",
+                new { offer }
+            );
+            await _anna.ChangeAsync(
                 "crm_app.lead_lose",
-                ("id", Guid.Parse(lead)),
-                ("reason", "Too expensive"),
-                (
-                    "row_version",
-                    long.Parse(
-                        await _anna.OneAsync($"select row_version::text from crm_app.leads where id = '{lead}'"),
-                        System.Globalization.CultureInfo.InvariantCulture
-                    )
-                )
+                new
+                {
+                    id = lead,
+                    reason = "Too expensive",
+                    row_version = await _anna.OneAsync<long>(
+                        "select row_version from crm_app.leads where id = @lead",
+                        new { lead }
+                    ),
+                }
             );
         }
         else
         {
             await _admin.ExecuteAsync(
-                $"""
-                update crm.offer_documents set content = content || '{"{\"valid_until\": \"2026-01-01\"}"}'
-                where offer_id = '{offer}'
                 """
+                update crm.offer_documents set content = content || '{"valid_until": "2026-01-01"}'
+                where offer_id = @offer
+                """,
+                new { offer }
             );
         }
 
         await using var adam = await database.OpenAsync("app");
         await adam.ActAsAsync((await database.AddPersonAsync(["admin"])).Id);
-        await adam.ExecuteAsync($"call jobs_app.task_retry('{task}')");
+        await adam.ExecuteAsync("call jobs_app.task_retry(@task)", new { task });
         await UntilAsync(task, "failed 2");
 
         Assert.Equal(code, await ErrorAsync(task));
-        Assert.Equal(reason, await _anna.OneAsync($"select mail_error from crm_app.offers where id = '{offer}'"));
+        Assert.Equal(
+            reason,
+            await _anna.OneAsync<string>("select mail_error from crm_app.offers where id = @offer", new { offer })
+        );
         Assert.Empty(await mail.FindAsync(_client));
     }
 
@@ -202,7 +212,13 @@ public sealed class OfferMailTests(TestDatabase database, TestBroker broker, Tes
             .GetRequiredService<FileStore>()
             .SaveAsync($"offers/{document}", new(Pdf, "application/pdf"), TestContext.Current.CancellationToken);
         await _anna.ExecuteAsync(
-            $"call crm_internal.offer_document_drawn('{document}', {Pdf.Length}, sha256('{Encoding.ASCII.GetString(Pdf)}'))"
+            "call crm_internal.offer_document_drawn(@document, @size, sha256(@pdf))",
+            new
+            {
+                document,
+                size = Pdf.Length,
+                pdf = Pdf,
+            }
         );
         return offer;
     }
@@ -213,37 +229,44 @@ public sealed class OfferMailTests(TestDatabase database, TestBroker broker, Tes
         await _anna.StepAsync(
             "offer_send",
             offer,
-            ("recipient", _client),
-            ("subject", "Oferta – zażółć <gęślą>"),
-            ("body", "Hello,\n\n  <b>łąka</b>")
+            new()
+            {
+                ["recipient"] = _client,
+                ["subject"] = "Oferta – zażółć <gęślą>",
+                ["body"] = "Hello,\n\n  <b>łąka</b>",
+            }
         );
-        return Guid.Parse(
-            await _admin.OneAsync(
-                $"""
-                select t.id::text from jobs.tasks t join crm.offer_mails m on m.id = t.subject_id
-                join crm.offer_documents d on d.id = m.document_id
-                where d.offer_id = '{offer}' order by t.id desc limit 1
-                """
-            )
+        return await _admin.OneAsync<Guid>(
+            """
+            select t.id from jobs.tasks t join crm.offer_mails m on m.id = t.subject_id
+            join crm.offer_documents d on d.id = m.document_id
+            where d.offer_id = @offer order by t.id desc limit 1
+            """,
+            new { offer }
         );
     }
 
     private Task<string> StatusAsync(Guid offer) =>
-        _anna.OneAsync($"select status from crm_app.offers where id = '{offer}'");
+        _anna.OneAsync<string>("select status from crm_app.offers where id = @offer", new { offer });
 
     private Task<string> ErrorAsync(Guid task) =>
-        _admin.OneAsync(
-            $"select error_code from jobs.task_runs where task_id = '{task}' order by attempt desc limit 1"
+        _admin.OneAsync<string>(
+            "select error_code from jobs.task_runs where task_id = @task order by attempt desc limit 1",
+            new { task }
         );
 
     private Task UntilAsync(Guid task, string state) =>
         Support.Tasks.UntilAsync(async () =>
-            await _admin.OneAsync($"select status || ' ' || attempts from jobs.tasks where id = '{task}'") == state
+            await _admin.OneAsync<string>(
+                "select status || ' ' || attempts from jobs.tasks where id = @task",
+                new { task }
+            ) == state
         );
 
     private Task SkipWaitingAsync(Guid task) =>
         _admin.ExecuteAsync(
-            $"update jobs.tasks set send_at = now(), due_at = least(due_at, now()) where id = '{task}'"
+            "update jobs.tasks set send_at = now(), due_at = least(due_at, now()) where id = @task",
+            new { task }
         );
 
     private ServiceProvider Storage()

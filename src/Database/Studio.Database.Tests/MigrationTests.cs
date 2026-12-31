@@ -15,7 +15,7 @@ public sealed class MigrationTests(TestDatabase database)
         Assert.Equal(before, await AppliedAsync());
 
         Task<List<string>> AppliedAsync() =>
-            connection.RowsAsync(
+            connection.RowsAsync<string>(
                 "select concat_ws(' ', id, md5sum, dateexecuted) from public.databasechangelog order by orderexecuted"
             );
     }

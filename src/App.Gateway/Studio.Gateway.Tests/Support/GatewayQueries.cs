@@ -14,21 +14,26 @@ internal static class GatewayQueries
 
     extension(NpgsqlConnection connection)
     {
-        public Task<string> VersionOfAsync(Guid account) =>
-            connection.OneAsync($"select row_version::text from auth_internal.account_list() where id = '{account}'");
+        public Task<long> VersionOfAsync(Guid account) =>
+            connection.OneAsync<long>(
+                "select row_version from auth_internal.account_list() where id = @account",
+                new { account }
+            );
 
         public Task<string> StateOfAsync(Guid account) =>
-            connection.OneAsync(
-                $"""
-                select concat_ws(' | ', login, name, roles, is_active, must_change_password)
-                from auth_internal.account_list() where id = '{account}'
+            connection.OneAsync<string>(
                 """
+                select concat_ws(' | ', login, name, roles, is_active, must_change_password)
+                from auth_internal.account_list() where id = @account
+                """,
+                new { account }
             );
 
         /// <summary>Of the session of this person. Empty when it is not valid any more.</summary>
         public Task<List<string>> PermissionsOfAsync(Person person) =>
-            connection.RowsAsync(
-                $"select permissions::text from auth_internal.session_find('\\x{Convert.ToHexString(person.TokenHash)}')"
+            connection.RowsAsync<string>(
+                "select permissions::text from auth_internal.session_find(@token)",
+                new { token = person.TokenHash }
             );
     }
 }

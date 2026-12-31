@@ -76,10 +76,13 @@ public sealed class ProjectStatusTests(TestDatabase database) : IAsyncLifetime
             "U1923",
             null,
             "delivery_app.project_update",
-            ("id", project),
-            ("name", "Other"),
-            ("manager_id", _tomek.Id),
-            ("row_version", await _tomek.VersionAsync("projects", project))
+            new
+            {
+                id = project,
+                name = "Other",
+                manager_id = _tomek.Id,
+                row_version = await _tomek.VersionAsync("projects", project),
+            }
         );
         var error = await Assert.ThrowsAsync<Npgsql.PostgresException>(() => _tomek.AddWorkAsync(project));
         Assert.Equal("U1923", error.SqlState);

@@ -29,14 +29,15 @@ public sealed class ClientsTests(TestDatabase database) : IAsyncLifetime
         await _anna.WinAsync(await _anna.AddLeadAsync(company));
 
         Assert.Equal(
-            $"{company}",
-            await _piotr.Crm.OneAsync($"select id::text from crm_app.clients where id = '{company}'")
+            company,
+            await _piotr.Crm.OneAsync<Guid>("select id from crm_app.clients where id = @company", new { company })
         );
         await using var admin = await database.OpenAsync("postgres");
         Assert.Equal(
             "billing 1, delivery 1",
-            await admin.OneAsync(
-                $"select string_agg(consumer || ' ' || version, ', ' order by consumer) from crm.client_changes where client_id = '{company}'"
+            await admin.OneAsync<string>(
+                "select string_agg(consumer || ' ' || version, ', ' order by consumer) from crm.client_changes where client_id = @company",
+                new { company }
             )
         );
     }
@@ -57,9 +58,10 @@ public sealed class ClientsTests(TestDatabase database) : IAsyncLifetime
 
         await using var admin = await database.OpenAsync("postgres");
         Assert.Equal(
-            "1",
-            await admin.OneAsync(
-                $"select count(*)::text from crm.client_changes where client_id = '{company}' and consumer = 'delivery'"
+            1,
+            await admin.OneAsync<long>(
+                "select count(*) from crm.client_changes where client_id = @company and consumer = 'delivery'",
+                new { company }
             )
         );
     }

@@ -21,16 +21,20 @@ public sealed class LeadStagesTests(TestDatabase database) : IAsyncLifetime
     }
 
     private static Task<List<string>> HistoryAsync(SalesPerson person, Guid lead) =>
-        person.Crm.RowsAsync(
-            $"select concat_ws(' > ', from_stage, to_stage) from crm_app.lead_stage_history where lead_id = '{lead}' order by id"
+        person.Crm.RowsAsync<string>(
+            "select concat_ws(' > ', from_stage, to_stage) from crm_app.lead_stage_history where lead_id = @lead order by id",
+            new { lead }
         );
 
     private async Task MoveAsync(Guid lead, string stage, long version) =>
-        await _anna.Crm.CallAsync(
+        await _anna.Crm.ChangeAsync(
             "crm_app.lead_change_stage",
-            ("id", lead),
-            ("stage", stage),
-            ("row_version", version)
+            new
+            {
+                id = lead,
+                stage,
+                row_version = version,
+            }
         );
 
     [Fact]
@@ -38,19 +42,30 @@ public sealed class LeadStagesTests(TestDatabase database) : IAsyncLifetime
     {
         var lead = await _ewa.AddLeadAsync();
         await _ewa.WinAsync(lead);
-        (string Name, object? Value)[] key = [("id", lead), ("row_version", await _ewa.VersionAsync("leads", lead))];
+        var version = await _ewa.VersionAsync("leads", lead);
 
-        await _ewa.Crm.AssertCallRefusedAsync("U1911", null, "crm_app.lead_win", key);
-        await _ewa.Crm.AssertCallRefusedAsync("U1911", null, "crm_app.lead_lose", [.. key, ("reason", "x")]);
-        await _ewa.Crm.AssertCallRefusedAsync("U1911", null, "crm_app.lead_change_stage", [.. key, ("stage", "new")]);
-        await _ewa.Crm.AssertCallRefusedAsync("U1911", null, "crm_app.lead_assign", [.. key, ("owner_id", _anna.Id)]);
-        await _ewa.Crm.AssertCallRefusedAsync(
-            "U1911",
-            null,
-            "crm_app.lead_update",
-            [.. key, ("title", "x"), ("estimated_value", 1m), ("currency_code", "PLN")]
+        await RefusedAsync("lead_win");
+        await RefusedAsync("lead_lose", new() { ["reason"] = "x" });
+        await RefusedAsync("lead_change_stage", new() { ["stage"] = "new" });
+        await RefusedAsync("lead_assign", new() { ["owner_id"] = _anna.Id });
+        await RefusedAsync(
+            "lead_update",
+            new()
+            {
+                ["title"] = "x",
+                ["estimated_value"] = 1m,
+                ["currency_code"] = "PLN",
+            }
         );
         Assert.Equal("won", await _ewa.StageAsync(lead));
+
+        Task RefusedAsync(string procedure, Dictionary<string, object?>? more = null) =>
+            _ewa.Crm.AssertCallRefusedAsync(
+                "U1911",
+                null,
+                $"crm_app.{procedure}",
+                new Dictionary<string, object?>(more ?? []) { ["id"] = lead, ["row_version"] = version }
+            );
     }
 
     [Fact]
@@ -62,35 +77,56 @@ public sealed class LeadStagesTests(TestDatabase database) : IAsyncLifetime
             "U1914",
             null,
             "crm_app.lead_reopen",
-            ("id", lead),
-            ("row_version", await _anna.VersionAsync("leads", lead))
+            new { id = lead, row_version = await _anna.VersionAsync("leads", lead) }
         );
         await MoveAsync(lead, "contacted", await _anna.VersionAsync("leads", lead));
         await _anna.WinAsync(lead);
 
-        var reopened = await _anna.Crm.CallAsync(
+        var reopened = await _anna.Crm.ChangeAsync(
             "crm_app.lead_reopen",
-            ("id", lead),
-            ("row_version", await _anna.VersionAsync("leads", lead))
+            new { id = lead, row_version = await _anna.VersionAsync("leads", lead) }
         );
 
-        Assert.Equal(await _anna.VersionAsync("leads", lead), reopened["p_row_version"]);
+        Assert.Equal(await _anna.VersionAsync("leads", lead), reopened);
         Assert.Equal(["new", "new > contacted", "contacted > won", "won > contacted"], await HistoryAsync(_anna, lead));
-        Assert.Single(await _anna.Crm.RowsAsync($"select name from crm_app.clients where id = '{company}'"));
+        Assert.Single(
+            await _anna.Crm.RowsAsync<string>("select name from crm_app.clients where id = @company", new { company })
+        );
     }
 
     [Fact]
     public async Task LosingNeedsAReason()
     {
         var lead = await _anna.AddLeadAsync();
-        (string Name, object? Value)[] key = [("id", lead), ("row_version", await _anna.VersionAsync("leads", lead))];
+        var version = await _anna.VersionAsync("leads", lead);
 
-        await _anna.Crm.AssertCallRefusedAsync("U1021", "reason", "crm_app.lead_lose", [.. key, ("reason", " ")]);
-        await _anna.Crm.CallAsync("crm_app.lead_lose", [.. key, ("reason", "Too expensive")]);
+        await _anna.Crm.AssertCallRefusedAsync(
+            "U1021",
+            "reason",
+            "crm_app.lead_lose",
+            new
+            {
+                id = lead,
+                row_version = version,
+                reason = " ",
+            }
+        );
+        await _anna.Crm.CallAsync(
+            "crm_app.lead_lose",
+            new
+            {
+                id = lead,
+                row_version = version,
+                reason = "Too expensive",
+            }
+        );
 
         Assert.Equal(
             "lost, Too expensive",
-            await _anna.Crm.OneAsync($"select stage || ', ' || lost_reason from crm_app.leads where id = '{lead}'")
+            await _anna.Crm.OneAsync<string>(
+                "select stage || ', ' || lost_reason from crm_app.leads where id = @lead",
+                new { lead }
+            )
         );
     }
 
@@ -105,9 +141,12 @@ public sealed class LeadStagesTests(TestDatabase database) : IAsyncLifetime
                 "U1027",
                 "stage",
                 "crm_app.lead_change_stage",
-                ("id", lead),
-                ("stage", stage),
-                ("row_version", version)
+                new
+                {
+                    id = lead,
+                    stage,
+                    row_version = version,
+                }
             );
         }
 
@@ -119,8 +158,7 @@ public sealed class LeadStagesTests(TestDatabase database) : IAsyncLifetime
             "U1901",
             null,
             "crm_app.lead_win",
-            ("id", lead),
-            ("row_version", version)
+            new { id = lead, row_version = version }
         );
     }
 }

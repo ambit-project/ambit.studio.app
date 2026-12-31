@@ -32,7 +32,10 @@ public sealed class OfferMailTests(TestDatabase database) : IAsyncLifetime
         var mail = await _admin.MailAsync(offer);
         Assert.Equal(
             "jan@client.example Our offer",
-            await _admin.OneAsync($"select recipient || ' ' || subject from crm.offer_mails where id = '{mail}'")
+            await _admin.OneAsync<string>(
+                "select recipient || ' ' || subject from crm.offer_mails where id = @mail",
+                new { mail }
+            )
         );
         Assert.Equal("sending 100.00", await _anna.OfferStateAsync(offer));
         Assert.Equal("new", await _anna.StageAsync(lead));
@@ -40,7 +43,7 @@ public sealed class OfferMailTests(TestDatabase database) : IAsyncLifetime
         await _anna.AssertOfferRefusedAsync("U1957", null, "offer_send", offer, SampleMail.With());
         await _anna.AssertOfferRefusedAsync("U1957", null, "offer_reopen", offer);
         await _anna.AssertOfferRefusedAsync("U1957", null, "offer_mark_sent", offer);
-        Assert.Equal("1", await CountAsync(offer));
+        Assert.Equal(1, await CountAsync(offer));
 
         await _anna.Crm.AcceptedAsync(mail);
         Assert.Equal("sent 100.00", await _anna.OfferStateAsync(offer));
@@ -50,10 +53,10 @@ public sealed class OfferMailTests(TestDatabase database) : IAsyncLifetime
 
         Assert.Equal("sent 100.00", await _anna.OfferStateAsync(offer));
         Assert.Equal("offer", await _anna.StageAsync(lead));
-        Assert.Equal(
-            "true",
-            await _admin.OneAsync(
-                $"select (o.sent_at = m.sent_at)::text from crm.offers o, crm.offer_mails m where o.id = '{offer}' and m.id = '{mail}'"
+        Assert.True(
+            await _admin.OneAsync<bool>(
+                "select o.sent_at = m.sent_at from crm.offers o, crm.offer_mails m where o.id = @offer and m.id = @mail",
+                new { offer, mail }
             )
         );
         await _anna.OfferAsync("offer_win", offer);
@@ -66,7 +69,7 @@ public sealed class OfferMailTests(TestDatabase database) : IAsyncLifetime
 
         await _anna.AssertOfferRefusedAsync("U1956", null, "offer_send", offer, SampleMail.With());
 
-        Assert.Equal("0", await CountAsync(offer));
+        Assert.Equal(0, await CountAsync(offer));
     }
 
     [Theory]
@@ -88,7 +91,7 @@ public sealed class OfferMailTests(TestDatabase database) : IAsyncLifetime
         );
 
         Assert.Equal("approved 100.00", await _anna.OfferStateAsync(offer));
-        Assert.Equal("0", await CountAsync(offer));
+        Assert.Equal(0, await CountAsync(offer));
     }
 
     /// <summary>Two windows, or a colleague. The second one waits for the first, and then the mail is already ordered.</summary>
@@ -106,7 +109,7 @@ public sealed class OfferMailTests(TestDatabase database) : IAsyncLifetime
         await transaction.CommitAsync(token);
         await waiting;
 
-        Assert.Equal("1", await CountAsync(offer));
+        Assert.Equal(1, await CountAsync(offer));
     }
 
     [Fact]
@@ -122,8 +125,9 @@ public sealed class OfferMailTests(TestDatabase database) : IAsyncLifetime
         Assert.Equal("approved 100.00", await _anna.OfferStateAsync(offer));
         Assert.Equal(
             "jan@client.example Why",
-            await _anna.Crm.OneAsync(
-                $"select mail_recipient || ' ' || mail_error from crm_app.offers where id = '{offer}'"
+            await _anna.Crm.OneAsync<string>(
+                "select mail_recipient || ' ' || mail_error from crm_app.offers where id = @offer",
+                new { offer }
             )
         );
 
@@ -133,7 +137,7 @@ public sealed class OfferMailTests(TestDatabase database) : IAsyncLifetime
         await _anna.Crm.AcceptedAsync(second);
         // Somebody lets the worker try the first one again.
         Assert.Empty(await ReadAsync(first));
-        Assert.Equal(["true"], await ReadAsync(second));
+        Assert.Equal([true], await ReadAsync(second));
     }
 
     [Theory]
@@ -151,7 +155,10 @@ public sealed class OfferMailTests(TestDatabase database) : IAsyncLifetime
         Assert.Empty(await ReadAsync(mail));
         Assert.Equal(
             "",
-            await _anna.Crm.OneAsync($"select coalesce(mail_error, '') from crm_app.offers where id = '{offer}'")
+            await _anna.Crm.OneAsync<string>(
+                "select coalesce(mail_error, '') from crm_app.offers where id = @offer",
+                new { offer }
+            )
         );
     }
 
@@ -171,7 +178,10 @@ public sealed class OfferMailTests(TestDatabase database) : IAsyncLifetime
         Assert.Equal("lead_closed", await ObstacleAsync());
 
         Task<string> ObstacleAsync() =>
-            _anna.Crm.OneAsync($"select coalesce(obstacle, '') from crm_internal.offer_mail_read('{mail}')");
+            _anna.Crm.OneAsync<string>(
+                "select coalesce(obstacle, '') from crm_internal.offer_mail_read(@mail)",
+                new { mail }
+            );
     }
 
     /// <summary>The mail has gone, so it has to be known, also when the one who clicked does not see the lead any more.</summary>
@@ -184,11 +194,14 @@ public sealed class OfferMailTests(TestDatabase database) : IAsyncLifetime
         var offer = await AddReadyOfferAsync(lead);
         await SendAsync(offer);
         var mail = await _admin.MailAsync(offer);
-        await ewa.Crm.CallAsync(
+        await ewa.Crm.ChangeAsync(
             "crm_app.lead_assign",
-            ("id", lead),
-            ("owner_id", piotr.Id),
-            ("row_version", await ewa.VersionAsync("leads", lead))
+            new
+            {
+                id = lead,
+                owner_id = piotr.Id,
+                row_version = await ewa.VersionAsync("leads", lead),
+            }
         );
 
         await _anna.Crm.AcceptedAsync(mail);
@@ -209,19 +222,20 @@ public sealed class OfferMailTests(TestDatabase database) : IAsyncLifetime
         return offer;
     }
 
-    private Task SendAsync(Guid offer, (string Name, object? Value)[]? mail = null) =>
+    private Task SendAsync(Guid offer, Dictionary<string, object?>? mail = null) =>
         _anna.OfferAsync("offer_send", offer, mail ?? SampleMail.With());
 
     /// <summary>What the worker gets: nothing, or whether it has already gone.</summary>
-    private Task<List<string>> ReadAsync(Guid mail) =>
-        _anna.Crm.RowsAsync($"select is_sent::text from crm_internal.offer_mail_read('{mail}')");
+    private Task<List<bool>> ReadAsync(Guid mail) =>
+        _anna.Crm.RowsAsync<bool>("select is_sent from crm_internal.offer_mail_read(@mail)", new { mail });
 
     /// <summary>Mails that were ordered, each with its task.</summary>
-    private Task<string> CountAsync(Guid offer) =>
-        _admin.OneAsync(
-            $"""
-            select count(*)::text from crm.offer_mails m join crm.offer_documents d on d.id = m.document_id
-            join jobs.tasks t on t.subject_id = m.id and t.kind = 'offer_mail' where d.offer_id = '{offer}'
+    private Task<long> CountAsync(Guid offer) =>
+        _admin.OneAsync<long>(
             """
+            select count(*) from crm.offer_mails m join crm.offer_documents d on d.id = m.document_id
+            join jobs.tasks t on t.subject_id = m.id and t.kind = 'offer_mail' where d.offer_id = @offer
+            """,
+            new { offer }
         );
 }

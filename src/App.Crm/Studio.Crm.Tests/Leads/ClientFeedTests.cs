@@ -36,7 +36,7 @@ public sealed class ClientFeedTests(TestDatabase database) : IAsyncLifetime
 
         async Task<string[]> MineAsync(Npgsql.NpgsqlConnection connection) =>
             [
-                .. (await connection.RowsAsync(Take))
+                .. (await connection.RowsAsync<string>(Take))
                     .Where(row => row.StartsWith($"{company}", StringComparison.Ordinal))
                     .Order(StringComparer.Ordinal),
             ];
@@ -47,26 +47,38 @@ public sealed class ClientFeedTests(TestDatabase database) : IAsyncLifetime
     {
         var company = await _anna.AddCompanyAsync("Elm");
         await _anna.WinAsync(await _anna.AddLeadAsync(company));
-        await UpdateAsync(company, ("name", "Elm"), ("email", "office@elm.example"), ("address", "Elm Street 2"));
+        await UpdateAsync(
+            company,
+            new()
+            {
+                ["name"] = "Elm",
+                ["email"] = "office@elm.example",
+                ["address"] = "Elm Street 2",
+            }
+        );
         // The CRM keeps this one for itself.
         await UpdateAsync(
             company,
-            ("name", "Elm"),
-            ("email", "office@elm.example"),
-            ("address", "Elm Street 2"),
-            ("phone", "123")
+            new()
+            {
+                ["name"] = "Elm",
+                ["email"] = "office@elm.example",
+                ["address"] = "Elm Street 2",
+                ["phone"] = "123",
+            }
         );
         await using var billing = await database.OpenAsync("app");
         await using var delivery = await database.OpenAsync("app");
 
-        Assert.Contains($"{company} 2 Elm", await delivery.RowsAsync(Take));
+        Assert.Contains($"{company} 2 Elm", await delivery.RowsAsync<string>(Take));
         Assert.Equal(
             ["1 Elm PL", "2 Elm PL Elm Street 2 office@elm.example"],
-            await billing.RowsAsync(
-                $"""
-                select concat_ws(' ', version, name, country_code, address, email)
-                from crm_feed.billing_client_changes_take(1000) where client_id = '{company}' order by version
+            await billing.RowsAsync<string>(
                 """
+                select concat_ws(' ', version, name, country_code, address, email)
+                from crm_feed.billing_client_changes_take(1000) where client_id = @company order by version
+                """,
+                new { company }
             )
         );
     }
@@ -78,19 +90,24 @@ public sealed class ClientFeedTests(TestDatabase database) : IAsyncLifetime
         await RenameAsync(company, "Birch and Sons");
 
         await using var admin = await database.OpenAsync("postgres");
-        Assert.Empty(await admin.RowsAsync($"select name from crm.client_changes where client_id = '{company}'"));
+        Assert.Empty(
+            await admin.RowsAsync<string>(
+                "select name from crm.client_changes where client_id = @company",
+                new { company }
+            )
+        );
     }
 
-    private Task RenameAsync(Guid company, string name) => UpdateAsync(company, ("name", name));
+    private Task RenameAsync(Guid company, string name) => UpdateAsync(company, new() { ["name"] = name });
 
-    private async Task UpdateAsync(Guid company, params (string Name, object? Value)[] fields) =>
-        await _anna.Crm.CallAsync(
+    private async Task UpdateAsync(Guid company, Dictionary<string, object?> fields) =>
+        await _anna.Crm.ChangeAsync(
             "crm_app.company_update",
-            [
-                ("id", company),
-                ("country_code", "PL"),
-                ("row_version", await _anna.VersionAsync("companies", company)),
-                .. fields,
-            ]
+            new Dictionary<string, object?>(fields)
+            {
+                ["id"] = company,
+                ["country_code"] = "PL",
+                ["row_version"] = await _anna.VersionAsync("companies", company),
+            }
         );
 }

@@ -29,7 +29,7 @@ public sealed class ChangeLogTests(TestDatabase database)
             .Select(table => $"{table.Key}: {string.Join(", ", table.Value)}");
         await using var admin = await database.OpenAsync("postgres");
 
-        var found = await admin.RowsAsync(
+        var found = await admin.RowsAsync<string>(
             $"""
             select followed.name || ': ' || string_agg(a.attname, ', ' order by a.attname collate "C")
             from ({Triggers}) followed
@@ -49,7 +49,7 @@ public sealed class ChangeLogTests(TestDatabase database)
         await using var admin = await database.OpenAsync("postgres");
 
         Assert.Empty(
-            await admin.RowsAsync(
+            await admin.RowsAsync<string>(
                 $"""
                 select followed.name || '.' || argument
                 from ({Triggers}) followed, unnest(followed.arguments) argument
@@ -68,18 +68,22 @@ public sealed class ChangeLogTests(TestDatabase database)
         await using var admin = await database.OpenAsync("postgres");
         await admin.ActAsAsync(anna.Id);
 
-        await admin.ExecuteAsync($"update auth.users set name = 'Anna', password_hash = 'x' where id = '{anna.Id}'");
+        await admin.ExecuteAsync(
+            "update auth.users set name = 'Anna', password_hash = 'x' where id = @anna",
+            new { anna = anna.Id }
+        );
         // Only a column without history.
-        await admin.ExecuteAsync($"update auth.users set password_hash = 'y' where id = '{anna.Id}'");
-        await admin.ExecuteAsync($"delete from auth.user_roles where user_id = '{anna.Id}'");
+        await admin.ExecuteAsync("update auth.users set password_hash = 'y' where id = @anna", new { anna = anna.Id });
+        await admin.ExecuteAsync("delete from auth.user_roles where user_id = @anna", new { anna = anna.Id });
 
         Assert.Equal(
             ["""users {"name": "Test Person"} -> {"name": "Anna"}""", """user_roles {"role": "sales"} -> {}"""],
-            await admin.RowsAsync(
-                $"""
-                select format('%s %s -> %s', table_name, before, after) from audit.change_log
-                where row_id = '{anna.Id}' and actor_id = '{anna.Id}' and before <> '{"{}"}' order by id
+            await admin.RowsAsync<string>(
                 """
+                select format('%s %s -> %s', table_name, before, after) from audit.change_log
+                where row_id = @anna and actor_id = @anna and before <> '{}' order by id
+                """,
+                new { anna = anna.Id }
             )
         );
     }
@@ -90,6 +94,10 @@ public sealed class ChangeLogTests(TestDatabase database)
         var anna = await database.AddPersonAsync(["sales"]);
         await using var admin = await database.OpenAsync("postgres");
 
-        await admin.AssertRefusedAsync("U0001", $"update auth.users set name = 'X' where id = '{anna.Id}'");
+        await admin.AssertRefusedAsync(
+            "U0001",
+            "update auth.users set name = 'X' where id = @anna",
+            new { anna = anna.Id }
+        );
     }
 }

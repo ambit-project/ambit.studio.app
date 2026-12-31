@@ -36,9 +36,12 @@ public sealed class PaymentsTests(TestDatabase database) : IAsyncLifetime
             "U1942",
             null,
             "billing_app.payment_withdraw",
-            ("id", payment),
-            ("reason", "Again"),
-            ("row_version", 1L)
+            new
+            {
+                id = payment,
+                reason = "Again",
+                row_version = 1L,
+            }
         );
     }
 
@@ -83,27 +86,40 @@ public sealed class PaymentsTests(TestDatabase database) : IAsyncLifetime
         foreach (var (due, net) in invoices)
         {
             await _ola.Admin.ExecuteAsync(
-                $"""
-                insert into billing.invoices (client_id, currency_code, net, number, issued_on, due_on, issued_by, buyer_name, seller_name, created_by)
-                values ('{_client}', 'PLN', {net}, right('{Guid.CreateVersion7()}', 20), '2026-05-02', '{due}', '{_client}', 'Oak', 'Studio', '{_client}')
                 """
+                insert into billing.invoices (client_id, currency_code, net, number, issued_on, due_on, issued_by, buyer_name, seller_name, created_by)
+                values (@client, 'PLN', @net, right(uuidv7()::text, 20), '2026-05-02', @due::date, @client, 'Oak', 'Studio', @client)
+                """,
+                new
+                {
+                    client = _client,
+                    net,
+                    due,
+                }
             );
         }
         await _ola.Admin.ExecuteAsync(
-            $"""
-            insert into billing.payments (client_id, received_on, amount, currency_code, created_by)
-            values ('{_client}', '2026-08-31', 1, 'PLN', '{_client}')
             """
+            insert into billing.payments (client_id, received_on, amount, currency_code, created_by)
+            values (@client, '2026-08-31', 1, 'PLN', @client)
+            """,
+            new { client = _client }
         );
 
         Assert.Equal("10000000.00 1100000.00 11000.00 110.00 1.00", await OnAsync("2026-08-30"));
         // The day after, the payment has covered the oldest, and one more is late.
         Assert.Equal("0 11000000.00 110000.00 1100.00 10.00", await OnAsync("2026-08-31"));
-        Assert.Empty(await _ola.Billing.RowsAsync(Query("2026-05-01")));
+        Assert.Empty(await RowsAsync("2026-05-01"));
 
-        Task<string> OnAsync(string day) => _ola.Billing.OneAsync(Query(day));
-        string Query(string day) =>
-            $"select concat_ws(' ', not_due, days_30, days_60, days_90, older) from billing_app.receivables('{day}') where client_id = '{_client}'";
+        async Task<string> OnAsync(string day) => Assert.Single(await RowsAsync(day));
+        Task<List<string>> RowsAsync(string day) =>
+            _ola.Billing.RowsAsync<string>(
+                """
+                select concat_ws(' ', not_due, days_30, days_60, days_90, older)
+                from billing_app.receivables(@day::date) where client_id = @client
+                """,
+                new { day, client = _client }
+            );
     }
 
     [Fact]
@@ -119,8 +135,9 @@ public sealed class PaymentsTests(TestDatabase database) : IAsyncLifetime
 
         Assert.Equal(
             ["payment -30.00", "invoice 70.00", "correction 60.00", "payment 15.00"],
-            await _ola.Billing.RowsAsync(
-                $"select kind || ' ' || balance from billing_app.client_statement('{_client}', 'PLN')"
+            await _ola.Billing.RowsAsync<string>(
+                "select kind || ' ' || balance from billing_app.client_statement(@client, 'PLN')",
+                new { client = _client }
             )
         );
         Assert.Equal(["PLN 15.00 15.00 0"], await ReceivablesAsync());
@@ -132,36 +149,38 @@ public sealed class PaymentsTests(TestDatabase database) : IAsyncLifetime
     [InlineData("100.01")]
     [InlineData("149.5")]
     [InlineData("400")]
-    public async Task ThePreviewSaysWhatThePaymentThenDoes(string amount)
+    public async Task ThePreviewSaysWhatThePaymentThenDoes(string text)
     {
+        var amount = decimal.Parse(text, System.Globalization.CultureInfo.InvariantCulture);
         // Issued later, due earlier.
         await _ola.AddInvoiceAsync(_client, 70m);
         await _ola.Billing.CallAsync(
             "billing_app.client_payment_days_set",
-            ("client_id", _client),
-            ("payment_days", 3)
+            new { client_id = _client, payment_days = 3 }
         );
         await _ola.AddInvoiceAsync(_client, 100m);
         await _ola.AddInvoiceAsync(_client, 50m);
         await _ola.AddInvoiceAsync(_client, 30m, "EUR");
         await _ola.PayAsync(_client, 20m);
-        var before = await _ola.Billing.OneAsync(Paid);
-        var preview = await _ola.Billing.OneAsync(
-            $"""
-            select string_agg(number || ' ' || trim_scale(covers), ', ' order by number)
-            from billing_app.payment_preview('{_client}', 'PLN', {amount})
+        var before = await SumPaidAsync();
+        var preview = await _ola.Billing.OneAsync<string>(
             """
+            select string_agg(number || ' ' || trim_scale(covers), ', ' order by number)
+            from billing_app.payment_preview(@client, 'PLN', @amount)
+            """,
+            new { client = _client, amount }
         );
 
         await _ola.Admin.ExecuteAsync(
-            $"create temporary table earlier as select id, paid from billing_app.invoices where client_id = '{_client}'"
+            "create temporary table earlier as select id, paid from billing_app.invoices where client_id = @client",
+            new { client = _client }
         );
-        await _ola.PayAsync(_client, decimal.Parse(amount, System.Globalization.CultureInfo.InvariantCulture));
+        await _ola.PayAsync(_client, amount);
 
-        Assert.NotEqual(before, await _ola.Billing.OneAsync(Paid));
+        Assert.NotEqual(before, await SumPaidAsync());
         Assert.Equal(
             preview,
-            await _ola.Admin.OneAsync(
+            await _ola.Admin.OneAsync<string>(
                 """
                 select string_agg(i.number || ' ' || trim_scale(i.paid - e.paid), ', ' order by i.number)
                 from billing_app.invoices i join earlier e using (id) where i.paid > e.paid
@@ -170,7 +189,11 @@ public sealed class PaymentsTests(TestDatabase database) : IAsyncLifetime
         );
     }
 
-    private string Paid => $"select sum(paid)::text from billing_app.invoices where client_id = '{_client}'";
+    private Task<decimal> SumPaidAsync() =>
+        _ola.Billing.OneAsync<decimal>(
+            "select sum(paid) from billing_app.invoices where client_id = @client",
+            new { client = _client }
+        );
 
     [Fact]
     public async Task TheListAndItsCountFindTheSame()
@@ -180,13 +203,13 @@ public sealed class PaymentsTests(TestDatabase database) : IAsyncLifetime
         await WithdrawAsync(await _ola.PayAsync(_client, 10m));
         await _ola.PayAsync(_client, 20m);
 
-        Assert.Equal("2", await CountAsync($"p_q => '{name}'"));
-        Assert.Equal("1", await CountAsync($"p_q => '{_client}', p_status => 'received'"));
-        Assert.Equal("1", await CountAsync($"p_q => '{_client}', p_status => 'withdrawn'"));
-        Assert.Equal("0", await CountAsync($"p_q => '5%{_client}'"));
+        Assert.Equal(2, await CountAsync("p_q => @name", new { name }));
+        Assert.Equal(1, await CountAsync("p_q => @client::text, p_status => 'received'", new { client = _client }));
+        Assert.Equal(1, await CountAsync("p_q => @client::text, p_status => 'withdrawn'", new { client = _client }));
+        Assert.Equal(0, await CountAsync("p_q => @phrase", new { phrase = $"5%{_client}" }));
 
-        Task<string> CountAsync(string filter) =>
-            _ola.Billing.OneAsync($"select total::text from billing_app.payments_count({filter})");
+        Task<long> CountAsync(string filter, object? arguments = null) =>
+            _ola.Billing.OneAsync<long>($"select total from billing_app.payments_count({filter})", arguments);
     }
 
     [Theory]
@@ -205,40 +228,43 @@ public sealed class PaymentsTests(TestDatabase database) : IAsyncLifetime
             code,
             column,
             "billing_app.payment_add",
-            ("client_id", _client),
-            ("received_on", (await _ola.TodayAsync()).AddDays(inDays)),
-            ("amount", amount),
-            ("currency_code", currency),
-            ("id", null)
+            new
+            {
+                client_id = _client,
+                received_on = (await _ola.TodayAsync()).AddDays(inDays),
+                amount,
+                currency_code = currency,
+            },
+            "id"
         );
 
     private async Task WithdrawAsync(Guid payment) =>
-        await _ola.Billing.CallAsync(
+        await _ola.Billing.ChangeAsync(
             "billing_app.payment_withdraw",
-            ("id", payment),
-            ("reason", "A mistake"),
-            (
-                "row_version",
-                long.Parse(
-                    await _ola.Billing.OneAsync(
-                        $"select row_version::text from billing_app.payments where id = '{payment}'"
-                    ),
-                    System.Globalization.CultureInfo.InvariantCulture
-                )
-            )
+            new
+            {
+                id = payment,
+                reason = "A mistake",
+                row_version = await _ola.Billing.OneAsync<long>(
+                    "select row_version from billing_app.payments where id = @payment",
+                    new { payment }
+                ),
+            }
         );
 
     private Task<List<string>> PaidAsync() =>
-        _ola.Billing.RowsAsync(
-            $"select status || ' ' || paid from billing_app.invoices where client_id = '{_client}' and kind = 'invoice' order by id"
+        _ola.Billing.RowsAsync<string>(
+            "select status || ' ' || paid from billing_app.invoices where client_id = @client and kind = 'invoice' order by id",
+            new { client = _client }
         );
 
     /// <summary>What is not late yet, all of it, and what was paid too much.</summary>
     private Task<List<string>> ReceivablesAsync() =>
-        _ola.Billing.RowsAsync(
-            $"""
-            select concat_ws(' ', currency_code, not_due, total, overpaid) from billing_app.receivables()
-            where client_id = '{_client}' order by currency_code
+        _ola.Billing.RowsAsync<string>(
             """
+            select concat_ws(' ', currency_code, not_due, total, overpaid) from billing_app.receivables()
+            where client_id = @client order by currency_code
+            """,
+            new { client = _client }
         );
 }

@@ -11,7 +11,7 @@ public sealed class PermissionsTests(TestDatabase database)
     {
         await using var person = await ProjectPerson.StartAsync(database, role);
         // Every procedure, so a new one cannot forget the question.
-        var procedures = await person.Delivery.RowsAsync(
+        var procedures = await person.Delivery.RowsAsync<string>(
             """
             select format('call delivery_app.%I(%s)', p.proname,
                           (select string_agg('null::' || format_type(t, null), ', ')

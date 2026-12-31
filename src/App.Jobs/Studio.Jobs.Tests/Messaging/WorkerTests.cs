@@ -25,7 +25,7 @@ public sealed class WorkerTests(TestDatabase database, TestBroker broker) : IAsy
 
         await _tasks.UntilAsync(task, "done 1");
 
-        Assert.Equal("1", await _tasks.ResultsAsync(task));
+        Assert.Equal(1, await _tasks.ResultsAsync(task));
         Assert.Equal(["done"], await _tasks.RunsAsync(task));
         Assert.Equal((HttpStatusCode.OK, "Healthy"), await worker.HealthAsync());
     }
@@ -50,7 +50,8 @@ public sealed class WorkerTests(TestDatabase database, TestBroker broker) : IAsy
         var task = await _tasks.OrderAsync();
         // Not for the relay.
         await _tasks.Admin.ExecuteAsync(
-            $"update jobs.tasks set send_at = now() + interval '1 hour' where id = '{task}'"
+            "update jobs.tasks set send_at = now() + interval '1 hour' where id = @task",
+            new { task }
         );
         await transaction.CommitAsync(TestContext.Current.CancellationToken);
 
@@ -62,7 +63,7 @@ public sealed class WorkerTests(TestDatabase database, TestBroker broker) : IAsy
         );
         await _tasks.UntilAsync(task, "done 1");
         Assert.Equal(1, done);
-        Assert.Equal("1", await _tasks.ResultsAsync(task));
+        Assert.Equal(1, await _tasks.ResultsAsync(task));
     }
 
     [Fact]
@@ -80,7 +81,8 @@ public sealed class WorkerTests(TestDatabase database, TestBroker broker) : IAsy
             Assert.Equal("waiting 0", await _tasks.StateAsync(task));
 
             await _tasks.Admin.ExecuteAsync(
-                $"update jobs.tasks set due_at = now() - interval '2 minutes' where id = '{task}'"
+                "update jobs.tasks set due_at = now() - interval '2 minutes' where id = @task",
+                new { task }
             );
             // Something to look at, but no reason to restart it.
             Assert.Equal((HttpStatusCode.OK, "Degraded"), await worker.HealthAsync());
@@ -91,7 +93,7 @@ public sealed class WorkerTests(TestDatabase database, TestBroker broker) : IAsy
         }
 
         await _tasks.UntilAsync(task, "done 1");
-        Assert.Equal("1", await _tasks.ResultsAsync(task));
+        Assert.Equal(1, await _tasks.ResultsAsync(task));
         Assert.Equal((HttpStatusCode.OK, "Healthy"), await worker.HealthAsync());
     }
 
@@ -111,13 +113,13 @@ public sealed class WorkerTests(TestDatabase database, TestBroker broker) : IAsy
         );
         var task = await _tasks.OrderAsync();
         await _tasks.UntilAsync(task, "waiting 1");
-        Assert.Equal("0", await _tasks.ResultsAsync(task));
+        Assert.Equal(0, await _tasks.ResultsAsync(task));
 
         await _tasks.SkipWaitingAsync(task);
         await _tasks.UntilAsync(task, "done 2");
 
         Assert.Equal(["printer_busy", "done"], await _tasks.RunsAsync(task));
-        Assert.Equal("1", await _tasks.ResultsAsync(task));
+        Assert.Equal(1, await _tasks.ResultsAsync(task));
     }
 
     [Fact]
@@ -139,8 +141,9 @@ public sealed class WorkerTests(TestDatabase database, TestBroker broker) : IAsy
 
         Assert.Equal(
             "unexpected: An error in the program: InvalidOperationException.",
-            await _tasks.Admin.OneAsync(
-                $"select error_code || ': ' || error from jobs.task_runs where task_id = '{task}' and attempt = 5"
+            await _tasks.Admin.OneAsync<string>(
+                "select error_code || ': ' || error from jobs.task_runs where task_id = @task and attempt = 5",
+                new { task }
             )
         );
         Assert.Contains("failed with unexpected", worker.Log, StringComparison.Ordinal);
@@ -176,7 +179,7 @@ public sealed class WorkerTests(TestDatabase database, TestBroker broker) : IAsy
         await _tasks.UntilAsync(task, "done 2");
 
         Assert.Equal(["interrupted", "done"], await _tasks.RunsAsync(task));
-        Assert.Equal("1", await _tasks.ResultsAsync(task));
+        Assert.Equal(1, await _tasks.ResultsAsync(task));
     }
 
     [Fact]

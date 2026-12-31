@@ -35,61 +35,51 @@ internal sealed class SalesPerson(Person person, NpgsqlConnection connection) : 
         }
     }
 
-    public async Task<Guid> AddCompanyAsync(string? name = null) =>
-        (Guid)
-            (
-                await Crm.CallAsync(
-                    "crm_app.company_create",
-                    ("name", name ?? $"Company {Guid.NewGuid()}"),
-                    ("id", null)
-                )
-            )["p_id"]!;
+    public Task<Guid> AddCompanyAsync(string? name = null) =>
+        Crm.CreateAsync("crm_app.company_create", new { name = name ?? $"Company {Guid.NewGuid()}" });
 
     public async Task<Guid> AddLeadAsync(Guid? company = null, decimal value = 1000, string currency = "PLN") =>
-        (Guid)
-            (
-                await Crm.CallAsync(
-                    "crm_app.lead_create",
-                    ("company_id", company ?? await AddCompanyAsync()),
-                    ("title", "A new page"),
-                    ("estimated_value", value),
-                    ("id", null),
-                    ("currency_code", currency)
-                )
-            )["p_id"]!;
-
-    public async Task<long> VersionAsync(string view, Guid id) =>
-        long.Parse(
-            await Crm.OneAsync($"select row_version::text from crm_app.{view} where id = '{id}'"),
-            System.Globalization.CultureInfo.InvariantCulture
+        await Crm.CreateAsync(
+            "crm_app.lead_create",
+            new
+            {
+                company_id = company ?? await AddCompanyAsync(),
+                title = "A new page",
+                estimated_value = value,
+                currency_code = currency,
+            }
         );
+
+    public Task<long> VersionAsync(string view, Guid id) =>
+        Crm.OneAsync<long>($"select row_version from crm_app.{view} where id = @id", new { id });
 
     public async Task WinAsync(Guid lead) =>
-        await Crm.CallAsync("crm_app.lead_win", ("id", lead), ("row_version", await VersionAsync("leads", lead)));
+        await Crm.ChangeAsync("crm_app.lead_win", new { id = lead, row_version = await VersionAsync("leads", lead) });
 
-    public Task<string> StageAsync(Guid lead) => Crm.OneAsync($"select stage from crm_app.leads where id = '{lead}'");
+    public Task<string> StageAsync(Guid lead) =>
+        Crm.OneAsync<string>("select stage from crm_app.leads where id = @lead", new { lead });
 
-    public async Task CompleteAsync(Guid activity, params (string Name, object? Value)[] more) =>
-        await Crm.CallAsync(
+    public async Task CompleteAsync(Guid activity, Dictionary<string, object?>? more = null) =>
+        await Crm.ChangeAsync(
             "crm_app.activity_complete",
-            [("id", activity), ("row_version", await VersionAsync("activities", activity)), .. more]
+            new Dictionary<string, object?>(more ?? [])
+            {
+                ["id"] = activity,
+                ["row_version"] = await VersionAsync("activities", activity),
+            }
         );
 
-    public async Task<Guid> LogAsync(string kind, params (string Name, object? Value)[] more) =>
-        (Guid)(await Crm.CallAsync("crm_app.action_log", [("kind", kind), ("id", null), .. more]))["p_id"]!;
+    public Task<Guid> LogAsync(string kind, Dictionary<string, object?>? more = null) =>
+        Crm.CreateAsync("crm_app.action_log", new Dictionary<string, object?>(more ?? []) { ["kind"] = kind });
 
-    public async Task<Guid> PlanAsync(DateTime start, params (string Name, object? Value)[] more) =>
-        (Guid)
-            (
-                await Crm.CallAsync(
-                    "crm_app.activity_create",
-                    [
-                        .. more.Any(argument => argument.Name == "kind") ? [] : new[] { ("kind", (object?)"meeting") },
-                        ("title", "Meeting"),
-                        ("starts_at", start),
-                        ("id", null),
-                        .. more,
-                    ]
-                )
-            )["p_id"]!;
+    public Task<Guid> PlanAsync(DateTime start, Dictionary<string, object?>? more = null, string kind = "meeting") =>
+        Crm.CreateAsync(
+            "crm_app.activity_create",
+            new Dictionary<string, object?>(more ?? [])
+            {
+                ["kind"] = kind,
+                ["title"] = "Meeting",
+                ["starts_at"] = start,
+            }
+        );
 }

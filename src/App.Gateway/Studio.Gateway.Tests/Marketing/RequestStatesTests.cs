@@ -34,10 +34,10 @@ public sealed class RequestStatesTests(TestDatabase database) : IAsyncLifetime
     {
         var request = await _anna.OrderAsync();
         await _iga.DoAsync("take", request);
-        await _iga.DoAsync("submit", request, ("result", "First text"));
-        await _anna.DoAsync("return", request, ("comment", " Shorter, please "));
+        await _iga.DoAsync("submit", request, new() { ["result"] = "First text" });
+        await _anna.DoAsync("return", request, new() { ["comment"] = " Shorter, please " });
         Assert.Equal($"{_iga.Id}", await OfAsync(request, "assignee_id::text"));
-        await _iga.DoAsync("submit", request, ("result", "Second text"));
+        await _iga.DoAsync("submit", request, new() { ["result"] = "Second text" });
         await _anna.DoAsync("accept", request);
 
         Assert.Equal(
@@ -53,12 +53,18 @@ public sealed class RequestStatesTests(TestDatabase database) : IAsyncLifetime
                 "iga: in_progress > in_review",
                 "anna: in_review > done",
             ],
-            await _anna.Db.RowsAsync(
-                $"""
-                select case actor_id when '{_anna.Id}' then 'anna' when '{_iga.Id}' then 'iga' end || ': '
-                       || coalesce(from_status, '-') || ' > ' || to_status || coalesce(', ' || comment, '')
-                from marketing_app.request_status_history where request_id = '{request}' order by id
+            await _anna.Db.RowsAsync<string>(
                 """
+                select case actor_id when @anna then 'anna' when @iga then 'iga' end || ': '
+                       || coalesce(from_status, '-') || ' > ' || to_status || coalesce(', ' || comment, '')
+                from marketing_app.request_status_history where request_id = @request order by id
+                """,
+                new
+                {
+                    anna = _anna.Id,
+                    iga = _iga.Id,
+                    request,
+                }
             )
         );
     }
@@ -69,14 +75,14 @@ public sealed class RequestStatesTests(TestDatabase database) : IAsyncLifetime
     {
         var request = await InStateAsync(state);
         var before = await OfAsync(request, "row(r.*)::text");
-        (string Step, MarketingPerson Who, (string Name, object? Value)[] More)[] steps =
+        (string Step, MarketingPerson Who, Dictionary<string, object?>? More)[] steps =
         [
             ("update", _anna, await _anna.PostAsync()),
-            ("take", _iga, []),
-            ("submit", _iga, [("result", "Text")]),
-            ("accept", _anna, []),
-            ("return", _anna, [("comment", "Better")]),
-            ("cancel", _anna, []),
+            ("take", _iga, null),
+            ("submit", _iga, new() { ["result"] = "Text" }),
+            ("accept", _anna, null),
+            ("return", _anna, new() { ["comment"] = "Better" }),
+            ("cancel", _anna, null),
         ];
 
         foreach (var (step, who, more) in steps.Where(step => !Allowed[state].Contains(step.Step)))
@@ -116,7 +122,7 @@ public sealed class RequestStatesTests(TestDatabase database) : IAsyncLifetime
         }
         if (state is "in_review" or "done")
         {
-            await _iga.DoAsync("submit", request, ("result", "Text"));
+            await _iga.DoAsync("submit", request, new() { ["result"] = "Text" });
         }
         if (state == "done")
         {
@@ -127,5 +133,8 @@ public sealed class RequestStatesTests(TestDatabase database) : IAsyncLifetime
     }
 
     private Task<string> OfAsync(Guid request, string what) =>
-        _anna.Db.OneAsync($"select {what} from marketing_app.requests as r where id = '{request}'");
+        _anna.Db.OneAsync<string>(
+            $"select {what} from marketing_app.requests as r where id = @request",
+            new { request }
+        );
 }

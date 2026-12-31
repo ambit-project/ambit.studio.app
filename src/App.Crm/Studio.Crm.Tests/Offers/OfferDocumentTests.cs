@@ -30,24 +30,28 @@ public sealed class OfferDocumentTests(TestDatabase database) : IAsyncLifetime
         Assert.Equal("", await PdfAsync(offer));
 
         await _anna.OfferAsync("offer_approve", offer);
-        await _anna.Crm.CallAsync(
+        await _anna.Crm.ChangeAsync(
             "crm_app.company_update",
-            ("id", company),
-            ("name", "Another"),
-            ("country_code", "PL"),
-            ("row_version", await _anna.VersionAsync("companies", company))
+            new
+            {
+                id = company,
+                name = "Another",
+                country_code = "PL",
+                row_version = await _anna.VersionAsync("companies", company),
+            }
         );
         await AddLogoAsync(company);
 
         Assert.Equal("preparing", await PdfAsync(offer));
         Assert.Equal(
             $"Acme A page 1500.5 {logo}",
-            await _admin.OneAsync(
-                $"""
-                select concat_ws(' ', content #>> '[[company,name]]', content #>> '[[lines,0,description]]',
+            await _admin.OneAsync<string>(
+                """
+                select concat_ws(' ', content #>> '{company,name}', content #>> '{lines,0,description}',
                                  trim_scale((content ->> 'net')::numeric), logo_key)
-                from crm.offer_documents where offer_id = '{offer}'
-                """.Replace("[[", "{", StringComparison.Ordinal).Replace("]]", "}", StringComparison.Ordinal)
+                from crm.offer_documents where offer_id = @offer
+                """,
+                new { offer }
             )
         );
         Assert.Equal(["offer_pdf"], await TasksAsync(await _admin.DocumentAsync(offer)));
@@ -62,7 +66,7 @@ public sealed class OfferDocumentTests(TestDatabase database) : IAsyncLifetime
         var logo = await AddLogoAsync(company);
         var offer = await _anna.AddOfferAsync(await _anna.AddLeadAsync(company), "approved");
         var document = await _admin.DocumentAsync(offer);
-        await _anna.Crm.CallAsync("crm_app.company_logo_remove", ("company_id", company));
+        await _anna.Crm.CallAsync("crm_app.company_logo_remove", new { company_id = company });
         Assert.Empty(await TasksAsync(logo));
 
         await _anna.OfferAsync("offer_reopen", offer);
@@ -103,11 +107,11 @@ public sealed class OfferDocumentTests(TestDatabase database) : IAsyncLifetime
         await _anna.Crm.DrawnAsync(document);
 
         Assert.Equal("ready", await PdfAsync(offer));
-        Assert.Equal([document.ToString()], await FilesAsync(_anna));
+        Assert.Equal([document], await FilesAsync(_anna));
         Assert.Empty(await FilesAsync(piotr));
 
-        Task<List<string>> FilesAsync(SalesPerson person) =>
-            person.Crm.RowsAsync($"select document_id::text from crm_internal.offer_file('{offer}')");
+        Task<List<Guid>> FilesAsync(SalesPerson person) =>
+            person.Crm.RowsAsync<Guid>("select document_id from crm_internal.offer_file(@offer)", new { offer });
     }
 
     [Fact]
@@ -129,25 +133,38 @@ public sealed class OfferDocumentTests(TestDatabase database) : IAsyncLifetime
         var company = await _anna.AddCompanyAsync();
 
         await _anna.Crm.AssertRefusedAsync("U1403", "call crm_internal.company_logo_set(uuidv7(), uuidv7())");
-        await delivery.Crm.AssertRefusedAsync("U1300", $"call crm_internal.company_logo_set('{company}', uuidv7())");
+        await delivery.Crm.AssertRefusedAsync(
+            "U1300",
+            "call crm_internal.company_logo_set(@company, uuidv7())",
+            new { company }
+        );
         // Without a logo there is nothing to remove, and that is fine.
-        await _anna.Crm.CallAsync("crm_app.company_logo_remove", ("company_id", company));
+        await _anna.Crm.CallAsync("crm_app.company_logo_remove", new { company_id = company });
     }
 
     private async Task<Guid> AddLogoAsync(Guid company)
     {
         var key = Guid.CreateVersion7();
-        await _anna.Crm.ExecuteAsync($"call crm_internal.company_logo_set('{company}', '{key}')");
+        await _anna.Crm.ExecuteAsync("call crm_internal.company_logo_set(@company, @key)", new { company, key });
         Assert.Equal(
-            key.ToString(),
-            await _anna.Crm.OneAsync($"select logo_key::text from crm_app.companies where id = '{company}'")
+            key,
+            await _anna.Crm.OneAsync<Guid>(
+                "select logo_key from crm_app.companies where id = @company",
+                new { company }
+            )
         );
         return key;
     }
 
     private Task<string> PdfAsync(Guid offer) =>
-        _anna.Crm.OneAsync($"select concat_ws(' ', pdf_status, pdf_error) from crm_app.offers where id = '{offer}'");
+        _anna.Crm.OneAsync<string>(
+            "select concat_ws(' ', pdf_status, pdf_error) from crm_app.offers where id = @offer",
+            new { offer }
+        );
 
     private Task<List<string>> TasksAsync(Guid subject) =>
-        _admin.RowsAsync($"select kind from jobs.tasks where subject_id = '{subject}' order by id");
+        _admin.RowsAsync<string>(
+            "select kind from jobs.tasks where subject_id = @subject order by id",
+            new { subject }
+        );
 }

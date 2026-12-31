@@ -36,7 +36,7 @@ public sealed class RequestPeopleTests(TestDatabase database) : IAsyncLifetime
     {
         await using var person = await MarketingPerson.StartAsync(database, role);
         // Every procedure, so a new one cannot forget the question.
-        var procedures = await person.Db.RowsAsync(
+        var procedures = await person.Db.RowsAsync<string>(
             """
             select format('call marketing_app.%I(%s)', p.proname,
                           (select string_agg('null::' || format_type(t, null), ', ')
@@ -66,19 +66,19 @@ public sealed class RequestPeopleTests(TestDatabase database) : IAsyncLifetime
     public async Task OnlyAManagerDecidesAboutARequestOfAnother()
     {
         var request = await _anna.OrderAsync();
-        var other = await _anna.PostAsync(("title", "Changed"));
+        var other = await _anna.PostAsync(new() { ["title"] = "Changed" });
         await _piotr.AssertRefusedAsync("U1303", null, "update", request, other);
         await _piotr.AssertRefusedAsync("U1303", null, "cancel", request);
         await _ewa.DoAsync("update", request, other);
         await _iga.DoAsync("take", request);
-        await _iga.DoAsync("submit", request, ("result", "Text"));
+        await _iga.DoAsync("submit", request, new() { ["result"] = "Text" });
         await _piotr.AssertRefusedAsync("U1303", null, "accept", request);
-        await _piotr.AssertRefusedAsync("U1303", null, "return", request, ("comment", "x"));
+        await _piotr.AssertRefusedAsync("U1303", null, "return", request, new() { ["comment"] = "x" });
         await _piotr.AssertRefusedAsync("U1303", null, "cancel", request);
         Assert.Equal("in_review", await _anna.StatusAsync(request));
 
-        await _ewa.DoAsync("return", request, ("comment", "Better"));
-        await _iga.DoAsync("submit", request, ("result", "Text"));
+        await _ewa.DoAsync("return", request, new() { ["comment"] = "Better" });
+        await _iga.DoAsync("submit", request, new() { ["result"] = "Text" });
         await _ewa.DoAsync("accept", request);
         await _ewa.DoAsync("cancel", await _anna.OrderAsync());
 
@@ -90,7 +90,7 @@ public sealed class RequestPeopleTests(TestDatabase database) : IAsyncLifetime
     {
         var request = await _anna.OrderAsync();
         await _iga.DoAsync("take", request);
-        await _iga.DoAsync("submit", request, ("result", "Text"));
+        await _iga.DoAsync("submit", request, new() { ["result"] = "Text" });
 
         await _iga.AssertRefusedAsync("U1300", null, "accept", request);
     }
@@ -100,30 +100,32 @@ public sealed class RequestPeopleTests(TestDatabase database) : IAsyncLifetime
     {
         var request = await _anna.OrderAsync();
         await _iga.DoAsync("take", request);
-        await _leon.AssertRefusedAsync("U1303", null, "submit", request, ("result", "Text"));
+        await _leon.AssertRefusedAsync("U1303", null, "submit", request, new() { ["result"] = "Text" });
 
         await _leon.DoAsync("take", request);
 
         Assert.Equal(
             $"in_progress > in_progress by {_leon.Id}",
-            await _anna.Db.OneAsync(
-                $"""
-                select from_status || ' > ' || to_status || ' by ' || actor_id from marketing_app.request_status_history
-                where request_id = '{request}' order by id desc limit 1
+            await _anna.Db.OneAsync<string>(
                 """
+                select from_status || ' > ' || to_status || ' by ' || actor_id from marketing_app.request_status_history
+                where request_id = @request order by id desc limit 1
+                """,
+                new { request }
             )
         );
         Assert.Equal(
             $"{_iga.Id} > {_leon.Id}",
-            await _anna.Db.OneAsync(
-                $"""
-                select concat_ws(' > ', before ->> 'assignee_id', after ->> 'assignee_id') from marketing_app.request_changes
-                where request_id = '{request}' order by id desc limit 1
+            await _anna.Db.OneAsync<string>(
                 """
+                select concat_ws(' > ', before ->> 'assignee_id', after ->> 'assignee_id') from marketing_app.request_changes
+                where request_id = @request order by id desc limit 1
+                """,
+                new { request }
             )
         );
-        await _iga.AssertRefusedAsync("U1303", null, "submit", request, ("result", "Text"));
-        await _leon.DoAsync("submit", request, ("result", "Text"));
+        await _iga.AssertRefusedAsync("U1303", null, "submit", request, new() { ["result"] = "Text" });
+        await _leon.DoAsync("submit", request, new() { ["result"] = "Text" });
     }
 
     [Fact]
@@ -142,9 +144,9 @@ public sealed class RequestPeopleTests(TestDatabase database) : IAsyncLifetime
     public async Task OfTwoPeopleWhoTakeARequestTheSecondIsRefused()
     {
         var request = await _anna.OrderAsync();
-        var seen = await _anna.KeyAsync(request);
+        var seen = new { id = request, row_version = await _anna.VersionAsync(request) };
         await using var transaction = await _iga.Db.BeginTransactionAsync(TestContext.Current.CancellationToken);
-        await _iga.Db.CallAsync("marketing_app.request_take", seen);
+        await _iga.Db.ChangeAsync("marketing_app.request_take", seen);
 
         var second = _leon.Db.AssertCallRefusedAsync("U1901", null, "marketing_app.request_take", seen);
         await database.WaitUntilBlockedAsync(_leon.Db);
@@ -152,8 +154,11 @@ public sealed class RequestPeopleTests(TestDatabase database) : IAsyncLifetime
         await second;
 
         Assert.Equal(
-            $"{_iga.Id}",
-            await _anna.Db.OneAsync($"select assignee_id::text from marketing_app.requests where id = '{request}'")
+            _iga.Id,
+            await _anna.Db.OneAsync<Guid>(
+                "select assignee_id from marketing_app.requests where id = @request",
+                new { request }
+            )
         );
     }
 
@@ -165,7 +170,7 @@ public sealed class RequestPeopleTests(TestDatabase database) : IAsyncLifetime
         var request = await ola.OrderAsync();
 
         await ola.DoAsync("take", request);
-        await ola.DoAsync("submit", request, ("result", "Text"));
+        await ola.DoAsync("submit", request, new() { ["result"] = "Text" });
         await ola.DoAsync("accept", request);
 
         Assert.Equal("done", await ola.StatusAsync(request));

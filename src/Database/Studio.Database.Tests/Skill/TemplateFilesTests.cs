@@ -15,7 +15,7 @@ public sealed class TemplateFilesTests(ShopDatabase shop)
         Assert.Equal(before, await AppliedAsync());
 
         Task<List<string>> AppliedAsync() =>
-            admin.RowsAsync(
+            admin.RowsAsync<string>(
                 "select concat_ws(' ', id, md5sum, dateexecuted) from public.databasechangelog order by orderexecuted"
             );
     }

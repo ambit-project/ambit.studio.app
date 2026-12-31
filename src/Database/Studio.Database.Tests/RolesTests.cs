@@ -18,7 +18,7 @@ public sealed class RolesTests(TestDatabase database)
 
         Assert.Equal(
             ["app login", "app_migrator login", "app_owner"],
-            await admin.RowsAsync(
+            await admin.RowsAsync<string>(
                 """
                 select concat_ws(' ', rolname, case when rolcanlogin then 'login' end) from pg_roles
                 where rolname <> 'postgres' and rolname !~ '^pg_' order by rolname collate "C"
@@ -26,7 +26,7 @@ public sealed class RolesTests(TestDatabase database)
             )
         );
         Assert.Empty(
-            await admin.RowsAsync(
+            await admin.RowsAsync<string>(
                 """
                 select rolname::text from pg_roles
                 where rolname <> 'postgres' and rolname !~ '^pg_'
@@ -43,7 +43,7 @@ public sealed class RolesTests(TestDatabase database)
 
         Assert.Equal(
             ["app_migrator is app_owner"],
-            await admin.RowsAsync(
+            await admin.RowsAsync<string>(
                 """
                 select member::regrole || ' is ' || roleid::regrole from pg_auth_members
                 where member::regrole::text !~ '^pg_' order by 1
@@ -59,7 +59,7 @@ public sealed class RolesTests(TestDatabase database)
         await using var admin = await database.OpenAsync("postgres");
 
         Assert.Empty(
-            await admin.RowsAsync(
+            await admin.RowsAsync<string>(
                 $"""
                 with schemas as ({OurSchemas}), objects as (
                     select n.nspname::text as name, n.nspowner as owner from pg_namespace n join schemas s on s.oid = n.oid
@@ -81,7 +81,7 @@ public sealed class RolesTests(TestDatabase database)
 
         Assert.Equal(
             ["studio"],
-            await admin.RowsAsync(
+            await admin.RowsAsync<string>(
                 """
                 select concat_ws(' ', datname, case when has_database_privilege('app', oid, 'temporary') then 'temporary' end)
                 from pg_database where datallowconn and has_database_privilege('app', oid, 'connect') order by 1
@@ -97,12 +97,12 @@ public sealed class RolesTests(TestDatabase database)
 
         Assert.Equal(
             ["audit", "auth", "billing", "crm", "delivery", "jobs", "marketing"],
-            await admin.RowsAsync(
+            await admin.RowsAsync<string>(
                 $"select name::text from ({OurSchemas}) schemas where not has_schema_privilege('app', oid, 'usage') order by 1"
             )
         );
         Assert.Empty(
-            await admin.RowsAsync(
+            await admin.RowsAsync<string>(
                 "select nspname::text from pg_namespace where has_schema_privilege('app', oid, 'create')"
             )
         );
@@ -115,7 +115,7 @@ public sealed class RolesTests(TestDatabase database)
         await using var admin = await database.OpenAsync("postgres");
 
         Assert.Empty(
-            await admin.RowsAsync(
+            await admin.RowsAsync<string>(
                 """
                 select c.oid::regclass::text from pg_class c
                 where c.relkind in ('r', 'p', 'S') and c.relnamespace::regnamespace::text !~ '^(pg_|information_schema)'
@@ -189,7 +189,7 @@ public sealed class RolesTests(TestDatabase database)
                 "jobs_internal.tasks_waiting",
                 "marketing.today",
             ],
-            await admin.RowsAsync(
+            await admin.RowsAsync<string>(
                 $"""
                 select * from (
                     select p.pronamespace::regnamespace || '.' || p.proname as name
@@ -212,7 +212,7 @@ public sealed class RolesTests(TestDatabase database)
         await using var admin = await database.OpenAsync("postgres");
 
         Assert.Empty(
-            await admin.RowsAsync(
+            await admin.RowsAsync<string>(
                 $"""
                 select p.oid::regprocedure::text from pg_proc p join ({OurSchemas}) schemas on schemas.oid = p.pronamespace
                 where not coalesce(p.proconfig, '{"{}"}') @> array['search_path=pg_catalog, pg_temp']
@@ -234,7 +234,7 @@ public sealed class RolesTests(TestDatabase database)
         // Never committed, so other tests do not see it.
         await using var transaction = await migrator.BeginTransactionAsync(TestContext.Current.CancellationToken);
         await migrator.ExecuteAsync("set local role app_owner");
-        var schemas = await migrator.RowsAsync($"select name::text from ({OurSchemas}) schemas");
+        var schemas = await migrator.RowsAsync<string>($"select name::text from ({OurSchemas}) schemas");
         foreach (var schema in schemas)
         {
             await migrator.ExecuteAsync(
@@ -256,7 +256,7 @@ public sealed class RolesTests(TestDatabase database)
         const string roles = "unnest(array['app', 'public']) role";
         Assert.Equal(
             open,
-            await migrator.RowsAsync(
+            await migrator.RowsAsync<string>(
                 $"""
                 select role || ': ' || relnamespace::regnamespace from pg_class, {roles}
                 where relname = 'new_view' and has_table_privilege(role, oid, 'select') order by 1
@@ -265,7 +265,7 @@ public sealed class RolesTests(TestDatabase database)
         );
         Assert.Equal(
             open,
-            await migrator.RowsAsync(
+            await migrator.RowsAsync<string>(
                 $"""
                 select role || ': ' || pronamespace::regnamespace from pg_proc, {roles}
                 where proname = 'new_function' and has_function_privilege(role, oid, 'execute') order by 1
@@ -282,7 +282,7 @@ public sealed class RolesTests(TestDatabase database)
 
         Assert.Equal(
             ["statement 10s, lock 2s, idle 10s"],
-            await connection.RowsAsync(
+            await connection.RowsAsync<string>(
                 """
                 select format('statement %s, lock %s, idle %s', current_setting('statement_timeout'),
                               current_setting('lock_timeout'), current_setting('idle_in_transaction_session_timeout'))

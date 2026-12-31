@@ -11,27 +11,42 @@ public sealed class AccountRacesTests(TestDatabase database)
         var second = await database.AddPersonAsync(["admin"]);
         await using var gateway = await database.OpenGatewayAsync(first);
         await using var waiting = await database.OpenGatewayAsync(second);
+        var arguments = new
+        {
+            first = first.Id,
+            version = await gateway.VersionOfAsync(first.Id),
+            login = $"{Guid.NewGuid()}",
+        };
         string[] calls =
         [
-            $"account_set_active('{first.Id}', {await gateway.VersionOfAsync(first.Id)}, false)",
-            $"account_change('{first.Id}', {await gateway.VersionOfAsync(first.Id)}, 'x', 'X', array['sales'])",
-            $"account_set_temporary_password('{first.Id}', {await gateway.VersionOfAsync(first.Id)}, 'h')",
-            $"account_create('{Guid.NewGuid()}', 'X', array['admin'], 'h', null)",
+            "account_set_active(@first, @version, false)",
+            "account_change(@first, @version, 'x', 'X', array['sales'])",
+            "account_set_temporary_password(@first, @version, 'h')",
+            "account_create(@login, 'X', array['admin'], 'h', null)",
         ];
 
         foreach (var call in calls)
         {
-            var version = await gateway.VersionOfAsync(second.Id);
             await using var transaction = await gateway.BeginTransactionAsync(TestContext.Current.CancellationToken);
-            await gateway.ExecuteAsync($"call auth_internal.account_set_active('{second.Id}', {version}, false)");
-            var refused = waiting.AssertRefusedAsync("U1300", $"call auth_internal.{call}");
+            await SetSecondActiveAsync(false);
+            var refused = waiting.AssertRefusedAsync("U1300", $"call auth_internal.{call}", arguments);
             await database.WaitUntilBlockedAsync(waiting);
             await transaction.CommitAsync(TestContext.Current.CancellationToken);
             await refused;
 
-            version = await gateway.VersionOfAsync(second.Id);
-            await gateway.ExecuteAsync($"call auth_internal.account_set_active('{second.Id}', {version}, true)");
+            await SetSecondActiveAsync(true);
         }
+
+        async Task SetSecondActiveAsync(bool isActive) =>
+            await gateway.ExecuteAsync(
+                "call auth_internal.account_set_active(@id, @version, @isActive)",
+                new
+                {
+                    id = second.Id,
+                    version = await gateway.VersionOfAsync(second.Id),
+                    isActive,
+                }
+            );
     }
 
     /// <summary>In transactions that never commit, because other tests need administrators too.</summary>
@@ -43,10 +58,10 @@ public sealed class AccountRacesTests(TestDatabase database)
         await admin.ActAsAsync(last.Id);
 
         foreach (
-            var change in (string[])
+            var call in (string[])
                 [
-                    $"account_change('{last.Id}', {{0}}, '{last.Login}', 'X', array['sales'])",
-                    $"account_set_active('{last.Id}', {{0}}, false)",
+                    "account_change(@last, @version, @login, 'X', array['sales'])",
+                    "account_set_active(@last, @version, false)",
                 ]
         )
         {
@@ -58,9 +73,20 @@ public sealed class AccountRacesTests(TestDatabase database)
                 lock table auth.user_roles in share row exclusive mode;
                 """
             );
-            await admin.ExecuteAsync($"delete from auth.user_roles where role = 'admin' and user_id <> '{last.Id}'");
-            var call = change.Replace("{0}", await admin.VersionOfAsync(last.Id), StringComparison.Ordinal);
-            await admin.AssertRefusedAsync("U1912", $"call auth_internal.{call}");
+            await admin.ExecuteAsync(
+                "delete from auth.user_roles where role = 'admin' and user_id <> @last",
+                new { last = last.Id }
+            );
+            await admin.AssertRefusedAsync(
+                "U1912",
+                $"call auth_internal.{call}",
+                new
+                {
+                    last = last.Id,
+                    version = await admin.VersionOfAsync(last.Id),
+                    login = last.Login,
+                }
+            );
         }
     }
 }

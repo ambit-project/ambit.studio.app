@@ -16,12 +16,16 @@ public sealed class SalesReportTests(TestDatabase database) : IAsyncLifetime
         await _anna.WinAsync(lead);
         await using var admin = await database.OpenAsync("postgres");
         await admin.ActAsAsync(_anna.Id);
-        await admin.ExecuteAsync($"update crm.leads set closed_at = '{closedAt}' where id = '{lead}'");
+        await admin.ExecuteAsync(
+            "update crm.leads set closed_at = @closedAt::timestamptz where id = @lead",
+            new { closedAt, lead }
+        );
     }
 
     private Task<List<string>> ReportAsync(int year, string columns, string currency = "PLN") =>
-        _anna.Crm.RowsAsync(
-            $"select concat_ws(' ', to_char(month, 'MM'), {columns}) from crm_app.sales_by_month({year}, '{currency}')"
+        _anna.Crm.RowsAsync<string>(
+            $"select concat_ws(' ', to_char(month, 'MM'), {columns}) from crm_app.sales_by_month(@year, @currency)",
+            new { year, currency }
         );
 
     [Fact]
@@ -55,10 +59,10 @@ public sealed class SalesReportTests(TestDatabase database) : IAsyncLifetime
         Assert.Equal("02 7777", (await ReportAsync(2025, "trim_scale(won_value)", "EUR"))[1]);
         // The report leads to a list with these filters.
         Assert.Equal(
-            "2",
-            await _anna.Crm.OneAsync(
+            2,
+            await _anna.Crm.OneAsync<long>(
                 """
-                select total::text from crm_app.leads_count(p_stage => 'won', p_currency_code => 'PLN',
+                select total from crm_app.leads_count(p_stage => 'won', p_currency_code => 'PLN',
                     p_closed_at_from => '2025-04-01 00:00+02', p_closed_at_to => '2025-05-01 00:00+02')
                 """
             )
@@ -84,18 +88,17 @@ public sealed class SalesReportTests(TestDatabase database) : IAsyncLifetime
         var lead = await _anna.AddLeadAsync(value: 500);
         await _anna.WinAsync(lead);
         const string total = """
-            select trim_scale(sum(won_value))::text
+            select sum(won_value)
             from crm_app.sales_by_month(extract(year from now() at time zone 'Europe/Warsaw')::integer)
             """;
-        Assert.Equal("500", await _anna.Crm.OneAsync(total));
+        Assert.Equal(500, await _anna.Crm.OneAsync<decimal>(total));
 
-        await _anna.Crm.CallAsync(
+        await _anna.Crm.ChangeAsync(
             "crm_app.lead_reopen",
-            ("id", lead),
-            ("row_version", await _anna.VersionAsync("leads", lead))
+            new { id = lead, row_version = await _anna.VersionAsync("leads", lead) }
         );
 
-        Assert.Equal("0", await _anna.Crm.OneAsync(total));
+        Assert.Equal(0, await _anna.Crm.OneAsync<decimal>(total));
     }
 
     [Fact]
@@ -103,7 +106,7 @@ public sealed class SalesReportTests(TestDatabase database) : IAsyncLifetime
     {
         Assert.Equal(
             "f 1",
-            await _anna.Crm.OneAsync(
+            await _anna.Crm.OneAsync<string>(
                 """
                 with today as (select now() at time zone 'Europe/Warsaw' as now)
                 select concat_ws(' ', (array_agg(is_finished order by month desc))[1],
@@ -123,9 +126,9 @@ public sealed class SalesReportTests(TestDatabase database) : IAsyncLifetime
         await using var ewa = await SalesPerson.StartAsync(database, "sales_manager");
         // A year of its own, because the manager sees the sales of all tests.
         await SellAsync(100, "2011-03-10 12:00+01");
-        const string march = "select won_count::text from crm_app.sales_by_month(2011) where month = '2011-03-01'";
+        const string march = "select won_count from crm_app.sales_by_month(2011) where month = '2011-03-01'";
 
-        Assert.Equal("0", await piotr.Crm.OneAsync(march));
-        Assert.Equal("1", await ewa.Crm.OneAsync(march));
+        Assert.Equal(0, await piotr.Crm.OneAsync<long>(march));
+        Assert.Equal(1, await ewa.Crm.OneAsync<long>(march));
     }
 }

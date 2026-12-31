@@ -5,36 +5,27 @@ internal static class Offers
 {
     extension(SalesPerson person)
     {
-        public async Task<DateOnly> TodayAsync() =>
-            DateOnly.Parse(
-                await person.Crm.OneAsync("select (now() at time zone 'Europe/Warsaw')::date::text"),
-                System.Globalization.CultureInfo.InvariantCulture
-            );
+        public Task<DateOnly> TodayAsync() =>
+            person.Crm.OneAsync<DateOnly>("select (now() at time zone 'Europe/Warsaw')::date");
 
         public async Task<Guid> AddOfferAsync(Guid lead) =>
-            (Guid)
-                (
-                    await person.Crm.CallAsync(
-                        "crm_app.offer_create",
-                        ("lead_id", lead),
-                        ("valid_until", (await person.TodayAsync()).AddDays(30)),
-                        ("id", null)
-                    )
-                )["p_id"]!;
+            await person.Crm.CreateAsync(
+                "crm_app.offer_create",
+                new { lead_id = lead, valid_until = (await person.TodayAsync()).AddDays(30) }
+            );
 
         public async Task<Guid> AddLineAsync(Guid offer, decimal price, decimal quantity = 1) =>
-            (Guid)
-                (
-                    await person.Crm.CallAsync(
-                        "crm_app.offer_line_add",
-                        ("offer_id", offer),
-                        ("description", "A page"),
-                        ("quantity", quantity),
-                        ("unit_price", price),
-                        ("row_version", await person.VersionAsync("offers", offer)),
-                        ("id", null)
-                    )
-                )["p_id"]!;
+            await person.Crm.CreateAsync(
+                "crm_app.offer_line_add",
+                new
+                {
+                    offer_id = offer,
+                    description = "A page",
+                    quantity,
+                    unit_price = price,
+                    row_version = await person.VersionAsync("offers", offer),
+                }
+            );
 
         /// <summary>With one line, after all the steps up to the status.</summary>
         public async Task<Guid> AddOfferAsync(Guid lead, string status, decimal price = 100)
@@ -56,28 +47,31 @@ internal static class Offers
             return offer;
         }
 
-        public async Task OfferAsync(string procedure, Guid offer, params (string Name, object? Value)[] more) =>
-            await person.Crm.CallAsync($"crm_app.{procedure}", [.. await person.KeyAsync(offer), .. more]);
+        public async Task OfferAsync(string procedure, Guid offer, Dictionary<string, object?>? more = null) =>
+            await person.Crm.CallAsync($"crm_app.{procedure}", await person.WithKeyAsync(offer, more));
 
         public async Task AssertOfferRefusedAsync(
             string code,
             string? column,
             string procedure,
             Guid offer,
-            params (string Name, object? Value)[] more
+            Dictionary<string, object?>? more = null
         ) =>
             await person.Crm.AssertCallRefusedAsync(
                 code,
                 column,
                 $"crm_app.{procedure}",
-                [.. await person.KeyAsync(offer), .. more]
+                await person.WithKeyAsync(offer, more)
             );
 
         /// <summary>The status and the sum.</summary>
         public Task<string> OfferStateAsync(Guid offer) =>
-            person.Crm.OneAsync($"select status || ' ' || net from crm_app.offers where id = '{offer}'");
+            person.Crm.OneAsync<string>(
+                "select status || ' ' || net from crm_app.offers where id = @offer",
+                new { offer }
+            );
 
-        private async Task<(string Name, object? Value)[]> KeyAsync(Guid offer) =>
-            [("id", offer), ("row_version", await person.VersionAsync("offers", offer))];
+        private async Task<Dictionary<string, object?>> WithKeyAsync(Guid offer, Dictionary<string, object?>? more) =>
+            new(more ?? []) { ["id"] = offer, ["row_version"] = await person.VersionAsync("offers", offer) };
     }
 }

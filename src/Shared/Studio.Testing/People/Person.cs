@@ -22,7 +22,7 @@ public static class People
         var person = new Person(id, $"person-{id:N}", RandomNumberGenerator.GetBytes(32));
         await using var admin = await database.OpenAsync("postgres");
         await admin.ActAsAsync(id);
-        await using var command = new NpgsqlCommand(
+        await admin.ExecuteAsync(
             """
             with person as (
                 insert into auth.users (id, login, name, password_hash, must_change_password)
@@ -32,19 +32,20 @@ public static class People
             )
             insert into auth.sessions (token_hash, user_id) select @token, id from person
             """,
-            admin
+            new
+            {
+                id,
+                login = person.Login,
+                hash = passwordHash,
+                change = mustChangePassword,
+                roles,
+                token = person.TokenHash,
+            }
         );
-        command.Parameters.AddWithValue("id", person.Id);
-        command.Parameters.AddWithValue("login", person.Login);
-        command.Parameters.AddWithValue("hash", passwordHash);
-        command.Parameters.AddWithValue("change", mustChangePassword);
-        command.Parameters.AddWithValue("roles", roles);
-        command.Parameters.AddWithValue("token", person.TokenHash);
-        await command.ExecuteNonQueryAsync(TestContext.Current.CancellationToken);
         return person;
     }
 
     /// <summary>For the whole connection, not for one transaction.</summary>
     public static Task ActAsAsync(this NpgsqlConnection connection, Guid person) =>
-        connection.ExecuteAsync($"select set_config('app.actor_id', '{person}', false)");
+        connection.ExecuteAsync("select set_config('app.actor_id', @person::text, false)", new { person });
 }
