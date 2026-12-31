@@ -18,5 +18,7 @@ left join crm.company_logos as g on g.company_id = c.id
 left join auth_internal.people as p on p.id = c.responsible_id;
 comment on column crm_app.companies.name is '@search';
 comment on column crm_app.companies.tax_id is '@search';
+comment on view crm_app.companies is '@tool All companies, clients or not. clientSince is empty until the first lead is won. The responsible
+    person looks after the company.';
 
 reset role;

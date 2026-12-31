@@ -268,6 +268,8 @@
           "crm"
         ],
         "summary": "View crm_app.activities",
+        "description": "Planned and finished work of people. kind is task, call, meeting or follow_up. What is overdue has isOpen=true and startsAt before the present moment, so also earlier today.",
+        "x-tool": true,
         "responses": {
           "200": {
             "description": "OK",
@@ -528,6 +530,7 @@
           "crm"
         ],
         "summary": "View crm_app.activities",
+        "description": "Planned and finished work of people. kind is task, call, meeting or follow_up. What is overdue has isOpen=true and startsAt before the present moment, so also earlier today.",
         "responses": {
           "200": {
             "description": "OK",
@@ -1324,6 +1327,8 @@
           "crm"
         ],
         "summary": "View crm_app.companies",
+        "description": "All companies, clients or not. clientSince is empty until the first lead is won. The responsible person looks after the company.",
+        "x-tool": true,
         "responses": {
           "200": {
             "description": "OK",
@@ -1677,6 +1682,7 @@
           "crm"
         ],
         "summary": "View crm_app.companies",
+        "description": "All companies, clients or not. clientSince is empty until the first lead is won. The responsible person looks after the company.",
         "responses": {
           "200": {
             "description": "OK",
@@ -4871,6 +4877,8 @@
           "crm"
         ],
         "summary": "View crm_app.leads",
+        "description": "Leads (chances to sell) that the person may see. stage is new, contacted, offer, won or lost. closedAt is when a lead was won or lost, and is empty for an open one. nextStepAt is the nearest planned activity. Do not add values in different currencies.",
+        "x-tool": true,
         "responses": {
           "200": {
             "description": "OK",
@@ -5151,6 +5159,7 @@
           "crm"
         ],
         "summary": "View crm_app.leads",
+        "description": "Leads (chances to sell) that the person may see. stage is new, contacted, offer, won or lost. closedAt is when a lead was won or lost, and is empty for an open one. nextStepAt is the nearest planned activity. Do not add values in different currencies.",
         "responses": {
           "200": {
             "description": "OK",
@@ -5341,6 +5350,8 @@
           "crm"
         ],
         "summary": "View crm_app.leads_without_next_step",
+        "description": "Open leads that the person may see and for which nobody has planned anything.",
+        "x-tool": true,
         "responses": {
           "200": {
             "description": "OK",
@@ -5537,6 +5548,7 @@
           "crm"
         ],
         "summary": "View crm_app.leads_without_next_step",
+        "description": "Open leads that the person may see and for which nobody has planned anything.",
         "responses": {
           "200": {
             "description": "OK",
@@ -8712,6 +8724,8 @@
           "crm"
         ],
         "summary": "Function crm_app.sales_by_month",
+        "description": "Value of won leads in a year, month by month, in one currency. A sales person gets their own sales and a manager those of the whole company. There is no split by person: take won leads for that.",
+        "x-tool": true,
         "responses": {
           "200": {
             "description": "OK",

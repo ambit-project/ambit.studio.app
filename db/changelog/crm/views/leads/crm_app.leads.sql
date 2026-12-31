@@ -20,5 +20,8 @@ left join crm.lead_search as s on s.lead_id = l.id;
 -- It was searched before.
 comment on column crm_app.leads.company_name is null;
 comment on column crm_app.leads.search_text is '@search';
+comment on view crm_app.leads is '@tool Leads (chances to sell) that the person may see. stage is new, contacted, offer, won or lost.
+    closedAt is when a lead was won or lost, and is empty for an open one. nextStepAt is the nearest planned activity.
+    Do not add values in different currencies.';
 
 reset role;
