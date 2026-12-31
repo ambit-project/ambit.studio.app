@@ -1,7 +1,9 @@
+import { readFileSync } from "node:fs";
 import { expect, type Page, test } from "@playwright/test";
 import { check, DEVICES } from "./check";
 import { DELIVERY, unique } from "./clients";
 import { openAs } from "./people";
+import { pictureFile } from "./pictureFile";
 
 const SALES = /^Sales Companies/;
 const MARKETING = /^Marketing/;
@@ -131,6 +133,115 @@ test("another person from marketing takes the work over", async ({ browser }) =>
 	await first.reload();
 	await expect(first.getByRole("button", { name: "Take over" })).toBeVisible();
 	await expect(first.getByRole("button", { name: "Send for review" })).toHaveCount(0);
+});
+
+const PDF = {
+	name: "Zażółć.pdf",
+	mimeType: "application/pdf",
+	buffer: Buffer.from("%PDF-1.7 text"),
+};
+
+test("files and links from the work", async ({ browser }) => {
+	test.setTimeout(90_000);
+	const [seller, maker] = await Promise.all([
+		openAs(browser, SALES, "/marketing"),
+		openAs(browser, MARKETING, "/marketing"),
+	]);
+	await order(seller, unique());
+	// Nothing to see and nothing to do.
+	await expect(seller.getByRole("list", { name: "History of statuses" })).toBeVisible();
+	await expect(seller.getByRole("region", { name: "Files" })).toHaveCount(0);
+	await expect(seller.getByRole("region", { name: "Links" })).toHaveCount(0);
+
+	await maker.goto(seller.url());
+	await maker.getByRole("button", { name: "Take" }).click();
+	const files = maker.getByRole("region", { name: "Files", exact: true });
+	const chosen = maker.waitForEvent("filechooser");
+	await files.getByRole("button", { name: "Add files" }).click();
+	const picture = await pictureFile(maker);
+	await (await chosen).setFiles([
+		picture,
+		PDF,
+		{ name: "photo.png", mimeType: "image/png", buffer: Buffer.from("<script>") },
+		{ name: "empty.pdf", mimeType: "application/pdf", buffer: Buffer.alloc(0) },
+		{ name: "big.pdf", mimeType: "application/pdf", buffer: Buffer.alloc(10 * 1024 * 1024 + 1) },
+	]);
+	const saved = files.getByRole("list", { name: "Files", exact: true }).getByRole("listitem");
+	const sending = files.getByRole("list", { name: "Files being sent" }).getByRole("listitem");
+	await expect(saved).toHaveCount(2);
+	await expect(sending).toHaveCount(3);
+	await expect(sending.filter({ hasText: "photo.png" })).toContainText("not a PNG");
+	await expect(sending.filter({ hasText: "empty.pdf" })).toContainText("empty");
+	await expect(sending.filter({ hasText: "big.pdf" })).toContainText("10 MB");
+	for (const name of ["photo.png", "empty.pdf", "big.pdf"]) {
+		await files.getByRole("button", { name: `Dismiss ${name}` }).click();
+	}
+	await expect(sending).toHaveCount(0);
+
+	// The same with a mouse.
+	const dropped = await maker.evaluateHandle(() => {
+		const data = new DataTransfer();
+		data.items.add(new File(["%PDF-1.7 dropped"], "dropped.pdf", { type: "application/pdf" }));
+		return data;
+	});
+	await files
+		.getByRole("region", { name: "Drop files" })
+		.dispatchEvent("drop", { dataTransfer: dropped });
+	await expect(saved).toHaveCount(3);
+	await files.getByRole("button", { name: "Delete dropped.pdf" }).click();
+	await maker.getByRole("alertdialog").getByRole("button", { name: "Delete file" }).click();
+	await expect(saved).toHaveCount(2);
+
+	const links = maker.getByRole("region", { name: "Links" });
+	await links.getByRole("button", { name: "Add link" }).click();
+	const form = maker.getByRole("dialog", { name: "Add link" });
+	await form.getByLabel("Address").fill("javascript:alert(1)");
+	await form.getByLabel("What it is").fill("Post on LinkedIn");
+	await form.getByRole("button", { name: "Add link" }).click();
+	await expect(form.getByLabel("Address")).toHaveAttribute("aria-invalid", "true");
+	await form.getByLabel("Address").fill("https://example.com/post");
+	await form.getByRole("button", { name: "Add link" }).click();
+	const link = links.getByRole("link", { name: "Post on LinkedIn" });
+	await expect(link).toHaveAttribute("rel", "noreferrer");
+	await expect(links).toContainText("example.com");
+	for (const [device, viewport] of DEVICES) {
+		await maker.setViewportSize(viewport);
+		await check(maker, `request-results-${device}`);
+	}
+	await maker.setViewportSize(DEVICES[0][1]);
+	await send(maker, "The text");
+	await expect(files.getByRole("button", { name: "Add files" })).toHaveCount(0);
+
+	await seller.reload();
+	const seen = seller.getByRole("region", { name: "Files", exact: true });
+	await expect(seen.getByRole("button", { name: /Delete/ })).toHaveCount(0);
+	const download = seller.waitForEvent("download");
+	await seen.getByRole("link", { name: PDF.name }).click();
+	const file = await download;
+	expect(file.suggestedFilename()).toBe(PDF.name);
+	expect(readFileSync(await file.path())).toEqual(PDF.buffer);
+	await seen.getByRole("button", { name: "Preview picture.png" }).click();
+	const shown = seller.getByRole("dialog").getByRole("img", { name: "picture.png" });
+	await expect(shown).toHaveJSProperty("naturalWidth", 600);
+	await seller.getByRole("button", { name: "Close" }).click();
+	await seller.getByRole("button", { name: "Accept" }).click();
+	await seller.getByRole("alertdialog").getByRole("button", { name: "Accept" }).click();
+	await expect(seller.getByRole("button", { name: "Accept" })).toHaveCount(0);
+
+	// The post is published after it was accepted.
+	await maker.reload();
+	await expect(links.getByRole("button", { name: "Delete Post on LinkedIn" })).toHaveCount(0);
+	await links.getByRole("button", { name: "Add link" }).click();
+	await form.getByLabel("Address").fill("https://example.com/later");
+	await form.getByLabel("What it is").fill("Published post");
+	await form.getByRole("button", { name: "Add link" }).click();
+	await expect(links.getByRole("button", { name: "Delete Published post" })).toBeVisible();
+
+	await seller.getByRole("button", { name: "History" }).click();
+	const changes = seller.getByRole("dialog").getByRole("list", { name: "Changes" });
+	await expect(changes).toContainText("dropped.pdf");
+	await expect(changes).toContainText("removed it");
+	await expect(changes).toContainText("https://example.com/post");
 });
 
 test("delivery has no access to requests", async ({ browser }) => {

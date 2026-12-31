@@ -14,6 +14,8 @@ import { PlainText } from "#/features/marketing/PlainText";
 import { RequestMark } from "#/features/marketing/RequestMark";
 import { requestQuery } from "#/features/marketing/requestQueries";
 import { channelName, kindName } from "#/features/marketing/requests";
+import { RequestFiles } from "#/features/marketing/results/RequestFiles";
+import { RequestLinks } from "#/features/marketing/results/RequestLinks";
 import { RequestActions } from "#/features/marketing/steps/RequestActions";
 import { RequestStatuses } from "#/features/marketing/steps/RequestStatuses";
 import { useRequestSteps } from "#/features/marketing/steps/useRequestSteps";
@@ -62,6 +64,9 @@ export function RequestPage({ id }: { id: string }) {
 									<p className="text-muted-foreground">Nothing has been sent for review yet.</p>
 								)}
 							</Section>
+							{/* Files on their way belong to one request. */}
+							<RequestFiles key={loaded.id} request={loaded} viewer={viewer} />
+							<RequestLinks request={loaded} viewer={viewer} />
 							<RequestStatuses requestId={loaded.id} />
 						</div>
 					</div>

@@ -7,6 +7,8 @@
 import type {
   AccountResponse,
   AccountVersionRequest,
+  AddRequestFileParams,
+  AddedFileResponse,
   ChangeAccountRequest,
   ChangeAvatarRequest,
   ChangePasswordRequest,
@@ -423,6 +425,67 @@ export const endOtherSessions = async (id: string, options?: Parameters<typeof r
   {
     ...options,
     method: 'DELETE'
+
+
+  }
+);}
+
+
+
+export const getAddRequestFileUrl = (requestId: string,
+    params: AddRequestFileParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/marketing/requests/${requestId}/files?${stringifiedParams}` : `/api/marketing/requests/${requestId}/files`
+}
+
+/**
+ * PNG, JPEG or PDF of at most 10 MB, for the person who works on the request.
+ * @summary Add a file to a request
+ */
+export const addRequestFile = async (requestId: string,
+    addRequestFileBody: Blob,
+    params: AddRequestFileParams, options?: Parameters<typeof request>[1]): Promise<AddedFileResponse> => {
+
+  return request<AddedFileResponse>(getAddRequestFileUrl(requestId,params),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/octet-stream' }, options?.headers),
+    body: addRequestFileBody
+  }
+);}
+
+
+
+export const getReadRequestFileUrl = (requestId: string,
+    id: string,) => {
+
+
+
+
+  return `/api/marketing/requests/${requestId}/files/${id}`
+}
+
+/**
+ * @summary Get a file of a request
+ */
+export const readRequestFile = async (requestId: string,
+    id: string, options?: Parameters<typeof request>[1]): Promise<Blob> => {
+
+  return request<Blob>(getReadRequestFileUrl(requestId,id),
+  {
+    ...options,
+    method: 'GET'
 
 
   }

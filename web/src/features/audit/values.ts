@@ -11,6 +11,7 @@ import {
 	KINDS as REQUEST_KINDS,
 	STATUSES as REQUEST_STATUSES,
 } from "#/features/marketing/requests";
+import { FILE_KINDS, sizeText } from "#/features/marketing/results/results";
 import { STATUSES as OFFER_STATUSES } from "#/features/offers/statuses";
 import {
 	BILLING,
@@ -33,6 +34,7 @@ const CODES: Record<string, Codes> = {
 	"delivery.project_services.kind": SERVICE_KINDS,
 	"delivery.project_services.status": SERVICE_STATUSES,
 	"delivery.projects.status": PROJECT_STATUSES,
+	"marketing.request_files.content_type": FILE_KINDS,
 	"marketing.requests.channel": CHANNELS,
 	"marketing.requests.kind": REQUEST_KINDS,
 	"marketing.requests.status": REQUEST_STATUSES,
@@ -72,6 +74,9 @@ export function valueText(
 	}
 	if (PEOPLE.has(column)) {
 		return people?.get(text) ?? shortId(text);
+	}
+	if (table === "marketing.request_files" && column === "size") {
+		return sizeText(Number(value));
 	}
 	if (MONEY.has(column) && Number.isFinite(Number(value))) {
 		return cents(Number(value));

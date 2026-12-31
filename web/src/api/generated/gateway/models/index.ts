@@ -8,6 +8,8 @@
 export * from './accountResponse.ts';
 export * from './accountRole.ts';
 export * from './accountVersionRequest.ts';
+export * from './addedFileResponse.ts';
+export * from './addRequestFileParams.ts';
 export * from './changeAccountRequest.ts';
 export * from './changeAvatarRequest.ts';
 export * from './changePasswordRequest.ts';
@@ -20,4 +22,5 @@ export * from './profileResponse.ts';
 export * from './sessionResponse.ts';
 export * from './signInRequest.ts';
 export * from './signInResponse.ts';
+export * from './stream.ts';
 export * from './temporaryPasswordResponse.ts';
