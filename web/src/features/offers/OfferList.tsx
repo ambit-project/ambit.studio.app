@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import type { CrmOffersRow } from "#/api/generated/crm/models";
 import { cents } from "#/components/data/numbers";
-import { Table } from "#/components/data/Table";
+import { DataTable } from "#/components/lists/DataTable";
 import { dayText } from "#/components/moments/days";
 import { OfferMark } from "#/features/offers/OfferMark";
 import { type OfferFilters, sortChange, sortedBy } from "#/features/offers/offerFilters";
@@ -19,38 +19,59 @@ export function OfferTable({ offers, filters, onSort }: TableProps) {
 		onSort: () => onSort(sortChange(filters, column)),
 	});
 	return (
-		<Table
+		<DataTable
 			label="Offers"
-			head={[
-				"Number",
-				{ name: "Company", sort: sort("companyName") },
-				"Lead",
-				"Status",
-				{ name: "Valid until", sort: sort("validUntil") },
-				{ name: "Owner", className: WIDE },
-				{ name: "Net", className: "text-right", sort: sort("net") },
+			rows={offers}
+			nameOf={({ number }) => number}
+			addressOf={({ id }) => `/offers/${id}`}
+			columns={[
+				{
+					name: "Number",
+					cellClass: "whitespace-nowrap",
+					cell: (offer) => <OfferLink offer={offer} />,
+					text: ({ number }) => number,
+				},
+				{
+					name: "Company",
+					sort: sort("companyName"),
+					cellClass: "wrap-anywhere",
+					cell: ({ companyName }) => companyName,
+					text: ({ companyName }) => companyName,
+				},
+				{
+					name: "Lead",
+					cellClass: "wrap-anywhere",
+					cell: ({ leadTitle }) => leadTitle,
+					text: ({ leadTitle }) => leadTitle,
+				},
+				{
+					name: "Status",
+					cell: ({ status }) => <OfferMark status={status} />,
+					text: ({ status }) => status,
+				},
+				{
+					name: "Valid until",
+					sort: sort("validUntil"),
+					cellClass: "whitespace-nowrap",
+					cell: ({ validUntil }) => <time dateTime={validUntil}>{dayText(validUntil)}</time>,
+					text: ({ validUntil }) => validUntil,
+				},
+				{
+					name: "Owner",
+					className: WIDE,
+					cell: ({ ownerName }) => ownerName,
+					text: ({ ownerName }) => ownerName,
+				},
+				{
+					name: "Net",
+					className: "text-right",
+					sort: sort("net"),
+					cellClass: "font-mono text-xs whitespace-nowrap",
+					cell: ({ net, currencyCode }) => `${cents(net)} ${currencyCode}`,
+					text: ({ net, currencyCode }) => `${net} ${currencyCode}`,
+				},
 			]}
-		>
-			{offers.map((offer) => (
-				<tr key={offer.id}>
-					<td className="whitespace-nowrap">
-						<OfferLink offer={offer} />
-					</td>
-					<td className="wrap-anywhere">{offer.companyName}</td>
-					<td className="wrap-anywhere">{offer.leadTitle}</td>
-					<td>
-						<OfferMark status={offer.status} />
-					</td>
-					<td className="whitespace-nowrap">
-						<time dateTime={offer.validUntil}>{dayText(offer.validUntil)}</time>
-					</td>
-					<td className={WIDE}>{offer.ownerName}</td>
-					<td className="text-right font-mono text-xs whitespace-nowrap">
-						{cents(offer.net)} {offer.currencyCode}
-					</td>
-				</tr>
-			))}
-		</Table>
+		/>
 	);
 }
 
@@ -86,7 +107,7 @@ export const OfferLink = ({ offer }: { offer: Pick<CrmOffersRow, "id" | "number"
 	<Link
 		to="/offers/$offerId"
 		params={{ offerId: offer.id }}
-		className="font-semibold text-primary underline-offset-4 hover:underline max-md:py-1.5"
+		className="font-medium text-foreground underline-offset-4 hover:underline max-md:py-1.5"
 	>
 		{offer.number}
 	</Link>

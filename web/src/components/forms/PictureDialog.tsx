@@ -98,7 +98,7 @@ function PictureForm({
 							accept="image/jpeg,image/png,image/webp"
 							className={cn(
 								CONTROL,
-								"h-auto py-1 pr-2 pl-1 text-sm file:mr-3 file:h-7 file:rounded-md file:border-0 file:bg-accent file:px-3 file:font-medium file:text-primary",
+								"h-auto py-1 pr-2 pl-1 text-sm file:mr-3 file:h-7 file:rounded-md file:border-0 file:bg-accent file:px-3 file:font-medium file:text-foreground",
 							)}
 							onChange={(event) => choose(event.target.files?.[0])}
 						/>

@@ -24,7 +24,7 @@ const PROJECTS = [
 export function ClientsPage({ filters, onFilter }: Props) {
 	const clients = useQuery(clientsQuery(filters));
 	return (
-		<Page title="Clients" narrow>
+		<Page title="Clients" description="Companies that have bought something." narrow>
 			<search className="flex flex-wrap items-center gap-x-4 gap-y-3">
 				<SearchField
 					label="Name of the client"

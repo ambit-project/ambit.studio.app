@@ -1,7 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import type { DeliveryClientsRow } from "#/api/generated/delivery/models";
 import { StatusMark } from "#/components/data/StatusMark";
-import { Table } from "#/components/data/Table";
+import { DataTable } from "#/components/lists/DataTable";
+import { Avatar } from "#/components/people/Avatar";
 import { useCan } from "#/features/auth/authQueries";
 import { type ClientFilters, sortChange, sortedBy } from "#/features/clients/clientFilters";
 
@@ -9,36 +10,46 @@ type Props = { clients: DeliveryClientsRow[] };
 
 type TableProps = Props & { filters: ClientFilters; onSort: (change: ClientFilters) => void };
 
-const LINK = "text-primary underline-offset-4 hover:underline max-md:py-1.5";
+const LINK = "text-foreground underline-offset-4 hover:underline max-md:py-1.5";
 
 export function ClientTable({ clients, filters, onSort }: TableProps) {
+	const seesCompanies = useCan("crm.view");
 	const sort = (column: Parameters<typeof sortedBy>[1]) => ({
 		sorted: sortedBy(filters, column),
 		onSort: () => onSort(sortChange(filters, column)),
 	});
 	return (
-		<Table
+		<DataTable
 			label="Clients"
-			head={[
-				{ name: "Name", sort: sort("name") },
-				"Status",
-				{ name: "Projects", sort: sort("projectsCount") },
+			rows={clients}
+			nameOf={({ name }) => name}
+			addressOf={seesCompanies ? ({ id }) => `/companies/${id}` : undefined}
+			columns={[
+				{
+					name: "Name",
+					sort: sort("name"),
+					cellClass: "wrap-anywhere",
+					cell: (client) => (
+						<span className="flex items-center gap-2.5">
+							<Avatar name={client.name} size="small" square />
+							<ClientName client={client} />
+						</span>
+					),
+					text: ({ name }) => name,
+				},
+				{
+					name: "Status",
+					cell: ({ isActive }) => <ClientMark isActive={isActive} />,
+					text: ({ isActive }) => (isActive ? "Active" : "Not active"),
+				},
+				{
+					name: "Projects",
+					sort: sort("projectsCount"),
+					cell: (client) => <ProjectsLink client={client} />,
+					text: ({ projectsCount }) => projectsCount ?? 0,
+				},
 			]}
-		>
-			{clients.map((client) => (
-				<tr key={client.id}>
-					<td className="wrap-anywhere">
-						<ClientName client={client} />
-					</td>
-					<td>
-						<ClientMark isActive={client.isActive} />
-					</td>
-					<td>
-						<ProjectsLink client={client} />
-					</td>
-				</tr>
-			))}
-		</Table>
+		/>
 	);
 }
 
@@ -63,11 +74,11 @@ export function ClientCards({ clients }: Props) {
 function ClientName({ client: { id, name } }: { client: DeliveryClientsRow }) {
 	const seesCompanies = useCan("crm.view");
 	return seesCompanies ? (
-		<Link to="/companies/$companyId" params={{ companyId: id }} className={`${LINK} font-semibold`}>
+		<Link to="/companies/$companyId" params={{ companyId: id }} className={`${LINK} font-medium`}>
 			{name}
 		</Link>
 	) : (
-		<span className="font-semibold">{name}</span>
+		<span className="font-medium">{name}</span>
 	);
 }
 

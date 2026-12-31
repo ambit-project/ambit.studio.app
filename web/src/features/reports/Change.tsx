@@ -14,7 +14,7 @@ export function Change({ month }: { month: SalesMonth }) {
 		<span
 			className={cn(
 				"inline-flex items-center gap-1 font-mono text-xs whitespace-nowrap",
-				isFinished && change > 0 && "text-success",
+				isFinished && change > 0 && "text-success-strong",
 				isFinished && change < 0 && "text-destructive",
 			)}
 		>

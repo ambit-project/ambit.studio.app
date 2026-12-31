@@ -1,69 +1,165 @@
-/* The Jacquard theme: pale paper beside a navy menu, amber for the place you are in, dense tables. */
+/*
+ * Warm Graphite: ivory paper by day, graphite with a little green in it by night. Never pure white or pure black.
+ * Amber says where you are and what to press, sage stands for amounts and for what went well.
+ */
 :root {
-	/* Colours */
-	--color-bg: oklch(0.958 0.009 85);
-	--color-surface: oklch(0.992 0.004 85);
-	--color-surface-subtle: oklch(0.972 0.007 85);
-	--color-surface-hover: oklch(0.955 0.028 85);
-	--color-surface-selected: oklch(0.925 0.055 84);
-	--color-text: oklch(0.23 0.035 258);
-	--color-text-secondary: oklch(0.46 0.03 258);
-	--color-text-muted: oklch(0.48 0.03 258);
-	--color-text-disabled: oklch(0.65 0.02 255);
-	--color-border: oklch(0.885 0.012 85);
-	--color-border-subtle: oklch(0.925 0.01 85);
-	--color-border-strong: oklch(0.77 0.018 85);
-	--color-primary: oklch(0.31 0.075 258);
-	--color-primary-hover: oklch(0.39 0.08 258);
-	--color-primary-active: oklch(0.25 0.06 258);
-	--color-primary-soft: oklch(0.94 0.045 84);
-	--color-on-primary: oklch(0.98 0.005 85);
-	--color-link: var(--color-primary);
-	--color-success: oklch(0.46 0.11 152);
-	--color-success-soft: oklch(0.93 0.045 152);
-	--color-warning: oklch(0.49 0.11 65);
-	--color-warning-soft: oklch(0.94 0.06 82);
-	--color-danger: oklch(0.48 0.17 28);
-	--color-danger-soft: oklch(0.93 0.035 28);
-	--color-info: oklch(0.46 0.13 255);
-	--color-info-soft: oklch(0.93 0.03 255);
-	--color-neutral: oklch(0.47 0.025 258);
-	--color-neutral-soft: oklch(0.93 0.008 85);
+	color-scheme: light;
 
-	/* Type, corners and parts */
-	--color-focus: oklch(0.62 0.15 65);
-	--color-chart: var(--color-primary);
-	/* Parts of one bar, next to each other in this order. Also told apart by people who do not see all colours. */
-	--color-chart-call: oklch(0.48 0.13 255);
-	--color-chart-email: oklch(0.7 0.15 65);
-	--color-chart-meeting: oklch(0.62 0.12 165);
-	--font-family:
-		"Urbanist Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-	--font-family-display: var(--font-family);
-	--font-family-mono: "JetBrains Mono Variable", ui-monospace, monospace;
-	--font-family-figures: var(--font-family-mono);
-	--font-size-page-title: 28px;
-	--radius-sm: 2px;
-	--radius-md: 4px;
-	--radius-lg: 5px;
-	--field-bg: var(--color-surface);
-	--field-border: var(--color-border-strong);
-	--form-label-color: var(--color-text);
-	--form-label-weight: 600;
-	/* Tables are what people look at all day, so their heads carry the colour of the theme. */
-	--table-head-bg: var(--color-primary);
-	--table-head-text: var(--color-on-primary);
-	--table-head-font-family: var(--font-family);
-	--table-head-transform: none;
-	--table-head-tracking: 0;
-	--sidebar-bg: oklch(0.235 0.055 258);
-	--sidebar-text: oklch(0.9 0.015 85);
-	--sidebar-text-strong: oklch(0.97 0.01 85);
-	--sidebar-active: oklch(0.31 0.065 258);
-	--sidebar-border: oklch(0.33 0.055 258);
-	--sidebar-line: oklch(0.81 0.155 80);
-	--topbar-bar-bg: var(--color-surface);
-	--topbar-bar-text: var(--color-text-secondary);
-	--topbar-bar-text-strong: var(--color-text);
-	--topbar-bar-border: var(--color-border);
+	/* Surfaces, from the page up to a menu over it */
+	--color-bg: #f4f2ec;
+	--color-surface: #faf9f5;
+	--color-elevated: #fdfcf9;
+	/* A hollow in which cards or buttons lie */
+	--color-well: #ebe9e1;
+	--color-surface-subtle: #f0eee6;
+	--color-surface-hover: #f1eee4;
+	--color-surface-selected: #f3e9d4;
+	--color-overlay: rgb(40 42 37 / 0.38);
+
+	/* Text and lines */
+	--color-text: #282a25;
+	--color-text-secondary: #62645b;
+	--color-border: #dfddd4;
+	--color-border-strong: #c9c6b9;
+	--field-border: #cfccbf;
+
+	/* Amber: the place you are in, the focus, and the one main action */
+	--color-brand: #a77932;
+	--color-brand-soft: #f5ead3;
+	--color-brand-strong: #7a571c;
+	--color-primary: #8a6226;
+	--color-primary-hover: #765320;
+	--color-on-primary: #faf9f5;
+
+	/* States: a mark, a background, its border, and a text that can be read on all surfaces */
+	--color-success: #829b88;
+	--color-success-soft: #e6ece4;
+	--color-success-line: #c5d2c6;
+	--color-success-strong: #4a6551;
+	--color-warning: #d5a653;
+	--color-warning-soft: #f5ead3;
+	--color-warning-line: #e4cf9f;
+	--color-warning-strong: #7a571c;
+	--color-danger: #c77f78;
+	--color-danger-soft: #f5e4e0;
+	--color-danger-line: #e3beb8;
+	--color-danger-strong: #964740;
+	--color-info: #829db4;
+	--color-info-soft: #e3eaef;
+	--color-info-line: #c0ceda;
+	--color-info-strong: #43617b;
+	--color-neutral: #92958c;
+	--color-neutral-soft: #e9e8e1;
+	--color-neutral-line: #d2d1c6;
+	--color-neutral-strong: #5a5d54;
+	--color-on-danger: #faf9f5;
+
+	/* Charts: sage for amounts. Three kinds in one bar also differ in lightness, for people who do not see all colours. */
+	--color-chart: #6f8a76;
+	--color-chart-call: #4a6f55;
+	--color-chart-email: #b5822f;
+	--color-chart-meeting: #5c7fa0;
+
+	/* The menu */
+	--sidebar-bg: #ebe9e1;
+	--sidebar-text: #5e6057;
+	--sidebar-text-strong: #282a25;
+	--sidebar-active: #dedacd;
+	--sidebar-border: #dbd8cc;
+
+	--shadow-popup: 0 0.75rem 2rem rgb(70 62 44 / 0.14), 0 1px 3px rgb(70 62 44 / 0.08);
+
+	/* Type and corners */
+	--font-family: "Geist Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+	--font-family-mono: "Geist Mono Variable", ui-monospace, monospace;
+	--font-size-page-title: 1.375rem;
+	--radius-sm: 3px;
+	--radius-md: 5px;
+	--radius-lg: 7px;
+}
+
+/* The higher something lies, the lighter it is. */
+:root.dark {
+	color-scheme: dark;
+
+	/* Surfaces, from the page up to a menu over it */
+	--color-bg: #171918;
+	--color-surface: #222622;
+	--color-elevated: #292e29;
+	--color-well: #1b1e1b;
+	--color-surface-subtle: #272c27;
+	--color-surface-hover: #2e342e;
+	--color-surface-selected: #38321f;
+	--color-overlay: rgb(12 14 12 / 0.62);
+
+	/* Text and lines */
+	--color-text: #e5e3d9;
+	--color-text-secondary: #a3a69c;
+	--color-border: #353a34;
+	--color-border-strong: #4c534b;
+	--field-border: #434a42;
+
+	/* Amber: the place you are in, the focus, and the one main action */
+	--color-brand: #d5a653;
+	--color-brand-soft: #352d1d;
+	--color-brand-strong: #e0b96f;
+	--color-primary: #d5a653;
+	--color-primary-hover: #e0b566;
+	--color-on-primary: #1d1a12;
+
+	/* States: a mark, a background, its border, and a text that can be read on all surfaces */
+	--color-success: #829b88;
+	--color-success-soft: #27302a;
+	--color-success-line: #3d4c41;
+	--color-success-strong: #a3bca8;
+	--color-warning: #d5a653;
+	--color-warning-soft: #352d1d;
+	--color-warning-line: #55472a;
+	--color-warning-strong: #e0b96f;
+	--color-danger: #c77f78;
+	--color-danger-soft: #372725;
+	--color-danger-line: #5a3d39;
+	--color-danger-strong: #de9f98;
+	--color-info: #829db4;
+	--color-info-soft: #262e34;
+	--color-info-line: #3c4a55;
+	--color-info-strong: #a3bbcf;
+	--color-neutral: #92958c;
+	--color-neutral-soft: #2e322d;
+	--color-neutral-line: #454a43;
+	--color-neutral-strong: #b4b7ad;
+	--color-on-danger: #1d1a12;
+
+	/* Charts: sage for amounts. Three kinds in one bar also differ in lightness, for people who do not see all colours. */
+	--color-chart: #829b88;
+	--color-chart-call: #5f8a6c;
+	--color-chart-email: #d5a653;
+	--color-chart-meeting: #8fb0d0;
+
+	/* The menu */
+	--sidebar-bg: #1d211e;
+	--sidebar-text: #a3a69c;
+	--sidebar-text-strong: #e5e3d9;
+	--sidebar-active: #2d332d;
+	--sidebar-border: #2b302b;
+
+	--shadow-popup: 0 1rem 2.5rem rgb(8 10 8 / 0.45), 0 1px 3px rgb(8 10 8 / 0.3);
+}
+
+/* Paper is white in both themes, and ink is dark. */
+@media print {
+	:root,
+	:root.dark {
+		color-scheme: light;
+		--color-bg: #ffffff;
+		--color-surface: #ffffff;
+		--color-surface-subtle: #f0eee6;
+		--color-text: #282a25;
+		--color-text-secondary: #5a5d54;
+		--color-border: #dfddd4;
+		--color-border-strong: #c9c6b9;
+		--color-danger-strong: #964740;
+		--color-warning-strong: #7a571c;
+		--color-success-strong: #4a6551;
+	}
 }

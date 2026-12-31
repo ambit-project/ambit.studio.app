@@ -111,7 +111,7 @@ function ContactTable({ contacts, actions }: ListProps) {
 		>
 			{contacts.map((contact) => (
 				<tr key={contact.id}>
-					<td className="font-semibold wrap-anywhere">{contact.name}</td>
+					<td className="font-medium wrap-anywhere">{contact.name}</td>
 					<td className="wrap-anywhere">{contact.position ?? <None />}</td>
 					<td className="whitespace-nowrap">{phoneLink(contact.phone) ?? <None />}</td>
 					<td className="wrap-anywhere">{emailLink(contact.email) ?? <None />}</td>
@@ -128,7 +128,7 @@ function ContactCards({ contacts, actions, narrow }: ListProps & { narrow?: bool
 			{contacts.map((contact) => (
 				<li key={contact.id} className="flex items-start gap-2 border-b py-2.5 last:border-b-0">
 					<div className="grid min-w-0 flex-1 justify-items-start gap-0.5">
-						<span className="font-semibold wrap-anywhere">{contact.name}</span>
+						<span className="font-medium wrap-anywhere">{contact.name}</span>
 						{contact.position && (
 							<span className="wrap-anywhere text-muted-foreground">{contact.position}</span>
 						)}

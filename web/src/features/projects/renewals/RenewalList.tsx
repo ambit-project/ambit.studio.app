@@ -73,7 +73,7 @@ export const PaidUntil = ({ service: { renewsOn } }: { service: DeliveryRenewals
 
 export function ServiceName({ service: { name, domainName } }: { service: DeliveryRenewalsRow }) {
 	return (
-		<span className="font-semibold wrap-anywhere">
+		<span className="font-medium wrap-anywhere">
 			{name}
 			{domainName && domainName !== name && (
 				<span className="ml-2 font-mono text-xs font-normal text-muted-foreground">
@@ -93,7 +93,7 @@ function ProjectLink({
 		<Link
 			to="/projects/$projectId"
 			params={{ projectId: projectId ?? "" }}
-			className="text-primary underline-offset-4 hover:underline max-md:py-1.5"
+			className="text-foreground underline-offset-4 hover:underline max-md:py-1.5"
 		>
 			{projectName} <span className="font-mono text-xs whitespace-nowrap">{projectCode}</span>
 		</Link>

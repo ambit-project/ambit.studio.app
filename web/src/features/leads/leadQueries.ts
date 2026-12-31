@@ -197,3 +197,15 @@ export function useTakeStep() {
 		onSettled: useRefresh(),
 	});
 }
+
+/** How many open leads each stage has. */
+export const pipelineQuery = queryOptions({
+	queryKey: [...LEADS, "count", "pipeline"],
+	queryFn: async ({ signal }) =>
+		Promise.all(
+			OPEN_STAGES.map(async (stage) => ({
+				stage,
+				count: (await crmLeadsCount({ stage }, { signal })).items[0]?.total ?? 0,
+			})),
+		),
+});

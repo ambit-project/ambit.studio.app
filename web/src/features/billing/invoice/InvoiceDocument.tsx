@@ -65,7 +65,7 @@ export function InvoiceDocument({ invoice }: { invoice: BillingInvoicesRow }) {
 							<>
 								<InvoiceLines invoice={invoice} lines={lines} actions={actions} />
 								<InvoiceSums invoice={invoice} vat={vat} />
-								<p className="text-right text-base font-bold">
+								<p className="text-right text-base font-semibold">
 									{correction ? "Difference" : "To pay"}{" "}
 									<span className="font-mono">
 										{cents(invoice.gross)} {invoice.currencyCode}

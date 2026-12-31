@@ -39,7 +39,7 @@ export function QuickLoginPage() {
 								className="flex w-full items-center gap-3 rounded-lg border bg-card px-4 py-2.5 text-left hover:border-line hover:bg-accent"
 							>
 								<span className="min-w-0 flex-1">
-									<span className="block font-semibold">{name}</span>
+									<span className="block font-medium">{name}</span>
 									<span className="block text-muted-foreground">{role}</span>
 								</span>
 								<Icon
@@ -53,7 +53,7 @@ export function QuickLoginPage() {
 			</ul>
 			<Link
 				to="/sign-in"
-				className="justify-self-start font-semibold text-primary underline-offset-4 hover:underline"
+				className="justify-self-start font-medium text-foreground underline-offset-4 hover:underline"
 			>
 				Sign in with a password
 			</Link>

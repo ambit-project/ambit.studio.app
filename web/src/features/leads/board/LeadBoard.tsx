@@ -73,7 +73,7 @@ export function LeadBoard({ filters, steps, onShowAll }: Props) {
 							key={stage}
 							canDrop
 							onDrop={() => drop(stage)}
-							className="grid h-14 w-60 place-items-center rounded-lg border-2 border-dashed border-line font-semibold"
+							className="grid h-14 w-60 place-items-center rounded-lg border-2 border-dashed border-line font-medium"
 						>
 							{STAGES[stage].name}
 						</DropPlace>
@@ -98,9 +98,9 @@ function Column({ stage, filters, canDrop, onDrop, onShowAll, children }: Column
 	const { items = [], hasMore = false } = leads.data ?? {};
 	const { name } = STAGES[stage];
 	return (
-		<DropPlace canDrop={canDrop} onDrop={onDrop} className="min-w-0 rounded-lg border bg-muted">
+		<DropPlace canDrop={canDrop} onDrop={onDrop} className="min-w-0 rounded-lg border bg-well">
 			<section aria-label={name} aria-busy={leads.isPlaceholderData}>
-				<header className="rounded-t-lg bg-table-head px-3 py-2 text-table-head-foreground">
+				<header className="rounded-t-lg px-3 py-2 text-muted-foreground">
 					<h2 className="flex items-baseline justify-between text-sm">
 						{name}
 						<span className="font-mono text-xs font-normal">

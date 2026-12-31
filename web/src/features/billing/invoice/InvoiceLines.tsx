@@ -50,7 +50,7 @@ export function InvoiceLines({ invoice, lines, actions }: Props) {
 				{lines.map((line) => (
 					<li key={line.id} className="flex items-start gap-2 border-b py-2.5 last:border-b-0">
 						<div className="grid min-w-0 flex-1 gap-0.5">
-							<span className="font-semibold wrap-anywhere">{line.description}</span>
+							<span className="font-medium wrap-anywhere">{line.description}</span>
 							<span className="font-mono text-xs">
 								{quantity(line.quantity)} × {unitPrice(line.unitPrice)}
 							</span>

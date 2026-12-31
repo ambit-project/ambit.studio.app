@@ -19,7 +19,7 @@ export function NoAccessPage({ permission }: { permission: Permission }) {
 				<dl className="grid gap-3 sm:grid-cols-[11rem_1fr]">
 					<dt className="text-muted-foreground">Missing permission</dt>
 					<dd>
-						<span className="font-semibold">{name}</span>{" "}
+						<span className="font-medium">{name}</span>{" "}
 						<code className="font-mono text-xs text-muted-foreground">{permission}</code>
 					</dd>
 					<dt className="text-muted-foreground">Roles that have it</dt>

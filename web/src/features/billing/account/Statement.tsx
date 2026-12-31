@@ -30,7 +30,7 @@ export function StatementTable({ rows }: Props) {
 					</td>
 					<td className={NUMBER}>{row.charged ? cents(row.charged) : <None />}</td>
 					<td className={NUMBER}>{row.paid ? cents(row.paid) : <None />}</td>
-					<td className={`${NUMBER} font-semibold`}>{cents(row.balance)}</td>
+					<td className={`${NUMBER} font-medium`}>{cents(row.balance)}</td>
 				</tr>
 			))}
 		</Table>
@@ -69,7 +69,7 @@ function Document({ row }: { row: BillingClientStatementRow }) {
 		<Link
 			to="/invoices/$invoiceId"
 			params={{ invoiceId: row.documentId ?? "" }}
-			className="font-semibold text-primary underline-offset-4 hover:underline max-md:py-1.5"
+			className="font-medium text-foreground underline-offset-4 hover:underline max-md:py-1.5"
 		>
 			{row.name}
 		</Link>

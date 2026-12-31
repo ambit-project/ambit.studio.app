@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import type { BillingInvoicesRow } from "#/api/generated/billing/models";
 import { None } from "#/components/data/None";
 import { cents } from "#/components/data/numbers";
-import { Table } from "#/components/data/Table";
+import { DataTable } from "#/components/lists/DataTable";
 import { dayText } from "#/components/moments/days";
 import { InvoiceMark } from "#/features/billing/invoices/InvoiceMark";
 import {
@@ -26,44 +26,69 @@ export function InvoiceTable({ invoices, filters, onSort }: TableProps) {
 		onSort: () => onSort(sortChange(filters, column)),
 	});
 	return (
-		<Table
+		<DataTable
 			label="Invoices"
-			head={[
-				"Number",
-				{ name: "Client", sort: sort("clientName") },
-				"Status",
-				{ name: "Issued", sort: sort("issuedOn") },
-				{ name: "Due", sort: sort("dueOn") },
-				{ name: "Net", className: `${WIDE} text-right` },
-				{ name: "Gross", className: "text-right", sort: sort("gross") },
-				{ name: "Unpaid", className: "text-right", sort: sort("unpaid") },
+			rows={invoices}
+			nameOf={nameOf}
+			addressOf={({ id }) => `/invoices/${id}`}
+			columns={[
+				{
+					name: "Number",
+					cellClass: "whitespace-nowrap",
+					cell: (invoice) => <InvoiceLink invoice={invoice} />,
+					text: nameOf,
+				},
+				{
+					name: "Client",
+					sort: sort("clientName"),
+					cellClass: "wrap-anywhere",
+					cell: ({ clientName }) => clientName,
+					text: ({ clientName }) => clientName,
+				},
+				{
+					name: "Status",
+					cell: (invoice) => <InvoiceMark invoice={invoice} />,
+					text: ({ status }) => status,
+				},
+				{
+					name: "Issued",
+					sort: sort("issuedOn"),
+					cellClass: "whitespace-nowrap",
+					cell: ({ issuedOn }) => <Day value={issuedOn} />,
+					text: ({ issuedOn }) => issuedOn,
+				},
+				{
+					name: "Due",
+					sort: sort("dueOn"),
+					cellClass: "whitespace-nowrap",
+					cell: ({ dueOn }) => <Day value={dueOn} />,
+					text: ({ dueOn }) => dueOn,
+				},
+				{
+					name: "Net",
+					className: `${WIDE} text-right`,
+					cellClass: AMOUNT,
+					cell: ({ net, currencyCode }) => `${cents(net)} ${currencyCode}`,
+					text: ({ net, currencyCode }) => `${net} ${currencyCode}`,
+				},
+				{
+					name: "Gross",
+					className: "text-right",
+					sort: sort("gross"),
+					cellClass: AMOUNT,
+					cell: ({ gross, currencyCode }) => `${cents(gross)} ${currencyCode}`,
+					text: ({ gross, currencyCode }) => `${gross} ${currencyCode}`,
+				},
+				{
+					name: "Unpaid",
+					className: "text-right",
+					sort: sort("unpaid"),
+					cellClass: AMOUNT,
+					cell: ({ unpaid }) => (unpaid ? cents(unpaid) : <None />),
+					text: ({ unpaid }) => unpaid,
+				},
 			]}
-		>
-			{invoices.map((invoice) => (
-				<tr key={invoice.id}>
-					<td className="whitespace-nowrap">
-						<InvoiceLink invoice={invoice} />
-					</td>
-					<td className="wrap-anywhere">{invoice.clientName}</td>
-					<td>
-						<InvoiceMark invoice={invoice} />
-					</td>
-					<td className="whitespace-nowrap">
-						<Day value={invoice.issuedOn} />
-					</td>
-					<td className="whitespace-nowrap">
-						<Day value={invoice.dueOn} />
-					</td>
-					<td className={`${WIDE} ${AMOUNT}`}>
-						{cents(invoice.net)} {invoice.currencyCode}
-					</td>
-					<td className={AMOUNT}>
-						{cents(invoice.gross)} {invoice.currencyCode}
-					</td>
-					<td className={AMOUNT}>{invoice.unpaid ? cents(invoice.unpaid) : <None />}</td>
-				</tr>
-			))}
-		</Table>
+		/>
 	);
 }
 
@@ -100,7 +125,7 @@ export function InvoiceLink({
 		<Link
 			to="/invoices/$invoiceId"
 			params={{ invoiceId: invoice.id }}
-			className="font-semibold text-primary underline-offset-4 hover:underline max-md:py-1.5"
+			className="font-medium text-foreground underline-offset-4 hover:underline max-md:py-1.5"
 		>
 			{nameOf(invoice)}
 		</Link>

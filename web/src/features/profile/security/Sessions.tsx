@@ -92,7 +92,7 @@ function SessionRow({ session, ending, onEnd }: RowProps) {
 				</span>
 			</div>
 			{isCurrent ? (
-				<span className="shrink-0 font-semibold text-success">This browser</span>
+				<span className="shrink-0 font-medium text-success-strong">This browser</span>
 			) : (
 				<Button variant="outline" size="sm" disabled={ending} focusableWhenDisabled onClick={onEnd}>
 					Sign out

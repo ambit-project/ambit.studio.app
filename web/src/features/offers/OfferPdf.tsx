@@ -9,7 +9,7 @@ export function OfferPdf({ offer: { id, pdfStatus, pdfError } }: { offer: CrmOff
 				<a
 					href={`/api/crm/offer-files/${id}`}
 					download
-					className="inline-flex items-center gap-1.5 font-semibold text-primary underline-offset-4 hover:underline"
+					className="inline-flex items-center gap-1.5 font-medium text-foreground underline-offset-4 hover:underline"
 				>
 					<FileDown aria-hidden className="size-4" />
 					Download PDF

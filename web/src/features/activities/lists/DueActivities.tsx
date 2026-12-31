@@ -65,7 +65,7 @@ export function DueActivities({ week = false, onWeek }: Props) {
 				)}
 				<Link
 					to="/calendar"
-					className="ml-auto font-semibold text-primary underline-offset-4 hover:underline"
+					className="ml-auto font-medium text-foreground underline-offset-4 hover:underline"
 				>
 					Calendar
 				</Link>

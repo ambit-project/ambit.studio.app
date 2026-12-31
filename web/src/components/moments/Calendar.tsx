@@ -72,7 +72,7 @@ export function Calendar({ active, onActive, selected, onPick }: Props) {
 				<Button variant="ghost" size="icon" aria-label="Previous month" onClick={() => turn(-1)}>
 					<ChevronLeft aria-hidden />
 				</Button>
-				<p aria-live="polite" className="font-semibold">
+				<p aria-live="polite" className="font-medium">
 					{title}
 				</p>
 				<Button variant="ghost" size="icon" aria-label="Next month" onClick={() => turn(1)}>
@@ -152,8 +152,8 @@ function Day({ day, active, selected, outside, onPick }: DayProps) {
 			className={cn(
 				"grid size-9 place-items-center rounded-lg tabular-nums transition-colors hover:bg-accent",
 				outside && "text-muted-foreground",
-				isToday && "font-semibold inset-ring inset-ring-primary",
-				selected && "bg-primary font-semibold text-primary-foreground hover:bg-primary/90",
+				isToday && "font-medium inset-ring inset-ring-primary",
+				selected && "bg-primary font-medium text-primary-foreground hover:bg-primary-hover",
 			)}
 		>
 			{date}

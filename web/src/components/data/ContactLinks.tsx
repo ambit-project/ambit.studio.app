@@ -1,4 +1,4 @@
-const LINK = "text-primary underline-offset-4 hover:underline";
+const LINK = "text-foreground underline-offset-4 hover:underline";
 
 /** Nothing when there is no number, so the place around decides what to show. */
 export const phoneLink = (phone: string | null) =>

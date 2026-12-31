@@ -30,7 +30,7 @@ export function WaitingLeads() {
 									<Link
 										to="/leads/$leadId"
 										params={{ leadId: id ?? "" }}
-										className="font-semibold wrap-anywhere text-primary underline-offset-4 hover:underline"
+										className="font-medium wrap-anywhere text-foreground underline-offset-4 hover:underline"
 									>
 										{title}
 									</Link>

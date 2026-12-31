@@ -23,7 +23,7 @@ import { DoneWindow } from "#/features/activities/windows/DoneWindow";
 import type { WindowProps } from "#/features/activities/windows/useActivityWindows";
 import { useCan } from "#/features/auth/authQueries";
 
-const LINK = "font-semibold text-primary underline-offset-4 hover:underline";
+const LINK = "font-medium text-foreground underline-offset-4 hover:underline";
 
 export function ActivityWindow({
 	activity,
@@ -51,10 +51,10 @@ export function ActivityWindow({
 	return (
 		<Dialog.Root open onOpenChange={(open) => open || onClose()}>
 			<Dialog.Portal>
-				<Dialog.Backdrop className="fixed inset-0 bg-ink/45" />
+				<Dialog.Backdrop className="fixed inset-0 z-20 bg-overlay" />
 				<Dialog.Popup
 					finalFocus={finalFocus}
-					className="fixed top-1/2 left-1/2 flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-120 -translate-1/2 flex-col rounded-xl bg-card shadow-dialog outline-none"
+					className="fixed top-1/2 left-1/2 z-20 flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-120 -translate-1/2 flex-col rounded-xl border bg-popover shadow-dialog outline-none"
 				>
 					<DialogHeader title={shown.title} />
 					<DialogBody>

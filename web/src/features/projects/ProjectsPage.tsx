@@ -39,7 +39,11 @@ export function ProjectsPage({ filters, onFilter }: Props) {
 	const people = useQuery(projectPeopleQuery).data ?? [];
 	const canManage = useCan("projects.manage");
 	return (
-		<Page title="Projects" actions={canManage && <NewProjectDialog />}>
+		<Page
+			title="Projects"
+			description="What was sold and has to be done."
+			actions={canManage && <NewProjectDialog />}
+		>
 			<search className="flex flex-wrap items-center gap-x-4 gap-y-3">
 				<SearchField
 					label="Code, name or client"

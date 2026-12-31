@@ -75,7 +75,7 @@ export function CalendarPage({ filters, onFilter }: Props) {
 						<ChevronRight aria-hidden />
 					</Button>
 				</div>
-				<p role="status" className="text-lg font-bold">
+				<p role="status" className="text-lg font-semibold">
 					{name}
 				</p>
 				{seesAll && (

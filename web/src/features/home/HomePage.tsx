@@ -7,6 +7,7 @@ import { useCan, useMe } from "#/features/auth/authQueries";
 import { BillingNumbers } from "#/features/home/BillingNumbers";
 import { DeliveryNumbers } from "#/features/home/DeliveryNumbers";
 import { Numbers } from "#/features/home/Numbers";
+import { YearFigures } from "#/features/home/YearFigures";
 
 type Props = {
 	/** Where the person may go. */
@@ -19,16 +20,24 @@ type Props = {
 	billing: ReactNode;
 };
 
+const TODAY = new Intl.DateTimeFormat("en-GB", {
+	weekday: "long",
+	day: "numeric",
+	month: "long",
+	year: "numeric",
+});
+
 export function HomePage({ pages, sales, delivery, billing }: Props) {
 	const { name } = useMe();
 	const sells = useCan("leads.manage");
 	const delivers = useCan("projects.manage");
 	const invoices = useCan("billing.manage");
 	return (
-		<Page title={`Hello, ${name}`} card>
+		<Page title={`Hello, ${name}`} description={TODAY.format(new Date())} narrow>
 			{sells && (
 				<>
 					<Numbers />
+					<YearFigures />
 					{sales}
 				</>
 			)}
@@ -54,7 +63,7 @@ export function HomePage({ pages, sales, delivery, billing }: Props) {
 						<li key={to}>
 							<Link
 								to={to}
-								className="flex items-center gap-3 rounded-lg border bg-card px-4 py-3.5 font-semibold hover:border-line hover:bg-accent"
+								className="flex items-center gap-3 rounded-lg border bg-card px-4 py-3.5 font-medium hover:bg-accent"
 							>
 								<Icon className="size-4.5" aria-hidden />
 								<span className="flex-1">{title}</span>

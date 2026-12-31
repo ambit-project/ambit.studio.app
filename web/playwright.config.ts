@@ -13,6 +13,8 @@ export default defineConfig({
 	timeout: 20_000,
 	use: {
 		baseURL: process.env.STUDIO_URL ?? "http://localhost:7510",
+		// E2E_DARK=1 checks the contrast of the dark theme with the same tests.
+		colorScheme: process.env.E2E_DARK ? "dark" : "light",
 		actionTimeout: 5_000,
 		trace: "retain-on-failure",
 	},

@@ -1,7 +1,9 @@
 import { Link } from "@tanstack/react-router";
 import type { CrmCompaniesRow } from "#/api/generated/crm/models";
+import { day } from "#/components/data/dates";
 import { None } from "#/components/data/None";
-import { Table } from "#/components/data/Table";
+import { DataTable } from "#/components/lists/DataTable";
+import { Avatar } from "#/components/people/Avatar";
 import { ClientMark } from "#/features/companies/ClientMark";
 import { type CompanyFilters, sortChange, sortedBy } from "#/features/companies/companyFilters";
 
@@ -18,32 +20,59 @@ export function CompanyTable({ companies, filters, onSort }: TableProps) {
 		onSort: () => onSort(sortChange(filters, column)),
 	});
 	return (
-		<Table
+		<DataTable
 			label="Companies"
-			head={[
-				{ name: "Name", sort: sort("name") },
-				"Tax number",
-				{ name: "Industry", className: "max-lg:hidden", sort: sort("industryName") },
-				{ name: "Employees", className: WIDE },
-				{ name: "Country", className: WIDE, sort: sort("countryName") },
-				{ name: "Client", sort: sort("clientSince") },
+			rows={companies}
+			nameOf={({ name }) => name}
+			addressOf={({ id }) => `/companies/${id}`}
+			columns={[
+				{
+					name: "Name",
+					sort: sort("name"),
+					cellClass: "wrap-anywhere",
+					cell: (company) => (
+						<span className="flex items-center gap-2.5">
+							<Avatar name={company.name} size="small" square />
+							<CompanyLink company={company} />
+						</span>
+					),
+					text: ({ name }) => name,
+				},
+				{
+					name: "Tax number",
+					cellClass: "font-mono text-xs whitespace-nowrap",
+					cell: ({ taxId }) => taxId ?? <None />,
+					text: ({ taxId }) => taxId,
+				},
+				{
+					name: "Industry",
+					className: "max-lg:hidden",
+					sort: sort("industryName"),
+					cell: ({ industryName }) => industryName ?? <None />,
+					text: ({ industryName }) => industryName,
+				},
+				{
+					name: "Employees",
+					className: WIDE,
+					cellClass: "font-mono text-xs",
+					cell: ({ sizeName }) => sizeName ?? <None />,
+					text: ({ sizeName }) => sizeName,
+				},
+				{
+					name: "Country",
+					className: WIDE,
+					sort: sort("countryName"),
+					cell: ({ countryName }) => countryName,
+					text: ({ countryName }) => countryName,
+				},
+				{
+					name: "Client",
+					sort: sort("clientSince"),
+					cell: ({ clientSince }) => <ClientMark since={clientSince} />,
+					text: ({ clientSince }) => clientSince && day(clientSince),
+				},
 			]}
-		>
-			{companies.map((company) => (
-				<tr key={company.id}>
-					<td className="wrap-anywhere">
-						<CompanyLink company={company} />
-					</td>
-					<td className="font-mono text-xs whitespace-nowrap">{company.taxId ?? <None />}</td>
-					<td className="max-lg:hidden">{company.industryName ?? <None />}</td>
-					<td className={`${WIDE} font-mono text-xs`}>{company.sizeName ?? <None />}</td>
-					<td className={WIDE}>{company.countryName}</td>
-					<td>
-						<ClientMark since={company.clientSince} />
-					</td>
-				</tr>
-			))}
-		</Table>
+		/>
 	);
 }
 
@@ -69,7 +98,7 @@ function CompanyLink({ company: { id, name } }: { company: CrmCompaniesRow }) {
 		<Link
 			to="/companies/$companyId"
 			params={{ companyId: id }}
-			className="font-semibold text-primary underline-offset-4 hover:underline max-md:py-1.5"
+			className="font-medium text-foreground underline-offset-4 hover:underline max-md:py-1.5"
 		>
 			{name}
 		</Link>

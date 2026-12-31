@@ -96,7 +96,7 @@ export function DoneList({ ref, period, person, kind, filters }: Props) {
 	);
 }
 
-const LINK = "font-semibold text-primary underline-offset-4 hover:underline";
+const LINK = "font-medium text-foreground underline-offset-4 hover:underline";
 
 function Done({ action, onDelete }: { action: CrmSalesActionsRow; onDelete: () => void }) {
 	const { happenedAt, userName, companyId, companyName, leadId, leadTitle, comment } = action;

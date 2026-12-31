@@ -29,7 +29,7 @@ export function InvoiceDetails({ invoice }: { invoice: BillingInvoicesRow }) {
 							<Link
 								to="/invoices/$invoiceId"
 								params={{ invoiceId: invoice.correctedInvoiceId ?? "" }}
-								className="font-semibold text-primary underline-offset-4 hover:underline"
+								className="font-medium text-foreground underline-offset-4 hover:underline"
 							>
 								{invoice.correctedNumber}
 							</Link>

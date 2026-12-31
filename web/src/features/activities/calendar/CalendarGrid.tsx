@@ -54,9 +54,9 @@ export function CalendarGrid({
 	return (
 		<table aria-label={label} className="w-full table-fixed max-md:hidden">
 			<thead>
-				<tr className="bg-table-head text-table-head-foreground">
+				<tr className="bg-muted text-muted-foreground">
 					{weeks[0]?.map((day) => (
-						<th key={day} scope="col" className="h-7.5 px-2 text-left font-semibold">
+						<th key={day} scope="col" className="h-7.5 px-2 text-left font-medium">
 							{weekday(day)}
 						</th>
 					))}
@@ -71,7 +71,7 @@ export function CalendarGrid({
 							const number = Number(day.slice(8));
 							const look = cn(
 								"grid h-6 min-w-6 place-items-center rounded-full px-1 font-mono text-xs",
-								day === today && "bg-primary font-bold text-primary-foreground",
+								day === today && "bg-primary font-semibold text-primary-foreground",
 							);
 							return (
 								<td
@@ -117,7 +117,7 @@ export function CalendarGrid({
 													<button
 														type="button"
 														onClick={() => onShowWeek(day)}
-														className="px-1.5 text-xs font-semibold text-primary underline-offset-4 hover:underline"
+														className="px-1.5 text-xs font-medium text-foreground underline-offset-4 hover:underline"
 													>
 														{items.length - shown.length} more
 														<span className="sr-only"> on {wholeDay(day)}, show the week</span>

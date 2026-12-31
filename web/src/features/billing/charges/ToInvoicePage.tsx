@@ -152,7 +152,7 @@ function Prepared({ count }: { count: number }) {
 			) : (
 				<>
 					{count === 1 ? "1 draft is ready." : `${count} drafts are ready.`}{" "}
-					<Link to="/invoices" search={{ status: "draft" }} className="text-primary underline">
+					<Link to="/invoices" search={{ status: "draft" }} className="text-foreground underline">
 						Go to drafts
 					</Link>
 				</>

@@ -98,7 +98,7 @@ export function SignInPage({ returnTo, expired }: Props) {
 			{DEMO.password && (
 				<Link
 					to="/quicklogin"
-					className="justify-self-start font-semibold text-primary underline-offset-4 hover:underline"
+					className="justify-self-start font-medium text-foreground underline-offset-4 hover:underline"
 				>
 					Choose a sample person instead
 				</Link>

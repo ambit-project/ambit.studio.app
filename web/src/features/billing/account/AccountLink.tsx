@@ -11,7 +11,7 @@ export function AccountLink({ clientId, clientName, currencyCode }: Props) {
 			search={{
 				currency: currencyCode === "EUR" || currencyCode === "USD" ? currencyCode : undefined,
 			}}
-			className="font-semibold text-primary underline-offset-4 wrap-anywhere hover:underline max-md:py-1.5"
+			className="font-medium text-foreground underline-offset-4 wrap-anywhere hover:underline max-md:py-1.5"
 		>
 			{clientName}
 		</Link>

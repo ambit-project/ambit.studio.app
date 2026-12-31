@@ -11,8 +11,8 @@ export function StaleNotice({ loading, onLoad }: Props) {
 	// Not the button: Enter pressed again by habit would drop the text.
 	useEffect(() => notice.current?.focus(), []);
 	return (
-		<Alert ref={notice} tabIndex={-1} className="border-warning/50 bg-accent px-4 py-3">
-			<CircleAlert className="text-warning" aria-hidden />
+		<Alert ref={notice} tabIndex={-1} className="border-warning-line bg-accent px-4 py-3">
+			<CircleAlert className="text-warning-strong" aria-hidden />
 			<AlertTitle>
 				<strong>Someone changed this in the meantime.</strong> What you entered is still here.
 				Loading the current data replaces it.

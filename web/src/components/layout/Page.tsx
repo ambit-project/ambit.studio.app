@@ -3,6 +3,8 @@ import type { ReactNode } from "react";
 
 type Props = {
 	title: string;
+	/** One sentence about what the page is for. */
+	description?: ReactNode;
 	/** Before the title, e.g. an avatar. */
 	before?: ReactNode;
 	/** Next to the title, e.g. a status. */
@@ -16,11 +18,20 @@ type Props = {
 	children: ReactNode;
 };
 
-export function Page({ title, before, beside, actions, narrow, card, children }: Props) {
+export function Page({
+	title,
+	description,
+	before,
+	beside,
+	actions,
+	narrow,
+	card,
+	children,
+}: Props) {
 	return (
 		<main
 			className={cn(
-				"grid grid-cols-1 gap-4 px-4 py-4.5 md:px-6",
+				"grid grid-cols-1 gap-4 px-4 py-5 md:px-6",
 				narrow && "max-w-7xl",
 				card && "max-w-280",
 			)}
@@ -30,6 +41,7 @@ export function Page({ title, before, beside, actions, narrow, card, children }:
 					{before}
 					<h1 className="wrap-anywhere">{title}</h1>
 					{beside}
+					{description && <p className="w-full text-muted-foreground">{description}</p>}
 				</div>
 				{actions}
 			</div>

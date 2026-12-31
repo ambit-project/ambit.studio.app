@@ -79,7 +79,7 @@ function Statement({ id, currency, onCurrency }: Props) {
 
 function Balance({ value, currency }: { value: number; currency: Currency }) {
 	return (
-		<p className="text-right text-base font-bold md:pb-3">
+		<p className="text-right text-base font-semibold md:pb-3">
 			{value === 0 ? (
 				"Everything is settled"
 			) : (

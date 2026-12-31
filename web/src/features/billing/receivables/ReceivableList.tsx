@@ -46,7 +46,7 @@ export function ReceivableTable({ rows, currency }: Props) {
 							{row[key] ? cents(row[key]) : <None />}
 						</td>
 					))}
-					<td className={`${NUMBER} font-semibold`}>{row.total ? cents(row.total) : <None />}</td>
+					<td className={`${NUMBER} font-medium`}>{row.total ? cents(row.total) : <None />}</td>
 					<td className={NUMBER}>{row.overpaid ? cents(row.overpaid) : <None />}</td>
 				</tr>
 			))}
@@ -81,7 +81,7 @@ export function ReceivableCards({ rows, currency }: Props) {
 
 function Sum({ name, value, strong }: { name: string; value: number | null; strong?: boolean }) {
 	return (
-		<div className={`flex justify-between gap-x-3 ${strong ? "font-semibold" : ""}`}>
+		<div className={`flex justify-between gap-x-3 ${strong ? "font-medium" : ""}`}>
 			<dt className={strong ? "" : "text-muted-foreground"}>{name}</dt>
 			<dd className="font-mono text-xs leading-5">{cents(value)}</dd>
 		</div>

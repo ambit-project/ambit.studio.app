@@ -96,7 +96,7 @@ function Choices({ name, choices, chosen, disabled, before, isDim, onPick }: Cho
 						className={cn(
 							"grid h-9 w-10 place-items-center rounded-lg font-mono text-sm transition-colors hover:bg-accent disabled:pointer-events-none disabled:opacity-50",
 							isDim?.(choice) && "text-muted-foreground",
-							"data-pressed:bg-primary data-pressed:font-semibold data-pressed:text-primary-foreground data-pressed:hover:bg-primary/90",
+							"data-pressed:bg-primary data-pressed:font-medium data-pressed:text-primary-foreground data-pressed:hover:bg-primary-hover",
 						)}
 					>
 						{before}

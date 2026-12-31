@@ -67,7 +67,7 @@ export function CompanyColumn({ chosen, onChoose }: Props) {
 						>
 							{({ name, taxId }) => (
 								<span className="grid">
-									<span className="font-semibold wrap-anywhere">{name}</span>
+									<span className="font-medium wrap-anywhere">{name}</span>
 									{taxId && (
 										<span className="font-mono text-xs text-muted-foreground">{taxId}</span>
 									)}

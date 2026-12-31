@@ -95,7 +95,7 @@ export function AccountForm({ values, submit, error, onSave }: Props) {
 										}
 									/>
 									<span>
-										<span className="font-semibold">{ROLES[role].name}</span>
+										<span className="font-medium">{ROLES[role].name}</span>
 										<span className="block text-muted-foreground">{ROLES[role].about}</span>
 									</span>
 								</label>

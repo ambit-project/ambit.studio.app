@@ -29,7 +29,7 @@ export function ProjectCharges({ projectId }: { projectId: string }) {
 								>
 									{dayText(dayKey(charge.createdAt))}
 								</time>
-								<span className="font-semibold wrap-anywhere">{charge.name}</span>
+								<span className="font-medium wrap-anywhere">{charge.name}</span>
 								{charge.periodFrom && charge.periodTo && (
 									<span className="text-muted-foreground">
 										{periodText(charge.periodFrom, charge.periodTo)}

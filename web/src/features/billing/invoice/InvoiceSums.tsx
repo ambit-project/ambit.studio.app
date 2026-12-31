@@ -38,7 +38,7 @@ export function InvoiceSums({
 					</tr>
 				))}
 			</tbody>
-			<tfoot className="border-t border-line font-semibold">
+			<tfoot className="border-t border-line font-medium">
 				<tr>
 					<th scope="row" className="py-1.5 text-left">
 						Total {invoice.currencyCode}
