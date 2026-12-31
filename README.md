@@ -5,7 +5,7 @@
 **Write a view or a procedure in PostgreSQL.<br />Get the endpoint, the OpenAPI description and the TypeScript client.**
 
 No controllers, DTOs or mappings. C# is only where it is needed.<br />
-Ambit Studio, a small CRM with projects and invoices, is the example.
+Ambit Studio, a small CRM with offers, projects and invoices, is the example.
 
 ![PostgreSQL 18](https://img.shields.io/badge/PostgreSQL-18-4169E1?logo=postgresql&logoColor=white)
 ![.NET 11](https://img.shields.io/badge/.NET-11-512BD4?logo=dotnet&logoColor=white)
@@ -106,7 +106,7 @@ Only Docker is needed.
 
 ```bash
 ./start.sh            # the database, the migrations and the services
-./start.sh --seed     # the same, with sample people, companies and leads
+./start.sh --seed     # the same, with sample people, companies, leads and offers
 ./start.sh --stop     # stop, the data stays
 ./start.sh --help     # everything else
 ```
@@ -115,14 +115,16 @@ Then open <http://localhost:7510> and sign in as `admin` with the password `app5
 <http://localhost:7510/quicklogin> signs in as any of the sample people with one click.
 
 <http://localhost:7510/scalar> shows the API of all the services, made with [Scalar](https://github.com/scalar/scalar). Requests sent from there
-use your session, so sign in first, for example as one of the sample people. The administrator has only accounts, and gets 403 from the CRM.
+use your session, so sign in first, for example as one of the sample people. The administrator has only accounts and background tasks, and gets 403 from the CRM.
+
+Mail goes nowhere outside: read it on <http://localhost:7519>. All the [containers and their ports](docs/example.md#what-runs).
 
 Everybody has the same password, because this is a demonstration. To change it, or the ports, copy `infrastructure/.env.example` to
 `infrastructure/.env`.
 
 ## The example
 
-Ambit Studio has a CRM, delivery of projects, billing and accounts. The lists and numbers below come from views and functions, and
+Ambit Studio has a CRM with offers sent as PDF by mail, delivery of projects, billing and accounts. The lists and numbers below come from views and functions, and
 each change is made by a procedure. It is at an early stage. [What is inside, and how the parts work together](docs/example.md).
 
 | | |

@@ -490,7 +490,8 @@ Not everything belongs in the database. This is written by hand:
 
 - **Signing in**, in the [gateway](../src/App.Gateway/Studio.Gateway): passwords, the cookie, limits of attempts and of requests.
 - **Files**: a photo or a logo is checked and put in a storage of files, not in PostgreSQL. An offer is drawn as PDF, and
-  sent by mail, by the [worker](../src/App.Jobs/Studio.Jobs.Worker/Offers).
+  sent by mail, by the [worker](../src/App.Jobs/Studio.Jobs.Worker/Offers). A procedure only
+  [orders it](example.md#work-in-the-background), in the same transaction as the rest.
 - **Copies between services**: billing needs the names of clients from the CRM. A
   [loop in the background](../src/App.Billing/Studio.Billing.Api/Copies/ClientFeed.cs) takes the changes from one part and gives them to another.
 

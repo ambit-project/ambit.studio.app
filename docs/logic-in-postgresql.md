@@ -17,6 +17,7 @@ in the source.
 - [A list from a view](#a-list-from-a-view)
 - [A report in one query](#a-report-in-one-query)
 - [A queue without a broker](#a-queue-without-a-broker)
+- [A queue with a broker](#a-queue-with-a-broker)
 - [Numbers without gaps](#numbers-without-gaps)
 - [Errors that reach the form](#errors-that-reach-the-form)
 - [Compared with an ORM](#compared-with-an-orm)
@@ -51,9 +52,9 @@ The schemas say what is public:
 
 | Schema | What is there | Who can use it |
 |---|---|---|
-| `auth`, `crm`, `delivery`, `billing` | tables and helper functions | only the owner, never a service |
-| `crm_app`, `delivery_app`, `billing_app` | views, functions and procedures that become endpoints | the services |
-| `auth_internal`, `crm_feed`, `delivery_feed`, `delivery_internal`, `billing_internal` | what one part gives another, without an endpoint | what has its own `grant`: the services |
+| `auth`, `crm`, `delivery`, `billing`, `jobs` | tables and helper functions | only the owner, never a service |
+| `crm_app`, `delivery_app`, `billing_app`, `jobs_app` | views, functions and procedures that become endpoints | the services |
+| those with `_internal` and `_feed`, such as `auth_internal` and `crm_feed` | what one part gives another, without an endpoint | what has its own `grant`: the services |
 | `audit` | the history of changes, written by a trigger | each area reads it in its views |
 
 A service signs in with a role that has no rights to tables. Even SQL that somebody managed to inject cannot run `delete from crm.leads`.
@@ -157,6 +158,10 @@ begin
     where id = p_lead.id;
     insert into crm.lead_stage_history (lead_id, from_stage, to_stage, actor_id)
     values (p_lead.id, p_lead.stage, p_stage, auth_internal.actor_id());
+    -- A mail with an offer that still waits for the worker must not go to a client whose lead is closed.
+    if p_stage in ('won', 'lost') then
+        perform crm.offer_mails_withdraw(p_lead.id);
+    end if;
 
     -- The update made a new version of the row. The screen needs it for the next change.
     select l.xmin::text::bigint into v_row_version from crm.leads as l where l.id = p_lead.id;
@@ -475,10 +480,34 @@ Source: [`delivery_internal.client_apply.sql`](../db/changelog/delivery/procedur
 ```
 
 Taking and applying are one transaction. When delivery fails halfway, the mark `taken_at` disappears together with the rest, and the change
-is taken again. This is possible because the services share one database. With two databases a broker or an outbox would be needed.
+is taken again. This is possible because the services share one database. With two databases one transaction could not cover both, and an
+outbox like the one below would be needed.
 
-For work that takes long or talks to something outside of the database there is a broker too:
-[Work in the background](example.md#work-in-the-background).
+## A queue with a broker
+
+Drawing a PDF or sending a mail is different: it takes long, and it talks to something outside of the database. There the table is an
+**outbox**. The procedure writes the task in its own transaction, and only later somebody tells the broker.
+
+Source: [`jobs.task_enqueue.sql`](../db/changelog/jobs/functions/jobs.task_enqueue.sql)
+
+- **Without an outbox** the program would save the offer and then send a message. When it dies in between, the offer is approved and nobody
+  draws it. The other way round, a message goes out about an offer that was never saved.
+- **With it** the task exists exactly when the offer is approved. A loop in the worker takes the tasks with `skip locked`, as above, sends their
+  numbers to RabbitMQ, and marks them after RabbitMQ has confirmed.
+- **The broker keeps no state.** What is done, what failed and when to try again is in `jobs.tasks`, so a lost or repeated message does no harm.
+
+How the worker does it is in [Work in the background](example.md#work-in-the-background). When to choose which:
+
+| Situation | Choice |
+|---|---|
+| Both sides use the same database, and the work is only SQL | a table and `skip locked`. One transaction, nothing else to run |
+| The work is short, rare, and a delay of a few seconds is fine | also a table: the worker can ask it directly |
+| The work takes long, and must not hold a transaction | a table with a state of each task, and an outbox when there is a broker |
+| Many workers, separate queues for slow and quick work, a start without asking every moment | a broker behind an outbox |
+| Another system, with its own database, has to learn about a change | an outbox and a broker, or an outbox and HTTP |
+
+A broker is one more server to run, watch and update. Ambit Studio is small enough to work without it, and has it to show how the two fit
+together.
 
 ## Numbers without gaps
 
@@ -588,7 +617,8 @@ Row-level security and triggers also work under an ORM, so the two can be mixed.
 | An operation that calls other systems, such as payments | the application leads, the database guards the state |
 | The team knows C# or Java well, and SQL little | an ORM |
 
-Not everything is in SQL here either. Passwords, the session cookie, limits of requests and the process that copies clients are C#.
+Not everything is in SQL here either. Passwords, the session cookie, limits of requests, drawing a PDF, sending mail and the
+process that copies clients are C#.
 
 [ef-filters]: https://github.com/dotnet/EntityFramework.Docs/blob/main/entity-framework/core/querying/filters.md
 [ef-bulk]: https://github.com/dotnet/EntityFramework.Docs/blob/main/entity-framework/core/saving/execute-insert-update-delete.md
