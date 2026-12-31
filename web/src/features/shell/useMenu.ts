@@ -14,6 +14,7 @@ import {
 	Handshake,
 	Headset,
 	House,
+	KeyRound,
 	type LucideIcon,
 	Megaphone,
 	ReceiptText,
@@ -41,6 +42,7 @@ const PAGES = [
 	{ to: "/payments", route: "/_app/payments", icon: Banknote },
 	{ to: "/receivables", route: "/_app/receivables/", icon: Scale },
 	{ to: "/accounts", route: "/_app/accounts", icon: UserCog },
+	{ to: "/api-keys", route: "/_app/api-keys", icon: KeyRound },
 	{ to: "/background-tasks", route: "/_app/background-tasks", icon: Cog },
 ] as const;
 

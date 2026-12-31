@@ -13,6 +13,16 @@ type Table = { name: string; columns: Columns };
 
 /** Every table with a history, as in db/followed-columns.json, with words for people. */
 export const TABLES: Record<string, Table> = {
+	"auth.api_keys": {
+		name: "API key",
+		columns: {
+			name: "Name",
+			beginning: "Beginning",
+			permission: "Can do",
+			valid_until: "Valid until",
+			revoked_at: "Revoked",
+		},
+	},
 	"auth.users": {
 		name: "Account",
 		columns: {
