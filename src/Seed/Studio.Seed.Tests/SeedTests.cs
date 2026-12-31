@@ -10,7 +10,8 @@ public sealed class SeedTests(SeededDatabase database)
                              (select count(*) from crm.leads), (select count(*) from crm.notes), (select count(*) from crm.activities),
                              (select count(*) from crm.sales_actions), (select count(*) from crm.offers), (select count(*) from jobs.tasks), (select count(*) from audit.change_log), (select count(*) from crm.client_changes), (select count(*) from delivery.clients),
                              (select count(*) from delivery.projects), (select count(*) from delivery.project_services),
-                             (select count(*) from billing.charges), (select count(*) from billing.invoices), (select count(*) from billing.payments))
+                             (select count(*) from billing.charges), (select count(*) from billing.invoices), (select count(*) from billing.payments),
+                             (select count(*) from marketing.requests), (select count(*) from marketing.request_status_history))
             """;
         await using var admin = await database.OpenAsync("postgres");
         var before = await admin.OneAsync(state);
@@ -18,17 +19,17 @@ public sealed class SeedTests(SeededDatabase database)
         var second = await database.SeedAsync();
 
         Assert.Equal(
-            "Accounts: 7 added, 0 already there\nCompanies with leads: 64 added, 0 already there\n"
+            "Accounts: 8 added, 0 already there\nCompanies with leads: 64 added, 0 already there\n"
                 + "Meetings of the team: 4 added, 0 already there\nActions of sales people: 769 added, 0 already there\nOffers: 32 added, 0 already there\nClients in delivery: 60 added, 0 already there\n"
                 + "Projects with services: 29 added, 0 already there\nCharges in billing: 52 added, 0 already there\n"
-                + "Invoices: 32 added, 0 already there\n",
+                + "Invoices: 32 added, 0 already there\nRequests for marketing: 7 added, 0 already there\n",
             database.FirstOutput
         );
         Assert.Equal(
-            "Accounts: 0 added, 7 already there\nCompanies with leads: 0 added, 64 already there\n"
+            "Accounts: 0 added, 8 already there\nCompanies with leads: 0 added, 64 already there\n"
                 + "Meetings of the team: 0 added, 4 already there\nActions of sales people: 0 added, 769 already there\nOffers: 0 added, 32 already there\nClients in delivery: 0 added, 60 already there\n"
                 + "Projects with services: 0 added, 29 already there\nCharges in billing: 0 added, 52 already there\n"
-                + "Invoices: 0 added, 33 already there\n",
+                + "Invoices: 0 added, 33 already there\nRequests for marketing: 0 added, 7 already there\n",
             second
         );
         Assert.Equal(before, await admin.OneAsync(state));
@@ -107,6 +108,17 @@ public sealed class SeedTests(SeededDatabase database)
               <> array(select changed_at from delivery.project_status_history where project_id = p.id order by id)
            or p.created_at <> (select min(changed_at) from delivery.project_status_history where project_id = p.id)
            or p.status <> (select to_status from delivery.project_status_history where project_id = p.id order by id desc limit 1)
+        """
+    )]
+    [InlineData(
+        "the history of a request has the times of its states, one after another",
+        """
+        select r.id::text from marketing.requests r
+        cross join lateral (select array_agg(h.changed_at order by h.id) as by_id, array_agg(h.changed_at order by h.changed_at) as by_time
+                            from marketing.request_status_history h where h.request_id = r.id) s
+        where s.by_id <> s.by_time or s.by_id <> array(select changed_at from audit.change_log where row_id = r.id order by id)
+           or r.created_at <> s.by_id[1] or r.closed_at <> s.by_id[array_upper(s.by_id, 1)]
+           or r.due_on <> (select max(l.after ->> 'due_on')::date from audit.change_log l where l.row_id = r.id)
         """
     )]
     [InlineData(
@@ -217,13 +229,14 @@ public sealed class SeedTests(SeededDatabase database)
         union all select id::text from billing.payments where greatest(created_at, received_on) > '2026-12-15 11:00+00'
         union all select id::text from crm.offers where greatest(created_at, sent_at) > '2026-12-15 11:00+00'
         union all select id::text from crm.leads where greatest(created_at, closed_at) > '2026-12-15 11:00+00'
+        union all select id::text from marketing.requests where greatest(created_at, closed_at) > '2026-12-15 11:00+00'
         """
     )]
     [InlineData(
         "the backdating itself left no entry",
         """
         select h.id::text from audit.change_log h
-        where (h.table_schema in ('crm', 'delivery') and h.table_name <> 'activities' or h.table_name in ('invoices', 'payments')) and h.changed_at > '2026-12-15 11:00+00'
+        where (h.table_schema in ('crm', 'delivery', 'marketing') and h.table_name <> 'activities' or h.table_name in ('invoices', 'payments')) and h.changed_at > '2026-12-15 11:00+00'
         """
     )]
     public async Task TheStoryIsConsistent(string rule, string wrong)
@@ -237,7 +250,7 @@ public sealed class SeedTests(SeededDatabase database)
     {
         await using var admin = await database.OpenAsync("postgres");
         Assert.Equal(
-            ["accountant 1", "admin 1", "delivery 1", "sales 3", "sales_manager 1"],
+            ["accountant 1", "admin 1", "delivery 1", "marketing 1", "sales 3", "sales_manager 1"],
             await admin.RowsAsync(
                 """
                 select r.role || ' ' || count(*) from auth.users u join auth.user_roles r on r.user_id = u.id
@@ -382,6 +395,23 @@ public sealed class SeedTests(SeededDatabase database)
             )
         );
         Assert.NotEmpty(await admin.RowsAsync("select client_name::text from billing_app.waiting_clients"));
+    }
+
+    [Fact]
+    public async Task MarketingHasSomethingToDo()
+    {
+        await using var admin = await database.OpenAsync("postgres");
+
+        // On the day of the sample. Later more of them are late.
+        Assert.Equal(
+            ["cancelled", "done", "in_progress", "in_progress late", "in_review", "new"],
+            await admin.RowsAsync(
+                """
+                select distinct status || case when closed_at is null and due_on < '2026-12-15' then ' late' else '' end
+                from marketing.requests order by 1
+                """
+            )
+        );
     }
 
     [Fact]

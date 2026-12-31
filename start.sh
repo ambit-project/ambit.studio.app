@@ -10,7 +10,7 @@ Usage: ./start.sh [OPTION]
 
   (none)        Start the database, the migrations and the services
   --telemetry   The same, and also show traces, metrics and logs in a panel
-  --seed        Start, and add sample people, companies, leads, offers and projects. Safe to run again
+  --seed        Start, and add sample people, companies, leads, offers, projects and requests. Safe to run again
   --ps          Show the containers
   -l, --logs    Follow the logs
   --stop        Stop everything, the data stays

@@ -22,9 +22,11 @@ internal sealed class AccountsSeed(SeedSettings settings) : ISeedStep
 
     public static readonly SamplePerson Accountant = new("ola.maj", "Ola Maj", "accountant");
 
+    public static readonly SamplePerson Marketing = new("iga.zajac", "Iga Zając", "marketing");
+
     private static readonly SamplePerson Administrator = new("marta.krol", "Marta Król", "admin");
 
-    private static readonly SamplePerson[] People = [Administrator, Manager, .. Sales, Delivery, Accountant];
+    private static readonly SamplePerson[] People = [Administrator, Manager, .. Sales, Delivery, Accountant, Marketing];
 
     public string Name => "Accounts";
 
