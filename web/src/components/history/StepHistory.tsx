@@ -11,15 +11,17 @@ type Props = {
 		to: string;
 		actorName: string | null;
 		changedAt: string;
+		/** What the person wrote about it. */
+		comment?: string | null;
 	}[];
 	mark: (code: string) => ReactNode;
 };
 
-/** From which state to which, who did it and when. */
+/** From which state to which, who did it and when, and what they wrote. */
 export function StepHistory({ label, steps, mark }: Props) {
 	return (
 		<ol aria-label={label} className="grid">
-			{steps.map(({ id, from, to, actorName, changedAt }) => (
+			{steps.map(({ id, from, to, actorName, changedAt, comment }) => (
 				<li
 					key={id}
 					className="flex flex-wrap items-center gap-x-4 gap-y-0.5 border-b py-2 first:pt-0 last:border-b-0 last:pb-0"
@@ -37,6 +39,7 @@ export function StepHistory({ label, steps, mark }: Props) {
 						{mark(to)}
 					</span>
 					<span>{actorName}</span>
+					{comment && <p className="w-full wrap-anywhere whitespace-pre-line">{comment}</p>}
 				</li>
 			))}
 		</ol>
