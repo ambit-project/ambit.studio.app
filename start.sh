@@ -33,11 +33,13 @@ reload_api() {
 }
 
 start() {
-    compose up -d --build --wait postgres gateway crm delivery billing jobs pdf mailpit
+    compose up -d --build --wait postgres gateway crm delivery billing jobs mcp pdf mailpit
     reload_api crm
     reload_api delivery
     reload_api billing
     reload_api jobs
+    # After the others, because its tools come from their descriptions.
+    reload_api mcp
     # The gateway has the API of marketing and of the history, and no address to load it again, because anybody can reach the gateway.
     # Sessions are in the database, so nobody is signed out.
     compose restart gateway

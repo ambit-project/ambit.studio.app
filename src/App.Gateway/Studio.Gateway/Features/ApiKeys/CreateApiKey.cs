@@ -24,13 +24,13 @@ internal static class CreateApiKey
         CancellationToken cancellationToken
     )
     {
-        var key = ApiKey.New();
+        var key = ApiKey.Shape.New();
         var id = await store.CreateAsync(
             user.Id,
             request.Name,
             request.Days,
             SessionToken.Hash(key),
-            ApiKey.BeginningOf(key),
+            ApiKey.Shape.BeginningOf(key),
             cancellationToken
         );
         return TypedResults.Ok(new NewApiKeyResponse(id, key));

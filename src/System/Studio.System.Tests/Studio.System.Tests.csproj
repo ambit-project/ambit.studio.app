@@ -6,12 +6,15 @@
     </PropertyGroup>
     <ItemGroup>
         <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+        <!-- Its client, so the tests ask as a real agent does. -->
+        <PackageReference Include="ModelContextProtocol.AspNetCore" />
         <PackageReference Include="Yarp.ReverseProxy" />
         <!-- Each has a class named Program, so each needs its own alias. -->
         <ProjectReference Include="../../App.Billing/Studio.Billing.Api/Studio.Billing.Api.csproj" Aliases="Billing" />
         <ProjectReference Include="../../App.Crm/Studio.Crm.Api/Studio.Crm.Api.csproj" Aliases="Crm" />
         <ProjectReference Include="../../App.Delivery/Studio.Delivery.Api/Studio.Delivery.Api.csproj" Aliases="Delivery" />
         <ProjectReference Include="../../App.Gateway/Studio.Gateway/Studio.Gateway.csproj" Aliases="Gateway" />
+        <ProjectReference Include="../../App.Mcp/Studio.Mcp/Studio.Mcp.csproj" Aliases="Mcp" />
     </ItemGroup>
     <ItemGroup>
         <Using Include="Studio.SystemTests.Support" />

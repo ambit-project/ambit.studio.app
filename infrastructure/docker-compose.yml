@@ -161,6 +161,7 @@ services:
       DELIVERY_URL: http://delivery:8080
       BILLING_URL: http://billing:8080
       JOBS_URL: http://jobs:8080
+      MCP_URL: http://mcp:8080
       PUBLIC_ORIGIN: http://localhost:${GATEWAY_PORT:-7510}
       # The page /scalar with the description of the API, for everybody who can open the address.
       API_DOCS: ${API_DOCS:-true}
@@ -201,6 +202,19 @@ services:
     environment:
       <<: *service-environment
       DB_PASSWORD: *password
+
+  # Tools for agents such as Claude Code, made from the descriptions of the other services. Without it only agents stop.
+  mcp:
+    <<: *service
+    build:
+      context: ..
+      target: mcp
+    environment:
+      <<: *service-environment
+      DB_PASSWORD: *password
+      CRM_URL: http://crm:8080
+      DELIVERY_URL: http://delivery:8080
+      BILLING_URL: http://billing:8080
 
   # Does tasks in the background. The other services do not wait for it.
   jobs:

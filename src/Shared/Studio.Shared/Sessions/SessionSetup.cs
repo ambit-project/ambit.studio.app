@@ -30,6 +30,12 @@ public static class SessionSetup
     extension<TBuilder>(TBuilder endpoints)
         where TBuilder : IEndpointConventionBuilder
     {
+        /// <summary>Only an agent with the key of a person.</summary>
+        public void RequireAgent() =>
+            endpoints.RequireAuthorization(policy =>
+                policy.RequireAuthenticatedUser().RequireAssertion(context => CurrentUser.IsByAgent(context.User))
+            );
+
         /// <summary>The database says what the person may do. Nothing here knows the roles.</summary>
         public TBuilder RequirePermission(string permission) =>
             endpoints.RequireAuthorization(policy =>

@@ -27,6 +27,9 @@ internal sealed class ProfileStore(NpgsqlDataSource db)
                 var signIns = await connection.QueryAsync<SignInRow>(
                     Command("select * from auth_internal.profile_sign_ins(@id)")
                 );
+                var keys = await connection.QueryAsync<KeyRow>(
+                    Command("select * from auth_internal.profile_keys(@id)")
+                );
                 return new ProfileResponse(
                     person.Id,
                     person.Login,
@@ -37,7 +40,8 @@ internal sealed class ProfileStore(NpgsqlDataSource db)
                     person.CreatedAt,
                     person.Avatar,
                     [.. sessions.Select(row => row.ToResponse())],
-                    [.. signIns.Select(row => row.ToResponse())]
+                    [.. signIns.Select(row => row.ToResponse())],
+                    [.. keys.Select(row => row.ToResponse())]
                 );
 
                 CommandDefinition Command(string sql) =>
@@ -109,6 +113,20 @@ internal sealed class ProfileStore(NpgsqlDataSource db)
         public bool IsCurrent { get; init; }
 
         public SessionResponse ToResponse() => new(Id, Address, Browser, CreatedAt, LastUsedAt, IsCurrent);
+    }
+
+    private sealed class KeyRow
+    {
+        public Guid Id { get; init; }
+        public string Name { get; init; } = "";
+        public string Beginning { get; init; } = "";
+        public bool IsReadOnly { get; init; }
+        public DateTime CreatedAt { get; init; }
+        public DateTime ValidUntil { get; init; }
+        public DateTime? LastUsedAt { get; init; }
+
+        public PersonalKeyResponse ToResponse() =>
+            new(Id, Name, Beginning, IsReadOnly, CreatedAt, ValidUntil, LastUsedAt);
     }
 
     private sealed class SignInRow
