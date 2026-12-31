@@ -129,6 +129,7 @@ each change is made by a procedure. It is at an early stage. [What is inside, an
 
 | | |
 |---|---|
+| ![The home page with won sales by month and the pipeline](docs/screens/home.png)<br />**Home.** What is late, how sales go this year, and what waits | ![A table of leads in the dark theme](docs/screens/dark.png)<br />**Dark theme.** Follows the system, or the switch in the top bar |
 | ![A table of companies with filters](docs/screens/companies.png)<br />**Companies.** Filters and sorting come from the columns of a view | ![A board with leads in three stages](docs/screens/leads.png)<br />**Leads.** A manager sees all of them, a sales person only their own |
 | ![Calls with one company, next to the tasks of today](docs/screens/sales-desk.png)<br />**Sales desk.** One company, what was said, and the tasks of today | ![An invoice with two lines and the VAT](docs/screens/invoice.png)<br />**Invoice.** The number, the VAT and the total are made in the database |
 
