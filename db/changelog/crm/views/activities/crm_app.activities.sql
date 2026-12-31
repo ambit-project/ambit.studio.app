@@ -12,5 +12,7 @@ from crm.activities as a
 left join crm.companies as c on c.id = a.company_id
 left join crm.leads as l on l.id = a.lead_id
 left join auth_internal.people as p on p.id = a.assignee_id;
+comment on view crm_app.activities is '@tool Planned and finished work of people. kind is task, call, meeting or follow_up. What is overdue has
+    isOpen=true and startsAt before the present moment, so also earlier today.';
 
 reset role;

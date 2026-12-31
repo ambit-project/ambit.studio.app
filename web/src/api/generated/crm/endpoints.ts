@@ -254,6 +254,7 @@ export const getCrmActivitiesListUrl = (params?: CrmActivitiesListParams,) => {
 }
 
 /**
+ * Planned and finished work of people. kind is task, call, meeting or follow_up. What is overdue has isOpen=true and startsAt before the present moment, so also earlier today.
  * @summary View crm_app.activities
  */
 export const crmActivitiesList = async (params?: CrmActivitiesListParams, options?: Parameters<typeof request>[1]): Promise<CrmActivitiesPage> => {
@@ -278,6 +279,7 @@ export const getCrmActivitiesGetUrl = (id: string,) => {
 }
 
 /**
+ * Planned and finished work of people. kind is task, call, meeting or follow_up. What is overdue has isOpen=true and startsAt before the present moment, so also earlier today.
  * @summary View crm_app.activities
  */
 export const crmActivitiesGet = async (id: string, options?: Parameters<typeof request>[1]): Promise<CrmActivitiesRow> => {
@@ -483,6 +485,7 @@ export const getCrmCompaniesListUrl = (params?: CrmCompaniesListParams,) => {
 }
 
 /**
+ * All companies, clients or not. clientSince is empty until the first lead is won. The responsible person looks after the company.
  * @summary View crm_app.companies
  */
 export const crmCompaniesList = async (params?: CrmCompaniesListParams, options?: Parameters<typeof request>[1]): Promise<CrmCompaniesPage> => {
@@ -507,6 +510,7 @@ export const getCrmCompaniesGetUrl = (id: string,) => {
 }
 
 /**
+ * All companies, clients or not. clientSince is empty until the first lead is won. The responsible person looks after the company.
  * @summary View crm_app.companies
  */
 export const crmCompaniesGet = async (id: string, options?: Parameters<typeof request>[1]): Promise<CrmCompaniesRow> => {
@@ -1257,6 +1261,7 @@ export const getCrmLeadsListUrl = (params?: CrmLeadsListParams,) => {
 }
 
 /**
+ * Leads (chances to sell) that the person may see. stage is new, contacted, offer, won or lost. closedAt is when a lead was won or lost, and is empty for an open one. nextStepAt is the nearest planned activity. Do not add values in different currencies.
  * @summary View crm_app.leads
  */
 export const crmLeadsList = async (params?: CrmLeadsListParams, options?: Parameters<typeof request>[1]): Promise<CrmLeadsPage> => {
@@ -1281,6 +1286,7 @@ export const getCrmLeadsGetUrl = (id: string,) => {
 }
 
 /**
+ * Leads (chances to sell) that the person may see. stage is new, contacted, offer, won or lost. closedAt is when a lead was won or lost, and is empty for an open one. nextStepAt is the nearest planned activity. Do not add values in different currencies.
  * @summary View crm_app.leads
  */
 export const crmLeadsGet = async (id: string, options?: Parameters<typeof request>[1]): Promise<CrmLeadsRow> => {
@@ -1343,6 +1349,7 @@ export const getCrmLeadsWithoutNextStepListUrl = (params?: CrmLeadsWithoutNextSt
 }
 
 /**
+ * Open leads that the person may see and for which nobody has planned anything.
  * @summary View crm_app.leads_without_next_step
  */
 export const crmLeadsWithoutNextStepList = async (params?: CrmLeadsWithoutNextStepListParams, options?: Parameters<typeof request>[1]): Promise<CrmLeadsWithoutNextStepPage> => {
@@ -1367,6 +1374,7 @@ export const getCrmLeadsWithoutNextStepGetUrl = (id: string,) => {
 }
 
 /**
+ * Open leads that the person may see and for which nobody has planned anything.
  * @summary View crm_app.leads_without_next_step
  */
 export const crmLeadsWithoutNextStepGet = async (id: string, options?: Parameters<typeof request>[1]): Promise<CrmLeadsWithoutNextStepRow> => {
@@ -2043,6 +2051,7 @@ export const getCrmSalesByMonthUrl = (params: CrmSalesByMonthParams,) => {
 }
 
 /**
+ * Value of won leads in a year, month by month, in one currency. A sales person gets their own sales and a manager those of the whole company. There is no split by person: take won leads for that.
  * @summary Function crm_app.sales_by_month
  */
 export const crmSalesByMonth = async (params: CrmSalesByMonthParams, options?: Parameters<typeof request>[1]): Promise<CrmSalesByMonthResult> => {

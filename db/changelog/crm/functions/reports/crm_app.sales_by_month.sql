@@ -59,5 +59,7 @@ as $$
     join asked as q on extract(year from c.month) = q.year
     order by c.month
 $$;
+comment on function crm_app.sales_by_month is '@tool Value of won leads in a year, month by month, in one currency. A sales person gets
+    their own sales and a manager those of the whole company. There is no split by person: take won leads for that.';
 
 reset role;

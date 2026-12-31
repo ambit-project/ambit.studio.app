@@ -6,6 +6,14 @@ files came with it.
 **Every change of the database adds its entry here, at the top, together with its files.** What runs in which order is in
 [`changelog.yaml`](changelog.yaml). A file is listed where it was created, and may have changed since then.
 
+## Descriptions for people and agents
+
+Five things to read in the CRM say in a sentence what they are: leads, leads without a next step, activities, companies and the sales of a
+year. The sentence is in the description of the API. `@tool` in front of it says that an agent may use it. Nothing uses the tag yet, and
+nobody can do more than before.
+
+**Changed files:** [`crm_app.leads.sql`](changelog/crm/views/leads/crm_app.leads.sql), [`crm_app.leads_without_next_step.sql`](changelog/crm/views/leads/crm_app.leads_without_next_step.sql), [`crm_app.activities.sql`](changelog/crm/views/activities/crm_app.activities.sql), [`crm_app.companies.sql`](changelog/crm/views/companies/crm_app.companies.sql) and [`crm_app.sales_by_month.sql`](changelog/crm/functions/reports/crm_app.sales_by_month.sql) have a comment.
+
 ## Prospects, before a company is in the CRM
 
 Pre-sales writes down a company it has found and says whether it is hot or cold. Nothing appears among companies and leads. Somebody in sales
