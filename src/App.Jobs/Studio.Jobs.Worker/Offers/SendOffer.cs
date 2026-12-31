@@ -21,6 +21,7 @@ internal sealed class SendOffer(OfferMails mails, FileStore files, MailSender se
         }
         if (!mail.IsSent)
         {
+            RefuseWhenTooLate(mail);
             var pdf = await files.FindAsync(FilePaths.Offer(mail.DocumentId), cancellationToken)
                 ?? throw new TaskFailedException("file_missing", "The PDF of the offer is not in the storage.");
             await sender.SendAsync(
@@ -30,5 +31,19 @@ internal sealed class SendOffer(OfferMails mails, FileStore files, MailSender se
             await mails.MarkAcceptedAsync(id);
         }
         return (connection, token) => OfferMails.MarkSentAsync(connection, id, token);
+    }
+
+    /// <summary>The click was right then, but the mail has waited for the server, or for somebody to try it again.</summary>
+    private static void RefuseWhenTooLate(OfferMails.OfferMail mail)
+    {
+        if (mail.Obstacle is not { } obstacle)
+        {
+            return;
+        }
+        var description =
+            obstacle == "lead_closed"
+                ? "The lead was closed before the mail could go."
+                : "The offer went out of date before the mail could go.";
+        throw new TaskFailedException(obstacle, description, isFinal: true);
     }
 }

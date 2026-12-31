@@ -168,7 +168,9 @@ test("an offer goes to the client by mail", async ({ browser, request }) => {
 	await form.getByRole("button", { name: "Send" }).dblclick();
 	await expect(form).toHaveCount(0);
 	const details = page.getByRole("region", { name: "Details" });
-	await expect(details.getByText(`Sent to ${client}`, { exact: true })).toBeVisible({ timeout: 20_000 });
+	await expect(details.getByText(`Sent to ${client}`, { exact: true })).toBeVisible({
+		timeout: 20_000,
+	});
 	await expect(page.getByRole("button", { name: "Won" })).toBeVisible();
 	await check(page, "offer-sent");
 	for (const name of ["Send", "Mark as sent", "Back to draft"]) {

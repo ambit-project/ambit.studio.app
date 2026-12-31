@@ -158,6 +158,7 @@ services:
       CRM_URL: http://crm:8080
       DELIVERY_URL: http://delivery:8080
       BILLING_URL: http://billing:8080
+      JOBS_URL: http://jobs:8080
       PUBLIC_ORIGIN: http://localhost:${GATEWAY_PORT:-7510}
       # The page /scalar with the description of the API, for everybody who can open the address.
       API_DOCS: ${API_DOCS:-true}

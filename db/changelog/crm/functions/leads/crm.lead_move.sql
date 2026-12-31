@@ -20,6 +20,9 @@ begin
     where id = p_lead.id;
     insert into crm.lead_stage_history (lead_id, from_stage, to_stage, actor_id)
     values (p_lead.id, p_lead.stage, p_stage, auth_internal.actor_id());
+    if p_stage in ('won', 'lost') then
+        perform crm.offer_mails_withdraw(p_lead.id);
+    end if;
 
     select l.xmin::text::bigint into v_row_version from crm.leads as l where l.id = p_lead.id;
     return v_row_version;

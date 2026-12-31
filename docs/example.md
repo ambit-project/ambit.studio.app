@@ -92,6 +92,10 @@ flowchart LR
   starts nothing.
 - **The relay marks a task as sent only after RabbitMQ has confirmed it.** Without RabbitMQ tasks wait, and no attempt is counted.
 - **The database plans the next attempt:** after 30 seconds, then 2, 8 and 32 minutes. After five attempts the task stays as failed.
+- **An administrator sees how it goes** on the page "Background tasks": [how many tasks of each kind](../db/changelog/jobs/views/jobs_app.task_kinds.sql)
+  are done, failed and waiting, the last error, and how long an attempt takes. An attempt that was repeated is not a failure.
+- **"Retry" gives a failed task [five more attempts](../db/changelog/jobs/procedures/jobs_app.task_retry.sql).** The worker first asks whether
+  the work is still needed.
 - **A worker that disappears loses its task after 3 minutes,** and the task starts again. Its late result is refused.
 - A task may start twice, so what it does outside of the database has to allow that.
 
@@ -114,6 +118,8 @@ Look at the queues on <http://localhost:7518>, as `studio` with the password `ap
   [the same transaction](../db/changelog/crm/procedures/offers/crm_app.offer_send.sql), so two clicks give one mail.
 - The offer is sent when the mail server has taken the mail. Until then it is "Sending", and nothing else can be done with it.
 - A server that does not answer is tried again. A wrong address is told at once, and the offer can be sent to another one.
+- Between the click and the worker much time may pass. A mail does not go when
+  [its lead was closed](../db/changelog/crm/functions/offers/crm.offer_mails_withdraw.sql) or the offer is out of date, and the page says why.
 - That the server took the mail is saved [alone and first](../db/changelog/crm/procedures/offers/crm_internal.offer_mail_accepted.sql). A
   failure after that completes the offer later, without a second mail. Only a worker that dies between the two sends it again, because
   SMTP gives no way to ask.

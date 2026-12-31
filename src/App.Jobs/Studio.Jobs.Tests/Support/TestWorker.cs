@@ -44,6 +44,8 @@ public sealed class TestWorker : IAsyncDisposable
         _http = _service.CreateClient();
     }
 
+    public Service Service => _service;
+
     public string Log => string.Join('\n', _log.Lines);
 
     public async Task<(HttpStatusCode, string)> HealthAsync(string name = "ready")

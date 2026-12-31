@@ -8,6 +8,8 @@ export const PERMISSIONS = {
 	"companies.manage": { name: "Change companies", roles: ["sales", "sales_manager"] },
 	"crm.view": { name: "See sales", roles: ["sales", "sales_manager"] },
 	"delivery.view": { name: "See projects", roles: ["sales_manager", "delivery"] },
+	"jobs.manage": { name: "Try background tasks again", roles: ["admin"] },
+	"jobs.view": { name: "See background tasks", roles: ["admin"] },
 	"leads.all": { name: "See leads of everybody", roles: ["sales_manager"] },
 	"leads.manage": { name: "Change leads", roles: ["sales", "sales_manager"] },
 	"projects.manage": { name: "Change projects", roles: ["delivery"] },

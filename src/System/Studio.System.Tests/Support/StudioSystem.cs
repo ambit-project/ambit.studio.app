@@ -48,16 +48,24 @@ internal sealed class StudioSystem : Site
             new(
                 new Recorder(system.Forwarded)
                 {
-                    InnerHandler = (
-                        context.ClusterId switch
-                        {
-                            "crm" => system._crm,
-                            "delivery" => system._delivery,
-                            _ => system._billing,
-                        }
-                    ).CreateHandler(),
+                    InnerHandler = context.ClusterId switch
+                    {
+                        "crm" => system._crm.CreateHandler(),
+                        "delivery" => system._delivery.CreateHandler(),
+                        "billing" => system._billing.CreateHandler(),
+                        // The worker needs RabbitMQ, so it has tests of its own, and nobody answers here.
+                        _ => new NobodyHandler(),
+                    },
                 }
             );
+    }
+
+    private sealed class NobodyHandler : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request,
+            CancellationToken cancellationToken
+        ) => throw new HttpRequestException($"Nobody answers at {request.RequestUri}.");
     }
 
     private sealed class Recorder(ConcurrentQueue<HttpRequestMessage> forwarded) : DelegatingHandler

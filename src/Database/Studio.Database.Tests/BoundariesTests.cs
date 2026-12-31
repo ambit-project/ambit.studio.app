@@ -46,7 +46,7 @@ public sealed partial class BoundariesTests
     [InlineData("App.Delivery", "delivery_app", "delivery_internal", "crm_feed")]
     [InlineData("App.Billing", "billing_app", "billing_internal", "crm_feed", "delivery_feed")]
     // The worker reads what to draw, and says that it is done.
-    [InlineData("App.Jobs", "jobs_internal", "crm_internal")]
+    [InlineData("App.Jobs", "jobs_app", "jobs_internal", "crm_internal")]
     public void AServiceNamesOnlyItsSchemas(string folder, params string[] schemas)
     {
         var files = Directory

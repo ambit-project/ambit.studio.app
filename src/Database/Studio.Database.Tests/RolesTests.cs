@@ -244,7 +244,7 @@ public sealed class RolesTests(TestDatabase database)
             );
         }
 
-        string[] open = ["app: billing_app", "app: crm_app", "app: delivery_app"];
+        string[] open = ["app: billing_app", "app: crm_app", "app: delivery_app", "app: jobs_app"];
         const string roles = "unnest(array['app', 'public']) role";
         Assert.Equal(
             open,
