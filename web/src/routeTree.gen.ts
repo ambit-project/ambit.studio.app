@@ -30,6 +30,8 @@ import { Route as AppInvoicesIndexRouteImport } from './routes/_app/invoices/ind
 import { Route as AppInvoicesInvoiceIdRouteImport } from './routes/_app/invoices/$invoiceId'
 import { Route as AppLeadsIndexRouteImport } from './routes/_app/leads/index'
 import { Route as AppLeadsLeadIdRouteImport } from './routes/_app/leads/$leadId'
+import { Route as AppMarketingIndexRouteImport } from './routes/_app/marketing/index'
+import { Route as AppMarketingRequestIdRouteImport } from './routes/_app/marketing/$requestId'
 import { Route as AppOffersIndexRouteImport } from './routes/_app/offers/index'
 import { Route as AppOffersOfferIdRouteImport } from './routes/_app/offers/$offerId'
 import { Route as AppProfileIndexRouteImport } from './routes/_app/profile/index'
@@ -143,6 +145,16 @@ const AppLeadsLeadIdRoute = AppLeadsLeadIdRouteImport.update({
   path: '/leads/$leadId',
   getParentRoute: () => AppRoute,
 } as any)
+const AppMarketingIndexRoute = AppMarketingIndexRouteImport.update({
+  id: '/marketing/',
+  path: '/marketing/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMarketingRequestIdRoute = AppMarketingRequestIdRouteImport.update({
+  id: '/marketing/$requestId',
+  path: '/marketing/$requestId',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppOffersIndexRoute = AppOffersIndexRouteImport.update({
   id: '/offers/',
   path: '/offers/',
@@ -202,6 +214,7 @@ export interface FileRoutesByFullPath {
   '/companies/$companyId': typeof AppCompaniesCompanyIdRoute
   '/invoices/$invoiceId': typeof AppInvoicesInvoiceIdRoute
   '/leads/$leadId': typeof AppLeadsLeadIdRoute
+  '/marketing/$requestId': typeof AppMarketingRequestIdRoute
   '/offers/$offerId': typeof AppOffersOfferIdRoute
   '/profile/$personId': typeof AppProfilePersonIdRoute
   '/projects/$projectId': typeof AppProjectsProjectIdRoute
@@ -209,6 +222,7 @@ export interface FileRoutesByFullPath {
   '/companies/': typeof AppCompaniesIndexRoute
   '/invoices/': typeof AppInvoicesIndexRoute
   '/leads/': typeof AppLeadsIndexRoute
+  '/marketing/': typeof AppMarketingIndexRoute
   '/offers/': typeof AppOffersIndexRoute
   '/profile/': typeof AppProfileIndexRoute
   '/projects/': typeof AppProjectsIndexRoute
@@ -232,6 +246,7 @@ export interface FileRoutesByTo {
   '/companies/$companyId': typeof AppCompaniesCompanyIdRoute
   '/invoices/$invoiceId': typeof AppInvoicesInvoiceIdRoute
   '/leads/$leadId': typeof AppLeadsLeadIdRoute
+  '/marketing/$requestId': typeof AppMarketingRequestIdRoute
   '/offers/$offerId': typeof AppOffersOfferIdRoute
   '/profile/$personId': typeof AppProfilePersonIdRoute
   '/projects/$projectId': typeof AppProjectsProjectIdRoute
@@ -239,6 +254,7 @@ export interface FileRoutesByTo {
   '/companies': typeof AppCompaniesIndexRoute
   '/invoices': typeof AppInvoicesIndexRoute
   '/leads': typeof AppLeadsIndexRoute
+  '/marketing': typeof AppMarketingIndexRoute
   '/offers': typeof AppOffersIndexRoute
   '/profile': typeof AppProfileIndexRoute
   '/projects': typeof AppProjectsIndexRoute
@@ -264,6 +280,7 @@ export interface FileRoutesById {
   '/_app/companies/$companyId': typeof AppCompaniesCompanyIdRoute
   '/_app/invoices/$invoiceId': typeof AppInvoicesInvoiceIdRoute
   '/_app/leads/$leadId': typeof AppLeadsLeadIdRoute
+  '/_app/marketing/$requestId': typeof AppMarketingRequestIdRoute
   '/_app/offers/$offerId': typeof AppOffersOfferIdRoute
   '/_app/profile/$personId': typeof AppProfilePersonIdRoute
   '/_app/projects/$projectId': typeof AppProjectsProjectIdRoute
@@ -271,6 +288,7 @@ export interface FileRoutesById {
   '/_app/companies/': typeof AppCompaniesIndexRoute
   '/_app/invoices/': typeof AppInvoicesIndexRoute
   '/_app/leads/': typeof AppLeadsIndexRoute
+  '/_app/marketing/': typeof AppMarketingIndexRoute
   '/_app/offers/': typeof AppOffersIndexRoute
   '/_app/profile/': typeof AppProfileIndexRoute
   '/_app/projects/': typeof AppProjectsIndexRoute
@@ -296,6 +314,7 @@ export interface FileRouteTypes {
     | '/companies/$companyId'
     | '/invoices/$invoiceId'
     | '/leads/$leadId'
+    | '/marketing/$requestId'
     | '/offers/$offerId'
     | '/profile/$personId'
     | '/projects/$projectId'
@@ -303,6 +322,7 @@ export interface FileRouteTypes {
     | '/companies/'
     | '/invoices/'
     | '/leads/'
+    | '/marketing/'
     | '/offers/'
     | '/profile/'
     | '/projects/'
@@ -326,6 +346,7 @@ export interface FileRouteTypes {
     | '/companies/$companyId'
     | '/invoices/$invoiceId'
     | '/leads/$leadId'
+    | '/marketing/$requestId'
     | '/offers/$offerId'
     | '/profile/$personId'
     | '/projects/$projectId'
@@ -333,6 +354,7 @@ export interface FileRouteTypes {
     | '/companies'
     | '/invoices'
     | '/leads'
+    | '/marketing'
     | '/offers'
     | '/profile'
     | '/projects'
@@ -357,6 +379,7 @@ export interface FileRouteTypes {
     | '/_app/companies/$companyId'
     | '/_app/invoices/$invoiceId'
     | '/_app/leads/$leadId'
+    | '/_app/marketing/$requestId'
     | '/_app/offers/$offerId'
     | '/_app/profile/$personId'
     | '/_app/projects/$projectId'
@@ -364,6 +387,7 @@ export interface FileRouteTypes {
     | '/_app/companies/'
     | '/_app/invoices/'
     | '/_app/leads/'
+    | '/_app/marketing/'
     | '/_app/offers/'
     | '/_app/profile/'
     | '/_app/projects/'
@@ -526,6 +550,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppLeadsLeadIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/marketing/': {
+      id: '/_app/marketing/'
+      path: '/marketing'
+      fullPath: '/marketing/'
+      preLoaderRoute: typeof AppMarketingIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/marketing/$requestId': {
+      id: '/_app/marketing/$requestId'
+      path: '/marketing/$requestId'
+      fullPath: '/marketing/$requestId'
+      preLoaderRoute: typeof AppMarketingRequestIdRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/offers/': {
       id: '/_app/offers/'
       path: '/offers'
@@ -600,6 +638,7 @@ interface AppRouteChildren {
   AppCompaniesCompanyIdRoute: typeof AppCompaniesCompanyIdRoute
   AppInvoicesInvoiceIdRoute: typeof AppInvoicesInvoiceIdRoute
   AppLeadsLeadIdRoute: typeof AppLeadsLeadIdRoute
+  AppMarketingRequestIdRoute: typeof AppMarketingRequestIdRoute
   AppOffersOfferIdRoute: typeof AppOffersOfferIdRoute
   AppProfilePersonIdRoute: typeof AppProfilePersonIdRoute
   AppProjectsProjectIdRoute: typeof AppProjectsProjectIdRoute
@@ -607,6 +646,7 @@ interface AppRouteChildren {
   AppCompaniesIndexRoute: typeof AppCompaniesIndexRoute
   AppInvoicesIndexRoute: typeof AppInvoicesIndexRoute
   AppLeadsIndexRoute: typeof AppLeadsIndexRoute
+  AppMarketingIndexRoute: typeof AppMarketingIndexRoute
   AppOffersIndexRoute: typeof AppOffersIndexRoute
   AppProfileIndexRoute: typeof AppProfileIndexRoute
   AppProjectsIndexRoute: typeof AppProjectsIndexRoute
@@ -628,6 +668,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppCompaniesCompanyIdRoute: AppCompaniesCompanyIdRoute,
   AppInvoicesInvoiceIdRoute: AppInvoicesInvoiceIdRoute,
   AppLeadsLeadIdRoute: AppLeadsLeadIdRoute,
+  AppMarketingRequestIdRoute: AppMarketingRequestIdRoute,
   AppOffersOfferIdRoute: AppOffersOfferIdRoute,
   AppProfilePersonIdRoute: AppProfilePersonIdRoute,
   AppProjectsProjectIdRoute: AppProjectsProjectIdRoute,
@@ -635,6 +676,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppCompaniesIndexRoute: AppCompaniesIndexRoute,
   AppInvoicesIndexRoute: AppInvoicesIndexRoute,
   AppLeadsIndexRoute: AppLeadsIndexRoute,
+  AppMarketingIndexRoute: AppMarketingIndexRoute,
   AppOffersIndexRoute: AppOffersIndexRoute,
   AppProfileIndexRoute: AppProfileIndexRoute,
   AppProjectsIndexRoute: AppProjectsIndexRoute,

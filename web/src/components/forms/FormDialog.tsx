@@ -86,7 +86,8 @@ export function FormDialog({
 					initialFocus={(how) =>
 						how === "touch"
 							? popup.current
-							: (popup.current?.querySelector("input") ?? popup.current?.querySelector("select"))
+							: (popup.current?.querySelector("input") ??
+								popup.current?.querySelector("select, textarea"))
 					}
 					finalFocus={finalFocus}
 					className="fixed top-1/2 left-1/2 z-20 flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-160 -translate-1/2 flex-col rounded-xl border bg-popover shadow-dialog outline-none"
