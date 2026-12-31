@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.Net.Http.Headers;
+using Studio.Gateway.Features.ApiKeys;
 using Studio.Gateway.Http;
 using Studio.Gateway.Sessions;
 using Studio.Shared.Sessions;
@@ -30,6 +31,9 @@ internal sealed class ServicesOptions
     [Required, Url]
     // ReSharper disable once AutoPropertyCanBeMadeGetOnly.Global - filled from the configuration.
     public string Jobs { get; init; } = "http://127.0.0.1:7520";
+
+    public IReadOnlyList<(string Name, string Address)> All =>
+        [("crm", Crm), ("delivery", Delivery), ("billing", Billing), ("jobs", Jobs)];
 }
 
 internal static class ProxySetup
@@ -44,18 +48,13 @@ internal static class ProxySetup
                 .ValidateDataAnnotations()
                 .ValidateOnStart();
             var services = builder.Configuration.Get<ServicesOptions>() ?? new ServicesOptions();
-            string[] names = ["crm", "delivery", "billing", "jobs"];
+            var names = services.All.Select(service => service.Name).ToList();
             var isDescriptionShown = ApiDescription.IsShown(builder.Configuration, builder.Environment);
             builder
                 .Services.AddReverseProxy()
                 .LoadFromMemory(
                     [.. names.Select(RouteTo), .. isDescriptionShown ? names.Select(RouteToDescription) : []],
-                    [
-                        Cluster("crm", services.Crm),
-                        Cluster("delivery", services.Delivery),
-                        Cluster("billing", services.Billing),
-                        Cluster("jobs", services.Jobs),
-                    ]
+                    [.. services.All.Select(service => Cluster(service.Name, service.Address))]
                 )
                 .AddTransforms(context => context.AddRequestTransform(SayWhoAsksAsync));
         }
@@ -68,12 +67,13 @@ internal static class ProxySetup
 
     /// <summary>
     /// The service gets the hash of the token and nothing else about the session. A hash sent from outside is thrown away,
-    /// because the service would believe it.
+    /// because the service would believe it. A key of a program stops here too: no service needs it.
     /// </summary>
     private static ValueTask SayWhoAsksAsync(RequestTransformContext context)
     {
         context.ProxyRequest.Headers.Remove(HeaderNames.Cookie);
         context.ProxyRequest.Headers.Remove(SessionHeader.Name);
+        context.ProxyRequest.Headers.Remove(ApiKey.Header);
         if (SessionCookie.ReadTokenHash(context.HttpContext.Request) is { } tokenHash)
         {
             context.ProxyRequest.Headers.Add(SessionHeader.Name, SessionHeader.Format(tokenHash));

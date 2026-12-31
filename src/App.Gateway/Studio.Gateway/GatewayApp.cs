@@ -1,5 +1,7 @@
 using App.Files;
 using Studio.Gateway.Features.Accounts;
+using Studio.Gateway.Features.ApiKeys;
+using Studio.Gateway.Features.ContractReload;
 using Studio.Gateway.Features.Marketing;
 using Studio.Gateway.Features.Modules;
 using Studio.Gateway.Features.Profiles;
@@ -47,10 +49,12 @@ internal static class GatewayApp
         builder.AddBrowserSessions();
         builder.AddSigningIn();
         builder.AddAccounts();
+        builder.AddApiKeys();
         builder.AddProfiles();
         builder.AddModules();
         builder.AddRequestFiles();
         builder.AddServiceProxy();
+        builder.AddContractReload();
     }
 
     /// <summary>The order matters.</summary>
@@ -73,10 +77,12 @@ internal static class GatewayApp
         app.MapApiDescription();
         app.MapSigningIn();
         app.MapAccounts();
+        app.MapApiKeys();
         app.MapProfiles();
         app.MapModules();
         app.MapRequestFiles();
         app.MapServiceProxy();
+        app.MapContractReload();
         app.MapUnknownApi();
         app.MapWebPages();
     }

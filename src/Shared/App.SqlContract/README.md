@@ -13,6 +13,8 @@ app.MapSqlContractReload("/internal/sql-contract/reload");  // keep it away from
 app.MapSqlContractDescription("/openapi/crm.json");
 ```
 
+A host with its own way of asking for a reload calls `services.ReloadSqlContractAsync()` instead of mapping the address.
+
 One host can have several modules. When each needs another permission, map them one by one. A module that is not mapped has no
 addresses:
 

@@ -11,6 +11,9 @@ public abstract class Site(TestDatabase database) : IAsyncDisposable
 
     public Browser OpenBrowser() => new(Gateway.CreateClient());
 
+    /// <summary>For a program, which does not say where it is as a browser does.</summary>
+    public HttpClient OpenClient() => Gateway.CreateClient();
+
     public async Task<Browser> SignInAsync(Person person, string password = SamplePassword.Value)
     {
         var browser = OpenBrowser();

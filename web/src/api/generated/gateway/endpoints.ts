@@ -9,11 +9,14 @@ import type {
   AccountVersionRequest,
   AddRequestFileParams,
   AddedFileResponse,
+  ApiKeyResponse,
   ChangeAccountRequest,
   ChangeAvatarRequest,
   ChangePasswordRequest,
   CreateAccountRequest,
+  CreateApiKeyRequest,
   MeResponse,
+  NewApiKeyResponse,
   ProfileResponse,
   SignInRequest,
   TemporaryPasswordResponse
@@ -303,6 +306,77 @@ export const giveTemporaryPassword = async (id: string,
   {
     ...options,
     ...jsonRequestOptions('POST', accountVersionRequest, options?.headers)
+  }
+);}
+
+
+
+export const getListApiKeysUrl = () => {
+
+
+
+
+  return `/api/api-keys`
+}
+
+/**
+ * @summary List all keys, the newest first
+ */
+export const listApiKeys = async ( options?: Parameters<typeof request>[1]): Promise<ApiKeyResponse[]> => {
+
+  return request<ApiKeyResponse[]>(getListApiKeysUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getCreateApiKeyUrl = () => {
+
+
+
+
+  return `/api/api-keys`
+}
+
+/**
+ * Returns the key, which cannot be read again.
+ * @summary Create a key
+ */
+export const createApiKey = async (createApiKeyRequest: CreateApiKeyRequest, options?: Parameters<typeof request>[1]): Promise<NewApiKeyResponse> => {
+
+  return request<NewApiKeyResponse>(getCreateApiKeyUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', createApiKeyRequest, options?.headers)
+  }
+);}
+
+
+
+export const getRevokeApiKeyUrl = (id: string,) => {
+
+
+
+
+  return `/api/api-keys/${id}/revoke`
+}
+
+/**
+ * @summary End a key for good
+ */
+export const revokeApiKey = async (id: string, options?: Parameters<typeof request>[1]): Promise<void> => {
+
+  return request<void>(getRevokeApiKeyUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
   }
 );}
 

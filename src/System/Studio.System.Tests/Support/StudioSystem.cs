@@ -13,17 +13,38 @@ internal sealed class StudioSystem : Site
     private readonly Service _billing;
     private readonly Service _gateway;
 
-    public StudioSystem(TestDatabase database)
+    /// <param name="database">Common to all of them.</param>
+    /// <param name="silent">A service that takes a request and never answers.</param>
+    public StudioSystem(TestDatabase database, string? silent = null)
         : base(database)
     {
         _crm = Programs.Start(Programs.Crm, database, replace: _log.Keep);
         _delivery = Programs.Start(Programs.Delivery, database, replace: _log.Keep);
         _billing = Programs.Start(Programs.Billing, database, replace: _log.Keep);
-        _gateway = Programs.Start(Programs.Gateway, database, replace: services =>
-        {
-            _log.Keep(services);
-            services.AddSingleton<IForwarderHttpClientFactory>(new ToServices(this));
-        });
+        _gateway = Programs.Start(
+            Programs.Gateway,
+            database,
+            replace: services =>
+            {
+                _log.Keep(services);
+                services.AddSingleton<IForwarderHttpClientFactory>(new ToServices(this, silent));
+                var reload = services
+                    .AddHttpClient("contract-reload")
+                    .ConfigurePrimaryHttpMessageHandler(() => ToService(silent));
+                if (silent is not null)
+                {
+                    // Otherwise the test would wait as long as a real pipeline.
+                    reload.ConfigureHttpClient(client => client.Timeout = TimeSpan.FromSeconds(3));
+                }
+            },
+            settings:
+            [
+                ("CRM_URL", "http://crm"),
+                ("DELIVERY_URL", "http://delivery"),
+                ("BILLING_URL", "http://billing"),
+                ("JOBS_URL", "http://jobs"),
+            ]
+        );
     }
 
     public IEnumerable<string> Log => _log.Lines;
@@ -41,23 +62,52 @@ internal sealed class StudioSystem : Site
         await _billing.DisposeAsync();
     }
 
-    /// <summary>The services run inside the test, so there is no network between.</summary>
-    private sealed class ToServices(StudioSystem system) : IForwarderHttpClientFactory
-    {
-        public HttpMessageInvoker CreateClient(ForwarderHttpClientContext context) =>
-            new(
-                new Recorder(system.Forwarded)
-                {
-                    InnerHandler = context.ClusterId switch
+    /// <summary>The services run inside the test, so there is no network between. The host is the name of the service.</summary>
+    private Recorder ToService(string? silent) =>
+        new(Forwarded)
+        {
+            InnerHandler = new ByHost(host =>
+                host == silent
+                    ? new SilentHandler()
+                    : host switch
                     {
-                        "crm" => system._crm.CreateHandler(),
-                        "delivery" => system._delivery.CreateHandler(),
-                        "billing" => system._billing.CreateHandler(),
+                        "crm" => _crm.CreateHandler(),
+                        "delivery" => _delivery.CreateHandler(),
+                        "billing" => _billing.CreateHandler(),
                         // The worker needs RabbitMQ, so it has tests of its own, and nobody answers here.
                         _ => new NobodyHandler(),
-                    },
-                }
-            );
+                    }
+            ),
+        };
+
+    private sealed class ToServices(StudioSystem system, string? silent) : IForwarderHttpClientFactory
+    {
+        public HttpMessageInvoker CreateClient(ForwarderHttpClientContext context) => new(system.ToService(silent));
+    }
+
+    private sealed class ByHost(Func<string, HttpMessageHandler> find) : HttpMessageHandler
+    {
+        private readonly ConcurrentDictionary<string, HttpMessageInvoker> _hosts = new();
+
+        protected override Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request,
+            CancellationToken cancellationToken
+        ) =>
+            _hosts
+                .GetOrAdd(request.RequestUri!.Host, host => new HttpMessageInvoker(find(host)))
+                .SendAsync(request, cancellationToken);
+    }
+
+    private sealed class SilentHandler : HttpMessageHandler
+    {
+        protected override async Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request,
+            CancellationToken cancellationToken
+        )
+        {
+            await Task.Delay(Timeout.Infinite, cancellationToken);
+            throw new InvalidOperationException("Nobody gets here.");
+        }
     }
 
     private sealed class NobodyHandler : HttpMessageHandler
