@@ -31,7 +31,7 @@ internal static class ModulesSetup
 
     extension(WebApplication app)
     {
-        /// <summary>Without the address for loading the contract again, because anybody can reach the gateway.</summary>
+        /// <summary>Loading the contract again needs a key here, because anybody can reach the gateway.</summary>
         public void MapModules()
         {
             var isShown = ApiDescription.IsShown(app.Configuration, app.Environment);

@@ -12,11 +12,19 @@ internal sealed class OriginOptions
     public string PublicOrigin { get; init; } = "http://localhost:7510";
 }
 
+/// <summary>
+/// Marks an endpoint for programs, which send no origin. It is safe only because the endpoint does not look at the cookie: a
+/// foreign page can make a browser send the cookie of a person, but it does not know a key.
+/// </summary>
+internal sealed class TakesNoCookie;
+
 /// <summary>Lets in changes only from our own pages. SameSite alone would trust every subdomain of the site.</summary>
 internal sealed class SameOrigin(RequestDelegate next, IOptions<OriginOptions> options)
 {
     public Task InvokeAsync(HttpContext context) =>
-        IsReading(context.Request.Method) || IsOurs(context.Request.Headers)
+        IsReading(context.Request.Method)
+        || IsOurs(context.Request.Headers)
+        || context.GetEndpoint()?.Metadata.GetMetadata<TakesNoCookie>() is not null
             ? next(context)
             : TypedResults
                 .Problem(statusCode: StatusCodes.Status403Forbidden, detail: "This change came from another page.")

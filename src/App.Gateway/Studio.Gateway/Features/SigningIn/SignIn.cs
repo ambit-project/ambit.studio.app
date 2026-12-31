@@ -1,5 +1,4 @@
 using System.ComponentModel;
-using System.Globalization;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Studio.Gateway.Sessions;
 
@@ -32,15 +31,10 @@ internal static class SignIn
         CancellationToken cancellationToken
     )
     {
-        var address = context.Connection.RemoteIpAddress;
         // First, so a refused attempt costs neither a query nor a comparison.
-        if (limit.IsReached(address))
+        if (limit.Refuse(context) is { } tooMany)
         {
-            context.Response.Headers.RetryAfter = SignInLimit.Step.TotalSeconds.ToString(CultureInfo.InvariantCulture);
-            return TypedResults.Problem(
-                statusCode: StatusCodes.Status429TooManyRequests,
-                detail: "Too many failed attempts from your network. Try again in a few minutes."
-            );
+            return tooMany;
         }
 
         var origin = BrowserOrigin.Of(context);
@@ -50,7 +44,7 @@ internal static class SignIn
         // connection to the database is held here.
         if (!passwords.Matches(request.Password, candidate?.PasswordHash))
         {
-            limit.Failed(address);
+            limit.Failed(context);
             await store.FailedAsync(login, origin);
             return Refused();
         }

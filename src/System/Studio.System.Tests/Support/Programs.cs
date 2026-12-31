@@ -19,14 +19,15 @@ internal static class Programs
         string service,
         TestDatabase database,
         string password = TestDatabase.Password,
-        Action<IServiceCollection>? replace = null
+        Action<IServiceCollection>? replace = null,
+        params (string Name, string Value)[] settings
     ) =>
         service switch
         {
-            Gateway => Service.Start<Gateway::Program>(database, password, replace),
-            Crm => Service.Start<Crm::Program>(database, password, replace),
-            Delivery => Service.Start<Delivery::Program>(database, password, replace),
-            Billing => Service.Start<Billing::Program>(database, password, replace),
+            Gateway => Service.Start<Gateway::Program>(database, password, replace, settings),
+            Crm => Service.Start<Crm::Program>(database, password, replace, settings),
+            Delivery => Service.Start<Delivery::Program>(database, password, replace, settings),
+            Billing => Service.Start<Billing::Program>(database, password, replace, settings),
             _ => throw new ArgumentOutOfRangeException(nameof(service), service, null),
         };
 }

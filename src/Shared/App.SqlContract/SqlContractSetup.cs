@@ -38,6 +38,19 @@ public static class SqlContractSetup
         }
     }
 
+    extension(IServiceProvider services)
+    {
+        /// <summary>
+        /// Reads the catalog again, for a host that has its own way of asking for it. When the new contract is wrong, throws
+        /// <see cref="InvalidContractException"/> and the old one stays.
+        /// </summary>
+        public async Task<SqlContractState> ReloadSqlContractAsync(CancellationToken cancellationToken)
+        {
+            var contract = await services.GetRequiredService<ContractRegistry>().ReloadAsync(cancellationToken);
+            return new SqlContractState(contract.Objects.Count, contract.Fingerprint);
+        }
+    }
+
     extension(IEndpointRouteBuilder routes)
     {
         /// <summary>
@@ -105,12 +118,11 @@ public static class SqlContractSetup
             ?? throw new InvalidOperationException($"There is no module {name}.");
     }
 
-    private static async Task<IResult> ReloadAsync(ContractRegistry registry, CancellationToken cancellationToken)
+    private static async Task<IResult> ReloadAsync(HttpContext context, CancellationToken cancellationToken)
     {
         try
         {
-            var contract = await registry.ReloadAsync(cancellationToken);
-            return TypedResults.Ok(new { contract.Objects.Count, contract.Fingerprint });
+            return TypedResults.Ok(await context.RequestServices.ReloadSqlContractAsync(cancellationToken));
         }
         catch (InvalidContractException error)
         {
