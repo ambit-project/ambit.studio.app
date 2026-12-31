@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { choices } from "#/features/companies/dictionaryQueries";
+import { choices } from "#/api/dictionaryQueries";
 
 const ENTRIES = [
 	{ code: "food", name: "Food", isActive: true },

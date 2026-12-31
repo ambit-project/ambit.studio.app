@@ -4,6 +4,13 @@ import { Pencil, Plus } from "lucide-react";
 import { isStale } from "#/api/ApiError";
 import type { CrmCompaniesRow } from "#/api/generated/crm/models";
 import { salesPeopleQuery } from "#/api/peopleQueries";
+import {
+	type CompanyName,
+	companyValues,
+	EMPTY_COMPANY,
+	toCompanyRequest,
+	useCompanyFields,
+} from "#/components/companies/companyFields";
 import { DialogForm, type FormField } from "#/components/forms/DialogForm";
 import { FormDialog } from "#/components/forms/FormDialog";
 import { useOpened } from "#/components/forms/useOpened";
@@ -15,60 +22,6 @@ import {
 	useCreateCompany,
 	useReadCompany,
 } from "#/features/companies/companyQueries";
-import { choices, useDictionaries } from "#/features/companies/dictionaryQueries";
-
-type Name =
-	| "name"
-	| "countryCode"
-	| "taxId"
-	| "industryCode"
-	| "sizeCode"
-	| "phone"
-	| "email"
-	| "website"
-	| "address";
-
-type Values = Record<Name, string>;
-
-const EMPTY: Values = {
-	name: "",
-	countryCode: "PL",
-	taxId: "",
-	industryCode: "",
-	sizeCode: "",
-	phone: "",
-	email: "",
-	website: "",
-	address: "",
-};
-
-function useFields(current: Values): FormField<Name>[] {
-	const { countries, industries, sizes } = useDictionaries();
-	const none = "Not known";
-	return [
-		{ name: "name", label: "Name" },
-		{ name: "countryCode", label: "Country", options: choices(countries, current.countryCode) },
-		{ name: "taxId", label: "Tax number" },
-		{
-			name: "industryCode",
-			label: "Industry",
-			options: choices(industries, current.industryCode),
-			none,
-		},
-		{ name: "sizeCode", label: "Employees", options: choices(sizes, current.sizeCode), none },
-		{ name: "phone", label: "Phone", type: "tel" },
-		{ name: "email", label: "Email", type: "email" },
-		{ name: "website", label: "Website" },
-		{ name: "address", label: "Address" },
-	];
-}
-
-/** A choice of nothing is no code, and not an empty one. */
-const toRequest = ({ industryCode, sizeCode, ...values }: Values) => ({
-	...values,
-	industryCode: industryCode || null,
-	sizeCode: sizeCode || null,
-});
 
 export function NewCompanyDialog() {
 	const create = useCreateCompany();
@@ -76,8 +29,8 @@ export function NewCompanyDialog() {
 	const me = useMe();
 	const canGive = useCan("leads.all");
 	const people = useQuery({ ...salesPeopleQuery, enabled: canGive }).data;
-	const fields: FormField<Name | "responsibleId">[] = [
-		...useFields(EMPTY),
+	const fields: FormField<CompanyName | "responsibleId">[] = [
+		...useCompanyFields(EMPTY_COMPANY),
 		{
 			name: "responsibleId",
 			label: "Responsible",
@@ -101,12 +54,12 @@ export function NewCompanyDialog() {
 			{(close) => (
 				<DialogForm
 					fields={fields}
-					values={{ ...EMPTY, responsibleId: me.id }}
+					values={{ ...EMPTY_COMPANY, responsibleId: me.id }}
 					submit="Add company"
 					error={create.error}
 					onSave={async ({ responsibleId, ...values }) => {
 						const companyId = await create.mutateAsync({
-							...toRequest(values),
+							...toCompanyRequest(values),
 							responsibleId: responsibleId || null,
 						});
 						close();
@@ -145,12 +98,12 @@ type ChangeProps = {
 
 function ChangeCompany({ company, change, onClose }: ChangeProps) {
 	const { opened, loading, load } = useOpened(company, useReadCompany(company.id));
-	const values = toValues(opened);
+	const values = companyValues(opened);
 	return (
 		<DialogForm
 			// Newer data starts the form again.
 			key={opened.rowVersion}
-			fields={useFields(values)}
+			fields={useCompanyFields(values)}
 			values={values}
 			submit="Save"
 			error={change.error}
@@ -161,21 +114,9 @@ function ChangeCompany({ company, change, onClose }: ChangeProps) {
 			}
 			onSave={async (typed) => {
 				const { id, rowVersion } = opened;
-				await change.mutateAsync({ ...toRequest(typed), id, rowVersion });
+				await change.mutateAsync({ ...toCompanyRequest(typed), id, rowVersion });
 				onClose();
 			}}
 		/>
 	);
 }
-
-const toValues = (company: CrmCompaniesRow): Values => ({
-	name: company.name,
-	countryCode: company.countryCode,
-	taxId: company.taxId ?? "",
-	industryCode: company.industryCode ?? "",
-	sizeCode: company.sizeCode ?? "",
-	phone: company.phone ?? "",
-	email: company.email ?? "",
-	website: company.website ?? "",
-	address: company.address ?? "",
-});

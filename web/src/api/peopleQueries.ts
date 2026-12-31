@@ -2,6 +2,7 @@ import { queryOptions } from "@tanstack/react-query";
 import { allPages } from "#/api/allPages";
 import { crmPeopleList } from "#/api/generated/crm/endpoints";
 import { deliveryPeopleList } from "#/api/generated/delivery/endpoints";
+import { presalesPeopleList } from "#/api/generated/presales/endpoints";
 
 /** People who work in sales: a lead or a task can be given to them. */
 export const salesPeopleQuery = queryOptions({
@@ -35,6 +36,22 @@ export const projectPeopleQuery = queryOptions({
 			deliveryPeopleList({ canLeadProjects: true, sort: "name", pageSize: 200, after }, { signal }),
 		);
 		return items.map(({ id, name }) => ({ value: id ?? "", name: name ?? "" }));
+	},
+	staleTime: 5 * 60_000,
+});
+
+/** People who add prospects or take them. Pre-sales may not look into the CRM, so it has its own list. */
+export const prospectPeopleQuery = queryOptions({
+	queryKey: ["people", "prospects"],
+	queryFn: async ({ signal }) => {
+		const items = await allPages((after) =>
+			presalesPeopleList({ sort: "name", pageSize: 200, after }, { signal }),
+		);
+		return items.map(({ id, name, canTake }) => ({
+			value: id ?? "",
+			name: name ?? "",
+			canTake: canTake === true,
+		}));
 	},
 	staleTime: 5 * 60_000,
 });

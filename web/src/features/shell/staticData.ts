@@ -16,6 +16,7 @@ declare module "@tanstack/react-router" {
 				| "/marketing"
 				| "/offers"
 				| "/projects"
+				| "/prospects"
 				| "/receivables";
 			title: string;
 		};
