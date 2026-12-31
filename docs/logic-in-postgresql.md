@@ -15,6 +15,7 @@ in the source.
 - [The history of changes](#the-history-of-changes)
 - [Tables as the last defence](#tables-as-the-last-defence)
 - [A list from a view](#a-list-from-a-view)
+- [Searching a list](#searching-a-list)
 - [A report in one query](#a-report-in-one-query)
 - [A queue without a broker](#a-queue-without-a-broker)
 - [A queue with a broker](#a-queue-with-a-broker)
@@ -377,6 +378,70 @@ comment on column crm_app.leads.company_name is '@search';
 
 The view becomes `GET /api/crm/leads` and `GET /api/crm/leads/{id}`. The screen gets what it shows in one query, and row-level security has
 already removed the leads of others.
+
+## Searching a list
+
+A person types a part of a name, and the list shows what has it. This takes three things in the database, and no code.
+
+**1. The extension `pg_trgm`,** once for the whole database. It cuts a text into pieces of three characters, called trigrams.
+
+Source: [`20261230-02-create-extensions.sql`](../db/changelog/schemas/20261230-02-create-extensions.sql)
+
+```sql
+create schema extensions;
+create extension pg_trgm with schema extensions;
+```
+
+**2. An index of these pieces.** An ordinary index is sorted from the first letter, so it cannot find a phrase in the middle.
+
+Source: [`20261230-01-create-companies.sql`](../db/changelog/crm/tables/20261230-01-create-companies.sql)
+
+```sql
+create index ix_companies_search on crm.companies
+    -- For each piece "gin" keeps the rows that have it. "gin_trgm_ops" says that the pieces are trigrams.
+    using gin (name extensions.gin_trgm_ops, tax_id extensions.gin_trgm_ops);
+```
+
+**3. A comment on each column of the view to search in.**
+
+Source: [`crm_app.companies.sql`](../db/changelog/crm/views/companies/crm_app.companies.sql)
+
+```sql
+comment on column crm_app.companies.name is '@search';
+comment on column crm_app.companies.tax_id is '@search';
+```
+
+Now `GET /api/crm/companies?q=hotel` finds a company by a part of its name or of its tax number, in capital or small letters. The host adds
+this to the query:
+
+```sql
+-- $1 is '%hotel%'. A % or _ typed by the person is only a character.
+where (name ilike $1 or tax_id ilike $1)
+```
+
+Polish letters have to be typed: `lodz` does not find `Łódź`.
+
+### When the index helps
+
+Measured on PostgreSQL 18.7 with 200,000 companies, sorted by name, the first page of 50:
+
+| What is asked | How PostgreSQL does it | Time |
+|---|---|---|
+| a rare phrase | the trigram index | under 0.1 ms |
+| a phrase that many names have | goes along the index on `(name, id)` until the page is full | 0.3 ms |
+| two characters | reads the whole table, because two characters are less than a trigram | 38 ms |
+| a rare phrase, and one searched column is not in an index | reads the whole table | 54 ms |
+| a rare phrase, in a table with row-level security | reads the whole table | 41 ms |
+
+- **All the searched columns need the index, or it is not used.** `q` joins them with `or`, so PostgreSQL would have to read the whole table for
+  the one that is missing.
+- **A table with a policy cannot use it,** as said in [Who sees which row](#who-sees-which-row). Search in a table without one.
+- **A small table does not need it.** Reading a few thousand rows is fast, and each index makes writing slower. In this example only companies
+  and the copies of clients have one. Projects, offers, invoices and payments are searched without it. Add one when a list grows and
+  `explain (analyze)` shows that the whole table is read.
+
+[`CompanySearchTests`](../src/App.Crm/Studio.Crm.Tests/Companies/CompanySearchTests.cs) checks that the search of companies uses the index, and
+also the search of leads, which looks into the names of their companies.
 
 ## A report in one query
 

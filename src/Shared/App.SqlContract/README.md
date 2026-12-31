@@ -22,7 +22,8 @@ app.MapSqlContractDescription("/openapi/crm.json");
 ## Lists
 
 - `taxId=`, `taxIdIn=a,b`, `createdAtFrom=` (this or later), `createdAtTo=` (before this), depending on the type of the column.
-- `?q=` looks in the columns with `@search` in their comment, and `nameContains=` works for `@contains`. Both need a trigram index.
+- `?q=` looks in the columns with `@search` in their comment, and `nameContains=` works for `@contains`. On a big table both need
+  a trigram index: [Searching a list](../../../docs/logic-in-postgresql.md#searching-a-list).
 - `sort`, `desc`, `pageSize`, and `page` or `after`. There is no count, only `hasMore`.
 - An unknown parameter is refused, because a mistyped filter would quietly show everything.
 
