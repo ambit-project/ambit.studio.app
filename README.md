@@ -211,6 +211,7 @@ compares it with an ORM.
 |---|---|
 | [How it works](docs/how-it-works.md) | one operation from the SQL to the screen, and how to add your own |
 | [Logic in PostgreSQL](docs/logic-in-postgresql.md) | why the SQL is written like this, compared with EF Core and JPA, and [what it costs](docs/logic-in-postgresql.md#what-it-costs) |
+| [Searching with row-level security](docs/search-with-rls.md) | why a search in a protected table is slow, four ways measured on a million rows, and which one won |
 | [One API](docs/one-api.md) | the smallest application, in an empty folder |
 | [Ambit Studio, the example](docs/example.md) | the parts of the system |
 | [Database changes](db/database-changes.md) | what has changed in the database, the newest first, and which files came with each change |
