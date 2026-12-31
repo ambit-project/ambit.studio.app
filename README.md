@@ -213,6 +213,7 @@ compares it with an ORM.
 | [Logic in PostgreSQL](docs/logic-in-postgresql.md) | why the SQL is written like this, compared with EF Core and JPA, and [what it costs](docs/logic-in-postgresql.md#what-it-costs) |
 | [One API](docs/one-api.md) | the smallest application, in an empty folder |
 | [Ambit Studio, the example](docs/example.md) | the parts of the system |
+| [Database changes](docs/database-changes.md) | how the database grew, step by step, and which files came with each step |
 | [App.SqlContract](src/Shared/App.SqlContract/README.md) | the rules of the library |
 
 ## Develop
