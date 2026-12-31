@@ -11,6 +11,9 @@ public sealed record SqlContractModule(string Name, string Schema)
 {
     public SqlContractModule(string name)
         : this(name, $"{name}_app") { }
+
+    /// <summary>Of its own description. Without it the title of all modules.</summary>
+    public string? Title { get; init; }
 }
 
 public sealed partial class SqlContractOptions

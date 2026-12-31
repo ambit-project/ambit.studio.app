@@ -13,6 +13,15 @@ app.MapSqlContractReload("/internal/sql-contract/reload");  // keep it away from
 app.MapSqlContractDescription("/openapi/crm.json");
 ```
 
+One host can have several modules. When each needs another permission, map them one by one. A module that is not mapped has no
+addresses:
+
+```csharp
+app.MapSqlContract("marketing").RequireAuthorization("marketing");
+app.MapSqlContract("audit").RequireAuthorization("audit");
+app.MapSqlContractDescription("/openapi/audit.json", "audit");
+```
+
 | In the database | In the API |
 |---|---|
 | view `crm_app.companies` | `GET /api/crm/companies`, and `GET /api/crm/companies/{id}` when it has `id uuid` |

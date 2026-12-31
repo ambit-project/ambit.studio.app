@@ -50,8 +50,11 @@ internal sealed class ListEndpoint(ContractObject view, SqlContractOptions optio
             conditions.Add(PageCursor.Read(after, sort, descending).ToCondition(command, sort, view.Id));
         }
 
-        // The identifier makes the order certain, so pages do not overlap.
-        var tie = view.Id is null || view.Id == sort ? "" : $", {Naming.Quote(view.Id.Name)}";
+        // The identifier makes the order certain, so pages do not overlap. One that is a number goes the same way as the
+        // rest, because it says what was first, and an index of both can be used.
+        var id = view.Id ?? view.Sortable.FirstOrDefault(column => column.Name == "id");
+        var way = view.Id is null && descending ? " desc" : "";
+        var tie = id is null || id == sort ? "" : $", {Naming.Quote(id.Name)}{way}";
         command.CommandText = $"""
             select {string.Join(", ", view.Columns.Select(column => Naming.Quote(column.Name)))} from {view.SqlName}
             {(conditions.Count > 0 ? $"where {string.Join(" and ", conditions)}" : "")}
