@@ -197,7 +197,8 @@ stateDiagram-v2
   and boundaries like every other area, and [one short file in C#](../src/App.Gateway/Studio.Gateway/Features/Modules/ModulesSetup.cs).
   Moving it to a service later would not change the database or the addresses.
 - **The price:** the gateway does not start when the SQL of this module makes no valid API, and then nobody can sign in. A test makes the same API first.
-- Anybody can reach the gateway, so there is no address for loading the API again. `start.sh` starts the gateway again after the migrations.
+- Anybody can reach the gateway, so loading the API again [needs a key](how-it-works.md#after-a-migration-on-a-server) there. `start.sh` has none,
+  and starts the gateway again after the migrations.
 - Only who ordered a request, or a manager, [accepts it](../db/changelog/marketing/procedures/marketing_app.request_accept.sql), returns it
   or cancels it. Another person from marketing can [take the work over](../db/changelog/marketing/procedures/marketing_app.request_take.sql),
   and the history shows it.
