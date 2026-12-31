@@ -822,7 +822,8 @@
           "sales",
           "sales_manager",
           "delivery",
-          "accountant"
+          "accountant",
+          "marketing"
         ]
       },
       "AccountVersionRequest": {

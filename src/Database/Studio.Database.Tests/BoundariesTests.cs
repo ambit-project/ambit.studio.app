@@ -8,7 +8,7 @@ namespace Studio.Database.Tests;
 /// </summary>
 public sealed partial class BoundariesTests
 {
-    private static readonly string[] Areas = ["audit", "auth", "billing", "crm", "delivery", "jobs"];
+    private static readonly string[] Areas = ["audit", "auth", "billing", "crm", "delivery", "jobs", "marketing"];
 
     [Fact]
     public void AnAreaUsesOnlyItsOwnTables()
@@ -30,6 +30,10 @@ public sealed partial class BoundariesTests
     [InlineData("crm", "procedures", "perform auth_internal.require_permission('billing.view')", null)]
     [InlineData("crm", "procedures", "perform jobs.task_enqueue('offer_pdf', p_id)", null)]
     [InlineData("crm", "procedures", "update jobs.tasks set attempts = 0", "jobs.tasks")]
+    [InlineData("marketing", "views", "select 1 from crm.companies", "crm.companies")]
+    [InlineData("marketing", "views", "select 1 from marketing.requests join auth_internal.people", null)]
+    [InlineData("crm", "views", "select 1 from marketing.requests", "marketing.requests")]
+    [InlineData("crm", "procedures", "call marketing_app.request_create()", "marketing_app.request_create")]
     [InlineData("crm", "triggers", "create trigger t execute function audit.log_change('id')", null)]
     public void WhatIsForeignIsFound(string area, string folder, string sql, string? found) =>
         Assert.Equal(found is null ? [] : [$"x: {found}"], ForeignNames(area, "x", WithoutTexts(sql), folder));
@@ -102,11 +106,13 @@ public sealed partial class BoundariesTests
     [GeneratedRegex(@"--[^\n]*|/\*.*?\*/|'(?:[^']|'')*'", RegexOptions.Singleline)]
     private static partial Regex CommentsAndTexts();
 
-    [GeneratedRegex(@"\b(?<schema>(?<area>audit|auth|billing|crm|delivery|jobs)(?:_app|_feed|_internal)?)\.[a-z_]+")]
+    [GeneratedRegex(
+        @"\b(?<schema>(?<area>audit|auth|billing|crm|delivery|jobs|marketing)(?:_app|_feed|_internal)?)\.[a-z_]+"
+    )]
     private static partial Regex ObjectName();
 
     /// <summary>Tables are not looked for, because the role of the services has no right to them anyway.</summary>
-    [GeneratedRegex(@"\b(?:audit|auth|billing|crm|delivery|jobs)_(?:app|feed|internal)\b")]
+    [GeneratedRegex(@"\b(?:audit|auth|billing|crm|delivery|jobs|marketing)_(?:app|feed|internal)\b")]
     private static partial Regex Schema();
 
     [GeneratedRegex(@"//[^\n]*")]
