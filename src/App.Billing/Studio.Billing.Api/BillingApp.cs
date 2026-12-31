@@ -46,6 +46,6 @@ internal static class BillingApp
     private static void MapEndpoints(WebApplication app)
     {
         app.MapHealth();
-        app.MapServiceApi("billing", permission: "billing.view");
+        app.MapServiceApi(("billing", "billing.view"));
     }
 }

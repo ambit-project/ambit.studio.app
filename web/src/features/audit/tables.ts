@@ -8,6 +8,7 @@ import {
 } from "#/features/marketing/history/requestColumns";
 import { OFFER_COLUMNS } from "#/features/offers/offerColumns";
 import { PROJECT_COLUMNS } from "#/features/projects/history/projectColumns";
+import { PROSPECT_COLUMNS } from "#/features/prospects/history/prospectColumns";
 
 type Table = { name: string; columns: Columns };
 
@@ -101,6 +102,7 @@ export const TABLES: Record<string, Table> = {
 	},
 	"crm.leads": { name: "Lead", columns: LEAD_COLUMNS },
 	"crm.offers": { name: "Offer", columns: OFFER_COLUMNS },
+	"crm.prospects": { name: "Prospect", columns: PROSPECT_COLUMNS },
 	"crm.sales_actions": {
 		name: "Sales action",
 		columns: {

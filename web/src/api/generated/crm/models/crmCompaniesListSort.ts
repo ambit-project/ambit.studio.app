@@ -27,4 +27,5 @@ export const CrmCompaniesListSort = {
   responsibleId: 'responsibleId',
   responsibleName: 'responsibleName',
   hasResponsible: 'hasResponsible',
+  website: 'website',
 } as const;

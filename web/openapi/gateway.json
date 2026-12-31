@@ -1158,7 +1158,8 @@
           "sales_manager",
           "delivery",
           "accountant",
-          "marketing"
+          "marketing",
+          "presales"
         ]
       },
       "AccountVersionRequest": {

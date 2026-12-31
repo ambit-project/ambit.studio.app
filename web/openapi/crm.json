@@ -1427,7 +1427,8 @@
                 "logoKey",
                 "responsibleId",
                 "responsibleName",
-                "hasResponsible"
+                "hasResponsible",
+                "website"
               ]
             }
           },
@@ -1852,6 +1853,78 @@
             "in": "query",
             "schema": {
               "type": "boolean"
+            }
+          }
+        ]
+      }
+    },
+    "/api/crm/companies-like-prospect": {
+      "get": {
+        "operationId": "crm_companies_like_prospect",
+        "tags": [
+          "crm"
+        ],
+        "summary": "Function crm_app.companies_like_prospect",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CrmCompaniesLikeProspectResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not correct",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Try again in a moment",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "prospectId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
             }
           }
         ]
@@ -9587,6 +9660,13 @@
               "boolean",
               "null"
             ]
+          },
+          "website": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 500
           }
         },
         "additionalProperties": false,
@@ -9609,7 +9689,8 @@
           "logoKey",
           "responsibleId",
           "responsibleName",
-          "hasResponsible"
+          "hasResponsible",
+          "website"
         ]
       },
       "CrmCompaniesPage": {
@@ -9661,6 +9742,62 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/CrmCompaniesCountRow"
+            }
+          },
+          "hasMore": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "items",
+          "hasMore"
+        ]
+      },
+      "CrmCompaniesLikeProspectRow": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "taxId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "website": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "taxId",
+          "website"
+        ]
+      },
+      "CrmCompaniesLikeProspectResult": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CrmCompaniesLikeProspectRow"
             }
           },
           "hasMore": {
@@ -9951,6 +10088,12 @@
               "null"
             ],
             "format": "uuid"
+          },
+          "website": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "additionalProperties": false,
@@ -10096,6 +10239,12 @@
             ]
           },
           "sizeCode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "website": {
             "type": [
               "string",
               "null"

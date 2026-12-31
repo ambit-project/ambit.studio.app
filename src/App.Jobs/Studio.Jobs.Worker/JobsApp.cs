@@ -25,7 +25,7 @@ internal static class JobsApp
         app.UseAuthentication();
         app.UseAuthorization();
         app.MapHealth();
-        app.MapServiceApi("jobs", permission: "jobs.view");
+        app.MapServiceApi(("jobs", "jobs.view"));
 
         // Writes Internal/Generated again, after a change of a message or of its handler: dotnet run -- codegen write
         if (args is ["codegen", ..])

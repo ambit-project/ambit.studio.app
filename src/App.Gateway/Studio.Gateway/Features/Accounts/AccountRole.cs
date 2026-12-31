@@ -13,6 +13,7 @@ internal enum AccountRole
     Delivery,
     Accountant,
     Marketing,
+    Presales,
 }
 
 /// <summary>The same names as in the database.</summary>

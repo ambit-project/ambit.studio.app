@@ -46,6 +46,7 @@ const PEOPLE = new Set([
 	"ordered_by",
 	"owner_id",
 	"responsible_id",
+	"taker_id",
 	"user_id",
 ]);
 

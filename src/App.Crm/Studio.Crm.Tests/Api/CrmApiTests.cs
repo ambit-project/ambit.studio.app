@@ -132,9 +132,10 @@ public sealed class CrmApiTests(TestDatabase database) : IAsyncLifetime
     [Fact]
     public Task EverythingThatCanBeReadAnswers() =>
         _anna.AssertEverythingAnswersAsync(
-            23,
+            24,
             ("actions-by-person", "?from=2026-01-01&to=2026-01-31"),
             ("calendar", "?from=2026-01-01&to=2026-02-01"),
+            ("companies-like-prospect", $"?prospectId={Guid.NewGuid()}"),
             ("companies-search", "?text=a"),
             ("sales-by-month", "?year=2026")
         );

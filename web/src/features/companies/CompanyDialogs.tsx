@@ -18,7 +18,15 @@ import {
 import { choices, useDictionaries } from "#/features/companies/dictionaryQueries";
 
 type Name =
-	"name" | "countryCode" | "taxId" | "industryCode" | "sizeCode" | "phone" | "email" | "address";
+	| "name"
+	| "countryCode"
+	| "taxId"
+	| "industryCode"
+	| "sizeCode"
+	| "phone"
+	| "email"
+	| "website"
+	| "address";
 
 type Values = Record<Name, string>;
 
@@ -30,6 +38,7 @@ const EMPTY: Values = {
 	sizeCode: "",
 	phone: "",
 	email: "",
+	website: "",
 	address: "",
 };
 
@@ -49,6 +58,7 @@ function useFields(current: Values): FormField<Name>[] {
 		{ name: "sizeCode", label: "Employees", options: choices(sizes, current.sizeCode), none },
 		{ name: "phone", label: "Phone", type: "tel" },
 		{ name: "email", label: "Email", type: "email" },
+		{ name: "website", label: "Website" },
 		{ name: "address", label: "Address" },
 	];
 }
@@ -166,5 +176,6 @@ const toValues = (company: CrmCompaniesRow): Values => ({
 	sizeCode: company.sizeCode ?? "",
 	phone: company.phone ?? "",
 	email: company.email ?? "",
+	website: company.website ?? "",
 	address: company.address ?? "",
 });
