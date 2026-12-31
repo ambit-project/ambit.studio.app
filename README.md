@@ -93,6 +93,7 @@ procedure needs only a migration. A new object or parameter also needs the catal
 | a function with parameters | a report or a search |
 | a procedure | an operation in one transaction |
 | `raise exception … using errcode = 'U1001', column = 'price'` | status 400, with the text at the right field of the form |
+| `@tool` in a comment | the operation is also a tool for an agent such as Claude Code, [on behalf of the person](docs/example.md#an-agent-on-behalf-of-a-person) |
 | a policy on a table | each person sees only the rows meant for them, in every list and report |
 
 The service itself has no right to any table. It can only use what is in the public schemas.

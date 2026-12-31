@@ -22,6 +22,7 @@ It is at an early stage. How one operation goes from SQL to the screen is in [Ho
 | `src/App.Delivery` | `app` | projects and their services |
 | `src/App.Billing` | `app` | invoices, corrections and payments. Also who is late, on any day |
 | `src/App.Jobs` | `app` | the worker: does in the background what takes time or may fail |
+| `src/App.Mcp` | `app` | tools [for agents](#an-agent-on-behalf-of-a-person), made from the descriptions of the other services |
 | `src/App.Pdf` | | draws PDF from HTML with [Fagus](https://github.com/nforst/fagus). It has no passwords and no way out to the internet |
 | `src/Shared/App.SqlContract` | | makes the API from the catalog of the database. [Its rules](../src/Shared/App.SqlContract/README.md) |
 | `src/Shared/App.Files` | | keeps files in any storage that speaks S3, here [RustFS](https://github.com/rustfs/rustfs) |
@@ -39,11 +40,14 @@ flowchart LR
   G --> D[delivery]
   G --> I[billing]
   G --> J[jobs<br/>the worker]
+  A[Agent] --> G
+  G --> T[mcp]
+  T --> CRM & D & I
   J --> Q[[rabbitmq]]
   J --> P[pdf]
   J --> M[mailpit]
   G & CRM & J --> F[(rustfs<br/>files)]
-  G & CRM & D & I & J --> DB[(postgres)]
+  G & CRM & D & I & J & T --> DB[(postgres)]
 ```
 
 All of it is in [one compose file](../infrastructure/docker-compose.yml). Only the gateway is meant for people. The other ports are open on this
@@ -258,6 +262,37 @@ history of that record.
 - A record from another area, such as the company of a lead, is shown as an id. The history does not look into the tables of the areas.
 - It is the second module in the gateway, with the same price as marketing. Each of them
   [has its own permission](../src/App.Gateway/Studio.Gateway/Features/Modules/ModulesSetup.cs).
+
+## An agent on behalf of a person
+
+An agent such as Claude Code can ask the system questions and write down simple things: "what is overdue", "log the call with Oak and move the
+lead to contacted". It speaks [MCP](https://modelcontextprotocol.io) with one address, `/mcp`.
+
+Make a key in your profile, under **Keys for agents**, and give it to the agent:
+
+```bash
+claude mcp add --transport http ambit-studio http://localhost:7510/mcp --header "Authorization: Bearer $STUDIO_KEY"
+```
+
+- **Nobody writes the tools.** [`App.Mcp`](../src/App.Mcp/Studio.Mcp/Tools/ToolReader.cs) reads the OpenAPI documents of the services and takes the
+  operations with `x-tool`, so [`@tool` in a comment of the database](how-it-works.md#reading) is enough. It passes the call on and has no rules
+  of its own.
+- **The agent may do what the person may.** The services ask the database whose key it is, and the policies of the tables do the rest. A sales
+  person's agent does not see the leads of others.
+- **The key works only there.** [The gateway](../src/App.Gateway/Studio.Gateway/Features/Agents/AgentAddress.cs) takes it at `/mcp` and nowhere else,
+  and a session of a browser does not work at `/mcp`. The database knows only the hash. A key ends after 30, 90 or 365 days, when it is
+  revoked, or when the person is blocked.
+- **A key can only read,** and this is what the form offers first. Then the whole transaction is read only, so PostgreSQL refuses a change
+  whatever the list of tools says.
+- **Some things are never tools:** accounts, issuing and correcting invoices, payments, sending an offer to a client, deleting.
+  [A test](../src/System/Studio.System.Tests/AgentTests.cs) has the whole list.
+- **A refusal is a sentence.** The agent gets the same text as a person would, e.g. that somebody has changed the lead in the meantime.
+- **The history says that it was an agent.** The person is the same, and next to the name there is "through an agent". Notes have no history,
+  so a note from an agent looks like any other.
+- **A list has at most 50 rows,** because an agent asks for as many as it may and pays for each of them.
+
+**What the agent reads goes to the provider of its model,** also names, phones and notes of your clients. Decide as a company whether you want
+this before people make keys. The same call sent twice can also add two notes, so let the agent ask you before each change.
 
 ## Who may do what in the database
 
