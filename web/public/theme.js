@@ -1,5 +1,5 @@
 // Runs before the first paint, so a dark page never flashes white. The security policy allows no script inside of the page.
-// src/components/theme/theme.ts keeps the choice under the same name.
+// src/components/theme/useTheme.ts keeps the choice under the same name.
 (() => {
 	let choice = null;
 	try {
