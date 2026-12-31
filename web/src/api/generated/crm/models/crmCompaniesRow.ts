@@ -69,4 +69,9 @@ export interface CrmCompaniesRow {
   responsibleName: string | null;
   /** @nullable */
   hasResponsible: boolean | null;
+  /**
+     * @maxLength 500
+     * @nullable
+     */
+  website: string | null;
 }

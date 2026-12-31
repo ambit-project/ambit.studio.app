@@ -44,6 +44,6 @@ internal static class DeliveryApp
     private static void MapEndpoints(WebApplication app)
     {
         app.MapHealth();
-        app.MapServiceApi("delivery", permission: "delivery.view");
+        app.MapServiceApi(("delivery", "delivery.view"));
     }
 }

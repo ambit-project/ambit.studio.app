@@ -21,6 +21,7 @@ const clientOf = (name: string) => ({
 export default defineConfig({
 	gateway: clientOf("gateway"),
 	crm: clientOf("crm"),
+	presales: clientOf("presales"),
 	delivery: clientOf("delivery"),
 	billing: clientOf("billing"),
 	marketing: clientOf("marketing"),

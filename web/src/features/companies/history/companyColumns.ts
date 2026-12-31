@@ -9,5 +9,6 @@ export const COMPANY_COLUMNS = {
 	size_code: "Employees",
 	phone: "Phone",
 	email: "Email",
+	website: "Website",
 	address: "Address",
 };

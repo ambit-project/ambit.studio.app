@@ -18,7 +18,7 @@ public sealed class ApiPageTests(TestDatabase database)
         Assert.True(answer.IsSuccessStatusCode);
         var nonce = policy.Split("'nonce-")[1].Split('\'')[0];
         Assert.Contains($"nonce=\"{nonce}\"", page);
-        Assert.All(["crm", "delivery", "billing", "marketing", "jobs", "gateway"], name =>
+        Assert.All(["crm", "presales", "delivery", "billing", "marketing", "jobs", "gateway"], name =>
             Assert.Contains($"openapi/{name}.json", page)
         );
         Assert.DoesNotContain("https://", page);

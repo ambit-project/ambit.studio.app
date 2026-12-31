@@ -27,6 +27,8 @@ import type {
   CrmClientsRow,
   CrmCompaniesCountParams,
   CrmCompaniesCountResult,
+  CrmCompaniesLikeProspectParams,
+  CrmCompaniesLikeProspectResult,
   CrmCompaniesListParams,
   CrmCompaniesPage,
   CrmCompaniesRecentParams,
@@ -541,6 +543,37 @@ export const getCrmCompaniesCountUrl = (params?: CrmCompaniesCountParams,) => {
 export const crmCompaniesCount = async (params?: CrmCompaniesCountParams, options?: Parameters<typeof request>[1]): Promise<CrmCompaniesCountResult> => {
 
   return request<CrmCompaniesCountResult>(getCrmCompaniesCountUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+export const getCrmCompaniesLikeProspectUrl = (params: CrmCompaniesLikeProspectParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/crm/companies-like-prospect?${stringifiedParams}` : `/api/crm/companies-like-prospect`
+}
+
+/**
+ * @summary Function crm_app.companies_like_prospect
+ */
+export const crmCompaniesLikeProspect = async (params: CrmCompaniesLikeProspectParams, options?: Parameters<typeof request>[1]): Promise<CrmCompaniesLikeProspectResult> => {
+
+  return request<CrmCompaniesLikeProspectResult>(getCrmCompaniesLikeProspectUrl(params),
   {
     ...options,
     method: 'GET'

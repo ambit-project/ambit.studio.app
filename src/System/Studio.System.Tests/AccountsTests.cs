@@ -90,6 +90,7 @@ public sealed class AccountsTests(TestDatabase database) : IAsyncLifetime
                 [
                     "/api/auth/me",
                     "/api/crm/anything",
+                    "/api/presales/anything",
                     "/api/delivery/anything",
                     "/api/billing/anything",
                     "/api/jobs/anything",

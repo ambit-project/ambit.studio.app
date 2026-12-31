@@ -9,12 +9,14 @@ public static class ServiceApi
 {
     extension(WebApplicationBuilder builder)
     {
-        /// <summary>From the schema <c>crm_app</c> for the service <c>crm</c>.</summary>
-        public void AddServiceApi(string service) =>
+        /// <summary>From the schema <c>crm_app</c> for the module <c>crm</c>. Most services have one module.</summary>
+        public void AddServiceApi(params string[] modules) =>
             builder.Services.AddSqlContract(options =>
             {
-                options.Title = $"Studio {service}";
-                options.Modules.Add(new(service));
+                foreach (var module in modules)
+                {
+                    options.Modules.Add(new(module) { Title = $"Studio {module}" });
+                }
             });
     }
 
@@ -24,12 +26,16 @@ public static class ServiceApi
         /// The permission is asked for here once, so no endpoint can forget it. What else is needed, the database checks by
         /// itself.
         /// </summary>
-        public void MapServiceApi(string service, string permission)
+        public void MapServiceApi(params (string Module, string Permission)[] modules)
         {
-            app.MapSqlContract().RequirePermission(permission);
-            // Nobody from outside gets to these two. The gateway passes on /api, and the description only when it is told to.
+            // Nobody from outside gets to this one and to the descriptions. The gateway passes on /api, and a description only when
+            // it is told to.
             app.MapSqlContractReload("/internal/sql-contract/reload");
-            app.MapSqlContractDescription($"/openapi/{service}.json");
+            foreach (var (module, permission) in modules)
+            {
+                app.MapSqlContract(module).RequirePermission(permission);
+                app.MapSqlContractDescription($"/openapi/{module}.json", module);
+            }
         }
     }
 }

@@ -26,4 +26,6 @@ export interface CrmCompanyUpdateRequest {
   industryCode?: string | null;
   /** @nullable */
   sizeCode?: string | null;
+  /** @nullable */
+  website?: string | null;
 }

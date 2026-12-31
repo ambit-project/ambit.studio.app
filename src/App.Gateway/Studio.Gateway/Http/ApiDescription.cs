@@ -32,6 +32,7 @@ internal static class ApiDescription
             {
                 options.Title = "Ambit Studio API";
                 options.AddDocument("crm", "CRM");
+                options.AddDocument("presales", "Pre-sales");
                 options.AddDocument("delivery", "Delivery");
                 options.AddDocument("billing", "Billing");
                 options.AddDocument("marketing", "Marketing");

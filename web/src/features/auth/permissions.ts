@@ -21,6 +21,9 @@ export const PERMISSIONS = {
 		roles: ["sales", "sales_manager", "marketing"],
 	},
 	"marketing.work": { name: "Make campaigns and posts", roles: ["marketing"] },
+	"prospects.add": { name: "Add prospects", roles: ["presales"] },
+	"prospects.take": { name: "Take prospects", roles: ["sales", "sales_manager"] },
+	"prospects.view": { name: "See prospects", roles: ["sales", "sales_manager", "presales"] },
 	"projects.manage": { name: "Change projects", roles: ["delivery"] },
 } as const satisfies Record<string, { name: string; roles: AccountRole[] }>;
 

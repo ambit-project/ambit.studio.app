@@ -24,4 +24,6 @@ export interface CrmCompanyCreateRequest {
   sizeCode?: string | null;
   /** @nullable */
   responsibleId?: string | null;
+  /** @nullable */
+  website?: string | null;
 }

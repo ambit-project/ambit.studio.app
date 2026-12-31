@@ -33,7 +33,7 @@ internal static class CrmApp
         builder.AddHttp();
         builder.AddServiceSessions();
         builder.Services.AddFiles();
-        builder.AddServiceApi("crm");
+        builder.AddServiceApi("crm", "presales");
     }
 
     /// <summary>The order matters.</summary>
@@ -47,7 +47,8 @@ internal static class CrmApp
     private static void MapEndpoints(WebApplication app)
     {
         app.MapHealth();
-        app.MapServiceApi("crm", permission: View);
+        // Pre-sales has a door of its own, because crm.view shows all companies.
+        app.MapServiceApi(("crm", View), ("presales", "prospects.view"));
         // The only ones written by hand, because a file does not come from the database.
         var files = app.MapGroup("/api/crm").RequirePermission(View);
         CompanyLogos.Map(files);

@@ -48,12 +48,17 @@ internal static class ProxySetup
                 .ValidateDataAnnotations()
                 .ValidateOnStart();
             var services = builder.Configuration.Get<ServicesOptions>() ?? new ServicesOptions();
-            var names = services.All.Select(service => service.Name).ToList();
+            // Each service has a module of its own name. The CRM has one more.
+            List<(string Module, string Service)> modules =
+            [
+                .. services.All.Select(service => (service.Name, service.Name)),
+                ("presales", "crm"),
+            ];
             var isDescriptionShown = ApiDescription.IsShown(builder.Configuration, builder.Environment);
             builder
                 .Services.AddReverseProxy()
                 .LoadFromMemory(
-                    [.. names.Select(RouteTo), .. isDescriptionShown ? names.Select(RouteToDescription) : []],
+                    [.. modules.Select(RouteTo), .. isDescriptionShown ? modules.Select(RouteToDescription) : []],
                     [.. services.All.Select(service => Cluster(service.Name, service.Address))]
                 )
                 .AddTransforms(context => context.AddRequestTransform(SayWhoAsksAsync));
@@ -82,21 +87,21 @@ internal static class ProxySetup
     }
 
     /// <summary>Asks for a session here too, so requests of strangers stop at the gateway.</summary>
-    private static RouteConfig RouteTo(string service) =>
+    private static RouteConfig RouteTo((string Module, string Service) to) =>
         new()
         {
-            RouteId = service,
-            ClusterId = service,
-            Match = new RouteMatch { Path = $"/api/{service}/{{**rest}}" },
+            RouteId = to.Module,
+            ClusterId = to.Service,
+            Match = new RouteMatch { Path = $"/api/{to.Module}/{{**rest}}" },
             AuthorizationPolicy = "default",
         };
 
-    private static RouteConfig RouteToDescription(string service) =>
+    private static RouteConfig RouteToDescription((string Module, string Service) to) =>
         new()
         {
-            RouteId = $"{service}-description",
-            ClusterId = service,
-            Match = new RouteMatch { Path = $"/openapi/{service}.json" },
+            RouteId = $"{to.Module}-description",
+            ClusterId = to.Service,
+            Match = new RouteMatch { Path = $"/openapi/{to.Module}.json" },
         };
 
     private static ClusterConfig Cluster(string service, string address) =>
