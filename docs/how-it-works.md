@@ -308,6 +308,14 @@ Filters come from the columns. `@search` in the comment says that `?q=` looks in
 [Searching a list](logic-in-postgresql.md#searching-a-list) shows this from the index to the address. A misspelled filter, like
 `?stge=offer`, is refused with `400`. Otherwise the person would get all leads and think that they were filtered.
 
+The view can also say in a sentence what it is. The sentence goes to the description of the API, and `@tool` marks what an agent may use:
+
+```sql
+comment on view crm_app.leads_without_next_step is '@tool Open leads that the person may see and for which nobody has planned anything.';
+```
+
+There is no server for agents yet, so today the mark changes nothing for people.
+
 **A function is for a question with a parameter.** The sales report needs a year before it can count anything:
 
 Source: [`crm_app.sales_by_month.sql`](../db/changelog/crm/functions/reports/crm_app.sales_by_month.sql)
