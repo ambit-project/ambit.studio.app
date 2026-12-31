@@ -51,6 +51,7 @@ export function CalendarPage({ filters, onFilter }: Props) {
 					</Button>
 				)
 			}
+			wide
 		>
 			<Overdue person={person} onOpen={windows.open} />
 			<div className="flex flex-wrap items-center gap-x-4 gap-y-3">

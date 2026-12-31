@@ -11,29 +11,37 @@ type Props = {
 	beside?: ReactNode;
 	/** Buttons next to the title. */
 	actions?: ReactNode;
-	/** For tables with few columns. On a very wide screen the ends of a row would be too far apart. */
-	narrow?: boolean;
-	/** For one record. The buttons next to the title end where its content does. */
+	/** For one record, up to 1120 px. The buttons next to the title end where its content does. */
 	card?: boolean;
+	/** For tables with few columns, up to 1280 px. */
+	narrow?: boolean;
+	/** For content that gets wider columns, not wider gaps, e.g. a board or a calendar. Up to 2336 px, a 2K screen next to the menu. */
+	wide?: boolean;
 	children: ReactNode;
 };
 
+/**
+ * A page with its title. Every page has a widest size, because on a very wide screen the ends of a row would be too far apart.
+ * Without a choice it is the one for lists: 1696 px, a Full HD screen next to the menu.
+ */
 export function Page({
 	title,
 	description,
 	before,
 	beside,
 	actions,
-	narrow,
 	card,
+	narrow,
+	wide,
 	children,
 }: Props) {
 	return (
 		<main
 			className={cn(
-				"grid grid-cols-1 gap-4 px-4 py-5 md:px-6",
-				narrow && "max-w-7xl",
+				"grid max-w-424 grid-cols-1 gap-4 px-4 py-5 md:px-6",
 				card && "max-w-280",
+				narrow && "max-w-7xl",
+				wide && "max-w-584",
 			)}
 		>
 			<div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">

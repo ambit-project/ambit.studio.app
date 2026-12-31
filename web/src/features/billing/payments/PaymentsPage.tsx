@@ -43,7 +43,7 @@ export function PaymentsPage({ filters, onFilter }: Props) {
 				)
 		: undefined;
 	return (
-		<Page title="Payments" actions={canManage && <NewPaymentDialog />}>
+		<Page title="Payments" narrow actions={canManage && <NewPaymentDialog />}>
 			<search className="flex flex-wrap items-center gap-x-4 gap-y-3">
 				<SearchField
 					label="Client or title"
