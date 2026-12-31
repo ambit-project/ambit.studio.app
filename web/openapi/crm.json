@@ -7247,6 +7247,90 @@
         }
       }
     },
+    "/api/crm/offer-send": {
+      "post": {
+        "operationId": "crm_offer_send",
+        "tags": [
+          "crm"
+        ],
+        "summary": "Procedure crm_app.offer_send",
+        "responses": {
+          "204": {
+            "description": "Done"
+          },
+          "400": {
+            "description": "The request is not correct",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "In conflict with the current state",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Try again in a moment",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CrmOfferSendRequest"
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/crm/offer-win": {
       "post": {
         "operationId": "crm_offer_win",
@@ -7447,7 +7531,8 @@
                 "lostReason",
                 "sentAt",
                 "createdAt",
-                "pdfStatus"
+                "pdfStatus",
+                "mailRecipient"
               ]
             }
           },
@@ -11635,6 +11720,51 @@
           "rowVersion"
         ]
       },
+      "CrmOfferSendRequest": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "recipient": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "subject": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "body": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "rowVersion": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "recipient",
+          "subject",
+          "body",
+          "rowVersion"
+        ]
+      },
       "CrmOfferWinRequest": {
         "type": "object",
         "properties": {
@@ -11773,6 +11903,19 @@
               "string",
               "null"
             ]
+          },
+          "mailRecipient": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 254
+          },
+          "mailError": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "additionalProperties": false,
@@ -11795,7 +11938,9 @@
           "createdAt",
           "rowVersion",
           "pdfStatus",
-          "pdfError"
+          "pdfError",
+          "mailRecipient",
+          "mailError"
         ]
       },
       "CrmOffersPage": {

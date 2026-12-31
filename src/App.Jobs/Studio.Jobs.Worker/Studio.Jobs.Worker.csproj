@@ -5,6 +5,7 @@
     </ItemGroup>
     <ItemGroup>
         <PackageReference Include="Fluid.Core" />
+        <PackageReference Include="MailKit" />
         <PackageReference Include="WolverineFx.RabbitMQ" />
         <ProjectReference Include="../../Shared/App.Files/App.Files.csproj" />
         <ProjectReference Include="../../Shared/Studio.Shared/Studio.Shared.csproj" />

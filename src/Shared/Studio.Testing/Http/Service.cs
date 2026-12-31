@@ -34,6 +34,9 @@ public sealed class Service(
             ("FILES_ACCESS_KEY", "none"),
             ("FILES_SECRET_KEY", "none"),
             ("PDF_URL", "http://127.0.0.1:1"),
+            ("MAIL_HOST", "127.0.0.1"),
+            ("MAIL_PORT", "1"),
+            ("MAIL_FROM", "sales@acme.example"),
             .. settings,
         ];
         var factory = new WebApplicationFactory<TProgram>().WithWebHostBuilder(host =>

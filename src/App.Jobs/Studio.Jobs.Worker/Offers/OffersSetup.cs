@@ -34,7 +34,9 @@ internal static class OffersSetup
             builder.Services.AddSingleton<PdfClient>();
             builder.Services.AddSingleton<OfferDocuments>();
             builder.Services.AddSingleton<OfferTemplate>();
+            builder.Services.AddSingleton<OfferMails>();
             builder.Services.AddSingleton<ITaskHandler, DrawOffer>();
+            builder.Services.AddSingleton<ITaskHandler, SendOffer>();
             builder.Services.AddSingleton<ITaskHandler>(services => new DeleteFile(
                 "offer_file_delete",
                 FilePaths.Offer,

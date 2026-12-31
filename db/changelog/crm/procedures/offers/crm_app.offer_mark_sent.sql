@@ -1,7 +1,7 @@
 --liquibase formatted sql
 
 --changeset studio:procedure-crm-app-offer-mark-sent runOnChange:true splitStatements:false stripComments:false
---comment: The client got it in another way, e.g. on paper. The first offer that is sent moves its lead forward.
+--comment: The client got it in another way, e.g. on paper.
 set local role app_owner;
 
 create or replace procedure crm_app.offer_mark_sent(
@@ -15,8 +15,10 @@ declare
     v_offer crm.offers := crm.open_offer_lock(p_id, p_row_version, 'approved');
 begin
     perform crm.offer_valid_check(v_offer);
-    p_row_version := crm.offer_move(p_id, 'sent');
-    perform crm.lead_move(l, 'offer') from crm.leads as l where l.id = v_offer.lead_id and l.stage in ('new', 'contacted');
+    -- Mails that were given up. Nobody should try them again.
+    delete from crm.offer_mails as m
+    where m.document_id = (select d.id from crm.offer_documents as d where d.offer_id = p_id) and m.sent_at is null;
+    p_row_version := crm.offer_sent(v_offer);
 end
 $$;
 

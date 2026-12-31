@@ -91,11 +91,11 @@ The service itself has no right to any table. It can only use what is in the pub
 |---|---|
 | signing in, passwords, cookies, limits of requests | this is HTTP and cryptography |
 | pictures, logos, offers as PDF | a file is kept outside of the database |
-| drawing a PDF | it takes time, so a worker does it after the commit |
+| drawing a PDF, sending mail | it takes time and may fail, so a worker does it after the commit |
 | copying data between services | work in the background, without a person |
 | [`App.SqlContract`](src/Shared/App.SqlContract/README.md) | the library that makes the API |
 
-The CRM, delivery and billing have **133 operations, and no endpoint of them is written by hand**. Their three services have 393 lines of C#
+The CRM, delivery and billing have **134 operations, and no endpoint of them is written by hand**. Their three services have 393 lines of C#
 together, 158 of them for logos and the PDF of offers, besides the code they share for sessions, health checks and telemetry. The gateway has
 16 operations of its own in C#, and the library is about 2,500 lines, the same for every module.
 
@@ -179,7 +179,7 @@ compares it with an ORM.
 
 ## Develop
 
-Needs the .NET SDK from [`global.json`](global.json), and Docker for the tests, which start their own PostgreSQL, RustFS and RabbitMQ.
+Needs the .NET SDK from [`global.json`](global.json), and Docker for the tests, which start their own PostgreSQL, RustFS, RabbitMQ and Mailpit.
 
 ```bash
 dotnet tool restore

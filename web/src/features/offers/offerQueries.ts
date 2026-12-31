@@ -1,5 +1,7 @@
 import { keepPreviousData, queryOptions, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
+	crmCompaniesGet,
+	crmContactsList,
 	crmOfferApprove,
 	crmOfferChange,
 	crmOfferChangesList,
@@ -12,6 +14,7 @@ import {
 	crmOfferLose,
 	crmOfferMarkSent,
 	crmOfferReopen,
+	crmOfferSend,
 	crmOffersCount,
 	crmOffersGet,
 	crmOffersList,
@@ -22,10 +25,11 @@ import type {
 	CrmOfferCreateRequest,
 	CrmOfferLineAddRequest,
 	CrmOfferLineChangeRequest,
+	CrmOfferSendRequest,
 	CrmOffersRow,
 } from "#/api/generated/crm/models";
 import { newId } from "#/api/newId";
-import { ACTIVITIES, COMPANIES, LEADS } from "#/api/queryKeys";
+import { ACTIVITIES, COMPANIES, CONTACTS, LEADS } from "#/api/queryKeys";
 import { historyOptions } from "#/components/history/historyOptions";
 import { PAGE_SIZE } from "#/components/lists/Paging";
 import type { TotalQuery } from "#/components/lists/useTotal";
@@ -63,9 +67,10 @@ export const offerQuery = (id: string) =>
 	queryOptions({
 		queryKey: [...OFFERS, "one", id],
 		queryFn: ({ signal }) => crmOffersGet(id, { signal }),
-		// Until the PDF is ready. It takes a few seconds, or much longer when the worker has to try again.
+		// Until the PDF is ready, or the mail has gone. It takes a few seconds, or much longer when the worker has to try again.
 		refetchInterval: ({ state }) =>
-			state.data?.pdfStatus === "preparing" && (state.dataUpdateCount < 30 ? 1000 : 10_000),
+			(state.data?.pdfStatus === "preparing" || state.data?.status === "sending") &&
+			(state.dataUpdateCount < 60 ? 1000 : 10_000),
 	});
 
 export const linesQuery = (offerId: string) =>
@@ -73,6 +78,22 @@ export const linesQuery = (offerId: string) =>
 		queryKey: [...OFFERS, "lines", offerId],
 		queryFn: async ({ signal }) =>
 			(await crmOfferLinesList({ offerId, sort: "position", pageSize: 200 }, { signal })).items,
+	});
+
+/** Addresses in the company, first those of people. Asked again each time, because somebody may have just added one. */
+export const recipientsQuery = (companyId: string) =>
+	queryOptions({
+		queryKey: [...CONTACTS, companyId, "recipients"],
+		queryFn: async ({ signal }) => {
+			const [people, company] = await Promise.all([
+				crmContactsList({ companyId, sort: "name", pageSize: 200 }, { signal }),
+				crmCompaniesGet(companyId, { signal }),
+			]);
+			return [...people.items, company].flatMap(({ name, email }) =>
+				email ? [{ name, email }] : [],
+			);
+		},
+		gcTime: 0,
 	});
 
 export const offerChangesQuery = (offerId: string) =>
@@ -133,18 +154,29 @@ export function useRemoveLine() {
 	});
 }
 
-type StepRequest = { offer: CrmOffersRow; step: Step; reason?: string };
+export type OfferMail = Pick<CrmOfferSendRequest, "recipient" | "subject" | "body">;
+
+type StepRequest = { offer: CrmOffersRow; step: Step; reason?: string; mail?: OfferMail };
+
+const NO_MAIL: OfferMail = { recipient: null, subject: null, body: null };
 
 /** Leaves the page of a deleted offer first, because it cannot be read again. */
 export function useTakeStep(leave: () => Promise<void>) {
 	return useMutation({
-		mutationFn: async ({ offer: { id, rowVersion }, step, reason = "" }: StepRequest) => {
+		mutationFn: async ({
+			offer: { id, rowVersion },
+			step,
+			reason = "",
+			mail = NO_MAIL,
+		}: StepRequest) => {
 			const key = { id, rowVersion };
 			switch (step) {
 				case "approve":
 					return crmOfferApprove(key);
 				case "reopen":
 					return crmOfferReopen(key);
+				case "send":
+					return crmOfferSend({ ...key, ...mail });
 				case "mark-sent":
 					return crmOfferMarkSent(key);
 				case "win":

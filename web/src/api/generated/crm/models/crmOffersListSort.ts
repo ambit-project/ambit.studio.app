@@ -26,4 +26,5 @@ export const CrmOffersListSort = {
   sentAt: 'sentAt',
   createdAt: 'createdAt',
   pdfStatus: 'pdfStatus',
+  mailRecipient: 'mailRecipient',
 } as const;

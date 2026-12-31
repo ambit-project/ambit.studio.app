@@ -49,4 +49,11 @@ export interface CrmOffersRow {
   pdfStatus: string | null;
   /** @nullable */
   pdfError: string | null;
+  /**
+     * @maxLength 254
+     * @nullable
+     */
+  mailRecipient: string | null;
+  /** @nullable */
+  mailError: string | null;
 }

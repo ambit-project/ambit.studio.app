@@ -1,5 +1,6 @@
 using App.Files;
 using JasperFx;
+using Studio.Jobs.Worker.Mail;
 using Studio.Jobs.Worker.Messaging;
 using Studio.Jobs.Worker.Offers;
 using Studio.Jobs.Worker.Tasks;
@@ -39,6 +40,7 @@ internal static class JobsApp
         builder.AddHttp();
         builder.Services.AddFiles();
         builder.AddTasks();
+        builder.AddMail();
         builder.AddOffers();
         builder.AddMessaging();
     }

@@ -4,6 +4,7 @@ import {
 	CircleCheck,
 	CircleX,
 	type LucideIcon,
+	MailCheck,
 	RotateCcw,
 	Send,
 	Stamp,
@@ -21,6 +22,7 @@ import { Button, buttonVariants } from "#/components/ui/button";
 import { useCan } from "#/features/auth/authQueries";
 import { OfferContent } from "#/features/offers/OfferContent";
 import { OfferHistory } from "#/features/offers/OfferHistory";
+import { OfferMail } from "#/features/offers/OfferMail";
 import { OfferMark } from "#/features/offers/OfferMark";
 import { OfferPdf } from "#/features/offers/OfferPdf";
 import { offerQuery } from "#/features/offers/offerQueries";
@@ -32,7 +34,8 @@ const BUTTONS: Record<Step, { name: string; icon: LucideIcon }> = {
 	delete: { name: "Delete draft", icon: Trash2 },
 	approve: { name: "Approve", icon: Stamp },
 	reopen: { name: "Back to draft", icon: RotateCcw },
-	"mark-sent": { name: "Mark as sent", icon: Send },
+	"mark-sent": { name: "Mark as sent", icon: MailCheck },
+	send: { name: "Send", icon: Send },
 	lose: { name: "Lost", icon: CircleX },
 	win: { name: "Won", icon: CircleCheck },
 };
@@ -114,6 +117,11 @@ function Details({ offer }: { offer: CrmOffersRow }) {
 				{offer.pdfStatus && (
 					<DetailRow name="PDF">
 						<OfferPdf offer={offer} />
+					</DetailRow>
+				)}
+				{offer.mailRecipient && (
+					<DetailRow name="Mail">
+						<OfferMail offer={offer} />
 					</DetailRow>
 				)}
 				{offer.sentAt && (

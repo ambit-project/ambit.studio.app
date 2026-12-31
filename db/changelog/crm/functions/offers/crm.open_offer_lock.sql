@@ -1,7 +1,7 @@
 --liquibase formatted sql
 
 --changeset studio:function-crm-open-offer-lock runOnChange:true splitStatements:false stripComments:false
---comment: The same, for changes that need an open lead and one status.
+--comment: The same, for changes that need an open lead and one status. While the offer is being sent, nothing changes.
 set local role app_owner;
 
 create or replace function crm.open_offer_lock(p_id uuid, p_row_version bigint, p_status text) returns crm.offers
@@ -20,6 +20,9 @@ begin
             when 'approved' then 'This is possible only with an approved offer that has not been sent.'
             else 'Only an offer that has been sent can be won.' end
             using errcode = 'U1951';
+    end if;
+    if p_status = 'approved' and crm.offer_is_sending(p_id) then
+        raise exception 'This offer is being sent. Wait until it is done.' using errcode = 'U1957';
     end if;
     return v_offer;
 end

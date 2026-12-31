@@ -42,7 +42,7 @@ public sealed class OfferPdfTests(TestDatabase database, TestBroker broker, Test
     public async Task AnApprovedOfferGetsItsPdfAndLosesItAsADraft(bool hasLogo)
     {
         await using var worker = StartWorker();
-        var company = await AddCompanyAsync("Zażółć sp. z o.o.");
+        var company = await _anna.AddCompanyAsync("Zażółć sp. z o.o.");
         var logo = Guid.CreateVersion7();
         if (hasLogo)
         {
@@ -68,7 +68,7 @@ public sealed class OfferPdfTests(TestDatabase database, TestBroker broker, Test
         );
 
         await _anna.CallAsync("crm_app.company_logo_remove", ("company_id", company));
-        await StepAsync("offer_reopen", offer);
+        await _anna.StepAsync("offer_reopen", offer);
         await UntilDoneAsync(document, 2);
         Assert.Null(await FindAsync($"offers/{document}"));
         await UntilDoneAsync(logo, hasLogo ? 1 : 0);
@@ -81,8 +81,8 @@ public sealed class OfferPdfTests(TestDatabase database, TestBroker broker, Test
         await using var worker = StartWorker();
         // The order is saved before the test knows the offer.
         var approved = new TaskCompletionSource<Guid>();
-        _beforeDrawing = async () => await StepAsync("offer_reopen", await approved.Task);
-        var (offer, document) = await ApproveAsync(await AddCompanyAsync("Acme"));
+        _beforeDrawing = async () => await _anna.StepAsync("offer_reopen", await approved.Task);
+        var (offer, document) = await ApproveAsync(await _anna.AddCompanyAsync("Acme"));
         approved.SetResult(offer);
 
         // Drawing, and two orders to delete: one from the draft, and one when the file came after it.
@@ -96,7 +96,7 @@ public sealed class OfferPdfTests(TestDatabase database, TestBroker broker, Test
     public async Task ACharacterThatCannotBePrintedIsToldAtOnce()
     {
         await using var worker = StartWorker();
-        var (offer, document) = await ApproveAsync(await AddCompanyAsync("Rocket 🚀"));
+        var (offer, document) = await ApproveAsync(await _anna.AddCompanyAsync("Rocket 🚀"));
 
         await UntilPdfAsync(offer, "failed");
 
@@ -117,7 +117,7 @@ public sealed class OfferPdfTests(TestDatabase database, TestBroker broker, Test
     {
         await using var worker = StartWorker();
         _beforeDrawing = () => throw new HttpRequestException("No connection.");
-        var (offer, document) = await ApproveAsync(await AddCompanyAsync("Acme"));
+        var (offer, document) = await ApproveAsync(await _anna.AddCompanyAsync("Acme"));
 
         await Support.Tasks.UntilAsync(async () =>
             (
@@ -174,54 +174,11 @@ public sealed class OfferPdfTests(TestDatabase database, TestBroker broker, Test
             });
         });
 
-    private async Task<Guid> AddCompanyAsync(string name) =>
-        (Guid)(await _anna.CallAsync("crm_app.company_create", ("name", name), ("id", null)))["p_id"]!;
-
     private async Task<(Guid Offer, Guid Document)> ApproveAsync(Guid company)
     {
-        var lead = (Guid)
-            (
-                await _anna.CallAsync(
-                    "crm_app.lead_create",
-                    ("company_id", company),
-                    ("title", "A new page"),
-                    ("estimated_value", 1m),
-                    ("id", null)
-                )
-            )["p_id"]!;
-        var offer = (Guid)
-            (
-                await _anna.CallAsync(
-                    "crm_app.offer_create",
-                    ("lead_id", lead),
-                    ("valid_until", DateOnly.FromDateTime(DateTime.UtcNow.AddDays(30))),
-                    ("id", null)
-                )
-            )["p_id"]!;
-        await _anna.CallAsync(
-            "crm_app.offer_line_add",
-            ("offer_id", offer),
-            ("description", "Pages"),
-            ("quantity", 1.5m),
-            ("unit_price", 100m),
-            ("row_version", await VersionAsync(offer)),
-            ("id", null)
-        );
-        await StepAsync("offer_approve", offer);
-        return (
-            offer,
-            Guid.Parse(await _admin.OneAsync($"select id::text from crm.offer_documents where offer_id = '{offer}'"))
-        );
+        var offer = await _anna.AddApprovedOfferAsync(company);
+        return (offer, await _admin.DocumentAsync(offer));
     }
-
-    private async Task StepAsync(string procedure, Guid offer) =>
-        await _anna.CallAsync($"crm_app.{procedure}", ("id", offer), ("row_version", await VersionAsync(offer)));
-
-    private async Task<long> VersionAsync(Guid offer) =>
-        long.Parse(
-            await _anna.OneAsync($"select row_version::text from crm_app.offers where id = '{offer}'"),
-            System.Globalization.CultureInfo.InvariantCulture
-        );
 
     private Task<string> PdfStatusAsync(Guid offer) =>
         _anna.OneAsync($"select coalesce(pdf_status, '') from crm_app.offers where id = '{offer}'");

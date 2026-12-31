@@ -66,9 +66,17 @@ public sealed class OfferStatusTests(TestDatabase database) : IAsyncLifetime
     }
 
     [Theory]
-    [InlineData("draft", "offer_reopen", "offer_mark_sent", "offer_win", "offer_lose")]
+    [InlineData("draft", "offer_reopen", "offer_send", "offer_mark_sent", "offer_win", "offer_lose")]
     [InlineData("approved", "offer_approve", "offer_change", "offer_delete", "offer_win", "offer_lose")]
-    [InlineData("sent", "offer_approve", "offer_change", "offer_delete", "offer_reopen", "offer_mark_sent")]
+    [InlineData(
+        "sent",
+        "offer_approve",
+        "offer_change",
+        "offer_delete",
+        "offer_reopen",
+        "offer_send",
+        "offer_mark_sent"
+    )]
     public async Task EachStatusAllowsOnlyItsOwnSteps(string status, params string[] refused)
     {
         var offer = await _anna.AddOfferAsync(await _anna.AddLeadAsync(), status);
@@ -130,6 +138,7 @@ public sealed class OfferStatusTests(TestDatabase database) : IAsyncLifetime
         Assert.Equal("expired 100.00", await _anna.OfferStateAsync(sent));
         await _anna.AssertOfferRefusedAsync("U1954", null, "offer_approve", draft);
         await _anna.AssertOfferRefusedAsync("U1954", null, "offer_mark_sent", approved);
+        await _anna.AssertOfferRefusedAsync("U1954", null, "offer_send", approved, SampleMail.With());
         await _anna.OfferAsync("offer_reopen", approved);
 
         await _anna.OfferAsync("offer_win", sent);
@@ -161,6 +170,7 @@ public sealed class OfferStatusTests(TestDatabase database) : IAsyncLifetime
         var won = await _anna.AddOfferAsync(lead, "won");
 
         await _anna.AssertOfferRefusedAsync("U1911", null, "offer_mark_sent", approved);
+        await _anna.AssertOfferRefusedAsync("U1911", null, "offer_send", approved, SampleMail.With());
         await _anna.AssertOfferRefusedAsync("U1911", null, "offer_win", sent);
         await _anna.Crm.AssertCallRefusedAsync(
             "U1911",
@@ -254,6 +264,7 @@ public sealed class OfferStatusTests(TestDatabase database) : IAsyncLifetime
         "offer_approve",
         "offer_delete",
         "offer_reopen",
+        "offer_send",
         "offer_mark_sent",
         "offer_win",
         "offer_lose",
@@ -264,6 +275,7 @@ public sealed class OfferStatusTests(TestDatabase database) : IAsyncLifetime
         {
             "offer_change" => [("valid_until", await _anna.TodayAsync())],
             "offer_lose" => [("reason", "x")],
+            "offer_send" => SampleMail.With(),
             _ => [],
         };
 }

@@ -8,6 +8,9 @@ import { pictureFile } from "./pictureFile";
 
 const SALES = /^Sales Companies/;
 
+/** Mailpit from the compose file. */
+const MAILBOX = process.env.STUDIO_MAILBOX_URL ?? "http://localhost:7519";
+
 test("an offer goes from a draft to a won lead", async ({ browser }) => {
 	test.setTimeout(60_000);
 	const page = await openAs(browser, SALES, "/companies");
@@ -141,6 +144,45 @@ test("an approved offer is a PDF with the logo of the company", async ({ browser
 	await page.getByRole("button", { name: "Remove logo" }).click();
 	await expect(logo).toHaveCount(0);
 	await expect(page.getByRole("button", { name: "Add logo" })).toBeVisible();
+});
+
+test("an offer goes to the client by mail", async ({ browser, request }) => {
+	test.setTimeout(60_000);
+	const page = await openAs(browser, SALES, "/companies");
+	await addLead(page);
+	const number = await addOffer(page);
+	await addOfferLine(page, "Pages", "1000");
+	await page.getByRole("button", { name: "Approve" }).click();
+	await expect(page.getByRole("button", { name: "Mark as sent" })).toBeVisible();
+	await page.getByRole("button", { name: "Send", exact: true }).click({ timeout: 20_000 });
+	const form = page.getByRole("dialog", { name: `Send ${number}` });
+	await expect(form.getByLabel("Subject")).toHaveValue(`Offer ${number}`);
+	await expect(form.getByLabel("Message")).toHaveValue(/valid until/);
+	await form.getByLabel("To").fill("jan");
+	await form.getByRole("button", { name: "Send" }).click();
+	await expect(form.getByLabel("To")).toHaveAccessibleDescription("This is not an e-mail address.");
+	await check(page, "offer-send");
+
+	const client = `client-${crypto.randomUUID()}@example.com`;
+	await form.getByLabel("To").fill(client);
+	await form.getByRole("button", { name: "Send" }).dblclick();
+	await expect(form).toHaveCount(0);
+	const details = page.getByRole("region", { name: "Details" });
+	await expect(details.getByText(`Sent to ${client}`, { exact: true })).toBeVisible({ timeout: 20_000 });
+	await expect(page.getByRole("button", { name: "Won" })).toBeVisible();
+	await check(page, "offer-sent");
+	for (const name of ["Send", "Mark as sent", "Back to draft"]) {
+		await expect(page.getByRole("button", { name, exact: true })).toHaveCount(0);
+	}
+
+	const answer = await request.get(`${MAILBOX}/api/v1/search?query=to:${client}`);
+	const { messages } = await answer.json();
+	expect(messages).toHaveLength(1);
+	expect(messages[0]).toMatchObject({ Subject: `Offer ${number}`, Attachments: 1 });
+
+	await page.getByRole("button", { name: "Won" }).click();
+	await page.getByRole("alertdialog").getByRole("button", { name: "Won" }).click();
+	await expect(page.getByText(`${number} is won, and so is the lead.`)).toBeVisible();
 });
 
 test("a draft can be deleted", async ({ browser }) => {
