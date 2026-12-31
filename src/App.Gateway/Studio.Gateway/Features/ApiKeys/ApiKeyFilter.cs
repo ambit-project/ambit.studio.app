@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Http.HttpResults;
 using Studio.Gateway.Limits;
 
 namespace Studio.Gateway.Features.ApiKeys;
@@ -19,18 +20,24 @@ internal sealed class ApiKeyFilter(ApiKeyStore store, ApiKeyLimit limit, string 
         {
             return tooMany;
         }
-        if (
-            ApiKey.ReadHash(context.Request) is not { } hash
-            || await store.UseAsync(hash, permission, context.RequestAborted) is not { } key
-        )
+        // Not counted: it guesses nothing and costs nothing. Any page can make a browser send such a request, and it would keep
+        // a pipeline behind the same address out.
+        if (ApiKey.ReadHash(context.Request) is not { } hash)
+        {
+            return Refused();
+        }
+        if (await store.UseAsync(hash, permission, context.RequestAborted) is not { } key)
         {
             limit.Failed(context);
-            return TypedResults.Problem(
-                statusCode: StatusCodes.Status401Unauthorized,
-                detail: $"Send a key that works in the header {ApiKey.Header}."
-            );
+            return Refused();
         }
         context.Features.Set(key);
         return await next(invocation);
     }
+
+    private static ProblemHttpResult Refused() =>
+        TypedResults.Problem(
+            statusCode: StatusCodes.Status401Unauthorized,
+            detail: $"Send a key that works in the header {ApiKey.Header}."
+        );
 }

@@ -9,7 +9,8 @@ files came with it.
 ## Keys for programs
 
 An administrator makes a key, and a program uses it to load the API again after a migration. It can do nothing else. It ends after 30, 90 or
-365 days, when it is revoked, and when the person who made it is blocked or no longer an administrator. The database knows only its hash.
+365 days, or when it is revoked, and does not work while the person who made it is blocked or not an administrator. The database knows only
+its hash.
 
 **Added files:**
 

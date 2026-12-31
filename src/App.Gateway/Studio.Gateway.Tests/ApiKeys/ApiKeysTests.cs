@@ -104,6 +104,15 @@ public sealed class ApiKeysTests(TestDatabase database) : IAsyncLifetime
     {
         var good = await database.AddKeyAsync(await _site.AddPersonAsync("admin"));
         var browser = _site.OpenBrowser();
+        // What could not be a key is no guess, so it takes nothing away from a pipeline behind the same address.
+        for (var i = 0; i < 25; i++)
+        {
+            Assert.StartsWith(
+                "401 ",
+                await AskAsync(browser, Reload, i % 2 == 0 ? null : "x"),
+                StringComparison.Ordinal
+            );
+        }
         for (var i = 0; i < 20; i++)
         {
             Assert.StartsWith("401 ", await AskAsync(browser, Reload, TestKey.NewText()), StringComparison.Ordinal);

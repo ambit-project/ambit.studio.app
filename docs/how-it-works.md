@@ -165,7 +165,10 @@ The gateway reads the catalog again and tells all services to do so. The answer 
 - **`200` means that all have the new contract,** and `502` that at least one has not. The others are loaded anyway, and the one that failed keeps
   the previous contract. `curl` then ends with an error, and so does the step of the pipeline.
 - **The key can do only this.** It is shown once, and the database knows only [its hash](../db/changelog/auth/tables/20261231-04-create-api-keys.sql).
-  It ends after 30, 90 or 365 days, when it is revoked, and when the person who made it is blocked or no longer an administrator.
+  It ends after 30, 90 or 365 days, or when it is revoked. While the person who made it is blocked or not an administrator, it does not work.
+  When that person comes back, so does the key. Revoke it if somebody else could have seen it.
+- **Behind another proxy, tell the gateway about it.** Put its network into `TRUSTED_PROXIES`, e.g. `10.0.0.0/24`. After 20 wrong keys an address
+  waits up to 15 minutes, and without this setting everybody has the address of the proxy.
 - **Only one copy is reached.** With many copies of the gateway or of a service, the others keep the previous contract until they start again.
   Restart them instead.
 
