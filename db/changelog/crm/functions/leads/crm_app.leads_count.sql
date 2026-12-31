@@ -39,5 +39,8 @@ begin
       and (p_closed_at_to is null or l.closed_at < p_closed_at_to);
 end
 $$;
+comment on function crm_app.leads_count is 'How many leads the list finds with the same filters, among those that the person may
+    see. A filter that is left out does not limit anything. q looks for a part of the title or of the name of the company.
+    closedAtFrom is included and closedAtTo is not.';
 
 reset role;

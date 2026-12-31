@@ -18,5 +18,7 @@ begin
     perform crm.company_remember(v_actor_id, p_company_id);
 end
 $$;
+comment on procedure crm_app.company_choose is 'Puts a company first on the list of recent ones of the person who sends it.
+    Nothing changes for others.';
 
 reset role;

@@ -15,5 +15,7 @@ begin
     perform crm.logo_change(p_company_id, null, v_actor_id);
 end
 $$;
+comment on procedure crm_app.company_logo_remove is 'Removes the logo of a company. Offers that were already approved with the
+    logo keep it. When there is no logo, nothing happens.';
 
 reset role;

@@ -31,5 +31,9 @@ begin
     perform jobs.task_enqueue('offer_mail', v_mail_id);
 end
 $$;
+comment on procedure crm_app.offer_send is 'Sends an approved offer with its PDF by e-mail to the client. The PDF has to be ready
+    and validUntil cannot have passed. The mail goes out in the background, so status is first sending, and sent when the mail
+    server has taken it. Then a new or contacted lead moves to the stage offer. When it fails, mailError of the offer says why,
+    and it can be sent again.';
 
 reset role;

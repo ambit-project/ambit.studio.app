@@ -27,5 +27,7 @@ begin
     p_row_version := crm.lead_move(v_lead, v_stage);
 end
 $$;
+comment on procedure crm_app.lead_reopen is 'Opens a won or lost lead again, in the stage from which it was closed. The reason of
+    losing is cleared, and a sale leaves the sales report. The company stays a client.';
 
 reset role;

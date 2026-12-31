@@ -52,5 +52,10 @@ as $$
       )))
     order by coalesce(c.total_count, 0) desc, p.name, p.id
 $$;
+comment on function crm_app.actions_by_person is 'How many calls, e-mails and meetings each sales person made between from and to,
+    counted in Poland and with both days included, at most a year at once. A manager gets everybody who sells now, also with
+    zeros, and whoever did something in that time. A sales person gets only their own row. previousCount is for the same number of
+    days before, or for the whole month before when a whole month is asked for. companiesCount says with how many different
+    companies.';
 
 reset role;

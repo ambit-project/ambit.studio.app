@@ -26,5 +26,7 @@ begin
     p_row_version := crm.offer_move(p_id, 'lost', v_reason);
 end
 $$;
+comment on procedure crm_app.offer_lose is 'The client does not want an offer that was sent. The reason is required. The lead
+    stays as it is, because another offer may be better, and it may also be closed already.';
 
 reset role;

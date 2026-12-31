@@ -17,5 +17,7 @@ begin
     p_row_version := crm.offer_move(p_id, 'draft');
 end
 $$;
+comment on procedure crm_app.offer_reopen is 'Turns an approved offer back into a draft, to correct it. Its PDF is deleted, and
+    approving makes a new one. An offer that was sent, or is being sent, cannot be opened again.';
 
 reset role;

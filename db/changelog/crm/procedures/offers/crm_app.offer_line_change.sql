@@ -23,5 +23,7 @@ begin
     p_row_version := crm.offer_recalculate(v_offer.id);
 end
 $$;
+comment on procedure crm_app.offer_line_change is 'Changes the text, the quantity and the price of a line in a draft. id is the
+    one of the line, and rowVersion the one of the offer. It is new after each change of a line.';
 
 reset role;

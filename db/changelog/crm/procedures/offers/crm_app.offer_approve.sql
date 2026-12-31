@@ -25,5 +25,8 @@ begin
     perform crm.offer_document_order(v_offer);
 end
 $$;
+comment on procedure crm_app.offer_approve is 'Makes a draft ready for the client and starts to prepare its PDF, with the data of
+    the company and the logo as they are now. It sends nothing. The draft needs a line, a sum above zero and a validUntil that has
+    not passed. pdfStatus of the offer says when the PDF is ready.';
 
 reset role;

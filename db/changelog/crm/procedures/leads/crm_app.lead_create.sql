@@ -29,5 +29,8 @@ begin
     insert into crm.lead_stage_history (lead_id, to_stage, actor_id) values (p_id, 'new', v_actor_id);
 end
 $$;
+comment on procedure crm_app.lead_create is 'Adds a lead (a chance to sell) in the stage new, for a company that is already in the
+    CRM. estimatedValue is without VAT, in PLN, EUR or USD. Without ownerId it belongs to the person who sends it, and only a
+    manager can give it to somebody else.';
 
 reset role;

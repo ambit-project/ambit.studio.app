@@ -15,5 +15,7 @@ begin
     delete from crm.activities where id = p_id;
 end
 $$;
+comment on procedure crm_app.activity_delete is 'Deletes a plan that is not needed any more. What is already done cannot be
+    deleted.';
 
 reset role;

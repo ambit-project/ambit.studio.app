@@ -22,5 +22,7 @@ begin
     select o.xmin::text::bigint into p_row_version from crm.offers as o where o.id = p_id;
 end
 $$;
+comment on procedure crm_app.offer_change is 'Changes until when an offer is valid, from today to a year from now. Only in a draft
+    of an open lead.';
 
 reset role;

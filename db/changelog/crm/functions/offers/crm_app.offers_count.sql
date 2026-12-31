@@ -26,5 +26,7 @@ begin
       and (p_status is null or o.status = p_status);
 end
 $$;
+comment on function crm_app.offers_count is 'How many offers the list finds with the same filters, among those that the person may
+    see. A filter that is left out does not limit anything. q looks for a part of the number or of the name of the company.';
 
 reset role;

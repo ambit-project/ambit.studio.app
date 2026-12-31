@@ -26,5 +26,6 @@ begin
     returning id into p_id;
 end
 $$;
+comment on procedure crm_app.contact_create is 'Adds a person who works in a company. Only the name is required.';
 
 reset role;

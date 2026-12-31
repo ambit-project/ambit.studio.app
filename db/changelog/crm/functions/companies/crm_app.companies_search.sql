@@ -25,5 +25,7 @@ begin
     limit greatest(1, least(p_limit, 50));
 end
 $$;
+comment on function crm_app.companies_search is 'A short list for choosing a company, by a part of its name or tax number. limit
+    is 20 when it is left out, and at most 50.';
 
 reset role;

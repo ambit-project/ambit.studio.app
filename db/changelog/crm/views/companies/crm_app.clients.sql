@@ -10,5 +10,7 @@ from crm.companies as c
 where c.client_since is not null;
 comment on column crm_app.clients.name is '@search';
 comment on column crm_app.clients.tax_id is '@search';
+comment on view crm_app.clients is 'Companies that have bought something, so at least one of their leads was won. clientSince is
+    the moment of the first win, and it stays when that lead is opened again.';
 
 reset role;

@@ -17,5 +17,7 @@ begin
     delete from crm.offers where id = p_id;
 end
 $$;
+comment on procedure crm_app.offer_delete is 'Deletes a draft with its lines for good. Its number is not used again. An offer that
+    was approved cannot be deleted.';
 
 reset role;

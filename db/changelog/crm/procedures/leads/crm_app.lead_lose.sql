@@ -22,5 +22,7 @@ begin
     p_row_version := crm.lead_move(v_lead, 'lost', v_reason);
 end
 $$;
+comment on procedure crm_app.lead_lose is 'Closes an open lead as lost, with the reason. Offers of this lead that still wait to be
+    mailed are not sent.';
 
 reset role;

@@ -23,5 +23,6 @@ begin
     delete from crm.notes where id = p_id;
 end
 $$;
+comment on procedure crm_app.note_delete is 'Deletes a note about a company for good. Only its author or a manager may do it.';
 
 reset role;

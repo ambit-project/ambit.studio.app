@@ -28,5 +28,7 @@ begin
     select c.xmin::text::bigint into p_row_version from crm.contacts as c where c.id = p_id;
 end
 $$;
+comment on procedure crm_app.contact_update is 'Changes the data of a contact. Send all the fields, because an optional one that
+    is left out becomes empty. The company cannot be changed.';
 
 reset role;

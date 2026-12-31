@@ -29,5 +29,8 @@ begin
     call crm_app.lead_win(v_offer.lead_id, v_lead_version);
 end
 $$;
+comment on procedure crm_app.offer_win is 'The client has accepted an offer that was sent, also after validUntil. The lead has to
+    be open. It gets the value and the currency of the offer and is won, so a new client may come out of it. One lead can have
+    only one won offer.';
 
 reset role;

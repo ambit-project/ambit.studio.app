@@ -12,6 +12,7 @@
           "crm"
         ],
         "summary": "Procedure crm_app.action_delete",
+        "description": "Deletes a call, an e-mail or a meeting that was written down by mistake. A sales person can delete only their own, on the day when they wrote it down. A manager can delete any of them at any time.",
         "responses": {
           "204": {
             "description": "Done"
@@ -189,6 +190,7 @@
           "crm"
         ],
         "summary": "Function crm_app.actions_by_person",
+        "description": "How many calls, e-mails and meetings each sales person made between from and to, counted in Poland and with both days included, at most a year at once. A manager gets everybody who sells now, also with zeros, and whoever did something in that time. A sales person gets only their own row. previousCount is for the same number of days before, or for the whole month before when a whole month is asked for. companiesCount says with how many different companies.",
         "responses": {
           "200": {
             "description": "OK",
@@ -809,6 +811,7 @@
           "crm"
         ],
         "summary": "Procedure crm_app.activity_delete",
+        "description": "Deletes a plan that is not needed any more. What is already done cannot be deleted.",
         "responses": {
           "204": {
             "description": "Done"
@@ -893,6 +896,7 @@
           "crm"
         ],
         "summary": "Procedure crm_app.activity_update",
+        "description": "Changes an activity that is not done yet. Send all the fields, because a company, a lead or an end that is left out becomes empty. Only without assigneeId it stays with the same person. When there is a lead, the company is the one of the lead. Only a manager can give it to somebody else. An empty rowVersion in the answer means that the person who changed it does not see the activity any more.",
         "responses": {
           "200": {
             "description": "OK",
@@ -984,6 +988,7 @@
           "crm"
         ],
         "summary": "Function crm_app.calendar",
+        "description": "Planned and finished activities that touch the days between from and to, counted in Poland and with both days included. At most a year at once. A sales person gets their own and those of their leads, and a manager all of them. userId limits it to one person. doneAt is empty for what is not done yet.",
         "responses": {
           "200": {
             "description": "OK",
@@ -1073,6 +1078,7 @@
           "crm"
         ],
         "summary": "View crm_app.clients",
+        "description": "Companies that have bought something, so at least one of their leads was won. clientSince is the moment of the first win, and it stays when that lead is opened again.",
         "responses": {
           "200": {
             "description": "OK",
@@ -1259,6 +1265,7 @@
           "crm"
         ],
         "summary": "View crm_app.clients",
+        "description": "Companies that have bought something, so at least one of their leads was won. clientSince is the moment of the first win, and it stays when that lead is opened again.",
         "responses": {
           "200": {
             "description": "OK",
@@ -1779,6 +1786,7 @@
           "crm"
         ],
         "summary": "Function crm_app.companies_count",
+        "description": "How many companies the list finds with the same filters. A filter that is left out does not limit anything. q looks for a part of the name or of the tax number. hasResponsible false counts companies that nobody looks after.",
         "responses": {
           "200": {
             "description": "OK",
@@ -1885,6 +1893,7 @@
           "crm"
         ],
         "summary": "Function crm_app.companies_like_prospect",
+        "description": "At most 5 companies that may be the same as a prospect: with a name that contains its name, the same tax number or the same website. It is only a hint, to check before a new company is made from the prospect.",
         "responses": {
           "200": {
             "description": "OK",
@@ -1957,6 +1966,7 @@
           "crm"
         ],
         "summary": "Function crm_app.companies_recent",
+        "description": "What to suggest before anything is typed: companies with which the person who asks has worked lately, the latest first, and then the newest ones. limit is 25 when it is left out, and at most 50.",
         "responses": {
           "200": {
             "description": "OK",
@@ -2028,6 +2038,7 @@
           "crm"
         ],
         "summary": "Function crm_app.companies_search",
+        "description": "A short list for choosing a company, by a part of its name or tax number. limit is 20 when it is left out, and at most 50.",
         "responses": {
           "200": {
             "description": "OK",
@@ -2107,6 +2118,7 @@
           "crm"
         ],
         "summary": "Procedure crm_app.company_assign",
+        "description": "Changes who is responsible for a company. An empty responsibleId leaves it with nobody. A sales person can take a company that nobody has or give up their own, and only a manager can do the rest. The leads and activities stay with their people.",
         "responses": {
           "200": {
             "description": "OK",
@@ -2198,6 +2210,7 @@
           "crm"
         ],
         "summary": "View crm_app.company_changes",
+        "description": "Who changed which fields of companies. Filter by companyId. before is empty for something added. source is agent when an agent did it on behalf of the person.",
         "responses": {
           "200": {
             "description": "OK",
@@ -2402,6 +2415,7 @@
           "crm"
         ],
         "summary": "Procedure crm_app.company_choose",
+        "description": "Puts a company first on the list of recent ones of the person who sends it. Nothing changes for others.",
         "responses": {
           "204": {
             "description": "Done"
@@ -2486,6 +2500,7 @@
           "crm"
         ],
         "summary": "Procedure crm_app.company_create",
+        "description": "Adds a company that is not a client yet. A Polish tax number is checked, and the same one cannot be used twice in one country. The codes come from countries, industries and company-sizes. Without responsibleId nobody looks after the company, and only a manager can choose somebody other than themselves.",
         "responses": {
           "200": {
             "description": "OK",
@@ -2577,6 +2592,7 @@
           "crm"
         ],
         "summary": "Procedure crm_app.company_logo_remove",
+        "description": "Removes the logo of a company. Offers that were already approved with the logo keep it. When there is no logo, nothing happens.",
         "responses": {
           "204": {
             "description": "Done"
@@ -2661,6 +2677,7 @@
           "crm"
         ],
         "summary": "View crm_app.company_sizes",
+        "description": "Sizes of companies to choose from, by the number of people who work there. One with isActive false cannot be chosen any more, but companies that have it keep it. Sort by position.",
         "responses": {
           "200": {
             "description": "OK",
@@ -2836,6 +2853,7 @@
           "crm"
         ],
         "summary": "Procedure crm_app.company_update",
+        "description": "Changes the data of a company. Send all the fields, because an optional one that is left out becomes empty. For a client, a new name, tax number, address, country or e-mail also goes to delivery and billing, but issued invoices stay as they were. Who is responsible is changed with company-assign.",
         "responses": {
           "200": {
             "description": "OK",
@@ -2927,6 +2945,7 @@
           "crm"
         ],
         "summary": "Procedure crm_app.contact_create",
+        "description": "Adds a person who works in a company. Only the name is required.",
         "responses": {
           "200": {
             "description": "OK",
@@ -3018,6 +3037,7 @@
           "crm"
         ],
         "summary": "Procedure crm_app.contact_delete",
+        "description": "Removes a contact from a company for good. Only the history of changes still shows who it was.",
         "responses": {
           "204": {
             "description": "Done"
@@ -3102,6 +3122,7 @@
           "crm"
         ],
         "summary": "Procedure crm_app.contact_update",
+        "description": "Changes the data of a contact. Send all the fields, because an optional one that is left out becomes empty. The company cannot be changed.",
         "responses": {
           "200": {
             "description": "OK",
@@ -3454,6 +3475,7 @@
           "crm"
         ],
         "summary": "View crm_app.countries",
+        "description": "Countries to choose from, with codes of two letters such as PL. One with isActive false cannot be chosen any more, but companies that have it keep it. Sort by position.",
         "responses": {
           "200": {
             "description": "OK",
@@ -3629,6 +3651,7 @@
           "crm"
         ],
         "summary": "Function crm_app.dashboard",
+        "description": "What waits for the person who asks, always in one row. overdueCount and todayCount are their own activities that are not done: those that should have started already, and those still to start today, by the day in Poland. The leads are all the open ones that the person may see.",
         "responses": {
           "200": {
             "description": "OK",
@@ -3691,6 +3714,7 @@
           "crm"
         ],
         "summary": "View crm_app.industries",
+        "description": "Industries to choose from. One with isActive false cannot be chosen any more, but companies that have it keep it. Sort by position.",
         "responses": {
           "200": {
             "description": "OK",
@@ -3866,6 +3890,7 @@
           "crm"
         ],
         "summary": "Procedure crm_app.lead_assign",
+        "description": "Gives an open lead to another sales person. Only a manager may do it. What the previous owner has planned for this lead and not done yet goes to the new one too.",
         "responses": {
           "200": {
             "description": "OK",
@@ -4050,6 +4075,7 @@
           "crm"
         ],
         "summary": "View crm_app.lead_changes",
+        "description": "Who changed which fields of the leads that the person may see. Filter by leadId. before is empty for something added. source is agent when an agent did it on behalf of the person.",
         "responses": {
           "200": {
             "description": "OK",
@@ -4254,6 +4280,7 @@
           "crm"
         ],
         "summary": "Procedure crm_app.lead_create",
+        "description": "Adds a lead (a chance to sell) in the stage new, for a company that is already in the CRM. estimatedValue is without VAT, in PLN, EUR or USD. Without ownerId it belongs to the person who sends it, and only a manager can give it to somebody else.",
         "responses": {
           "200": {
             "description": "OK",
@@ -4345,6 +4372,7 @@
           "crm"
         ],
         "summary": "Procedure crm_app.lead_lose",
+        "description": "Closes an open lead as lost, with the reason. Offers of this lead that still wait to be mailed are not sent.",
         "responses": {
           "200": {
             "description": "OK",
@@ -4436,6 +4464,7 @@
           "crm"
         ],
         "summary": "Procedure crm_app.lead_reopen",
+        "description": "Opens a won or lost lead again, in the stage from which it was closed. The reason of losing is cleared, and a sale leaves the sales report. The company stays a client.",
         "responses": {
           "200": {
             "description": "OK",
@@ -4527,6 +4556,7 @@
           "crm"
         ],
         "summary": "View crm_app.lead_stage_history",
+        "description": "How the leads that the person may see went through their stages, one row for each step. Filter by leadId. fromStage is empty in the first step, when the lead was added.",
         "responses": {
           "200": {
             "description": "OK",
@@ -4748,6 +4778,7 @@
           "crm"
         ],
         "summary": "Procedure crm_app.lead_update",
+        "description": "Changes the title, the value and the currency of an open lead. The stage and the owner have operations of their own.",
         "responses": {
           "200": {
             "description": "OK",
@@ -4839,6 +4870,7 @@
           "crm"
         ],
         "summary": "Procedure crm_app.lead_win",
+        "description": "Closes an open lead as won. With the first win the company becomes a client, and then delivery and billing get to know it. Offers of this lead that still wait to be mailed are not sent. When the client has accepted an offer, use offer-win instead, because it also takes the value from the offer.",
         "responses": {
           "200": {
             "description": "OK",
@@ -5295,6 +5327,7 @@
           "crm"
         ],
         "summary": "Function crm_app.leads_count",
+        "description": "How many leads the list finds with the same filters, among those that the person may see. A filter that is left out does not limit anything. q looks for a part of the title or of the name of the company. closedAtFrom is included and closedAtTo is not.",
         "responses": {
           "200": {
             "description": "OK",
@@ -5777,6 +5810,7 @@
           "crm"
         ],
         "summary": "Procedure crm_app.note_delete",
+        "description": "Deletes a note about a company for good. Only its author or a manager may do it.",
         "responses": {
           "204": {
             "description": "Done"
@@ -6124,6 +6158,7 @@
           "crm"
         ],
         "summary": "Procedure crm_app.offer_approve",
+        "description": "Makes a draft ready for the client and starts to prepare its PDF, with the data of the company and the logo as they are now. It sends nothing. The draft needs a line, a sum above zero and a validUntil that has not passed. pdfStatus of the offer says when the PDF is ready.",
         "responses": {
           "200": {
             "description": "OK",
@@ -6215,6 +6250,7 @@
           "crm"
         ],
         "summary": "Procedure crm_app.offer_change",
+        "description": "Changes until when an offer is valid, from today to a year from now. Only in a draft of an open lead.",
         "responses": {
           "200": {
             "description": "OK",
@@ -6306,6 +6342,7 @@
           "crm"
         ],
         "summary": "View crm_app.offer_changes",
+        "description": "Who changed which fields of the offers that the person may see. Filter by offerId. before is empty for something added. source is agent when an agent did it on behalf of the person.",
         "responses": {
           "200": {
             "description": "OK",
@@ -6510,6 +6547,7 @@
           "crm"
         ],
         "summary": "Procedure crm_app.offer_create",
+        "description": "Adds an empty draft of an offer for an open lead, with the next number and in the currency of the lead. validUntil is from today to a year from now. Then add the lines.",
         "responses": {
           "200": {
             "description": "OK",
@@ -6601,6 +6639,7 @@
           "crm"
         ],
         "summary": "Procedure crm_app.offer_delete",
+        "description": "Deletes a draft with its lines for good. Its number is not used again. An offer that was approved cannot be deleted.",
         "responses": {
           "204": {
             "description": "Done"
@@ -6685,6 +6724,7 @@
           "crm"
         ],
         "summary": "Procedure crm_app.offer_line_add",
+        "description": "Adds a line at the end of a draft. unitPrice is without VAT, in the currency of the offer. rowVersion is the one of the offer, and it is new after each change of a line.",
         "responses": {
           "200": {
             "description": "OK",
@@ -6776,6 +6816,7 @@
           "crm"
         ],
         "summary": "Procedure crm_app.offer_line_change",
+        "description": "Changes the text, the quantity and the price of a line in a draft. id is the one of the line, and rowVersion the one of the offer. It is new after each change of a line.",
         "responses": {
           "200": {
             "description": "OK",
@@ -6867,6 +6908,7 @@
           "crm"
         ],
         "summary": "Procedure crm_app.offer_line_remove",
+        "description": "Removes a line from a draft. id is the one of the line, and rowVersion the one of the offer. It is new after each change of a line.",
         "responses": {
           "200": {
             "description": "OK",
@@ -6958,6 +7000,7 @@
           "crm"
         ],
         "summary": "View crm_app.offer_lines",
+        "description": "What is in the offers that the person may see. Filter by offerId and sort by position. unitPrice and net are without VAT, in the currency of the offer.",
         "responses": {
           "200": {
             "description": "OK",
@@ -7191,6 +7234,7 @@
           "crm"
         ],
         "summary": "View crm_app.offer_lines",
+        "description": "What is in the offers that the person may see. Filter by offerId and sort by position. unitPrice and net are without VAT, in the currency of the offer.",
         "responses": {
           "200": {
             "description": "OK",
@@ -7273,6 +7317,7 @@
           "crm"
         ],
         "summary": "Procedure crm_app.offer_lose",
+        "description": "The client does not want an offer that was sent. The reason is required. The lead stays as it is, because another offer may be better, and it may also be closed already.",
         "responses": {
           "200": {
             "description": "OK",
@@ -7364,6 +7409,7 @@
           "crm"
         ],
         "summary": "Procedure crm_app.offer_mark_sent",
+        "description": "Marks an approved offer as sent when the client got it in another way, such as on paper. No mail goes out. A new or contacted lead moves to the stage offer. validUntil cannot have passed.",
         "responses": {
           "200": {
             "description": "OK",
@@ -7455,6 +7501,7 @@
           "crm"
         ],
         "summary": "Procedure crm_app.offer_reopen",
+        "description": "Turns an approved offer back into a draft, to correct it. Its PDF is deleted, and approving makes a new one. An offer that was sent, or is being sent, cannot be opened again.",
         "responses": {
           "200": {
             "description": "OK",
@@ -7546,6 +7593,7 @@
           "crm"
         ],
         "summary": "Procedure crm_app.offer_send",
+        "description": "Sends an approved offer with its PDF by e-mail to the client. The PDF has to be ready and validUntil cannot have passed. The mail goes out in the background, so status is first sending, and sent when the mail server has taken it. Then a new or contacted lead moves to the stage offer. When it fails, mailError of the offer says why, and it can be sent again.",
         "responses": {
           "204": {
             "description": "Done"
@@ -7630,6 +7678,7 @@
           "crm"
         ],
         "summary": "Procedure crm_app.offer_win",
+        "description": "The client has accepted an offer that was sent, also after validUntil. The lead has to be open. It gets the value and the currency of the offer and is won, so a new client may come out of it. One lead can have only one won offer.",
         "responses": {
           "200": {
             "description": "OK",
@@ -8163,6 +8212,7 @@
           "crm"
         ],
         "summary": "Function crm_app.offers_count",
+        "description": "How many offers the list finds with the same filters, among those that the person may see. A filter that is left out does not limit anything. q looks for a part of the number or of the name of the company.",
         "responses": {
           "200": {
             "description": "OK",

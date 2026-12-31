@@ -25,5 +25,8 @@ begin
     end if;
 end
 $$;
+comment on procedure crm_app.lead_win is 'Closes an open lead as won. With the first win the company becomes a client, and then
+    delivery and billing get to know it. Offers of this lead that still wait to be mailed are not sent. When the client has
+    accepted an offer, use offer-win instead, because it also takes the value from the offer.';
 
 reset role;

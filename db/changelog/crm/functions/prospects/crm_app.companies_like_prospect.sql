@@ -33,5 +33,8 @@ begin
     limit 5;
 end
 $$;
+comment on function crm_app.companies_like_prospect is 'At most 5 companies that may be the same as a prospect: with a name that
+    contains its name, the same tax number or the same website. It is only a hint, to check before a new company is made from the
+    prospect.';
 
 reset role;

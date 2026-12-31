@@ -15,5 +15,7 @@ begin
     delete from crm.contacts where id = p_id;
 end
 $$;
+comment on procedure crm_app.contact_delete is 'Removes a contact from a company for good. Only the history of changes still shows
+    who it was.';
 
 reset role;

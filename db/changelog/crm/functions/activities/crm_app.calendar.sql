@@ -25,5 +25,8 @@ as $$
       and (p_user_id is null or a.assignee_id = p_user_id)
     order by a.starts_at, a.id
 $$;
+comment on function crm_app.calendar is 'Planned and finished activities that touch the days between from and to, counted in
+    Poland and with both days included. At most a year at once. A sales person gets their own and those of their leads, and a
+    manager all of them. userId limits it to one person. doneAt is empty for what is not done yet.';
 
 reset role;

@@ -34,5 +34,8 @@ begin
       and (p_has_responsible is null or (c.responsible_id is not null) = p_has_responsible);
 end
 $$;
+comment on function crm_app.companies_count is 'How many companies the list finds with the same filters. A filter that is left out
+    does not limit anything. q looks for a part of the name or of the tax number. hasResponsible false counts companies that
+    nobody looks after.';
 
 reset role;

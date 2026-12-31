@@ -172,6 +172,7 @@ export const getCrmActionDeleteUrl = () => {
 }
 
 /**
+ * Deletes a call, an e-mail or a meeting that was written down by mistake. A sales person can delete only their own, on the day when they wrote it down. A manager can delete any of them at any time.
  * @summary Procedure crm_app.action_delete
  */
 export const crmActionDelete = async (crmActionDeleteRequest: CrmActionDeleteRequest, options?: Parameters<typeof request>[1]): Promise<void> => {
@@ -224,6 +225,7 @@ export const getCrmActionsByPersonUrl = (params: CrmActionsByPersonParams,) => {
 }
 
 /**
+ * How many calls, e-mails and meetings each sales person made between from and to, counted in Poland and with both days included, at most a year at once. A manager gets everybody who sells now, also with zeros, and whoever did something in that time. A sales person gets only their own row. previousCount is for the same number of days before, or for the whole month before when a whole month is asked for. companiesCount says with how many different companies.
  * @summary Function crm_app.actions_by_person
  */
 export const crmActionsByPerson = async (params: CrmActionsByPersonParams, options?: Parameters<typeof request>[1]): Promise<CrmActionsByPersonResult> => {
@@ -351,6 +353,7 @@ export const getCrmActivityDeleteUrl = () => {
 }
 
 /**
+ * Deletes a plan that is not needed any more. What is already done cannot be deleted.
  * @summary Procedure crm_app.activity_delete
  */
 export const crmActivityDelete = async (crmActivityDeleteRequest: CrmActivityDeleteRequest, options?: Parameters<typeof request>[1]): Promise<void> => {
@@ -373,6 +376,7 @@ export const getCrmActivityUpdateUrl = () => {
 }
 
 /**
+ * Changes an activity that is not done yet. Send all the fields, because a company, a lead or an end that is left out becomes empty. Only without assigneeId it stays with the same person. When there is a lead, the company is the one of the lead. Only a manager can give it to somebody else. An empty rowVersion in the answer means that the person who changed it does not see the activity any more.
  * @summary Procedure crm_app.activity_update
  */
 export const crmActivityUpdate = async (crmActivityUpdateRequest: CrmActivityUpdateRequest, options?: Parameters<typeof request>[1]): Promise<CrmActivityUpdateResult> => {
@@ -402,6 +406,7 @@ export const getCrmCalendarUrl = (params: CrmCalendarParams,) => {
 }
 
 /**
+ * Planned and finished activities that touch the days between from and to, counted in Poland and with both days included. At most a year at once. A sales person gets their own and those of their leads, and a manager all of them. userId limits it to one person. doneAt is empty for what is not done yet.
  * @summary Function crm_app.calendar
  */
 export const crmCalendar = async (params: CrmCalendarParams, options?: Parameters<typeof request>[1]): Promise<CrmCalendarResult> => {
@@ -433,6 +438,7 @@ export const getCrmClientsListUrl = (params?: CrmClientsListParams,) => {
 }
 
 /**
+ * Companies that have bought something, so at least one of their leads was won. clientSince is the moment of the first win, and it stays when that lead is opened again.
  * @summary View crm_app.clients
  */
 export const crmClientsList = async (params?: CrmClientsListParams, options?: Parameters<typeof request>[1]): Promise<CrmClientsPage> => {
@@ -457,6 +463,7 @@ export const getCrmClientsGetUrl = (id: string,) => {
 }
 
 /**
+ * Companies that have bought something, so at least one of their leads was won. clientSince is the moment of the first win, and it stays when that lead is opened again.
  * @summary View crm_app.clients
  */
 export const crmClientsGet = async (id: string, options?: Parameters<typeof request>[1]): Promise<CrmClientsRow> => {
@@ -545,6 +552,7 @@ export const getCrmCompaniesCountUrl = (params?: CrmCompaniesCountParams,) => {
 }
 
 /**
+ * How many companies the list finds with the same filters. A filter that is left out does not limit anything. q looks for a part of the name or of the tax number. hasResponsible false counts companies that nobody looks after.
  * @summary Function crm_app.companies_count
  */
 export const crmCompaniesCount = async (params?: CrmCompaniesCountParams, options?: Parameters<typeof request>[1]): Promise<CrmCompaniesCountResult> => {
@@ -576,6 +584,7 @@ export const getCrmCompaniesLikeProspectUrl = (params: CrmCompaniesLikeProspectP
 }
 
 /**
+ * At most 5 companies that may be the same as a prospect: with a name that contains its name, the same tax number or the same website. It is only a hint, to check before a new company is made from the prospect.
  * @summary Function crm_app.companies_like_prospect
  */
 export const crmCompaniesLikeProspect = async (params: CrmCompaniesLikeProspectParams, options?: Parameters<typeof request>[1]): Promise<CrmCompaniesLikeProspectResult> => {
@@ -607,6 +616,7 @@ export const getCrmCompaniesRecentUrl = (params?: CrmCompaniesRecentParams,) => 
 }
 
 /**
+ * What to suggest before anything is typed: companies with which the person who asks has worked lately, the latest first, and then the newest ones. limit is 25 when it is left out, and at most 50.
  * @summary Function crm_app.companies_recent
  */
 export const crmCompaniesRecent = async (params?: CrmCompaniesRecentParams, options?: Parameters<typeof request>[1]): Promise<CrmCompaniesRecentResult> => {
@@ -638,6 +648,7 @@ export const getCrmCompaniesSearchUrl = (params: CrmCompaniesSearchParams,) => {
 }
 
 /**
+ * A short list for choosing a company, by a part of its name or tax number. limit is 20 when it is left out, and at most 50.
  * @summary Function crm_app.companies_search
  */
 export const crmCompaniesSearch = async (params: CrmCompaniesSearchParams, options?: Parameters<typeof request>[1]): Promise<CrmCompaniesSearchResult> => {
@@ -662,6 +673,7 @@ export const getCrmCompanyAssignUrl = () => {
 }
 
 /**
+ * Changes who is responsible for a company. An empty responsibleId leaves it with nobody. A sales person can take a company that nobody has or give up their own, and only a manager can do the rest. The leads and activities stay with their people.
  * @summary Procedure crm_app.company_assign
  */
 export const crmCompanyAssign = async (crmCompanyAssignRequest: CrmCompanyAssignRequest, options?: Parameters<typeof request>[1]): Promise<CrmCompanyAssignResult> => {
@@ -691,6 +703,7 @@ export const getCrmCompanyChangesListUrl = (params?: CrmCompanyChangesListParams
 }
 
 /**
+ * Who changed which fields of companies. Filter by companyId. before is empty for something added. source is agent when an agent did it on behalf of the person.
  * @summary View crm_app.company_changes
  */
 export const crmCompanyChangesList = async (params?: CrmCompanyChangesListParams, options?: Parameters<typeof request>[1]): Promise<CrmCompanyChangesPage> => {
@@ -715,6 +728,7 @@ export const getCrmCompanyChooseUrl = () => {
 }
 
 /**
+ * Puts a company first on the list of recent ones of the person who sends it. Nothing changes for others.
  * @summary Procedure crm_app.company_choose
  */
 export const crmCompanyChoose = async (crmCompanyChooseRequest: CrmCompanyChooseRequest, options?: Parameters<typeof request>[1]): Promise<void> => {
@@ -737,6 +751,7 @@ export const getCrmCompanyCreateUrl = () => {
 }
 
 /**
+ * Adds a company that is not a client yet. A Polish tax number is checked, and the same one cannot be used twice in one country. The codes come from countries, industries and company-sizes. Without responsibleId nobody looks after the company, and only a manager can choose somebody other than themselves.
  * @summary Procedure crm_app.company_create
  */
 export const crmCompanyCreate = async (crmCompanyCreateRequest: CrmCompanyCreateRequest, options?: Parameters<typeof request>[1]): Promise<CrmCompanyCreateResult> => {
@@ -759,6 +774,7 @@ export const getCrmCompanyLogoRemoveUrl = () => {
 }
 
 /**
+ * Removes the logo of a company. Offers that were already approved with the logo keep it. When there is no logo, nothing happens.
  * @summary Procedure crm_app.company_logo_remove
  */
 export const crmCompanyLogoRemove = async (crmCompanyLogoRemoveRequest: CrmCompanyLogoRemoveRequest, options?: Parameters<typeof request>[1]): Promise<void> => {
@@ -788,6 +804,7 @@ export const getCrmCompanySizesListUrl = (params?: CrmCompanySizesListParams,) =
 }
 
 /**
+ * Sizes of companies to choose from, by the number of people who work there. One with isActive false cannot be chosen any more, but companies that have it keep it. Sort by position.
  * @summary View crm_app.company_sizes
  */
 export const crmCompanySizesList = async (params?: CrmCompanySizesListParams, options?: Parameters<typeof request>[1]): Promise<CrmCompanySizesPage> => {
@@ -812,6 +829,7 @@ export const getCrmCompanyUpdateUrl = () => {
 }
 
 /**
+ * Changes the data of a company. Send all the fields, because an optional one that is left out becomes empty. For a client, a new name, tax number, address, country or e-mail also goes to delivery and billing, but issued invoices stay as they were. Who is responsible is changed with company-assign.
  * @summary Procedure crm_app.company_update
  */
 export const crmCompanyUpdate = async (crmCompanyUpdateRequest: CrmCompanyUpdateRequest, options?: Parameters<typeof request>[1]): Promise<CrmCompanyUpdateResult> => {
@@ -834,6 +852,7 @@ export const getCrmContactCreateUrl = () => {
 }
 
 /**
+ * Adds a person who works in a company. Only the name is required.
  * @summary Procedure crm_app.contact_create
  */
 export const crmContactCreate = async (crmContactCreateRequest: CrmContactCreateRequest, options?: Parameters<typeof request>[1]): Promise<CrmContactCreateResult> => {
@@ -856,6 +875,7 @@ export const getCrmContactDeleteUrl = () => {
 }
 
 /**
+ * Removes a contact from a company for good. Only the history of changes still shows who it was.
  * @summary Procedure crm_app.contact_delete
  */
 export const crmContactDelete = async (crmContactDeleteRequest: CrmContactDeleteRequest, options?: Parameters<typeof request>[1]): Promise<void> => {
@@ -878,6 +898,7 @@ export const getCrmContactUpdateUrl = () => {
 }
 
 /**
+ * Changes the data of a contact. Send all the fields, because an optional one that is left out becomes empty. The company cannot be changed.
  * @summary Procedure crm_app.contact_update
  */
 export const crmContactUpdate = async (crmContactUpdateRequest: CrmContactUpdateRequest, options?: Parameters<typeof request>[1]): Promise<CrmContactUpdateResult> => {
@@ -964,6 +985,7 @@ export const getCrmCountriesListUrl = (params?: CrmCountriesListParams,) => {
 }
 
 /**
+ * Countries to choose from, with codes of two letters such as PL. One with isActive false cannot be chosen any more, but companies that have it keep it. Sort by position.
  * @summary View crm_app.countries
  */
 export const crmCountriesList = async (params?: CrmCountriesListParams, options?: Parameters<typeof request>[1]): Promise<CrmCountriesPage> => {
@@ -988,6 +1010,7 @@ export const getCrmDashboardUrl = () => {
 }
 
 /**
+ * What waits for the person who asks, always in one row. overdueCount and todayCount are their own activities that are not done: those that should have started already, and those still to start today, by the day in Poland. The leads are all the open ones that the person may see.
  * @summary Function crm_app.dashboard
  */
 export const crmDashboard = async ( options?: Parameters<typeof request>[1]): Promise<CrmDashboardResult> => {
@@ -1019,6 +1042,7 @@ export const getCrmIndustriesListUrl = (params?: CrmIndustriesListParams,) => {
 }
 
 /**
+ * Industries to choose from. One with isActive false cannot be chosen any more, but companies that have it keep it. Sort by position.
  * @summary View crm_app.industries
  */
 export const crmIndustriesList = async (params?: CrmIndustriesListParams, options?: Parameters<typeof request>[1]): Promise<CrmIndustriesPage> => {
@@ -1043,6 +1067,7 @@ export const getCrmLeadAssignUrl = () => {
 }
 
 /**
+ * Gives an open lead to another sales person. Only a manager may do it. What the previous owner has planned for this lead and not done yet goes to the new one too.
  * @summary Procedure crm_app.lead_assign
  */
 export const crmLeadAssign = async (crmLeadAssignRequest: CrmLeadAssignRequest, options?: Parameters<typeof request>[1]): Promise<CrmLeadAssignResult> => {
@@ -1095,6 +1120,7 @@ export const getCrmLeadChangesListUrl = (params?: CrmLeadChangesListParams,) => 
 }
 
 /**
+ * Who changed which fields of the leads that the person may see. Filter by leadId. before is empty for something added. source is agent when an agent did it on behalf of the person.
  * @summary View crm_app.lead_changes
  */
 export const crmLeadChangesList = async (params?: CrmLeadChangesListParams, options?: Parameters<typeof request>[1]): Promise<CrmLeadChangesPage> => {
@@ -1119,6 +1145,7 @@ export const getCrmLeadCreateUrl = () => {
 }
 
 /**
+ * Adds a lead (a chance to sell) in the stage new, for a company that is already in the CRM. estimatedValue is without VAT, in PLN, EUR or USD. Without ownerId it belongs to the person who sends it, and only a manager can give it to somebody else.
  * @summary Procedure crm_app.lead_create
  */
 export const crmLeadCreate = async (crmLeadCreateRequest: CrmLeadCreateRequest, options?: Parameters<typeof request>[1]): Promise<CrmLeadCreateResult> => {
@@ -1141,6 +1168,7 @@ export const getCrmLeadLoseUrl = () => {
 }
 
 /**
+ * Closes an open lead as lost, with the reason. Offers of this lead that still wait to be mailed are not sent.
  * @summary Procedure crm_app.lead_lose
  */
 export const crmLeadLose = async (crmLeadLoseRequest: CrmLeadLoseRequest, options?: Parameters<typeof request>[1]): Promise<CrmLeadLoseResult> => {
@@ -1163,6 +1191,7 @@ export const getCrmLeadReopenUrl = () => {
 }
 
 /**
+ * Opens a won or lost lead again, in the stage from which it was closed. The reason of losing is cleared, and a sale leaves the sales report. The company stays a client.
  * @summary Procedure crm_app.lead_reopen
  */
 export const crmLeadReopen = async (crmLeadReopenRequest: CrmLeadReopenRequest, options?: Parameters<typeof request>[1]): Promise<CrmLeadReopenResult> => {
@@ -1192,6 +1221,7 @@ export const getCrmLeadStageHistoryListUrl = (params?: CrmLeadStageHistoryListPa
 }
 
 /**
+ * How the leads that the person may see went through their stages, one row for each step. Filter by leadId. fromStage is empty in the first step, when the lead was added.
  * @summary View crm_app.lead_stage_history
  */
 export const crmLeadStageHistoryList = async (params?: CrmLeadStageHistoryListParams, options?: Parameters<typeof request>[1]): Promise<CrmLeadStageHistoryPage> => {
@@ -1216,6 +1246,7 @@ export const getCrmLeadUpdateUrl = () => {
 }
 
 /**
+ * Changes the title, the value and the currency of an open lead. The stage and the owner have operations of their own.
  * @summary Procedure crm_app.lead_update
  */
 export const crmLeadUpdate = async (crmLeadUpdateRequest: CrmLeadUpdateRequest, options?: Parameters<typeof request>[1]): Promise<CrmLeadUpdateResult> => {
@@ -1238,6 +1269,7 @@ export const getCrmLeadWinUrl = () => {
 }
 
 /**
+ * Closes an open lead as won. With the first win the company becomes a client, and then delivery and billing get to know it. Offers of this lead that still wait to be mailed are not sent. When the client has accepted an offer, use offer-win instead, because it also takes the value from the offer.
  * @summary Procedure crm_app.lead_win
  */
 export const crmLeadWin = async (crmLeadWinRequest: CrmLeadWinRequest, options?: Parameters<typeof request>[1]): Promise<CrmLeadWinResult> => {
@@ -1324,6 +1356,7 @@ export const getCrmLeadsCountUrl = (params?: CrmLeadsCountParams,) => {
 }
 
 /**
+ * How many leads the list finds with the same filters, among those that the person may see. A filter that is left out does not limit anything. q looks for a part of the title or of the name of the company. closedAtFrom is included and closedAtTo is not.
  * @summary Function crm_app.leads_count
  */
 export const crmLeadsCount = async (params?: CrmLeadsCountParams, options?: Parameters<typeof request>[1]): Promise<CrmLeadsCountResult> => {
@@ -1428,6 +1461,7 @@ export const getCrmNoteDeleteUrl = () => {
 }
 
 /**
+ * Deletes a note about a company for good. Only its author or a manager may do it.
  * @summary Procedure crm_app.note_delete
  */
 export const crmNoteDelete = async (crmNoteDeleteRequest: CrmNoteDeleteRequest, options?: Parameters<typeof request>[1]): Promise<void> => {
@@ -1507,6 +1541,7 @@ export const getCrmOfferApproveUrl = () => {
 }
 
 /**
+ * Makes a draft ready for the client and starts to prepare its PDF, with the data of the company and the logo as they are now. It sends nothing. The draft needs a line, a sum above zero and a validUntil that has not passed. pdfStatus of the offer says when the PDF is ready.
  * @summary Procedure crm_app.offer_approve
  */
 export const crmOfferApprove = async (crmOfferApproveRequest: CrmOfferApproveRequest, options?: Parameters<typeof request>[1]): Promise<CrmOfferApproveResult> => {
@@ -1529,6 +1564,7 @@ export const getCrmOfferChangeUrl = () => {
 }
 
 /**
+ * Changes until when an offer is valid, from today to a year from now. Only in a draft of an open lead.
  * @summary Procedure crm_app.offer_change
  */
 export const crmOfferChange = async (crmOfferChangeRequest: CrmOfferChangeRequest, options?: Parameters<typeof request>[1]): Promise<CrmOfferChangeResult> => {
@@ -1558,6 +1594,7 @@ export const getCrmOfferChangesListUrl = (params?: CrmOfferChangesListParams,) =
 }
 
 /**
+ * Who changed which fields of the offers that the person may see. Filter by offerId. before is empty for something added. source is agent when an agent did it on behalf of the person.
  * @summary View crm_app.offer_changes
  */
 export const crmOfferChangesList = async (params?: CrmOfferChangesListParams, options?: Parameters<typeof request>[1]): Promise<CrmOfferChangesPage> => {
@@ -1582,6 +1619,7 @@ export const getCrmOfferCreateUrl = () => {
 }
 
 /**
+ * Adds an empty draft of an offer for an open lead, with the next number and in the currency of the lead. validUntil is from today to a year from now. Then add the lines.
  * @summary Procedure crm_app.offer_create
  */
 export const crmOfferCreate = async (crmOfferCreateRequest: CrmOfferCreateRequest, options?: Parameters<typeof request>[1]): Promise<CrmOfferCreateResult> => {
@@ -1604,6 +1642,7 @@ export const getCrmOfferDeleteUrl = () => {
 }
 
 /**
+ * Deletes a draft with its lines for good. Its number is not used again. An offer that was approved cannot be deleted.
  * @summary Procedure crm_app.offer_delete
  */
 export const crmOfferDelete = async (crmOfferDeleteRequest: CrmOfferDeleteRequest, options?: Parameters<typeof request>[1]): Promise<void> => {
@@ -1626,6 +1665,7 @@ export const getCrmOfferLineAddUrl = () => {
 }
 
 /**
+ * Adds a line at the end of a draft. unitPrice is without VAT, in the currency of the offer. rowVersion is the one of the offer, and it is new after each change of a line.
  * @summary Procedure crm_app.offer_line_add
  */
 export const crmOfferLineAdd = async (crmOfferLineAddRequest: CrmOfferLineAddRequest, options?: Parameters<typeof request>[1]): Promise<CrmOfferLineAddResult> => {
@@ -1648,6 +1688,7 @@ export const getCrmOfferLineChangeUrl = () => {
 }
 
 /**
+ * Changes the text, the quantity and the price of a line in a draft. id is the one of the line, and rowVersion the one of the offer. It is new after each change of a line.
  * @summary Procedure crm_app.offer_line_change
  */
 export const crmOfferLineChange = async (crmOfferLineChangeRequest: CrmOfferLineChangeRequest, options?: Parameters<typeof request>[1]): Promise<CrmOfferLineChangeResult> => {
@@ -1670,6 +1711,7 @@ export const getCrmOfferLineRemoveUrl = () => {
 }
 
 /**
+ * Removes a line from a draft. id is the one of the line, and rowVersion the one of the offer. It is new after each change of a line.
  * @summary Procedure crm_app.offer_line_remove
  */
 export const crmOfferLineRemove = async (crmOfferLineRemoveRequest: CrmOfferLineRemoveRequest, options?: Parameters<typeof request>[1]): Promise<CrmOfferLineRemoveResult> => {
@@ -1699,6 +1741,7 @@ export const getCrmOfferLinesListUrl = (params?: CrmOfferLinesListParams,) => {
 }
 
 /**
+ * What is in the offers that the person may see. Filter by offerId and sort by position. unitPrice and net are without VAT, in the currency of the offer.
  * @summary View crm_app.offer_lines
  */
 export const crmOfferLinesList = async (params?: CrmOfferLinesListParams, options?: Parameters<typeof request>[1]): Promise<CrmOfferLinesPage> => {
@@ -1723,6 +1766,7 @@ export const getCrmOfferLinesGetUrl = (id: string,) => {
 }
 
 /**
+ * What is in the offers that the person may see. Filter by offerId and sort by position. unitPrice and net are without VAT, in the currency of the offer.
  * @summary View crm_app.offer_lines
  */
 export const crmOfferLinesGet = async (id: string, options?: Parameters<typeof request>[1]): Promise<CrmOfferLinesRow> => {
@@ -1747,6 +1791,7 @@ export const getCrmOfferLoseUrl = () => {
 }
 
 /**
+ * The client does not want an offer that was sent. The reason is required. The lead stays as it is, because another offer may be better, and it may also be closed already.
  * @summary Procedure crm_app.offer_lose
  */
 export const crmOfferLose = async (crmOfferLoseRequest: CrmOfferLoseRequest, options?: Parameters<typeof request>[1]): Promise<CrmOfferLoseResult> => {
@@ -1769,6 +1814,7 @@ export const getCrmOfferMarkSentUrl = () => {
 }
 
 /**
+ * Marks an approved offer as sent when the client got it in another way, such as on paper. No mail goes out. A new or contacted lead moves to the stage offer. validUntil cannot have passed.
  * @summary Procedure crm_app.offer_mark_sent
  */
 export const crmOfferMarkSent = async (crmOfferMarkSentRequest: CrmOfferMarkSentRequest, options?: Parameters<typeof request>[1]): Promise<CrmOfferMarkSentResult> => {
@@ -1791,6 +1837,7 @@ export const getCrmOfferReopenUrl = () => {
 }
 
 /**
+ * Turns an approved offer back into a draft, to correct it. Its PDF is deleted, and approving makes a new one. An offer that was sent, or is being sent, cannot be opened again.
  * @summary Procedure crm_app.offer_reopen
  */
 export const crmOfferReopen = async (crmOfferReopenRequest: CrmOfferReopenRequest, options?: Parameters<typeof request>[1]): Promise<CrmOfferReopenResult> => {
@@ -1813,6 +1860,7 @@ export const getCrmOfferSendUrl = () => {
 }
 
 /**
+ * Sends an approved offer with its PDF by e-mail to the client. The PDF has to be ready and validUntil cannot have passed. The mail goes out in the background, so status is first sending, and sent when the mail server has taken it. Then a new or contacted lead moves to the stage offer. When it fails, mailError of the offer says why, and it can be sent again.
  * @summary Procedure crm_app.offer_send
  */
 export const crmOfferSend = async (crmOfferSendRequest: CrmOfferSendRequest, options?: Parameters<typeof request>[1]): Promise<void> => {
@@ -1835,6 +1883,7 @@ export const getCrmOfferWinUrl = () => {
 }
 
 /**
+ * The client has accepted an offer that was sent, also after validUntil. The lead has to be open. It gets the value and the currency of the offer and is won, so a new client may come out of it. One lead can have only one won offer.
  * @summary Procedure crm_app.offer_win
  */
 export const crmOfferWin = async (crmOfferWinRequest: CrmOfferWinRequest, options?: Parameters<typeof request>[1]): Promise<CrmOfferWinResult> => {
@@ -1921,6 +1970,7 @@ export const getCrmOffersCountUrl = (params?: CrmOffersCountParams,) => {
 }
 
 /**
+ * How many offers the list finds with the same filters, among those that the person may see. A filter that is left out does not limit anything. q looks for a part of the number or of the name of the company.
  * @summary Function crm_app.offers_count
  */
 export const crmOffersCount = async (params?: CrmOffersCountParams, options?: Parameters<typeof request>[1]): Promise<CrmOffersCountResult> => {

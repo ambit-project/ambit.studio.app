@@ -25,5 +25,7 @@ begin
     p_row_version := crm.offer_recalculate(p_offer_id);
 end
 $$;
+comment on procedure crm_app.offer_line_add is 'Adds a line at the end of a draft. unitPrice is without VAT, in the currency of
+    the offer. rowVersion is the one of the offer, and it is new after each change of a line.';
 
 reset role;

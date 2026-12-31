@@ -30,5 +30,8 @@ as $$
     from mine as m
     cross join leads as l
 $$;
+comment on function crm_app.dashboard is 'What waits for the person who asks, always in one row. overdueCount and todayCount are
+    their own activities that are not done: those that should have started already, and those still to start today, by the day in
+    Poland. The leads are all the open ones that the person may see.';
 
 reset role;

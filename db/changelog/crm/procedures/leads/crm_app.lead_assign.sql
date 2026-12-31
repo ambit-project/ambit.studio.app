@@ -33,5 +33,7 @@ begin
     select l.xmin::text::bigint into p_row_version from crm.leads as l where l.id = p_id;
 end
 $$;
+comment on procedure crm_app.lead_assign is 'Gives an open lead to another sales person. Only a manager may do it. What the
+    previous owner has planned for this lead and not done yet goes to the new one too.';
 
 reset role;

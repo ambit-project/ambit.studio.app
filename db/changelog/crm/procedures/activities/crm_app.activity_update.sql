@@ -37,5 +37,9 @@ begin
     p_row_version := (select a.xmin::text::bigint from crm.activities as a where a.id = p_id);
 end
 $$;
+comment on procedure crm_app.activity_update is 'Changes an activity that is not done yet. Send all the fields, because a company,
+    a lead or an end that is left out becomes empty. Only without assigneeId it stays with the same person. When there is a lead,
+    the company is the one of the lead. Only a manager can give it to somebody else. An empty rowVersion in the answer means that
+    the person who changed it does not see the activity any more.';
 
 reset role;

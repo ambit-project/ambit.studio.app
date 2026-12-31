@@ -43,5 +43,8 @@ begin
     returning id into p_id;
 end
 $$;
+comment on procedure crm_app.company_create is 'Adds a company that is not a client yet. A Polish tax number is checked, and the
+    same one cannot be used twice in one country. The codes come from countries, industries and company-sizes. Without
+    responsibleId nobody looks after the company, and only a manager can choose somebody other than themselves.';
 
 reset role;

@@ -21,5 +21,7 @@ begin
     p_row_version := crm.offer_sent(v_offer);
 end
 $$;
+comment on procedure crm_app.offer_mark_sent is 'Marks an approved offer as sent when the client got it in another way, such as on
+    paper. No mail goes out. A new or contacted lead moves to the stage offer. validUntil cannot have passed.';
 
 reset role;

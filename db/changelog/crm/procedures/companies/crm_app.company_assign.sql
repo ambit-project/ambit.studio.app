@@ -30,5 +30,8 @@ begin
     select c.xmin::text::bigint into p_row_version from crm.companies as c where c.id = p_id;
 end
 $$;
+comment on procedure crm_app.company_assign is 'Changes who is responsible for a company. An empty responsibleId leaves it with
+    nobody. A sales person can take a company that nobody has or give up their own, and only a manager can do the rest. The leads
+    and activities stay with their people.';
 
 reset role;

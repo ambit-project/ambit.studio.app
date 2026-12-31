@@ -27,5 +27,7 @@ begin
     select l.xmin::text::bigint into p_row_version from crm.leads as l where l.id = p_id;
 end
 $$;
+comment on procedure crm_app.lead_update is 'Changes the title, the value and the currency of an open lead. The stage and the
+    owner have operations of their own.';
 
 reset role;

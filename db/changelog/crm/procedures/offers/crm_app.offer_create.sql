@@ -29,5 +29,7 @@ begin
     values (p_id, p_lead_id, crm.next_offer_number(), v_lead.currency_code, p_valid_until, v_actor_id);
 end
 $$;
+comment on procedure crm_app.offer_create is 'Adds an empty draft of an offer for an open lead, with the next number and in the
+    currency of the lead. validUntil is from today to a year from now. Then add the lines.';
 
 reset role;

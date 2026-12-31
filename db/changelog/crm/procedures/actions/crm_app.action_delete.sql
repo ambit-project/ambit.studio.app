@@ -28,5 +28,7 @@ begin
     delete from crm.sales_actions where id = p_id;
 end
 $$;
+comment on procedure crm_app.action_delete is 'Deletes a call, an e-mail or a meeting that was written down by mistake. A sales
+    person can delete only their own, on the day when they wrote it down. A manager can delete any of them at any time.';
 
 reset role;

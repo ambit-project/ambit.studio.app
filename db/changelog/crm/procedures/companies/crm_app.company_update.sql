@@ -50,5 +50,8 @@ begin
     select c.xmin::text::bigint into p_row_version from crm.companies as c where c.id = p_id;
 end
 $$;
+comment on procedure crm_app.company_update is 'Changes the data of a company. Send all the fields, because an optional one that
+    is left out becomes empty. For a client, a new name, tax number, address, country or e-mail also goes to delivery and billing,
+    but issued invoices stay as they were. Who is responsible is changed with company-assign.';
 
 reset role;

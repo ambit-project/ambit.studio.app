@@ -7,5 +7,7 @@ set local role app_owner;
 create or replace view crm_app.countries as
 select d.code, d.name, d.position, d.is_active
 from crm.countries as d;
+comment on view crm_app.countries is 'Countries to choose from, with codes of two letters such as PL. One with isActive false
+    cannot be chosen any more, but companies that have it keep it. Sort by position.';
 
 reset role;

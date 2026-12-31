@@ -18,5 +18,7 @@ as $$
     order by r.chosen_at desc nulls last, c.created_at desc, c.id
     limit greatest(1, least(p_limit, 50))
 $$;
+comment on function crm_app.companies_recent is 'What to suggest before anything is typed: companies with which the person who
+    asks has worked lately, the latest first, and then the newest ones. limit is 25 when it is left out, and at most 50.';
 
 reset role;
