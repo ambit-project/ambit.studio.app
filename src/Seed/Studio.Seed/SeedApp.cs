@@ -37,6 +37,8 @@ internal static class SeedApp
         [
             new AccountsSeed(settings),
             new CompaniesSeed(settings.Now),
+            // After the companies, because one of them was already there when pre-sales found it.
+            new ProspectsSeed(settings.Now),
             new MeetingsSeed(settings.Now),
             new ActionsSeed(settings.Now),
             // Before the clients, because a won offer closes its lead.

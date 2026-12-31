@@ -7,7 +7,7 @@ public sealed class SeedTests(SeededDatabase database)
     {
         const string state = """
             select concat_ws(' ', (select count(*) from auth.users), (select count(*) from crm.companies),
-                             (select count(*) from crm.leads), (select count(*) from crm.notes), (select count(*) from crm.activities),
+                             (select count(*) from crm.leads), (select count(*) from crm.prospects), (select count(*) from crm.notes), (select count(*) from crm.activities),
                              (select count(*) from crm.sales_actions), (select count(*) from crm.offers), (select count(*) from jobs.tasks), (select count(*) from audit.change_log), (select count(*) from crm.client_changes), (select count(*) from delivery.clients),
                              (select count(*) from delivery.projects), (select count(*) from delivery.project_services),
                              (select count(*) from billing.charges), (select count(*) from billing.invoices), (select count(*) from billing.payments),
@@ -19,14 +19,14 @@ public sealed class SeedTests(SeededDatabase database)
         var second = await database.SeedAsync();
 
         Assert.Equal(
-            "Accounts: 8 added, 0 already there\nCompanies with leads: 64 added, 0 already there\n"
+            "Accounts: 9 added, 0 already there\nCompanies with leads: 64 added, 0 already there\nProspects of pre-sales: 7 added, 0 already there\n"
                 + "Meetings of the team: 4 added, 0 already there\nActions of sales people: 769 added, 0 already there\nOffers: 32 added, 0 already there\nClients in delivery: 60 added, 0 already there\n"
                 + "Projects with services: 29 added, 0 already there\nCharges in billing: 52 added, 0 already there\n"
                 + "Invoices: 32 added, 0 already there\nRequests for marketing: 7 added, 0 already there\n",
             database.FirstOutput
         );
         Assert.Equal(
-            "Accounts: 0 added, 8 already there\nCompanies with leads: 0 added, 64 already there\n"
+            "Accounts: 0 added, 9 already there\nCompanies with leads: 0 added, 64 already there\nProspects of pre-sales: 0 added, 7 already there\n"
                 + "Meetings of the team: 0 added, 4 already there\nActions of sales people: 0 added, 769 already there\nOffers: 0 added, 32 already there\nClients in delivery: 0 added, 60 already there\n"
                 + "Projects with services: 0 added, 29 already there\nCharges in billing: 0 added, 52 already there\n"
                 + "Invoices: 0 added, 33 already there\nRequests for marketing: 0 added, 7 already there\n",
@@ -119,6 +119,16 @@ public sealed class SeedTests(SeededDatabase database)
         where s.by_id <> s.by_time or s.by_id <> array(select changed_at from audit.change_log where row_id = r.id order by id)
            or r.created_at <> s.by_id[1] or r.closed_at <> s.by_id[array_upper(s.by_id, 1)]
            or r.due_on <> (select max(l.after ->> 'due_on')::date from audit.change_log l where l.row_id = r.id)
+        """
+    )]
+    [InlineData(
+        "a prospect goes forward in time, and its company was there before it was linked",
+        """
+        select p.id::text from crm.prospects p
+        cross join lateral (select array_agg(h.changed_at order by h.id) as by_id, array_agg(h.changed_at order by h.changed_at) as by_time
+                            from audit.change_log h where h.row_id = p.id) s
+        left join crm.companies c on c.id = p.company_id
+        where s.by_id <> s.by_time or p.created_at <> s.by_id[1] or c.created_at > s.by_id[array_upper(s.by_id, 1)]
         """
     )]
     [InlineData(
@@ -230,6 +240,7 @@ public sealed class SeedTests(SeededDatabase database)
         union all select id::text from crm.offers where greatest(created_at, sent_at) > '2026-12-15 11:00+00'
         union all select id::text from crm.leads where greatest(created_at, closed_at) > '2026-12-15 11:00+00'
         union all select id::text from marketing.requests where greatest(created_at, closed_at) > '2026-12-15 11:00+00'
+        union all select id::text from crm.prospects where created_at > '2026-12-15 11:00+00'
         """
     )]
     [InlineData(
@@ -250,7 +261,7 @@ public sealed class SeedTests(SeededDatabase database)
     {
         await using var admin = await database.OpenAsync("postgres");
         Assert.Equal(
-            ["accountant 1", "admin 1", "delivery 1", "marketing 1", "sales 3", "sales_manager 1"],
+            ["accountant 1", "admin 1", "delivery 1", "marketing 1", "presales 1", "sales 3", "sales_manager 1"],
             await admin.RowsAsync<string>(
                 """
                 select r.role || ' ' || count(*) from auth.users u join auth.user_roles r on r.user_id = u.id
@@ -391,6 +402,17 @@ public sealed class SeedTests(SeededDatabase database)
             )
         );
         Assert.NotEmpty(await admin.RowsAsync<string>("select client_name from billing_app.waiting_clients"));
+    }
+
+    [Fact]
+    public async Task ProspectsAreInEveryState()
+    {
+        await using var admin = await database.OpenAsync("postgres");
+
+        Assert.Equal(
+            ["converted cold", "new cold", "new hot", "rejected cold", "taken cold", "taken hot"],
+            await admin.RowsAsync<string>("select distinct status || ' ' || temperature from crm.prospects order by 1")
+        );
     }
 
     [Fact]

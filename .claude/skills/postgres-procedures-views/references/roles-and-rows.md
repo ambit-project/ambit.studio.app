@@ -6,7 +6,7 @@ A grant is needed only outside the public schemas:
 
 | Where | What happens with a new object |
 |---|---|
-| `crm_app`, `delivery_app`, `billing_app`, `marketing_app`, `audit_app` | open to the service at once, so it is an endpoint |
+| `crm_app`, `presales_app`, `delivery_app`, `billing_app`, `marketing_app`, `audit_app` | open to the service at once, so it is an endpoint |
 | `…_internal`, `…_feed` | closed. Its own file ends with `grant execute on function … to app;`, and it goes to the list in `OnlyTheseHelpersAreOpen` |
 | schemas with tables | closed, and stays so |
 
