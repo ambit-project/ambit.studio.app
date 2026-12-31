@@ -12,6 +12,13 @@ export const PERMISSIONS = {
 	"jobs.view": { name: "See background tasks", roles: ["admin"] },
 	"leads.all": { name: "See leads of everybody", roles: ["sales_manager"] },
 	"leads.manage": { name: "Change leads", roles: ["sales", "sales_manager"] },
+	"marketing.accept_all": { name: "Decide about requests of everybody", roles: ["sales_manager"] },
+	"marketing.order": { name: "Order campaigns and posts", roles: ["sales", "sales_manager"] },
+	"marketing.view": {
+		name: "See requests for marketing",
+		roles: ["sales", "sales_manager", "marketing"],
+	},
+	"marketing.work": { name: "Make campaigns and posts", roles: ["marketing"] },
 	"projects.manage": { name: "Change projects", roles: ["delivery"] },
 } as const satisfies Record<string, { name: string; roles: AccountRole[] }>;
 

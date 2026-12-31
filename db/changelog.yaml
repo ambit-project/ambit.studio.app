@@ -135,3 +135,28 @@ databaseChangeLog:
       relativeToChangelogFile: true
       endsWithFilter: .sql
       errorIfMissingOrEmpty: true
+  - includeAll:
+      path: changelog/marketing/tables/
+      relativeToChangelogFile: true
+      endsWithFilter: .sql
+      errorIfMissingOrEmpty: true
+  - includeAll:
+      path: changelog/marketing/functions/
+      relativeToChangelogFile: true
+      endsWithFilter: .sql
+      errorIfMissingOrEmpty: true
+  - includeAll:
+      path: changelog/marketing/views/
+      relativeToChangelogFile: true
+      endsWithFilter: .sql
+      errorIfMissingOrEmpty: true
+  - includeAll:
+      path: changelog/marketing/procedures/
+      relativeToChangelogFile: true
+      endsWithFilter: .sql
+      errorIfMissingOrEmpty: true
+  - includeAll:
+      path: changelog/marketing/triggers/
+      relativeToChangelogFile: true
+      endsWithFilter: .sql
+      errorIfMissingOrEmpty: true

@@ -97,7 +97,10 @@ public sealed class AccountRulesTests(TestDatabase database)
         var admin = await database.AddPersonAsync(["admin"]);
         var anna = await database.AddPersonAsync(["sales"]);
         await using var gateway = await database.OpenGatewayAsync(admin);
-        Assert.Equal(["{companies.manage,crm.view,leads.manage}"], await gateway.PermissionsOfAsync(anna));
+        Assert.Equal(
+            ["{companies.manage,crm.view,leads.manage,marketing.order,marketing.view}"],
+            await gateway.PermissionsOfAsync(anna)
+        );
 
         await gateway.ExecuteAsync(
             $"call auth_internal.account_set_active('{anna.Id}', {await gateway.VersionOfAsync(anna.Id)}, false)"

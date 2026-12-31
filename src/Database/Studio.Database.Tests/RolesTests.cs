@@ -96,7 +96,7 @@ public sealed class RolesTests(TestDatabase database)
         await using var admin = await database.OpenAsync("postgres");
 
         Assert.Equal(
-            ["audit", "auth", "billing", "crm", "delivery", "jobs"],
+            ["audit", "auth", "billing", "crm", "delivery", "jobs", "marketing"],
             await admin.RowsAsync(
                 $"select name::text from ({OurSchemas}) schemas where not has_schema_privilege('app', oid, 'usage') order by 1"
             )
@@ -187,6 +187,7 @@ public sealed class RolesTests(TestDatabase database)
                 "jobs_internal.task_start",
                 "jobs_internal.tasks_take",
                 "jobs_internal.tasks_waiting",
+                "marketing.today",
             ],
             await admin.RowsAsync(
                 $"""
@@ -244,7 +245,14 @@ public sealed class RolesTests(TestDatabase database)
             );
         }
 
-        string[] open = ["app: billing_app", "app: crm_app", "app: delivery_app", "app: jobs_app"];
+        string[] open =
+        [
+            "app: billing_app",
+            "app: crm_app",
+            "app: delivery_app",
+            "app: jobs_app",
+            "app: marketing_app",
+        ];
         const string roles = "unnest(array['app', 'public']) role";
         Assert.Equal(
             open,
