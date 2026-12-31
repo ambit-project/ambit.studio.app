@@ -10,14 +10,16 @@ internal static class CatalogQuery
     private const string Objects = """
         select c.oid::bigint, n.nspname::text, c.relname::text, 'v'::"char", o.rolname::text, o.rolsuper or o.rolbypassrls,
                has_table_privilege(c.oid, 'select'), false, true,
-               (select r.ev_action::text from pg_rewrite r where r.ev_class = c.oid and r.rulename = '_RETURN')
+               (select r.ev_action::text from pg_rewrite r where r.ev_class = c.oid and r.rulename = '_RETURN'),
+               obj_description(c.oid, 'pg_class')
         from pg_class c
         join pg_namespace n on n.oid = c.relnamespace
         join pg_roles o on o.oid = c.relowner
         where n.nspname = any ($1) and c.relkind in ('v', 'm')
         union all
         select p.oid::bigint, n.nspname::text, p.proname::text, p.prokind, o.rolname::text, o.rolsuper or o.rolbypassrls,
-               has_function_privilege(p.oid, 'execute'), p.provolatile = 'v', p.proretset, null
+               has_function_privilege(p.oid, 'execute'), p.provolatile = 'v', p.proretset, null,
+               obj_description(p.oid, 'pg_proc')
         from pg_proc p
         join pg_namespace n on n.oid = p.pronamespace
         join pg_roles o on o.oid = p.proowner
@@ -107,7 +109,8 @@ internal static class CatalogQuery
                 row.GetBoolean(6),
                 row.GetBoolean(7),
                 row.GetBoolean(8),
-                Optional<string>(row, 9)
+                Optional<string>(row, 9),
+                Optional<string>(row, 10)
             ),
             cancellationToken
         );

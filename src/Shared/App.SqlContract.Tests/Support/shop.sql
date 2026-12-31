@@ -30,6 +30,8 @@ create view shop_app.products as
 select p.id, p.name, p.code, p.price, p.stock, p.is_sold, p.available_from, p.tags, p.details, p.changed_at, p.description,
        upper(p.name) as loud_name, p.xmin::text::bigint as row_version
 from shop.products p;
+comment on view shop_app.products is '@tool Everything that the shop sells.
+    Find one by its code.';
 comment on column shop_app.products.name is '@search @contains';
 comment on column shop_app.products.code is '@search';
 
@@ -43,6 +45,8 @@ create function shop_app.cheaper_than(p_price numeric, p_name text default 'none
 as $$
     select p.code, p.price, current_setting('app.actor_id'), p_name from shop.products p where p.price < p_price order by p.price
 $$;
+
+comment on function shop_app.cheaper_than is 'Only for people.';
 
 create procedure shop_app.product_create(
     p_name text, p_code text, p_price numeric, out p_id uuid, p_tags text[] default '{}', p_available_from date default null,
@@ -77,6 +81,8 @@ begin
     update shop.products p set price = p_price where p.id = p_id returning p.xmin::text::bigint into p_row_version;
 end
 $$;
+
+comment on procedure shop_app.product_change_price is '@tool Changes the price. Send the rowVersion that you have read.';
 
 create type shop_app.line as (code varchar(10), quantity integer, note text);
 

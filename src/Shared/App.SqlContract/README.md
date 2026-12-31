@@ -38,6 +38,21 @@ app.MapSqlContractDescription("/openapi/audit.json", "audit");
 - `sort`, `desc`, `pageSize`, and `page` or `after`. There is no count, only `hasMore`.
 - An unknown parameter is refused, because a mistyped filter would quietly show everything.
 
+## Descriptions, and tools for agents
+
+The comment of a view, a function or a procedure is the description of its operation in OpenAPI. With `@tool` the operation also gets
+`"x-tool": true`, which says that an agent may use it:
+
+```sql
+comment on view crm_app.leads_without_next_step is '@tool Open leads for which nobody has planned anything.';
+```
+
+- Nothing is a tool without the tag. An agent chooses worse from a long list, and not everything should be done by one.
+- A tool without a sentence stops the start, because an agent chooses by it. PostgreSQL has no comments on parameters, so say here what
+  their names do not.
+- Of a view only the list is a tool. It finds one row with `id=`.
+- The library only marks the operations. It does not run a server for agents.
+
 ## Refusals
 
 A procedure refuses with a code, a text for the person and, when it concerns a field, a column:

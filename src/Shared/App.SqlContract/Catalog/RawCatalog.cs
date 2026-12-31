@@ -22,7 +22,8 @@ internal sealed record RawObject(
     bool IsUsable,
     bool IsVolatile,
     bool ReturnsTable,
-    string? ViewTree
+    string? ViewTree,
+    string? Comment
 );
 
 internal sealed record RawColumn(string Name, long Type, int Modifier, string? Comment);

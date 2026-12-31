@@ -39,7 +39,13 @@ internal sealed class ContractBuilder
                 $"it belongs to {found.Owner}, who skips row-level security, and so would everybody who uses it."
             );
             Require(found.IsUsable, found, "this service has no right to use it.");
-            yield return found.Kind == 'v' ? BuildView(module, found) : BuildRoutine(module, found);
+            var built = found.Kind == 'v' ? BuildView(module, found) : BuildRoutine(module, found);
+            Require(
+                !built.IsTool || built.Description is not null,
+                found,
+                "a tool needs a sentence after @tool, because an agent chooses by it."
+            );
+            yield return built;
         }
     }
 
@@ -66,7 +72,7 @@ internal sealed class ContractBuilder
         {
             Require(column.Type.IsText, found, $"{column.Name} is not a text, so it cannot be searched.");
         }
-        var view = new ContractObject(module, found.Name, ContractKind.View, columns, []);
+        var view = new ContractObject(module, found.Name, ContractKind.View, columns, [], found.Comment);
         foreach (
             var (key, _) in view
                 .Filters.Select(filter => filter.Key)
@@ -120,7 +126,7 @@ internal sealed class ContractBuilder
         RequireSupported(found, columns);
         if (found.Kind == 'p')
         {
-            return new(module, found.Name, ContractKind.Procedure, [], parameters);
+            return new(module, found.Name, ContractKind.Procedure, [], parameters, found.Comment);
         }
         Require(
             found.ReturnsTable && columns.Count > 0 && parameters.All(parameter => !parameter.IsOutput),
@@ -128,7 +134,7 @@ internal sealed class ContractBuilder
             "a function has to return a table. Keep other functions in another schema."
         );
         Require(!found.IsVolatile, found, "a function only reads, so it has to be stable.");
-        return new(module, found.Name, ContractKind.Function, columns, parameters);
+        return new(module, found.Name, ContractKind.Function, columns, parameters, found.Comment);
     }
 
     private PgType TypeOf(long id, int modifier)

@@ -15,16 +15,13 @@ internal sealed record ContractColumn(string Name, PgType Type, bool IsNullable,
     /// Marked with <c>@search</c> in the comment of the column: <c>?q=</c> looks here. Only on request, because it needs a
     /// trigram index to be fast.
     /// </summary>
-    public bool IsSearched => HasTag("@search");
+    public bool IsSearched => CommentTags.Has(Comment, "@search");
 
     /// <summary>Marked with <c>@contains</c>: has its own filter for a part of the text.</summary>
-    public bool HasContains => HasTag("@contains");
+    public bool HasContains => CommentTags.Has(Comment, "@contains");
 
     /// <summary>Only for comparing in a procedure, so nobody filters or sorts by it.</summary>
     public bool IsRowVersion => Name == "row_version";
-
-    private bool HasTag(string tag) =>
-        Comment?.Split((char[])[' ', ',', '\n', '\r', '\t']).Contains(tag, StringComparer.Ordinal) ?? false;
 }
 
 /// <summary>The prefix p_ keeps parameters apart from columns inside a procedure, and is not a part of the API.</summary>
@@ -44,9 +41,21 @@ internal sealed record ContractObject(
     string Name,
     ContractKind Kind,
     IReadOnlyList<ContractColumn> Columns,
-    IReadOnlyList<ContractParameter> Parameters
+    IReadOnlyList<ContractParameter> Parameters,
+    string? Comment = null
 )
 {
+    private const string ToolTag = "@tool";
+
+    /// <summary>
+    /// Marked with <c>@tool</c> in the comment of the object: an agent may use it. Only on request, because an agent
+    /// chooses worse from a long list, and not everything should be done by one.
+    /// </summary>
+    public bool IsTool { get; } = CommentTags.Has(Comment, ToolTag);
+
+    /// <summary>What the comment says to people and to agents.</summary>
+    public string? Description { get; } = CommentTags.TextWithout(Comment, ToolTag);
+
     public string SqlName { get; } = $"{Naming.Quote(Module.Schema)}.{Naming.Quote(Name)}";
 
     public string Path { get; } = $"/api/{Module.Name}/{Name.Replace('_', '-')}";
