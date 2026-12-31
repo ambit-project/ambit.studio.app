@@ -11,5 +11,7 @@ select p.id, p.name, p.is_active,
            where pp.user_id = p.id and pp.permission = 'projects.manage'
        ) as can_lead_projects
 from auth_internal.people as p;
+comment on view delivery_app.people is 'People of our company with their ids, for filters such as managerId. canLeadProjects is
+    true for those who can be chosen to lead a project.';
 
 reset role;

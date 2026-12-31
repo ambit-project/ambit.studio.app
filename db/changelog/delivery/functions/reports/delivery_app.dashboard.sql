@@ -32,5 +32,8 @@ as $$
     from mine as m
     cross join renewals as r
 $$;
+comment on function delivery_app.dashboard is 'What waits for the person who asks, always in one row. The projects are the open
+    ones that they lead, and the late ones are past their endsOn. The renewals are of all projects: those after their day, and
+    those from today to 14 days ahead. Days are counted in Poland.';
 
 reset role;

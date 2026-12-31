@@ -44,5 +44,8 @@ begin
     select count(*) into p_renewed_count from renewed;
 end
 $$;
+comment on procedure delivery_app.services_renew_monthly is 'Renews at once all active monthly services with renewsOn in this
+    month or earlier, each of them by one month, and charges the clients for it. One that is late by several months gets only one.
+    One that is already charged for that time is left out. renewedCount says how many were renewed, also zero.';
 
 reset role;

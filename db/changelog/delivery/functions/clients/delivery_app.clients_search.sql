@@ -25,5 +25,7 @@ begin
     limit greatest(1, least(p_limit, 50));
 end
 $$;
+comment on function delivery_app.clients_search is 'A short list for choosing the client of a new project, by a part of the name,
+    so only active ones. limit is 20 when it is left out, and at most 50.';
 
 reset role;

@@ -29,5 +29,8 @@ begin
     select t.xmin::text::bigint into p_row_version from delivery.project_services as t where t.id = p_id;
 end
 $$;
+comment on procedure delivery_app.service_renew is 'Moves renewsOn of an active service one month or year ahead, and charges the
+    client for that time. It counts from the old day and not from today, so a service that is late by a few periods has to be
+    renewed a few times. A service that is paid for once cannot be renewed.';
 
 reset role;

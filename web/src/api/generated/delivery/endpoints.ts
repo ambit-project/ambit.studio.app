@@ -97,6 +97,7 @@ export const getDeliveryChargesListUrl = (params?: DeliveryChargesListParams,) =
 }
 
 /**
+ * What clients have to pay for services in projects. It never changes, and netPrice is from the day when it was made, whatever happens to the service later. periodFrom and periodTo are empty for work that is paid for once, and periodTo is the first day after the period. Do not add values in different currencies.
  * @summary View delivery_app.charges
  */
 export const deliveryChargesList = async (params?: DeliveryChargesListParams, options?: Parameters<typeof request>[1]): Promise<DeliveryChargesPage> => {
@@ -121,6 +122,7 @@ export const getDeliveryChargesGetUrl = (id: string,) => {
 }
 
 /**
+ * What clients have to pay for services in projects. It never changes, and netPrice is from the day when it was made, whatever happens to the service later. periodFrom and periodTo are empty for work that is paid for once, and periodTo is the first day after the period. Do not add values in different currencies.
  * @summary View delivery_app.charges
  */
 export const deliveryChargesGet = async (id: string, options?: Parameters<typeof request>[1]): Promise<DeliveryChargesRow> => {
@@ -152,6 +154,7 @@ export const getDeliveryClientsListUrl = (params?: DeliveryClientsListParams,) =
 }
 
 /**
+ * Clients for whom projects can be made. They come from the CRM and are changed there. A project can be added only for one with isActive true. projectsCount is of all projects, also closed ones.
  * @summary View delivery_app.clients
  */
 export const deliveryClientsList = async (params?: DeliveryClientsListParams, options?: Parameters<typeof request>[1]): Promise<DeliveryClientsPage> => {
@@ -176,6 +179,7 @@ export const getDeliveryClientsGetUrl = (id: string,) => {
 }
 
 /**
+ * Clients for whom projects can be made. They come from the CRM and are changed there. A project can be added only for one with isActive true. projectsCount is of all projects, also closed ones.
  * @summary View delivery_app.clients
  */
 export const deliveryClientsGet = async (id: string, options?: Parameters<typeof request>[1]): Promise<DeliveryClientsRow> => {
@@ -207,6 +211,7 @@ export const getDeliveryClientsCountUrl = (params?: DeliveryClientsCountParams,)
 }
 
 /**
+ * How many clients the list finds with the same filters. A filter that is left out does not limit anything. q looks for a part of the name. hasProjects false counts clients without any project.
  * @summary Function delivery_app.clients_count
  */
 export const deliveryClientsCount = async (params?: DeliveryClientsCountParams, options?: Parameters<typeof request>[1]): Promise<DeliveryClientsCountResult> => {
@@ -238,6 +243,7 @@ export const getDeliveryClientsSearchUrl = (params: DeliveryClientsSearchParams,
 }
 
 /**
+ * A short list for choosing the client of a new project, by a part of the name, so only active ones. limit is 20 when it is left out, and at most 50.
  * @summary Function delivery_app.clients_search
  */
 export const deliveryClientsSearch = async (params: DeliveryClientsSearchParams, options?: Parameters<typeof request>[1]): Promise<DeliveryClientsSearchResult> => {
@@ -262,6 +268,7 @@ export const getDeliveryDashboardUrl = () => {
 }
 
 /**
+ * What waits for the person who asks, always in one row. The projects are the open ones that they lead, and the late ones are past their endsOn. The renewals are of all projects: those after their day, and those from today to 14 days ahead. Days are counted in Poland.
  * @summary Function delivery_app.dashboard
  */
 export const deliveryDashboard = async ( options?: Parameters<typeof request>[1]): Promise<DeliveryDashboardResult> => {
@@ -293,6 +300,7 @@ export const getDeliveryPeopleListUrl = (params?: DeliveryPeopleListParams,) => 
 }
 
 /**
+ * People of our company with their ids, for filters such as managerId. canLeadProjects is true for those who can be chosen to lead a project.
  * @summary View delivery_app.people
  */
 export const deliveryPeopleList = async (params?: DeliveryPeopleListParams, options?: Parameters<typeof request>[1]): Promise<DeliveryPeoplePage> => {
@@ -317,6 +325,7 @@ export const getDeliveryPeopleGetUrl = (id: string,) => {
 }
 
 /**
+ * People of our company with their ids, for filters such as managerId. canLeadProjects is true for those who can be chosen to lead a project.
  * @summary View delivery_app.people
  */
 export const deliveryPeopleGet = async (id: string, options?: Parameters<typeof request>[1]): Promise<DeliveryPeopleRow> => {
@@ -341,6 +350,7 @@ export const getDeliveryProjectChangeStatusUrl = () => {
 }
 
 /**
+ * Moves a project to another state. planned can go to active or cancelled. active can go to on_hold, done or cancelled, and on_hold to active, done or cancelled. done and cancelled are the end. Before done, all services that are paid for once have to be finished or cancelled. Cancelling the project cancels them too, but services paid for each month or year stay.
  * @summary Procedure delivery_app.project_change_status
  */
 export const deliveryProjectChangeStatus = async (deliveryProjectChangeStatusRequest: DeliveryProjectChangeStatusRequest, options?: Parameters<typeof request>[1]): Promise<DeliveryProjectChangeStatusResult> => {
@@ -370,6 +380,7 @@ export const getDeliveryProjectChangesListUrl = (params?: DeliveryProjectChanges
 }
 
 /**
+ * Who changed which fields of projects. Filter by projectId. before is empty for something added. source is agent when an agent did it on behalf of the person.
  * @summary View delivery_app.project_changes
  */
 export const deliveryProjectChangesList = async (params?: DeliveryProjectChangesListParams, options?: Parameters<typeof request>[1]): Promise<DeliveryProjectChangesPage> => {
@@ -394,6 +405,7 @@ export const getDeliveryProjectCreateUrl = () => {
 }
 
 /**
+ * Adds a planned project for an active client and gives it a code. Without managerId it is led by the person who sends it. startsOn and endsOn are optional.
  * @summary Procedure delivery_app.project_create
  */
 export const deliveryProjectCreate = async (deliveryProjectCreateRequest: DeliveryProjectCreateRequest, options?: Parameters<typeof request>[1]): Promise<DeliveryProjectCreateResult> => {
@@ -480,6 +492,7 @@ export const getDeliveryProjectStatusHistoryListUrl = (params?: DeliveryProjectS
 }
 
 /**
+ * How projects went through their states, one row for each step. Filter by projectId. fromStatus is empty in the first step, when the project was added.
  * @summary View delivery_app.project_status_history
  */
 export const deliveryProjectStatusHistoryList = async (params?: DeliveryProjectStatusHistoryListParams, options?: Parameters<typeof request>[1]): Promise<DeliveryProjectStatusHistoryPage> => {
@@ -504,6 +517,7 @@ export const getDeliveryProjectUpdateUrl = () => {
 }
 
 /**
+ * Changes the name, the leader and the days of an open project. Send all the fields, because a day that is left out becomes empty. The client and the code never change.
  * @summary Procedure delivery_app.project_update
  */
 export const deliveryProjectUpdate = async (deliveryProjectUpdateRequest: DeliveryProjectUpdateRequest, options?: Parameters<typeof request>[1]): Promise<DeliveryProjectUpdateResult> => {
@@ -590,6 +604,7 @@ export const getDeliveryProjectsCountUrl = (params?: DeliveryProjectsCountParams
 }
 
 /**
+ * How many projects the list finds with the same filters. A filter that is left out does not limit anything. q looks for a part of the code, of the name or of the name of the client. isOpen true counts those that are planned, active or on hold.
  * @summary Function delivery_app.projects_count
  */
 export const deliveryProjectsCount = async (params?: DeliveryProjectsCountParams, options?: Parameters<typeof request>[1]): Promise<DeliveryProjectsCountResult> => {
@@ -621,6 +636,7 @@ export const getDeliveryRenewalsUrl = (params?: DeliveryRenewalsParams,) => {
 }
 
 /**
+ * Active services that have to be renewed in the next days, and all that are late, the earliest first. days is 60 when it is left out. daysLeft is below zero for what is late. Services of closed projects are here too, because their domains do not end with the project.
  * @summary Function delivery_app.renewals
  */
 export const deliveryRenewals = async (params?: DeliveryRenewalsParams, options?: Parameters<typeof request>[1]): Promise<DeliveryRenewalsResult> => {
@@ -645,6 +661,7 @@ export const getDeliveryServiceAddUrl = () => {
 }
 
 /**
+ * Adds a service to an open project. kind is software, it_service, cloud or domain. billing is one_time, monthly or yearly. netPrice is without VAT, for the whole work or for one period. A monthly or yearly one needs renewsOn, the day until which it is paid for, and the client is charged for the period before that day unless chargeFirstPeriod is false. A domain needs domainName and cannot be one_time. Work paid for once is charged when it is finished.
  * @summary Procedure delivery_app.service_add
  */
 export const deliveryServiceAdd = async (deliveryServiceAddRequest: DeliveryServiceAddRequest, options?: Parameters<typeof request>[1]): Promise<DeliveryServiceAddResult> => {
@@ -667,6 +684,7 @@ export const getDeliveryServiceCancelUrl = () => {
 }
 
 /**
+ * Ends an active service that will not be delivered. Nothing is charged, and what was charged before stays. An ended service cannot be changed or opened again.
  * @summary Procedure delivery_app.service_cancel
  */
 export const deliveryServiceCancel = async (deliveryServiceCancelRequest: DeliveryServiceCancelRequest, options?: Parameters<typeof request>[1]): Promise<DeliveryServiceCancelResult> => {
@@ -689,6 +707,7 @@ export const getDeliveryServiceFinishUrl = () => {
 }
 
 /**
+ * Ends an active service. When it is paid for once, the client is charged for it now. A monthly or yearly one was already charged when it was renewed, so nothing more is charged. An ended service cannot be changed or opened again.
  * @summary Procedure delivery_app.service_finish
  */
 export const deliveryServiceFinish = async (deliveryServiceFinishRequest: DeliveryServiceFinishRequest, options?: Parameters<typeof request>[1]): Promise<DeliveryServiceFinishResult> => {
@@ -711,6 +730,7 @@ export const getDeliveryServiceRenewUrl = () => {
 }
 
 /**
+ * Moves renewsOn of an active service one month or year ahead, and charges the client for that time. It counts from the old day and not from today, so a service that is late by a few periods has to be renewed a few times. A service that is paid for once cannot be renewed.
  * @summary Procedure delivery_app.service_renew
  */
 export const deliveryServiceRenew = async (deliveryServiceRenewRequest: DeliveryServiceRenewRequest, options?: Parameters<typeof request>[1]): Promise<DeliveryServiceRenewResult> => {
@@ -733,6 +753,7 @@ export const getDeliveryServiceUpdateUrl = () => {
 }
 
 /**
+ * Changes an active service. Send all the fields, because an optional one that is left out becomes empty. Nothing is charged, also when renewsOn is moved, so this is for correcting mistakes. To renew use service-renew. In a closed project a service cannot be changed into one that is paid for once.
  * @summary Procedure delivery_app.service_update
  */
 export const deliveryServiceUpdate = async (deliveryServiceUpdateRequest: DeliveryServiceUpdateRequest, options?: Parameters<typeof request>[1]): Promise<DeliveryServiceUpdateResult> => {
@@ -755,6 +776,7 @@ export const getDeliveryServicesRenewMonthlyUrl = () => {
 }
 
 /**
+ * Renews at once all active monthly services with renewsOn in this month or earlier, each of them by one month, and charges the clients for it. One that is late by several months gets only one. One that is already charged for that time is left out. renewedCount says how many were renewed, also zero.
  * @summary Procedure delivery_app.services_renew_monthly
  */
 export const deliveryServicesRenewMonthly = async (deliveryServicesRenewMonthlyRequest: DeliveryServicesRenewMonthlyRequest, options?: Parameters<typeof request>[1]): Promise<DeliveryServicesRenewMonthlyResult> => {

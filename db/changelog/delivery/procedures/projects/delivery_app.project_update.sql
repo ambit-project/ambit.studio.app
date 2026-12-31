@@ -32,5 +32,7 @@ begin
     select t.xmin::text::bigint into p_row_version from delivery.projects as t where t.id = p_id;
 end
 $$;
+comment on procedure delivery_app.project_update is 'Changes the name, the leader and the days of an open project. Send all the
+    fields, because a day that is left out becomes empty. The client and the code never change.';
 
 reset role;

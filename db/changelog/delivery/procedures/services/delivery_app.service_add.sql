@@ -34,5 +34,10 @@ begin
     end if;
 end
 $$;
+comment on procedure delivery_app.service_add is 'Adds a service to an open project. kind is software, it_service, cloud or
+    domain. billing is one_time, monthly or yearly. netPrice is without VAT, for the whole work or for one period. A monthly or
+    yearly one needs renewsOn, the day until which it is paid for, and the client is charged for the period before that day unless
+    chargeFirstPeriod is false. A domain needs domainName and cannot be one_time. Work paid for once is charged when it is
+    finished.';
 
 reset role;

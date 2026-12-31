@@ -14,5 +14,7 @@ begin
     p_row_version := delivery.service_close(p_id, 'cancelled', p_row_version);
 end
 $$;
+comment on procedure delivery_app.service_cancel is 'Ends an active service that will not be delivered. Nothing is charged, and
+    what was charged before stays. An ended service cannot be changed or opened again.';
 
 reset role;

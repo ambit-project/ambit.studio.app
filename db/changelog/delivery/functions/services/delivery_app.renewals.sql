@@ -27,5 +27,8 @@ as $$
     where s.status = 'active'
     order by s.renews_on, s.id
 $$;
+comment on function delivery_app.renewals is 'Active services that have to be renewed in the next days, and all that are late, the
+    earliest first. days is 60 when it is left out. daysLeft is below zero for what is late. Services of closed projects are here
+    too, because their domains do not end with the project.';
 
 reset role;

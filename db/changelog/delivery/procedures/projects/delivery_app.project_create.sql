@@ -29,5 +29,7 @@ begin
     insert into delivery.project_status_history (project_id, to_status, actor_id) values (p_id, 'planned', v_actor_id);
 end
 $$;
+comment on procedure delivery_app.project_create is 'Adds a planned project for an active client and gives it a code. Without
+    managerId it is led by the person who sends it. startsOn and endsOn are optional.';
 
 reset role;

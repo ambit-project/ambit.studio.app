@@ -21,5 +21,8 @@ begin
     p_row_version := delivery.service_close(p_id, 'finished', p_row_version);
 end
 $$;
+comment on procedure delivery_app.service_finish is 'Ends an active service. When it is paid for once, the client is charged for
+    it now. A monthly or yearly one was already charged when it was renewed, so nothing more is charged. An ended service cannot
+    be changed or opened again.';
 
 reset role;

@@ -33,5 +33,8 @@ begin
       and (p_is_open is null or (p.status in ('planned', 'active', 'on_hold')) = p_is_open);
 end
 $$;
+comment on function delivery_app.projects_count is 'How many projects the list finds with the same filters. A filter that is left
+    out does not limit anything. q looks for a part of the code, of the name or of the name of the client. isOpen true counts
+    those that are planned, active or on hold.';
 
 reset role;

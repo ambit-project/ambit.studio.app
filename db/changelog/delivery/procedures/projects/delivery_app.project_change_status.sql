@@ -48,5 +48,9 @@ begin
     select t.xmin::text::bigint into p_row_version from delivery.projects as t where t.id = p_id;
 end
 $$;
+comment on procedure delivery_app.project_change_status is 'Moves a project to another state. planned can go to active or
+    cancelled. active can go to on_hold, done or cancelled, and on_hold to active, done or cancelled. done and cancelled are the
+    end. Before done, all services that are paid for once have to be finished or cancelled. Cancelling the project cancels them
+    too, but services paid for each month or year stay.';
 
 reset role;

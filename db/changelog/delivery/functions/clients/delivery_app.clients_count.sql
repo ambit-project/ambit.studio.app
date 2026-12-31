@@ -25,5 +25,7 @@ begin
            or exists (select 1 from delivery.projects as p where p.client_id = c.id) = p_has_projects);
 end
 $$;
+comment on function delivery_app.clients_count is 'How many clients the list finds with the same filters. A filter that is left
+    out does not limit anything. q looks for a part of the name. hasProjects false counts clients without any project.';
 
 reset role;

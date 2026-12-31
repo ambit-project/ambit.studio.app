@@ -35,5 +35,8 @@ begin
     select t.xmin::text::bigint into p_row_version from delivery.project_services as t where t.id = p_id;
 end
 $$;
+comment on procedure delivery_app.service_update is 'Changes an active service. Send all the fields, because an optional one that
+    is left out becomes empty. Nothing is charged, also when renewsOn is moved, so this is for correcting mistakes. To renew use
+    service-renew. In a closed project a service cannot be changed into one that is paid for once.';
 
 reset role;
