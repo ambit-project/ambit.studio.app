@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { choices, useDictionaries } from "#/api/dictionaryQueries";
 import { namesQuery, salesPeopleQuery } from "#/api/peopleQueries";
 import { DataState } from "#/components/data/DataState";
 import type { Option } from "#/components/fields/SelectField";
@@ -13,7 +14,6 @@ import { NewCompanyDialog } from "#/features/companies/CompanyDialogs";
 import { CompanyCards, CompanyTable } from "#/features/companies/CompanyList";
 import { type CompanyFilters, isFiltered } from "#/features/companies/companyFilters";
 import { companiesQuery, companiesTotal } from "#/features/companies/companyQueries";
-import { choices, useDictionaries } from "#/features/companies/dictionaryQueries";
 
 type Props = {
 	filters: CompanyFilters;

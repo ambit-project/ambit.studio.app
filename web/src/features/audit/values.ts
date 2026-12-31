@@ -19,6 +19,7 @@ import {
 	SERVICE_STATUSES,
 } from "#/features/projects/services/services";
 import { STATUSES as PROJECT_STATUSES } from "#/features/projects/statuses";
+import { STATUSES as PROSPECT_STATUSES, TEMPERATURES } from "#/features/prospects/prospects";
 
 type Codes = Record<string, string | { name: string }>;
 
@@ -29,6 +30,8 @@ const CODES: Record<string, Codes> = {
 	"crm.activities.kind": TASK_KINDS,
 	"crm.leads.stage": STAGES,
 	"crm.offers.status": OFFER_STATUSES,
+	"crm.prospects.status": PROSPECT_STATUSES,
+	"crm.prospects.temperature": TEMPERATURES,
 	"crm.sales_actions.kind": ACTION_KINDS,
 	"delivery.project_services.billing": BILLING,
 	"delivery.project_services.kind": SERVICE_KINDS,

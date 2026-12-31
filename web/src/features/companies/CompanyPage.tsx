@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { ApiError } from "#/api/ApiError";
 import type { CrmCompaniesRow } from "#/api/generated/crm/models";
-import { emailLink, phoneLink } from "#/components/data/ContactLinks";
+import { emailLink, phoneLink, websiteLink } from "#/components/data/ContactLinks";
 import { DataState } from "#/components/data/DataState";
 import { DetailRow } from "#/components/data/DetailRow";
 import { day } from "#/components/data/dates";
@@ -90,6 +90,7 @@ function Details({ company }: { company: CrmCompaniesRow }) {
 				</DetailRow>
 				<DetailRow name="Phone">{phoneLink(company.phone)}</DetailRow>
 				<DetailRow name="Email">{emailLink(company.email)}</DetailRow>
+				<DetailRow name="Website">{websiteLink(company.website)}</DetailRow>
 				<DetailRow name="Address">{company.address}</DetailRow>
 				<DetailRow name="Added">
 					<time dateTime={company.createdAt} className="font-mono text-xs">

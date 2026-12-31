@@ -17,6 +17,7 @@ import {
 	KeyRound,
 	type LucideIcon,
 	Megaphone,
+	Radar,
 	ReceiptText,
 	Scale,
 	UserCog,
@@ -27,6 +28,7 @@ import { useMe } from "#/features/auth/authQueries";
 const PAGES = [
 	{ to: "/", route: "/_app/", icon: House },
 	{ to: "/sales-desk", route: "/_app/sales-desk", icon: Headset },
+	{ to: "/prospects", route: "/_app/prospects/", icon: Radar },
 	{ to: "/companies", route: "/_app/companies/", icon: Building2 },
 	{ to: "/leads", route: "/_app/leads/", icon: Handshake },
 	{ to: "/offers", route: "/_app/offers/", icon: FileText },

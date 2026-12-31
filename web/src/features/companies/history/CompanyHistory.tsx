@@ -1,10 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
+import { useDictionaries } from "#/api/dictionaryQueries";
 import type { CrmCompaniesRow } from "#/api/generated/crm/models";
 import { namesQuery } from "#/api/peopleQueries";
 import { day } from "#/components/data/dates";
 import { HistoryDialog } from "#/components/history/HistoryDialog";
 import { companyChangesQuery } from "#/features/companies/companyQueries";
-import { useDictionaries } from "#/features/companies/dictionaryQueries";
 import { COMPANY_COLUMNS } from "#/features/companies/history/companyColumns";
 
 export function CompanyHistory({ company: { id, name } }: { company: CrmCompaniesRow }) {

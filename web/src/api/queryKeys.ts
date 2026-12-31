@@ -12,5 +12,7 @@ export const LEADS = ["leads"] as const;
 /** Requests for campaigns and posts. */
 export const MARKETING = ["marketing"] as const;
 export const NOTES = ["notes"] as const;
+/** Companies that pre-sales has found. */
+export const PROSPECTS = ["prospects"] as const;
 /** With their services. */
 export const PROJECTS = ["projects"] as const;

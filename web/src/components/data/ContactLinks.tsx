@@ -8,6 +8,14 @@ export const phoneLink = (phone: string | null) =>
 		</a>
 	);
 
+/** The database lets in only http and https. */
+export const websiteLink = (website: string | null) =>
+	website && (
+		<a href={website} target="_blank" rel="noreferrer" className={`${LINK} wrap-anywhere`}>
+			{website.replace(/^https?:\/\//, "").replace(/\/$/, "")}
+		</a>
+	);
+
 export const emailLink = (email: string | null) =>
 	email && (
 		<a href={`mailto:${email}`} className={LINK}>
