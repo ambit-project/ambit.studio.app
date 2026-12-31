@@ -84,6 +84,14 @@ public sealed class SeedTests(SeededDatabase database)
         """
     )]
     [InlineData(
+        "a company belongs to somebody from sales with a lead there",
+        """
+        select c.id::text from crm.companies c
+        where c.responsible_id is not null
+          and not exists (select from crm.leads l where l.company_id = c.id and l.owner_id = c.responsible_id)
+        """
+    )]
+    [InlineData(
         "delivery has the clients of the CRM",
         """
         select coalesce(c.id, d.id)::text from (select * from crm.companies where client_since is not null) c
@@ -258,6 +266,22 @@ public sealed class SeedTests(SeededDatabase database)
         Assert.NotEmpty(await crm.RowsAsync("select id::text from crm_app.leads_without_next_step"));
         Assert.NotEmpty(
             await crm.RowsAsync("select id::text from crm_app.leads where next_step_at < '2026-12-15 00:00+01'")
+        );
+    }
+
+    [Fact]
+    public async Task CompaniesBelongToPeopleAndSomeWait()
+    {
+        await using var admin = await database.OpenAsync("postgres");
+
+        Assert.Equal(
+            ["Anna Nowak", "Kasia Wrona", "Piotr Żak", "nobody"],
+            await admin.RowsAsync(
+                """
+                select coalesce(u.name, 'nobody') from crm.companies c left join auth.users u on u.id = c.responsible_id
+                group by u.name having count(*) > 3 order by u.name nulls last
+                """
+            )
         );
     }
 
