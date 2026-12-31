@@ -193,7 +193,7 @@ stateDiagram-v2
     Done --> [*]
 ```
 
-- **It runs in the gateway,** because it is small and does nothing in the background. It has [its own schemas](../db/changelog/schemas/20261231-02-create-marketing.sql)
+- **It runs in the gateway,** because it is small and has no work of its own in the background. It has [its own schemas](../db/changelog/schemas/20261231-02-create-marketing.sql)
   and boundaries like every other area, and [one short file in C#](../src/App.Gateway/Studio.Gateway/Features/Modules/ModulesSetup.cs).
   Moving it to a service later would not change the database or the addresses.
 - **The price:** the gateway does not start when the SQL of this module makes no valid API, and then nobody can sign in. A test makes the same API first.
@@ -201,6 +201,22 @@ stateDiagram-v2
 - Only who ordered a request, or a manager, [accepts it](../db/changelog/marketing/procedures/marketing_app.request_accept.sql), returns it
   or cancels it. Another person from marketing can [take the work over](../db/changelog/marketing/procedures/marketing_app.request_take.sql),
   and the history shows it.
+- The person who does the work adds files and links to it. When the work is handed in, they are frozen together with the text.
+  A post is often published only after it was accepted, so [a link](../db/changelog/marketing/procedures/marketing_app.request_link_add.sql)
+  can also be added to a request that is done.
+
+**A file from a person is not trusted:**
+
+- [What it is](../src/Shared/App.Files/FileKind.cs) is read from its beginning. Its name and the word of the browser do not count. Only PNG, JPEG
+  and PDF are taken, up to 10 MB each and 10 for one request. Nobody looks for viruses in them.
+- [The gateway](../src/App.Gateway/Studio.Gateway/Features/Marketing/AddRequestFile.cs) asks the database before it reads the file, and
+  [the procedure](../db/changelog/marketing/procedures/marketing_internal.request_file_add.sql) checks everything again when the file is saved.
+  It locks the request, so no file gets into work that is just being handed in.
+- It is always given back [to be saved](../src/App.Gateway/Studio.Gateway/Features/Marketing/ReadRequestFile.cs), never as a page of our address.
+  Only pictures have a preview.
+- A deleted file goes from the list at once. The worker deletes it from the storage a moment later, so a storage that is down stops nobody.
+- [An address](../db/changelog/marketing/functions/marketing.clean_address.sql) can start only with http or https, and has no password in it.
+  The server never opens it.
 
 ## The history of everything
 

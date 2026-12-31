@@ -162,10 +162,10 @@ How the API of the example is made:
 | Part | Operations | C# |
 |---|---|---|
 | CRM, delivery and billing | **135, none written by hand** | 393 lines, 158 of them for logos and the PDF of offers |
-| marketing and the history of changes, two small modules in the process of the gateway | 17, none written by hand | 48 lines |
+| marketing and the history of changes, two small modules in the process of the gateway | 24, none written by hand | 48 lines |
 | the worker, for the page of background tasks | 4, none written by hand | none for these operations |
-| the gateway, for signing in and accounts | 16, written by hand | all of them |
-| the library `App.SqlContract` | makes the 156 above | about 2,500 lines, the same for every module |
+| the gateway, for signing in, accounts and files of requests for marketing | 18, written by hand | all of them |
+| the library `App.SqlContract` | makes the 163 above | about 2,500 lines, the same for every module |
 
 The three services also share code for sessions, health checks and telemetry.
 
