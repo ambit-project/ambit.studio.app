@@ -27,6 +27,7 @@ public sealed class TemplateFilesTests(ShopDatabase shop)
     [InlineData("db/changelog/auth/functions/auth_internal.actor_id.sql")]
     [InlineData("db/changelog/auth/functions/auth_internal.require_permission.sql")]
     [InlineData("db/changelog/audit/tables/20261230-01-create-change-log.sql")]
+    [InlineData("db/changelog/audit/tables/20261231-06-add-source-of-change.sql")]
     [InlineData("db/changelog/audit/functions/audit.log_change.sql")]
     public void TheSameFileIsInTheTemplates(string path) =>
         Assert.Equal(

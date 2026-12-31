@@ -1233,7 +1233,8 @@
                 "projectId",
                 "actorId",
                 "actorName",
-                "changedAt"
+                "changedAt",
+                "source"
               ]
             }
           },
@@ -1326,6 +1327,22 @@
             "schema": {
               "type": "string",
               "format": "date-time"
+            }
+          },
+          {
+            "name": "source",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 20
+            }
+          },
+          {
+            "name": "sourceIn",
+            "in": "query",
+            "description": "Any of the values, at most 100, with commas between.",
+            "schema": {
+              "type": "string"
             }
           }
         ]
@@ -3698,6 +3715,13 @@
           "changedAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "source": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 20
           }
         },
         "additionalProperties": false,
@@ -3708,7 +3732,8 @@
           "after",
           "actorId",
           "actorName",
-          "changedAt"
+          "changedAt",
+          "source"
         ]
       },
       "DeliveryProjectChangesPage": {

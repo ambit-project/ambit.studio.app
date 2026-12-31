@@ -6,6 +6,22 @@ files came with it.
 **Every change of the database adds its entry here, at the top, together with its files.** What runs in which order is in
 [`changelog.yaml`](changelog.yaml). A file is listed where it was created, and may have changed since then.
 
+## Keys for agents, and who did it in the history
+
+A person can make a key for an agent such as Claude Code. The agent then sees and may do what the person may, and nothing more. The key is
+shown once, ends after 30, 90 or 365 days, and stops at once when it is revoked or the person is blocked. With a key that only reads,
+PostgreSQL refuses every change. A key opens no page and no other address: only `session_find`, which the services ask, knows it, and
+`session_use`, which the gateway asks for a browser, does not. The history says when a change was made through an agent.
+
+**Added files:**
+
+- Tables: [`20261231-06-create-personal-keys.sql`](changelog/auth/tables/20261231-06-create-personal-keys.sql) and [`20261231-06-add-source-of-change.sql`](changelog/audit/tables/20261231-06-add-source-of-change.sql)
+- Functions: [`auth.is_open_key.sql`](changelog/auth/functions/auth.is_open_key.sql), [`auth_internal.personal_key_use.sql`](changelog/auth/functions/auth_internal.personal_key_use.sql) and [`auth_internal.profile_keys.sql`](changelog/auth/functions/auth_internal.profile_keys.sql)
+- Procedures: [`auth_internal.own_key_create.sql`](changelog/auth/procedures/auth_internal.own_key_create.sql) and [`auth_internal.profile_key_revoke.sql`](changelog/auth/procedures/auth_internal.profile_key_revoke.sql)
+- Triggers: [`auth.personal_keys_log.sql`](changelog/auth/triggers/auth.personal_keys_log.sql)
+
+**Changed files:** [`auth_internal.session_find.sql`](changelog/auth/functions/auth_internal.session_find.sql) also finds a key, [`auth_internal.session_use.sql`](changelog/auth/functions/auth_internal.session_use.sql) does not, [`audit.log_change.sql`](changelog/audit/functions/audit.log_change.sql) writes the source, and the views of changes show it: [`audit_app.changes.sql`](changelog/audit/views/audit_app.changes.sql) and those of companies, leads, offers, prospects, projects and requests.
+
 ## Descriptions for people and agents
 
 Five things to read in the CRM say in a sentence what they are: leads, leads without a next step, activities, companies and the sales of a

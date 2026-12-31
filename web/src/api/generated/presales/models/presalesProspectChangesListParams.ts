@@ -33,4 +33,8 @@ export type PresalesProspectChangesListParams = {
   changedAtFrom?: string;
   /** Before this. */
   changedAtTo?: string;
+  /** @maxLength 20 */
+  source?: string;
+  /** Any of the values, at most 100, with commas between. */
+  sourceIn?: string;
 };

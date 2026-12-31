@@ -5,7 +5,7 @@
 set local role app_owner;
 
 create or replace view crm_app.lead_changes as
-select h.id, h.row_id as lead_id, h.before, h.after, h.actor_id, p.name as actor_name, h.changed_at
+select h.id, h.row_id as lead_id, h.before, h.after, h.actor_id, p.name as actor_name, h.changed_at, h.source
 from audit.change_log as h
 join crm.leads as t on t.id = h.row_id
 left join auth_internal.people as p on p.id = h.actor_id

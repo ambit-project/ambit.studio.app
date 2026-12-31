@@ -23,6 +23,7 @@ export function ChangeEntry({ row, columns, show }: Props) {
 		<div className="grid gap-1.5">
 			<p className="flex flex-wrap items-baseline gap-x-2">
 				<span className="font-medium">{row.actorName ?? "Unknown"}</span>
+				{row.source === "agent" && <span className="text-muted-foreground">through an agent</span>}
 				{kind === "added" && <span>added it</span>}
 				{kind === "removed" && <span className="font-medium text-danger-strong">removed it</span>}
 				<time dateTime={row.changedAt} className="font-mono text-xs text-muted-foreground">

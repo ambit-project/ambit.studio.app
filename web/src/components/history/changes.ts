@@ -6,6 +6,8 @@ export type ChangeRow = {
 	after: unknown;
 	actorName: string | null;
 	changedAt: string;
+	/** `agent` when an agent did it on behalf of the person. */
+	source: string | null;
 };
 
 /** Names of the columns for people, in the order in which they are shown. */

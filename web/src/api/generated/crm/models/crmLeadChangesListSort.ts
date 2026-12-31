@@ -14,4 +14,5 @@ export const CrmLeadChangesListSort = {
   actorId: 'actorId',
   actorName: 'actorName',
   changedAt: 'changedAt',
+  source: 'source',
 } as const;

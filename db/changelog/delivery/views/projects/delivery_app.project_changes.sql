@@ -5,7 +5,7 @@
 set local role app_owner;
 
 create or replace view delivery_app.project_changes as
-select h.id, h.row_id as project_id, h.before, h.after, h.actor_id, p.name as actor_name, h.changed_at
+select h.id, h.row_id as project_id, h.before, h.after, h.actor_id, p.name as actor_name, h.changed_at, h.source
 from audit.change_log as h
 join delivery.projects as t on t.id = h.row_id
 left join auth_internal.people as p on p.id = h.actor_id

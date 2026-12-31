@@ -17,4 +17,5 @@ export const AuditChangesListSort = {
   tableName: 'tableName',
   rowId: 'rowId',
   kind: 'kind',
+  source: 'source',
 } as const;

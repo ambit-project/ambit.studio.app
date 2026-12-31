@@ -15,6 +15,14 @@ public sealed record CurrentUser(
 {
     private const string Permission = "permission";
     private const string TemporaryPassword = "temporary_password";
+    private const string Agent = "agent";
+    private const string ReadOnly = "read_only";
+
+    /// <summary>An agent that works on behalf of the person, with their key.</summary>
+    public bool IsAgent { get; init; }
+
+    /// <summary>The key of the agent does not let it change anything.</summary>
+    public bool IsReadOnly { get; init; }
 
     public static ValueTask<CurrentUser?> BindAsync(HttpContext context, ParameterInfo parameter) =>
         ValueTask.FromResult<CurrentUser?>(Of(context.User));
@@ -26,10 +34,18 @@ public sealed record CurrentUser(
             principal.FindFirstValue(ClaimTypes.Name)!,
             principal.HasClaim(claim => claim.Type == TemporaryPassword),
             [.. principal.FindAll(Permission).Select(claim => claim.Value)]
-        );
+        )
+        {
+            IsAgent = IsByAgent(principal),
+            IsReadOnly = MayOnlyRead(principal),
+        };
 
     internal static bool Can(ClaimsPrincipal principal, string permission) =>
         principal.HasClaim(Permission, permission);
+
+    internal static bool IsByAgent(ClaimsPrincipal principal) => principal.HasClaim(claim => claim.Type == Agent);
+
+    internal static bool MayOnlyRead(ClaimsPrincipal principal) => principal.HasClaim(claim => claim.Type == ReadOnly);
 
     internal ClaimsPrincipal ToPrincipal(string scheme)
     {
@@ -41,6 +57,14 @@ public sealed record CurrentUser(
         if (MustChangePassword)
         {
             identity.AddClaim(new Claim(TemporaryPassword, ""));
+        }
+        if (IsAgent)
+        {
+            identity.AddClaim(new Claim(Agent, ""));
+        }
+        if (IsReadOnly)
+        {
+            identity.AddClaim(new Claim(ReadOnly, ""));
         }
         return new ClaimsPrincipal(identity);
     }
