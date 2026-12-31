@@ -5062,7 +5062,7 @@
           {
             "name": "q",
             "in": "query",
-            "description": "A part of: companyName.",
+            "description": "A part of: searchText.",
             "schema": {
               "type": "string",
               "maxLength": 100
@@ -11048,6 +11048,12 @@
               "null"
             ],
             "format": "int64"
+          },
+          "searchText": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "additionalProperties": false,
@@ -11065,7 +11071,8 @@
           "closedAt",
           "createdAt",
           "nextStepAt",
-          "rowVersion"
+          "rowVersion",
+          "searchText"
         ]
       },
       "CrmLeadsPage": {

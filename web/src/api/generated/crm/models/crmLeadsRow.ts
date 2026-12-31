@@ -35,4 +35,6 @@ export interface CrmLeadsRow {
   nextStepAt: string | null;
   /** @nullable */
   rowVersion: number | null;
+  /** @nullable */
+  searchText: string | null;
 }
