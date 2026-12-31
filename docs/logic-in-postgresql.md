@@ -54,7 +54,7 @@ The schemas say what is public:
 | Schema | What is there | Who can use it |
 |---|---|---|
 | `auth`, `crm`, `delivery`, `billing`, `jobs` | tables and helper functions | only the owner, never a service |
-| `crm_app`, `delivery_app`, `billing_app`, `jobs_app` | views, functions and procedures that become endpoints | the services |
+| `crm_app`, `delivery_app`, `billing_app`, `marketing_app`, `jobs_app` | views, functions and procedures that become endpoints | the services |
 | those with `_internal` and `_feed`, such as `auth_internal` and `crm_feed` | what one part gives another, without an endpoint | what has its own `grant`: the services |
 | `audit` | the history of changes, written by a trigger | each area reads it in its views |
 
