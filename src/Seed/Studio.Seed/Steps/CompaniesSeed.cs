@@ -80,11 +80,14 @@ internal sealed class CompaniesSeed(DateTime now) : ISeedStep
         }
         var manager = people[AccountsSeed.Manager.Login];
         var since = leads.Select(lead => lead.Created).DefaultIfEmpty(now).Min().AddDays(-3);
+        // Whoever sold there last. Some companies wait for somebody to take them.
+        Guid? responsible = leads.Length == 0 || index % 6 == 5 ? null : people[leads[^1].Owner.Login];
         var id = await database.CallAsync<Guid>(
             """
             call crm_app.company_create(p_name => @Name, p_id => null, p_tax_id => @TaxId, p_phone => @phone,
                                         p_email => @email, p_address => @City, p_country_code => @Country,
-                                        p_industry_code => @Industry, p_size_code => @Size)
+                                        p_industry_code => @Industry, p_size_code => @Size,
+                                        p_responsible_id => @responsible)
             """,
             new
             {
@@ -96,6 +99,7 @@ internal sealed class CompaniesSeed(DateTime now) : ISeedStep
                 company.Size,
                 phone = $"+48 22 555 01 {index:D2}",
                 email = $"office@{company.Domain}",
+                responsible,
             }
         );
         foreach (var (person, (name, position)) in Contacts.Index().Skip(index % 3).Take(1 + index % 2))
