@@ -4,11 +4,13 @@
 --comment: How many companies the same filters find. Asked only when somebody wants to know.
 set local role app_owner;
 
--- The earlier one, with only ?q=, would stay next to this one.
+-- The earlier ones would stay next to this one.
 drop function if exists crm_app.companies_count(text);
+drop function if exists crm_app.companies_count(text, text, text, text);
 
 create or replace function crm_app.companies_count(
-    p_q text default null, p_country_code text default null, p_industry_code text default null, p_size_code text default null)
+    p_q text default null, p_country_code text default null, p_industry_code text default null, p_size_code text default null,
+    p_responsible_id uuid default null, p_has_responsible boolean default null)
     returns table (total bigint)
     language plpgsql
     stable
@@ -27,7 +29,9 @@ begin
     where (v_pattern is null or c.name ilike v_pattern or c.tax_id ilike v_pattern)
       and (p_country_code is null or c.country_code = p_country_code)
       and (p_industry_code is null or c.industry_code = p_industry_code)
-      and (p_size_code is null or c.size_code = p_size_code);
+      and (p_size_code is null or c.size_code = p_size_code)
+      and (p_responsible_id is null or c.responsible_id = p_responsible_id)
+      and (p_has_responsible is null or (c.responsible_id is not null) = p_has_responsible);
 end
 $$;
 

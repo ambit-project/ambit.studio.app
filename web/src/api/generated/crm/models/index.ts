@@ -42,6 +42,8 @@ export * from './crmCompaniesRow.ts';
 export * from './crmCompaniesSearchParams.ts';
 export * from './crmCompaniesSearchResult.ts';
 export * from './crmCompaniesSearchRow.ts';
+export * from './crmCompanyAssignRequest.ts';
+export * from './crmCompanyAssignResult.ts';
 export * from './crmCompanyChangesListParams.ts';
 export * from './crmCompanyChangesListSort.ts';
 export * from './crmCompanyChangesPage.ts';

@@ -10,4 +10,6 @@ export type CrmCompaniesCountParams = {
   countryCode?: string;
   industryCode?: string;
   sizeCode?: string;
+  responsibleId?: string;
+  hasResponsible?: boolean;
 };

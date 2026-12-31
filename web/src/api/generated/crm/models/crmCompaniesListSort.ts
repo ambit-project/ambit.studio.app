@@ -24,4 +24,7 @@ export const CrmCompaniesListSort = {
   sizeCode: 'sizeCode',
   sizeName: 'sizeName',
   logoKey: 'logoKey',
+  responsibleId: 'responsibleId',
+  responsibleName: 'responsibleName',
+  hasResponsible: 'hasResponsible',
 } as const;
