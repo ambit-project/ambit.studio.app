@@ -34,6 +34,7 @@ export const getAuditChangesListUrl = (params?: AuditChangesListParams,) => {
 }
 
 /**
+ * Every change of a followed record in every area, for those who may see the history. Others get an empty list. kind is added, changed or removed. before and after have only the fields that are different. before is empty for something added, and after for something removed. recordName is empty when the change does not contain a name. source is agent when an agent did it on behalf of the person.
  * @summary View audit_app.changes
  */
 export const auditChangesList = async (params?: AuditChangesListParams, options?: Parameters<typeof request>[1]): Promise<AuditChangesPage> => {
@@ -65,6 +66,7 @@ export const getAuditChangesCountUrl = (params?: AuditChangesCountParams,) => {
 }
 
 /**
+ * How many changes the list finds with the same filters. A filter that is left out does not limit anything. kind is added, changed or removed. changedAtFrom is included and changedAtTo is not.
  * @summary Function audit_app.changes_count
  */
 export const auditChangesCount = async (params?: AuditChangesCountParams, options?: Parameters<typeof request>[1]): Promise<AuditChangesCountResult> => {
@@ -96,6 +98,7 @@ export const getAuditOperationUrl = (params: AuditOperationParams,) => {
 }
 
 /**
+ * All that was changed in the same operation as one change, also in other tables, from the oldest and at most 100 at a time. For the next ones send the last id as afterId. total says how many there are together.
  * @summary Function audit_app.operation
  */
 export const auditOperation = async (params: AuditOperationParams, options?: Parameters<typeof request>[1]): Promise<AuditOperationResult> => {
@@ -127,6 +130,7 @@ export const getAuditPeopleListUrl = (params?: AuditPeopleListParams,) => {
 }
 
 /**
+ * Names of all people who have an account, also of those who no longer work here, for the filter actorId. Only for those who may see the history. Others get an empty list.
  * @summary View audit_app.people
  */
 export const auditPeopleList = async (params?: AuditPeopleListParams, options?: Parameters<typeof request>[1]): Promise<AuditPeoplePage> => {
@@ -151,6 +155,7 @@ export const getAuditPeopleGetUrl = (id: string,) => {
 }
 
 /**
+ * Names of all people who have an account, also of those who no longer work here, for the filter actorId. Only for those who may see the history. Others get an empty list.
  * @summary View audit_app.people
  */
 export const auditPeopleGet = async (id: string, options?: Parameters<typeof request>[1]): Promise<AuditPeopleRow> => {

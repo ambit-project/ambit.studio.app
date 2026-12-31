@@ -13,7 +13,7 @@ It comes from `comment on` below each view, function and procedure. Nothing work
 
 **Changed files:**
 
-- The views, functions and procedures of [`marketing_app`](changelog/marketing), [`crm_app`](changelog/crm), [`presales_app`](changelog/crm), [`billing_app`](changelog/billing), [`delivery_app`](changelog/delivery)
+- The views, functions and procedures of [`marketing_app`](changelog/marketing), [`crm_app`](changelog/crm), [`presales_app`](changelog/crm), [`billing_app`](changelog/billing), [`delivery_app`](changelog/delivery), [`audit_app`](changelog/audit)
 
 ## What an agent may use
 

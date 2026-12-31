@@ -29,5 +29,7 @@ begin
       and (p_changed_at_to is null or c.changed_at < p_changed_at_to);
 end
 $$;
+comment on function audit_app.changes_count is 'How many changes the list finds with the same filters. A filter that is left out
+    does not limit anything. kind is added, changed or removed. changedAtFrom is included and changedAtTo is not.';
 
 reset role;

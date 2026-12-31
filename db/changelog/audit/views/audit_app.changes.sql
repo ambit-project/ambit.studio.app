@@ -16,5 +16,9 @@ from audit.change_log as h
 left join auth_internal.people as p on p.id = h.actor_id
 -- In a query of its own, so it is asked once and not for each row.
 where (select auth_internal.has_permission('audit.view'));
+comment on view audit_app.changes is 'Every change of a followed record in every area, for those who may see the history. Others
+    get an empty list. kind is added, changed or removed. before and after have only the fields that are different. before is
+    empty for something added, and after for something removed. recordName is empty when the change does not contain a name.
+    source is agent when an agent did it on behalf of the person.';
 
 reset role;

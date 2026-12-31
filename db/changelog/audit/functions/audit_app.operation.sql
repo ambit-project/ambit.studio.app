@@ -35,5 +35,7 @@ begin
     limit 100;
 end
 $$;
+comment on function audit_app.operation is 'All that was changed in the same operation as one change, also in other tables, from
+    the oldest and at most 100 at a time. For the next ones send the last id as afterId. total says how many there are together.';
 
 reset role;
