@@ -448,6 +448,7 @@ Measured on PostgreSQL 18.7 with 200,000 companies, sorted by name, the first pa
 - **All the searched columns need the index, or it is not used.** `q` joins them with `or`, so PostgreSQL would have to read the whole table for
   the one that is missing.
 - **A table with a policy cannot use it,** as said in [Who sees which row](#who-sees-which-row). Search in a table without one.
+  [Searching with row-level security](search-with-rls.md) measures four ways around it.
 - **A small table does not need it.** Reading a few thousand rows is fast, and each index makes writing slower. In this example only companies
   and the copies of clients have one. Projects, offers, invoices and payments are searched without it. Add one when a list grows and
   `explain (analyze)` shows that the whole table is read.
