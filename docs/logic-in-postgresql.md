@@ -264,8 +264,9 @@ Source: [`auth_internal.actor_id.sql`](../db/changelog/auth/functions/auth_inter
 One policy covers the list, a single lead, the dashboard, the sales report, the history and every procedure. A new view gets it without a
 line of code.
 
-There is a trap: PostgreSQL may not run `ILIKE` on a protected table before its policy, so a trigram index is not used there. Leads are
-therefore searched by the name of the company, whose table has no policy.
+There is a trap: PostgreSQL may not run `ILIKE` on a protected table before its policy, so a trigram index is not used there. The
+texts to find a lead by are therefore in a table of their own, without a policy, which only the views and functions of the owner read.
+[Searching with row-level security](search-with-rls.md) shows how, and what it costs.
 
 ## The history of changes
 
@@ -448,13 +449,14 @@ Measured on PostgreSQL 18.7 with 200,000 companies, sorted by name, the first pa
 - **All the searched columns need the index, or it is not used.** `q` joins them with `or`, so PostgreSQL would have to read the whole table for
   the one that is missing.
 - **A table with a policy cannot use it,** as said in [Who sees which row](#who-sees-which-row). Search in a table without one.
-  [Searching with row-level security](search-with-rls.md) measures four ways around it.
-- **A small table does not need it.** Reading a few thousand rows is fast, and each index makes writing slower. In this example only companies
-  and the copies of clients have one. Projects, offers, invoices and payments are searched without it. Add one when a list grows and
+  Leads do so, and [Searching with row-level security](search-with-rls.md) measures four ways around it.
+- **A small table does not need it.** Reading a few thousand rows is fast, and each index makes writing slower. In this example only companies,
+  leads and the copies of clients have one. Projects, offers, invoices and payments are searched without it. Add one when a list grows and
   `explain (analyze)` shows that the whole table is read.
 
-[`CompanySearchTests`](../src/App.Crm/Studio.Crm.Tests/Companies/CompanySearchTests.cs) checks that the search of companies uses the index, and
-also the search of leads, which looks into the names of their companies.
+[`CompanySearchTests`](../src/App.Crm/Studio.Crm.Tests/Companies/CompanySearchTests.cs) and
+[`LeadSearchTests`](../src/App.Crm/Studio.Crm.Tests/Leads/LeadSearchTests.cs) check that the searches of companies and of leads use their
+indexes.
 
 ## A report in one query
 
