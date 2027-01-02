@@ -1,14 +1,14 @@
 # Runs the whole system from the sources. Only Docker is needed.
 # The same as start.sh, for Windows PowerShell 5.1 and PowerShell 7. A change in one of them belongs in both.
-[CmdletBinding(DefaultParameterSetName = 'Start')]
+# Without [CmdletBinding()] and [Parameter()]: with them PowerShell refuses a wrong option by itself, and nobody sees the usage.
 param(
-    [Parameter(ParameterSetName = 'Telemetry')][switch]$Telemetry,
-    [Parameter(ParameterSetName = 'Seed')][switch]$Seed,
-    [Parameter(ParameterSetName = 'Ps')][switch]$Ps,
-    [Parameter(ParameterSetName = 'Logs')][Alias('l')][switch]$Logs,
-    [Parameter(ParameterSetName = 'Stop')][switch]$Stop,
-    [Parameter(ParameterSetName = 'Clean')][Alias('c')][switch]$Clean,
-    [Parameter(ParameterSetName = 'Help')][Alias('h')][switch]$Help
+    [switch]$Telemetry,
+    [switch]$Seed,
+    [switch]$Ps,
+    [Alias('l')][switch]$Logs,
+    [switch]$Stop,
+    [Alias('c')][switch]$Clean,
+    [Alias('h')][switch]$Help
 )
 
 Set-StrictMode -Version Latest
@@ -69,11 +69,25 @@ function Start-Studio {
     "Ready: http://localhost:$(Get-Port gateway 8080)/health/ready"
 }
 
+# What is not one of the parameters is in $args.
+$options = @($PSBoundParameters.Keys)
+if ($args.Count -gt 0 -or $options.Count -gt 1) {
+    if ($args.Count -gt 0) {
+        [Console]::Error.WriteLine("Unknown option: $($args[0])")
+    }
+    else {
+        [Console]::Error.WriteLine("Only one option at a time, not: -$($options -join ', -')")
+    }
+    [Console]::Error.WriteLine((Show-Usage))
+    exit 1
+}
+$option = if ($options.Count -eq 1) { $options[0] } else { 'Start' }
+
 # Unlike in bash, the folder and the variable would stay changed in the window of the caller.
 $telemetryUrl = $env:TELEMETRY_URL
 Push-Location (Join-Path $PSScriptRoot 'infrastructure')
 try {
-    switch ($PSCmdlet.ParameterSetName) {
+    switch ($option) {
         'Start' {
             Invoke-Compose @('rm', '--stop', '--force', 'telemetry')
             Start-Studio
