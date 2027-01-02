@@ -6,6 +6,21 @@ files came with it.
 **Every change of the database adds its entry here, at the top, together with its files.** What runs in which order is in
 [`changelog.yaml`](changelog.yaml). A file is listed where it was created, and may have changed since then.
 
+## A backup restored by Portabase
+
+Portabase can make a backup of the database and restore it, as `app_migrator`. It restores without owners and rights, so the services could
+read nothing. Now each migration ends with all the rights, which the [`Dockerfile`](Dockerfile) collects from the files of the changelog, and
+starts with giving everything back to `app_owner`. Without a restore nothing changes.
+
+`app_migrator` sees all rows now, because PostgreSQL refuses a backup of tables with policies to anybody else. It may also end the
+connections of others, which a restore starts with. The services have the same rights as before.
+
+**After a restore run `./start.sh`.** Stop the services before it, because they would write in the middle.
+
+**Added files:** [`owner.sql`](changelog/rights/owner.sql) and [`rights-header.sql`](rights-header.sql), the beginning of the file with the rights
+
+**Changed files:** [`roles.sh`](../infrastructure/postgres/roles.sh), [`Dockerfile`](Dockerfile) and [`changelog.yaml`](changelog.yaml)
+
 ## Every operation says what it does
 
 The description of the API says for each operation what it changes or returns, when it is allowed, and what the codes and empty fields mean.

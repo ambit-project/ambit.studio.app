@@ -1,4 +1,8 @@
 databaseChangeLog:
+  # After a restored backup: everything belongs to app_owner again.
+  - include:
+      file: changelog/rights/owner.sql
+      relativeToChangelogFile: true
   # Folders run in this order, files in the order of their names. A new folder has to be added here.
   - includeAll:
       path: changelog/schemas/
@@ -165,3 +169,7 @@ databaseChangeLog:
       relativeToChangelogFile: true
       endsWithFilter: .sql
       errorIfMissingOrEmpty: true
+  # All rights, always at the end. The Dockerfile makes this file, so it is not in the repository.
+  - include:
+      file: changelog/rights/rights.sql
+      relativeToChangelogFile: true

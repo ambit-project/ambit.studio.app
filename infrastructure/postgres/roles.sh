@@ -17,12 +17,16 @@ where not exists (select from pg_roles where rolname = name)
 
 -- The owner of everything. Views and procedures run with its rights, so row-level security must apply to it too.
 alter role app_owner nologin nosuperuser nocreatedb nocreaterole nobypassrls;
-alter role app_migrator login nosuperuser nocreatedb nocreaterole nobypassrls password :'migrator_password';
+-- Also makes and restores backups, in Portabase. A backup needs all rows, and without bypassrls pg_dump refuses a table with a policy.
+-- It can already act as the owner of the policies, so this opens nothing new.
+alter role app_migrator login nosuperuser nocreatedb nocreaterole bypassrls password :'migrator_password';
 -- The gateway and the services.
 alter role app login nosuperuser nocreatedb nocreaterole nobypassrls password :'app_password';
 
 -- Only the migrations may act as the owner.
 grant app_owner to app_migrator;
+-- Portabase ends the other connections to the database before it restores a backup.
+grant pg_signal_backend, pg_signal_autovacuum_worker to app_migrator;
 
 -- Limits belong to the role, so no connection can forget them.
 alter role app set statement_timeout = '10s';

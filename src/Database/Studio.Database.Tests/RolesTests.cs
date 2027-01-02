@@ -30,7 +30,9 @@ public sealed class RolesTests(TestDatabase database)
                 """
                 select rolname::text from pg_roles
                 where rolname <> 'postgres' and rolname !~ '^pg_'
-                  and (rolsuper or rolcreaterole or rolcreatedb or rolreplication or rolbypassrls)
+                  and (rolsuper or rolcreaterole or rolcreatedb or rolreplication
+                       -- A backup needs all rows, and the migrations make it.
+                       or rolbypassrls and rolname <> 'app_migrator')
                 """
             )
         );
@@ -42,7 +44,12 @@ public sealed class RolesTests(TestDatabase database)
         await using var admin = await database.OpenAsync("postgres");
 
         Assert.Equal(
-            ["app_migrator is app_owner"],
+            // The last two are for restoring a backup, which first ends the connections of others.
+            [
+                "app_migrator is app_owner",
+                "app_migrator is pg_signal_autovacuum_worker",
+                "app_migrator is pg_signal_backend",
+            ],
             await admin.RowsAsync<string>(
                 """
                 select member::regrole || ' is ' || roleid::regrole from pg_auth_members
