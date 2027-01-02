@@ -200,9 +200,19 @@ cp -r /tmp/ambit-studio/.claude/skills/postgres-procedures-views .claude/skills/
 It comes with [a small area to copy](.claude/skills/postgres-procedures-views/templates/README.md): a table with a policy, procedures, a view and the
 history of changes. Its database works alone, and a test in this repository installs and uses it.
 
+## For SQL Server
+
+The same idea for SQL Server 2022 and 2025 is in the repository [ambit-skills](https://github.com/ambit-project/ambit-skills), as
+[a skill for Claude Code](https://github.com/ambit-project/ambit-skills/tree/main/skills/sqlserver-procedures-views) with
+templates that also work without it: the library that makes the API in ASP.NET Core, a small area `shop` with its database, a service and tests.
+
+It is a version of its own and not a switch in this library, and the CRM is only here. Some things differ. For example, a refusal has a number
+but no field, and searching in a text needs a function with a parameter.
+
 ## When not to use it
 
-- **The product has to run on several databases.** This is only PostgreSQL.
+- **The product has to run on several databases.** The rules are written for one. This repository is PostgreSQL, and for SQL Server there is
+  [a separate version](#for-sql-server).
 - **The team knows C# well, and SQL little.** Every rule is in PL/pgSQL, so everybody has to read and review it.
 - **You want an API that differs from the database.** Here a column of a public view is a field of the API. When you rename it, the front end has
   to change too.
