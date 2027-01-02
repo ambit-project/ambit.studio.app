@@ -59,6 +59,17 @@ So on an empty database:
 **It has to work on an empty database and on one that is already there.** The tests check the first. `./start.sh` on your own checks the
 second.
 
+## Rights after a restored backup
+
+Portabase restores a backup without owners and rights. Two files run in every migration because of it:
+
+- [`rights/owner.sql`](https://github.com/ambit-project/ambit.studio.app/blob/main/db/changelog/rights/owner.sql), the first one, gives everything back to `app_owner`.
+- `rights/rights.sql`, the last one, takes all rights away and gives them again. It is not in the repository: the
+  [`Dockerfile`](https://github.com/ambit-project/ambit.studio.app/blob/main/db/Dockerfile) makes it from every `grant` and `alter default privileges` outside of `tables/`.
+
+So write these statements in lower case, from the beginning of a line, with the semicolon at the end of one, and never in `tables/`. Any
+other right is gone after the next migration. `RestoredBackupTests` compares a restored database with the original.
+
 ## Traps
 
 - **An edited dated file** stops the migrations everywhere else: `Validation Failed … checksum`. Put it back, and write a new one.

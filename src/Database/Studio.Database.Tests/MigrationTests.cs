@@ -16,7 +16,11 @@ public sealed class MigrationTests(TestDatabase database)
 
         Task<List<string>> AppliedAsync() =>
             connection.RowsAsync<string>(
-                "select concat_ws(' ', id, md5sum, dateexecuted) from public.databasechangelog order by orderexecuted"
+                """
+                select concat_ws(' ', id, md5sum, dateexecuted) from public.databasechangelog
+                -- Run every time on purpose, see RestoredBackupTests.
+                where filename !~ '/rights/' order by orderexecuted
+                """
             );
     }
 }

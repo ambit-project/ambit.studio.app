@@ -38,7 +38,7 @@ Read more only when you need it:
 | Role | What for |
 |---|---|
 | `app_owner` | owns everything, cannot sign in |
-| `app_migrator` | runs Liquibase, acts as `app_owner` |
+| `app_migrator` | runs Liquibase, acts as `app_owner`, makes and restores backups |
 | `app` | the services. No right to any table |
 
 Files are in `db/changelog/<area>/{tables,functions,procedures,triggers,views}/`, one object in a file, with the name

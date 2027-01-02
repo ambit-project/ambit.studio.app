@@ -16,7 +16,11 @@ public sealed class TemplateFilesTests(ShopDatabase shop)
 
         Task<List<string>> AppliedAsync() =>
             admin.RowsAsync<string>(
-                "select concat_ws(' ', id, md5sum, dateexecuted) from public.databasechangelog order by orderexecuted"
+                """
+                select concat_ws(' ', id, md5sum, dateexecuted) from public.databasechangelog
+                -- Run every time on purpose, see RestoredBackupTests.
+                where filename !~ '/rights/' order by orderexecuted
+                """
             );
     }
 
@@ -24,6 +28,8 @@ public sealed class TemplateFilesTests(ShopDatabase shop)
     [Theory]
     [InlineData("infrastructure/postgres/roles.sh")]
     [InlineData("db/Dockerfile")]
+    [InlineData("db/rights-header.sql")]
+    [InlineData("db/changelog/rights/owner.sql")]
     [InlineData("db/changelog/auth/functions/auth_internal.actor_id.sql")]
     [InlineData("db/changelog/auth/functions/auth_internal.require_permission.sql")]
     [InlineData("db/changelog/audit/tables/20261230-01-create-change-log.sql")]
